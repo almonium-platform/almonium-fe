@@ -12,7 +12,8 @@
       <article class="copyright-card">
         <span class="outline-cover outline-cover--card" aria-hidden="true"></span>
         <div class="copyright-card__copy">
-          <h3 class="catalog-title">{{ hit.title }}</h3>
+          @if (unlock(hit)) { <h3 class="catalog-title">{{ hit.title }}</h3> }
+          @else { <h3 class="catalog-title"><a [routerLink]="['/works', hit.id]">{{ hit.title }}</a></h3> }
           @if (meta(hit); as line) { <p class="catalog-meta">{{ line }}</p> }
           <span class="copyright-card__chips">
             <span class="copyright-chip">{{ copyrightChip(hit) }}</span>

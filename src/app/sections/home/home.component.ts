@@ -183,13 +183,18 @@ export class HomeComponent implements OnInit, OnDestroy {
     return {before: text, word: '', after: ''};
   }
 
-  /** When it was kept: the weekday inside the last week, the date before that. */
-  protected keptOn(card: CardDto): string | null {
-    if (!card.createdAt) return null;
-    const kept = new Date(card.createdAt);
-    const recent = Date.now() - kept.getTime() < WEEK_MS;
-    const day = new Intl.DateTimeFormat($localize.locale, recent ? {weekday: 'long'} : {day: 'numeric', month: 'long'}).format(kept);
-    return $localize`Kept ${day}:day:`;
+  /** Where and when a word was kept: the book and chapter when it came from one, then the weekday or the date. */
+  protected provenance(card: CardDto): string {
+    const parts: string[] = [];
+    if (card.sourceBookTitle) parts.push(card.sourceBookTitle);
+    if (card.sourceBookTitle && card.sourceChapter) parts.push($localize`chapter ${card.sourceChapter}:chapter:`);
+    if (card.createdAt) {
+      const kept = new Date(card.createdAt);
+      const recent = Date.now() - kept.getTime() < WEEK_MS;
+      const day = new Intl.DateTimeFormat($localize.locale, recent ? {weekday: 'long'} : {day: 'numeric', month: 'long'}).format(kept);
+      parts.push(parts.length > 0 ? day : $localize`Kept ${day}:day:`);
+    }
+    return parts.join(' · ');
   }
 
   /** What the word is being learned for, in the reader's terms. */

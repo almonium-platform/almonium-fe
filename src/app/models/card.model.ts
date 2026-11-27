@@ -41,6 +41,9 @@ export interface CardDto {
   /** The lexicon sense the card was saved from, by its key, which survives rewrites of the entry. */
   senseKey?: string;
   sourceContext?: string;
+  /** The book the word was saved from, by the title the reader saw, and the chapter; absent outside a book. */
+  sourceBookTitle?: string;
+  sourceChapter?: number;
   learningIntents?: LearningIntent[];
 }
 
@@ -57,6 +60,8 @@ export interface CardCreationDto {
   sourceContext?: string;
   /** The library edition the word was met in, when it was saved from the reader; what a certificate counts. */
   sourceBookId?: string;
+  sourceBookTitle?: string;
+  sourceChapter?: number;
   learningIntents: LearningIntent[];
   itemType: LearningItemType;
   examples: {example: string; translation: string}[];
@@ -79,12 +84,13 @@ export function parseCards(value: unknown): CardDto[] {
         };
       }),
     };
-    const optionalStrings = ['id', 'publicId', 'userId', 'notes', 'createdAt', 'updatedAt', 'normalizedForm', 'lemma', 'partOfSpeech', 'selectedSense', 'senseKey', 'sourceContext'] as const;
+    const optionalStrings = ['id', 'publicId', 'userId', 'notes', 'createdAt', 'updatedAt', 'normalizedForm', 'lemma', 'partOfSpeech', 'selectedSense', 'senseKey', 'sourceContext', 'sourceBookTitle'] as const;
     optionalStrings.forEach(key => {
       if (card[key] !== undefined && card[key] !== null) {
         parsed[key] = expectString(card[key], `cards[${index}].${key}`);
       }
     });
+    if (typeof card['sourceChapter'] === 'number') parsed.sourceChapter = card['sourceChapter'];
     if (card['tags'] !== undefined && card['tags'] !== null) {
       parsed.tags = expectArray(card['tags'], `cards[${index}].tags`).map((tag, tagIndex) => {
         const item = expectRecord(tag, `cards[${index}].tags[${tagIndex}]`);

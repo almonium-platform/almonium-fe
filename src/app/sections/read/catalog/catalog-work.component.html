@@ -1,0 +1,36 @@
+<app-paywall></app-paywall>
+<div class="base-container work-page">
+  @if (work; as book) {
+    <article class="work-card">
+      <header class="work-head">
+        <span class="work-cover" aria-hidden="true"></span>
+        <div class="work-head__copy">
+          <h1 class="work-title">{{ book.title }}</h1>
+          @if (meta) { <p class="work-meta">{{ meta }}</p> }
+          <span i18n class="work-chip">Under copyright</span>
+        </div>
+      </header>
+
+      <section class="work-refusal" aria-labelledby="work-refusal-title">
+        <h2 i18n id="work-refusal-title">We can’t offer this book</h2>
+        <p>{{ refusal }}</p>
+      </section>
+
+      <section class="work-import" aria-labelledby="work-import-title">
+        <h2 i18n id="work-import-title" class="section-label">If you own a copy</h2>
+        <p i18n>Import the EPUB and read it here privately. We estimate its level and prepare its vocabulary for you, the same as for a shelf book. Imported books have no parallel text.</p>
+        <div class="work-import__row">
+          <button i18n type="button" class="work-import__button" (click)="importCopy()">Import your copy</button>
+          <span i18n class="work-import__limit">EPUB or plain text, up to 20 MB</span>
+        </div>
+      </section>
+
+      <a i18n class="work-back" routerLink="/read">Back to the shelf</a>
+    </article>
+  } @else if (missing) {
+    <section class="work-missing">
+      <h1 i18n class="work-title">We couldn’t find this book</h1>
+      <a i18n class="work-back" routerLink="/read">Back to the shelf</a>
+    </section>
+  }
+</div>

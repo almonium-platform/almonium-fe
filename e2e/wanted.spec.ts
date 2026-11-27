@@ -101,3 +101,33 @@ test('a member wants a book from search, hears its place in line, and finds it o
   await expect(rows.nth(2).getByRole('link', {name: 'Read'})).toHaveAttribute('href', '/books/persuasion-en-b2');
   await page.screenshot({path: testInfo.outputPath('w3-wanted.png'), animations: 'disabled', fullPage: true});
 });
+
+// W15: the page a copyrighted work opens. The refusal sits where Start reading would, and nothing implies a text.
+test('a copyrighted work opens a book-shaped page that refuses plainly and offers the private import', async ({page}, testInfo) => {
+  const twilight = {id: '01989f47-4c2a-7a10-9e5b-751983624a60', title: 'Twilight', originalTitle: null, originalLanguage: 'en', author: 'Stephenie Meyer', year: 2005, state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: null, freeIn: []};
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith(`/public/catalog/works/${twilight.id}`)) await route.fulfill({json: twilight});
+    else if (path.endsWith(`/public/catalog/works/${dracula.id}`)) await route.fulfill({json: dracula});
+    else if (path.endsWith('/public/books')) await route.fulfill({json: []});
+    else if (path.endsWith('/public/catalog/search')) await route.fulfill({json: [dracula]});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+
+  await page.goto(`/works/${twilight.id}`);
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Twilight');
+  await expect(page.locator('.work-meta')).toHaveText('Stephenie Meyer · 2005 · English');
+  await expect(page.locator('.work-chip')).toHaveText('Under copyright');
+  await expect(page.locator('.work-refusal')).toHaveText('We can’t offer this bookTwilight is under copyright and will be for decades. We could only publish it with a licence from its publisher, and we don’t expect to get one.');
+  // No promise and no way to want it: only the reader's own copy.
+  await expect(page.getByRole('button', {name: 'I want this'})).toHaveCount(0);
+  await expect(page.locator('.work-card')).not.toContainText(/yet|coming soon/i);
+  await expect(page).toHaveTitle('Twilight by Stephenie Meyer | Almonium');
+  await page.screenshot({path: testInfo.outputPath('w15.png'), animations: 'disabled'});
+  await page.getByRole('button', {name: 'Import your copy'}).click();
+  await expect(page).toHaveURL(/\/auth#sign-up$/);
+
+  // A work that can be wanted is not this page's business: it goes to the search that shows it.
+  await page.goto(`/works/${dracula.id}`);
+  await expect(page).toHaveURL(/\/read\?q=Dracula$/);
+});

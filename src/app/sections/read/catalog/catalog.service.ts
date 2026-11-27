@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {AppConstants} from '../../../app.constants';
 import {LanguageCode} from '../../../models/language.enum';
-import {CatalogHit, SourceOption, WorkUnlocks, parseCatalogHits, parseSourceOptions, parseWorkUnlocks} from './catalog.model';
+import {CatalogHit, SourceOption, WorkUnlocks, parseCatalogHit, parseCatalogHits, parseSourceOptions, parseWorkUnlocks} from './catalog.model';
 
 /** Every notable book, metadata only: what search lands on when the shelf does not have it. */
 @Injectable({providedIn: 'root'})
@@ -35,13 +35,19 @@ export class CatalogService {
       .pipe(map(parseCatalogHits));
   }
 
-  /** Where and when one work is free to read, country by country: the unlock map (W7). Open to guests. */
+  /** One work by id, for the page a copyrighted work opens (W15). Open to guests; the visit counts as demand. */
+  work(catalogWorkId: string): Observable<CatalogHit> {
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/catalog/works/${catalogWorkId}`, {withCredentials: true})
+      .pipe(map(value => parseCatalogHit(value)));
+  }
+
   /** The libraries a work's text can come from, best first, the default a want is made from marked. */
   sources(catalogWorkId: string): Observable<SourceOption[]> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/catalog/works/${catalogWorkId}/sources`, {withCredentials: true})
       .pipe(map(parseSourceOptions));
   }
 
+  /** Where and when one work is free to read, country by country: the unlock map (W7). Open to guests. */
   unlocks(catalogWorkId: string): Observable<WorkUnlocks> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/catalog/works/${catalogWorkId}/unlocks`, {withCredentials: true})
       .pipe(map(parseWorkUnlocks));

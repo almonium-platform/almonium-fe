@@ -1,0 +1,31 @@
+// The page a copyrighted work opens (W15): the book page's card and header, with nothing that implies a text.
+:host { --amber-ink: #8a5a2a; --amber-ground: #f6ebdc; display: block; }
+:host-context(html[data-theme='dark']) { --amber-ink: #e2b98a; --amber-ground: rgba(138, 90, 42, .28); }
+
+.work-page { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
+.work-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.375rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+
+.work-head { display: flex; align-items: flex-start; gap: 1.125rem; }
+// A blank outline where a cover would be: the catalogue holds no art, and a book we cannot offer wears no lock.
+.work-cover { flex: 0 0 4.75rem; width: 4.75rem; height: 6.625rem; border: 1px solid var(--control-border-color); border-radius: .5rem; background: var(--page-ground); }
+.work-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: .3125rem; }
+.work-title { margin: 0; color: var(--text-color); font: 600 1.625rem/1.15 var(--font-family-reading); overflow-wrap: anywhere; }
+.work-meta { margin: 0; color: var(--subhead-color); font-size: .8125rem; }
+.work-chip { margin-top: .3125rem; padding: .25rem .625rem; border-radius: 999px; background: var(--amber-ground); color: var(--amber-ink); font-size: .6875rem; font-weight: 600; }
+
+// The grey block stands where Start reading would, first thing under the header.
+.work-refusal { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.375rem; border-radius: 1.25rem; background: var(--page-ground); }
+.work-refusal h2 { margin: 0; color: var(--text-color); font: 600 1.25rem/1.25 var(--font-family-reading); }
+.work-refusal p { margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
+
+.work-import { display: flex; flex-direction: column; gap: .625rem; }
+.work-import .section-label { margin: 0; }
+.work-import p { margin: 0; color: var(--text-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
+.work-import__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .25rem; }
+.work-import__button { border: 0; border-radius: 999px; padding: .625rem 1.25rem; background: var(--dark-raspberry); color: var(--on-brand-color); font: 600 .9375rem var(--font-family-ui); cursor: pointer; }
+.work-import__button:hover { background: var(--brand-primary); }
+.work-import__limit { color: var(--metadata-color); font-size: .8125rem; }
+
+.work-back { align-self: flex-start; color: var(--dark-raspberry); font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.work-back:hover { text-decoration: underline; }
+.work-missing { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding-top: 3rem; text-align: center; }

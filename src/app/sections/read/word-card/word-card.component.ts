@@ -55,6 +55,8 @@ export class WordCardComponent implements OnChanges {
   @Input() source = '';
   /** The library edition the word is being read in, so a saved word remembers where it was met. */
   @Input() sourceBookId: string | null = null;
+  /** The chapter being read, as the reader numbers it, so a saved word remembers that too. */
+  @Input() sourceChapter: number | null = null;
   /** The edition's slug, which a report on the word names the book by. */
   @Input() bookSlug: string | null = null;
   /** The book's level, shown beside the language in the kicker. */
@@ -241,6 +243,8 @@ export class WordCardComponent implements OnChanges {
       senseKey: sense?.key ?? undefined,
       sourceContext: context ?? undefined,
       sourceBookId: this.sourceBookId ?? undefined,
+      sourceBookTitle: this.sourceBookId && this.source ? this.source : undefined,
+      sourceChapter: this.sourceBookId ? this.sourceChapter ?? undefined : undefined,
       learningIntents: ['UNDERSTAND'],
       itemType: lookup.entry.includes(' ') ? 'PHRASE' : 'WORD',
       examples: context ? [{example: context, translation: ''}] : [],

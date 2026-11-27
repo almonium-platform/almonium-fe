@@ -79,7 +79,7 @@
                   <div class="word-detail">
                     <span>{{ translation(card) }}</span>
                     @if (sentence(card); as met) { <q>{{ met.before }}<mark>{{ met.word }}</mark>{{ met.after }}</q> }
-                    @if (keptOn(card); as kept) { <small>{{ kept }}</small> }
+                    @if (provenance(card); as where) { <small>{{ where }}</small> }
                   </div>
                   @if (card.falseFriend) { <span i18n class="word-note warns"><i></i>false friend</span> }
                   @else { <span class="word-note">{{ intentNote(card) }}</span> }

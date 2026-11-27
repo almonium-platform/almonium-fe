@@ -15,6 +15,7 @@ const cards = ['to abandon', 'wretched', 'to sit up', 'monstrous'].map((entry, i
   id: `01989f47-4c2a-7a10-9e5b-75198362500${index}`, entry, language: 'EN', createdAt: daysAgo([1, 3, 40, 60][index]),
   partOfSpeech: index === 1 ? 'ADJECTIVE' : undefined, itemType: index === 2 ? 'CHUNK' : 'WORD',
   sourceContext: index === 1 ? 'I, the miserable and the abandoned, am a wretched thing.' : undefined,
+  sourceBookTitle: index === 1 ? 'Frankenstein' : undefined, sourceChapter: index === 1 ? 3 : undefined,
   learningIntents: index === 0 ? ['UNDERSTAND', 'PRODUCE'] : ['UNDERSTAND'], iteration: index === 3 ? 6 : 0,
   translations: [{id: `t${index}`, translation: ['покидати', 'нещасний', 'підвестися', 'жахливий'][index]}],
   examples: [{id: `e${index}`, example: `He did not want ${entry} in that room.`, translation: ''}],
@@ -61,7 +62,9 @@ for (const width of [1360, 390]) {
     await expect(wretched.locator('.word-name small')).toHaveText('adjective');
     await expect(wretched.locator('q')).toHaveText('I, the miserable and the abandoned, am a wretched thing.');
     await expect(wretched.locator('q mark')).toHaveText('wretched');
-    await expect(wretched.locator('.word-detail small')).toHaveText(/^Kept \p{L}+day$/u);
+    // A word saved from a book says which book and chapter; one saved elsewhere only says when.
+    await expect(wretched.locator('.word-detail small')).toHaveText(/^Frankenstein · chapter 3 · \p{L}+day$/u);
+    await expect(page.locator('.word-row').first().locator('.word-detail small')).toHaveText(/^Kept \p{L}+day$/u);
     await expect(page.locator('.word-note')).toHaveText(['say it too', 'understand only', 'understand only', 'seen 6 times']);
     await expect(page.locator('.review-card .section-label')).toHaveText('Due today');
     await expect(page.locator('.plan-card p').nth(1)).toHaveText('Free covers one language and 100 saved words. You have kept 4, all in English.');
