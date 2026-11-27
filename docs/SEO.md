@@ -1,6 +1,6 @@
 # Search engines: books and chapters
 
-**Last updated:** 2026-09-24
+**Last updated:** 2026-11-27
 **Backlog it tracks:** `../almonium-be/docs/ALMONIUM_BACKLOG.md` items 2.1 (server-rendered
 public pages) and 2.2 (sitemap, canonical URLs, Book markup).
 
@@ -27,7 +27,7 @@ check it, and what to do next, in order.
 
 | Piece | Where | Behaviour |
 |---|---|---|
-| Sitemap | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap.xml` | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). One processor call per book; a book whose chapters fail lists its page only. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. HTTP cache 1 h. |
+| Sitemap | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap.xml` | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). Chapter sequences come from the processor's `/public/editions/chapter-sequences/` in one call. The document is rebuilt every hour (`SitemapRefreshTask`) and served from memory in milliseconds; a failed rebuild keeps the last good one, and until the processor first answers books are listed without chapters. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. HTTP cache 1 h. |
 | `/sitemap.xml` on the app domain | `almonium-infra` `nginx-configs/spa.conf` (copied to this repo's `nginx.conf`) | Proxied to the API of the same environment, like the certificate routes. |
 | `robots.txt` | `public/robots.txt` (production), nginx (staging) | Production: disallows signed-in areas, private reader, shared links, profiles; points at the sitemap. Staging: nginx answers `Disallow: /`. |
 | Staging noindex | `spa.conf` | Every staging response carries `X-Robots-Tag: noindex, nofollow`. Other hosts sharing the file (famsub) are untouched. |
@@ -91,9 +91,9 @@ SSR (step 5).
 
 ### 4. Sitemap at scale (S, when the catalogue grows)
 
-- Today each sitemap request makes one processor call per book. Past a few dozen
-  books, cache the result (Caffeine, ~1 h) or have the processor publish chapter
-  sequences with the edition so the backend stores them.
+- Done 2026-11-27: one bulk processor call and an hourly in-memory build. At 475
+  books the per-book calls took ~130 s and timed out on staging and production;
+  the request now takes under 10 ms and the rebuild ~0.4 s.
 - `<lastmod>` needs a real `updatedAt` on `Book`; do not fake it (Google ignores
   sitemaps whose lastmod is always "now").
 - Past 50,000 URLs, split into a sitemap index.
