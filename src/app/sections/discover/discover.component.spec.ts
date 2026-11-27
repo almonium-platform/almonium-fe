@@ -306,6 +306,26 @@ describe('DiscoverComponent', () => {
     expect(cancel).toHaveBeenCalledTimes(1);
   });
 
+  it('stops the slow replay on a third click, and the next click plays at full speed', async () => {
+    const play = spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
+    const pause = spyOn(HTMLMediaElement.prototype, 'pause');
+    const element = await render(lookupOf([british]), null);
+    const row = pronunciationRows(element)[0];
+    const speaker = row.querySelector<HTMLButtonElement>('button.speaker')!;
+    speaker.click();
+    speaker.click();
+    pause.calls.reset();
+    speaker.click();
+    fixture.detectChanges();
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(speaker.classList).not.toContain('on');
+    expect(row.querySelector('.slow')).toBeNull();
+    speaker.click();
+    expect(play).toHaveBeenCalledTimes(3);
+    expect((play.calls.mostRecent().object as HTMLAudioElement).playbackRate).toBe(1);
+  });
+
   it('marks an unverified clip, plays it from the API base, and replays it slow on a second click', async () => {
     const play = spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
     const element = await render(lookupOf([australian]), null);

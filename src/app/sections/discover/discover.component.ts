@@ -796,11 +796,20 @@ export class DiscoverComponent implements OnInit {
   }
 
   /**
-   * Plays one speaker. A second click while it plays replays it at 0.6×; the clip is tried first and synthesis in
-   * the variety's voice takes over when there is no clip or it will not play.
+   * Plays one speaker. A second click while it plays replays it at 0.6×, and a third click while the slow replay plays
+   * stops it; the clip is tried first and synthesis in the variety's voice takes over when there is no clip or it will
+   * not play.
    */
   private play(key: string, text: string, variety: string, clipUrl: string | null, forceSlow = false): void {
-    const slow = forceSlow || (this.playing === key && !this.slow);
+    const again = this.playing === key;
+    if (again && this.slow && !forceSlow) {
+      this.playToken++;
+      this.stopPlaying();
+      this.playing = null;
+      this.slow = false;
+      return;
+    }
+    const slow = forceSlow || again;
     this.stopPlaying();
     const token = ++this.playToken;
     this.playing = key;
