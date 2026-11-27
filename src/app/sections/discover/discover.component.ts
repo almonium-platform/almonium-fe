@@ -865,8 +865,10 @@ export class DiscoverComponent implements OnInit {
     const audio = this.audio = new Audio(`${AppConstants.API_URL}${clipUrl}`);
     audio.playbackRate = slow ? SLOW_RATE : 1;
     audio.onended = done;
-    audio.play().catch(() => {
-      if (this.playToken === token) synthesise();
+    // An AbortError says the play was interrupted, not that the clip cannot play: a browser extension that re-plays
+    // media (Plasma Browser Integration) aborts our call while the clip plays on, so synthesis would speak over it.
+    audio.play().catch((error: unknown) => {
+      if (this.playToken === token && !(error instanceof DOMException && error.name === 'AbortError')) synthesise();
     });
   }
 

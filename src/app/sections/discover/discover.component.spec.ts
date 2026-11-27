@@ -293,6 +293,20 @@ describe('DiscoverComponent', () => {
     expect(cancel).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps to the clip when its play is aborted by someone else, and speaks only when the clip cannot play', async () => {
+    const play = spyOn(HTMLMediaElement.prototype, 'play').and.rejectWith(new DOMException('interrupted', 'AbortError'));
+    const speak = spyOn(window.speechSynthesis, 'speak');
+    const element = await render(lookupOf([british]), null);
+    const speaker = pronunciationRows(element)[0].querySelector<HTMLButtonElement>('button.speaker')!;
+    speaker.click();
+    await fixture.whenStable();
+    expect(speak).not.toHaveBeenCalled();
+    play.and.rejectWith(new DOMException('no source', 'NotSupportedError'));
+    speaker.click();
+    await fixture.whenStable();
+    expect(speak).toHaveBeenCalledTimes(1);
+  });
+
   it('stops the clip and the browser voice when the page closes', async () => {
     spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
     const pause = spyOn(HTMLMediaElement.prototype, 'pause');
