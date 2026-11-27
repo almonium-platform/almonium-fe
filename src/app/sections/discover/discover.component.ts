@@ -259,6 +259,11 @@ export class DiscoverComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Leaving the page silences it, so a sound from here never plays over the next visit's.
+    this.destroyRef.onDestroy(() => {
+      this.playToken++;
+      this.stopPlaying();
+    });
     this.suggestionQueries.pipe(
       debounceTime(120),
       distinctUntilChanged((a, b) => a?.prefix === b?.prefix && a?.language === b?.language && a?.glossLanguage === b?.glossLanguage),
@@ -816,6 +821,11 @@ export class DiscoverComponent implements OnInit {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = variety;
       utterance.rate = slow ? SLOW_RATE : 1;
+      // Chrome's network voices start late, and cancel() can miss a line still waiting to start: a line that starts
+      // after a newer click silences itself, so it never speaks over the clip that click plays.
+      utterance.onstart = () => {
+        if (this.playToken !== token) synthesis.cancel();
+      };
       utterance.onend = done;
       utterance.onerror = done;
       synthesis.speak(utterance);

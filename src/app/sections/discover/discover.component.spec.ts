@@ -277,6 +277,35 @@ describe('DiscoverComponent', () => {
     expect(pronunciationRows(element).map(row => row.querySelector('.variety')?.textContent?.trim())).toEqual(['Australian', 'British', 'American']);
   });
 
+  it('silences a browser line that starts late after a newer click, so it never speaks over the clip', async () => {
+    spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
+    const speak = spyOn(window.speechSynthesis, 'speak');
+    const cancel = spyOn(window.speechSynthesis, 'cancel');
+    const element = await render(lookupOf([british]), null);
+    element.querySelector<HTMLButtonElement>('.sense button.speaker.small')!.click();
+    const utterance = speak.calls.mostRecent().args[0];
+    cancel.calls.reset();
+    utterance.onstart!.call(utterance, new SpeechSynthesisEvent('start', {utterance}));
+    expect(cancel).not.toHaveBeenCalled();
+    pronunciationRows(element)[0].querySelector<HTMLButtonElement>('button.speaker')!.click();
+    cancel.calls.reset();
+    utterance.onstart!.call(utterance, new SpeechSynthesisEvent('start', {utterance}));
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops the clip and the browser voice when the page closes', async () => {
+    spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
+    const pause = spyOn(HTMLMediaElement.prototype, 'pause');
+    const cancel = spyOn(window.speechSynthesis, 'cancel');
+    const element = await render(lookupOf([british]), null);
+    pronunciationRows(element)[0].querySelector<HTMLButtonElement>('button.speaker')!.click();
+    pause.calls.reset();
+    cancel.calls.reset();
+    fixture.destroy();
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
   it('marks an unverified clip, plays it from the API base, and replays it slow on a second click', async () => {
     const play = spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
     const element = await render(lookupOf([australian]), null);
