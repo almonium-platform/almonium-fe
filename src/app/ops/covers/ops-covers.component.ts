@@ -9,7 +9,8 @@ import {CoverRow, OpsCoversService} from '../ops-covers.service';
 /**
  * /ops → Covers: nobody approves a cover before it shows, so this is where one is taken down afterwards. Each row
  * says what was chosen for a work, where it came from, the licence category it was accepted on and the model's
- * reason, or why nothing was chosen.
+ * reason, or why nothing was chosen. The choosing itself runs on the owner's plan, from the backend's
+ * scripts/covers/choose_covers.py; this page only says how many works wait for it.
  */
 @Component({
   selector: 'app-ops-covers',
@@ -21,9 +22,10 @@ export class OpsCoversComponent implements OnInit {
   private coversService = inject(OpsCoversService);
 
   protected rows: CoverRow[] | null = null;
+  /** Works the judge has not looked at yet. */
+  protected pending: string[] = [];
   protected loading = false;
   protected error = '';
-  protected note = '';
   /** The work a request is out for, so its buttons wait. */
   protected busy: string | null = null;
 
@@ -34,6 +36,7 @@ export class OpsCoversComponent implements OnInit {
   protected load(): void {
     this.loading = true;
     this.error = '';
+    this.coversService.pending().subscribe({next: pending => this.pending = pending, error: () => this.pending = []});
     this.coversService.covers()
       .pipe(finalize(() => this.loading = false))
       .subscribe({
@@ -45,16 +48,8 @@ export class OpsCoversComponent implements OnInit {
       });
   }
 
-  protected run(): void {
-    this.note = '';
-    this.coversService.run().subscribe({
-      next: () => this.note = 'Looking for covers in the background. Refresh in a minute or two.',
-      error: error => this.error = getErrorMessage(error, 'The run could not be started'),
-    });
-  }
-
   protected retry(row: CoverRow): void {
-    this.act(row, this.coversService.retry(row.workSlug), 'Could not look again');
+    this.act(row, this.coversService.retry(row.workSlug), 'Could not queue the work again');
   }
 
   protected reject(row: CoverRow): void {

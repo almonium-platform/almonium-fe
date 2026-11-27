@@ -27,13 +27,14 @@ export class OpsCoversService {
     return this.http.get<CoverRow[]>(`${AppConstants.OPS_URL}/covers`, {withCredentials: true});
   }
 
-  /** Looks for art for every work that was never looked at; the server works through them in the background. */
-  run(): Observable<void> {
-    return this.http.post<void>(`${AppConstants.OPS_URL}/covers/run`, {}, {withCredentials: true});
+  /** The works not looked at yet: what the next run of the plan script takes. */
+  pending(): Observable<string[]> {
+    return this.http.get<string[]>(`${AppConstants.OPS_URL}/covers/pending`, {withCredentials: true});
   }
 
-  retry(workSlug: string): Observable<{status: CoverStatus}> {
-    return this.http.post<{status: CoverStatus}>(`${AppConstants.OPS_URL}/covers/${encodeURIComponent(workSlug)}/retry`, {}, {withCredentials: true});
+  /** Puts one work back among the pending, so the next run looks at it again. */
+  retry(workSlug: string): Observable<void> {
+    return this.http.post<void>(`${AppConstants.OPS_URL}/covers/${encodeURIComponent(workSlug)}/retry`, {}, {withCredentials: true});
   }
 
   reject(workSlug: string): Observable<void> {
