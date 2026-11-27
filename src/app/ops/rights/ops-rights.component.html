@@ -78,7 +78,7 @@
 </section>
 
 <section class="ops-card ops-card--books" aria-labelledby="rights-works-title">
-  <div class="ops-card__heading ops-card__heading--plain ops-books__heading">
+  <div class="ops-card__heading ops-card__heading--plain ops-books__heading" [class.ops-rights__heading--collapsed]="!worksExpanded && !worksError">
     <div>
       <p class="ops-books__path">/ops / rights / works</p>
       <h2 id="rights-works-title" class="ops-books__title">
@@ -98,9 +98,20 @@
           <span class="ops-books__chip">Unlinked {{ unlinkedCount }}</span>
         </div>
       }
-      <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loadingWorks" (click)="loadWorks()">
-        {{ loadingWorks ? 'Refreshing…' : 'Refresh' }}
-      </button>
+      <div class="ops-rights__controls">
+        <button
+          class="ops-button ops-button--quiet ops-button--inline"
+          type="button"
+          [attr.aria-expanded]="worksExpanded"
+          aria-controls="rights-works-list"
+          (click)="toggleWorks()"
+        >
+          {{ worksExpanded ? 'Collapse' : 'Show' }}
+        </button>
+        <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loadingWorks" (click)="loadWorks()">
+          {{ loadingWorks ? 'Refreshing…' : 'Refresh' }}
+        </button>
+      </div>
     </div>
   </div>
 
@@ -109,10 +120,12 @@
       <span class="ops-summary__status-dot" aria-hidden="true"></span>
       <span>{{ worksError }}</span>
     </div>
-  } @else if (!works) {
-    <p class="ops-maintenance__more">Loading…</p>
-  } @else if (works.length) {
-    <div class="ops-queue ops-queue--rights-works">
+  } @else if (worksExpanded) {
+    <div id="rights-works-list">
+      @if (!works) {
+        <p class="ops-maintenance__more">Loading…</p>
+      } @else if (works.length) {
+        <div class="ops-queue ops-queue--rights-works">
       <div class="ops-queue__head"><span>Work</span><span>Production</span><span>Blocked</span><span>Overrides</span><span>Catalogue</span><span></span></div>
       @for (work of works; track work.workSlug) {
         <div class="ops-queue__row" [class.ops-queue__row--live]="selected?.workSlug === work.workSlug">
@@ -249,8 +262,10 @@
         }
       }
     </div>
-  } @else {
-    <p class="ops-maintenance__more">The shelf is empty.</p>
+      } @else {
+        <p class="ops-maintenance__more">The shelf is empty.</p>
+      }
+    </div>
   }
 </section>
 

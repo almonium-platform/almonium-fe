@@ -65,8 +65,14 @@ describe('OpsRightsComponent', () => {
     });
   });
 
-  it('puts the work blocked everywhere first and opens its facts', () => {
+  it('starts the shelf works list collapsed, then puts the work blocked everywhere first and opens its facts', () => {
     const {fixture, host, rights} = setup();
+    expect(host.textContent).toContain('2 shelf works');
+    expect(host.querySelectorAll('.ops-queue--rights-works .ops-queue__row').length).toBe(0);
+
+    button(host, 'Show').click();
+    fixture.detectChanges();
+
     const rows = host.querySelectorAll('.ops-queue--rights-works .ops-queue__row');
     expect(rows[0].textContent).toContain('Lolita');
     expect(rows[0].textContent).toContain('everywhere');
@@ -79,6 +85,10 @@ describe('OpsRightsComponent', () => {
     expect(detail.textContent).toContain('US 2051');
     button(detail as HTMLElement, 'Remove').click();
     expect(rights.removeOverride).toHaveBeenCalledOnceWith('o1');
+
+    button(host, 'Collapse').click();
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.ops-queue--rights-works .ops-queue__row').length).toBe(0);
   });
 
   it('says why Run import is greyed while an import runs', () => {

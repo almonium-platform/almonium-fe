@@ -67,6 +67,7 @@ export class OpsRightsComponent implements OnInit, OnDestroy {
   // --- Works ---
 
   protected works: WorkRightsRow[] | null = null;
+  protected worksExpanded = false;
   protected loadingWorks = false;
   protected worksError = '';
   protected selected: WorkRightsView | null = null;
@@ -182,6 +183,10 @@ export class OpsRightsComponent implements OnInit, OnDestroy {
   }
 
   // --- Works ---
+
+  protected toggleWorks(): void {
+    this.worksExpanded = !this.worksExpanded;
+  }
 
   protected loadWorks(): void {
     this.loadingWorks = true;
