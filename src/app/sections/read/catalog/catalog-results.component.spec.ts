@@ -162,7 +162,7 @@ describe('CatalogResultsComponent', () => {
     expect(host.querySelector('.want-button')).toBeNull();
   }));
 
-  it('shows the best hit under copyright as one plain card with the private import', fakeAsync(() => {
+  it('shows the best hit under copyright as one plain card with the private import, and the others as rows with a chip', fakeAsync(() => {
     const {fixture, host, type} = setup({lolita: of([hit('Lolita', 'UNDER_COPYRIGHT', {author: 'Vladimir Nabokov', year: 1955}), hit('Pnin', 'UNDER_COPYRIGHT')])});
     const imported = jasmine.createSpy('imported');
     fixture.componentInstance.importRequested.subscribe(imported);
@@ -172,7 +172,10 @@ describe('CatalogResultsComponent', () => {
     expect(card.textContent).toContain('Vladimir Nabokov · 1955');
     expect(card.textContent).toContain('Under copyright');
     expect(card.querySelector('img')).toBeNull();
-    expect(host.textContent).not.toContain('Pnin');
+    const row = host.querySelector('.catalog-row')!;
+    expect(row.querySelector('a.catalog-title')?.textContent).toBe('Pnin');
+    expect(row.querySelector('.copyright-chip')?.textContent).toBe('Under copyright');
+    expect(row.querySelector('.want-button')).toBeNull();
     host.querySelector<HTMLButtonElement>('.copyright-card .catalog-link')!.click();
     expect(imported).toHaveBeenCalledTimes(1);
   }));

@@ -118,7 +118,7 @@ export class CatalogResultsComponent implements OnDestroy {
       this.sources.clear();
       this.editionsOpen = null;
       [...plan.rows, ...(plan.copyright ? [plan.copyright] : [])].filter(hit => hit.wantedByMe).forEach(hit => this.wanted.add(hit.id));
-      plan.rows.forEach(hit => this.loadSources(hit));
+      plan.rows.filter(hit => hit.state === 'WANTABLE').forEach(hit => this.loadSources(hit));
     });
   }
 

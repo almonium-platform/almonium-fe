@@ -74,20 +74,24 @@ export function parseCatalogHits(value: unknown): CatalogHit[] {
 export interface CatalogResultsPlan {
   /** The best hit, when it is under copyright: one plain card above the rows. */
   copyright: CatalogHit | null;
-  /** Works the reader can want, or learns are not for their country. The shelf grid already shows the rest. */
+  /**
+   * Every other hit the shelf does not have, in the catalogue's order: works the reader can want, works not for
+   * their country, and works under copyright, each with its own chip. The shelf grid already shows the rest.
+   */
   rows: CatalogHit[];
 }
 
 /**
- * Sorts the catalogue's answer into the section. Books on the shelf are already in the grid above; a book under
- * copyright earns the card only when it is the best hit for the query, because the reader most likely meant it,
- * and is left out of the rows otherwise: there is nothing to do with it.
+ * Sorts the catalogue's answer into the section. Books on the shelf are already in the grid above. The best hit,
+ * when it is under copyright, gets the card with the private import, because the reader most likely meant it; any
+ * other book under copyright stays a row with its chip, so a search for a series shows the whole series.
  */
 export function planCatalogResults(hits: readonly CatalogHit[]): CatalogResultsPlan {
   const best = hits[0];
+  const copyright = best?.state === 'UNDER_COPYRIGHT' ? best : null;
   return {
-    copyright: best?.state === 'UNDER_COPYRIGHT' ? best : null,
-    rows: hits.filter(hit => hit.state === 'WANTABLE' || hit.state === 'NOT_IN_YOUR_COUNTRY'),
+    copyright,
+    rows: hits.filter(hit => hit !== copyright && hit.state !== 'ON_SHELF'),
   };
 }
 

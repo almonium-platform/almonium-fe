@@ -18,7 +18,7 @@ describe('catalog model', () => {
     expect(() => parseCatalogHits([{id: 'c', title: 'X', state: 'LOCKED'}])).toThrowError(/hits\[0\]\.state/);
   });
 
-  it('keeps wantable and not-in-your-country hits as rows and leaves what the shelf shows to the shelf', () => {
+  it('keeps every hit off the shelf as a row and leaves what the shelf shows to the shelf', () => {
     const plan = planCatalogResults([
       hit('On shelf', 'ON_SHELF'),
       hit('Wanted', 'WANTABLE'),
@@ -26,13 +26,13 @@ describe('catalog model', () => {
       hit('Protected', 'UNDER_COPYRIGHT'),
     ]);
     expect(plan.copyright).toBeNull();
-    expect(plan.rows.map(row => row.title)).toEqual(['Wanted', 'Elsewhere']);
+    expect(plan.rows.map(row => row.title)).toEqual(['Wanted', 'Elsewhere', 'Protected']);
   });
 
-  it('gives the card to a book under copyright only when it is the best hit', () => {
+  it('gives the card to a book under copyright only when it is the best hit, and keeps the others as rows', () => {
     const plan = planCatalogResults([hit('Lolita', 'UNDER_COPYRIGHT'), hit('Pnin', 'UNDER_COPYRIGHT'), hit('Old', 'WANTABLE')]);
     expect(plan.copyright?.title).toBe('Lolita');
-    expect(plan.rows.map(row => row.title)).toEqual(['Old']);
+    expect(plan.rows.map(row => row.title)).toEqual(['Pnin', 'Old']);
     expect(planCatalogResults([])).toEqual({copyright: null, rows: []});
   });
 

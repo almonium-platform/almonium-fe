@@ -46,7 +46,8 @@
           <li class="catalog-row">
             <span class="outline-cover" aria-hidden="true"></span>
             <span class="catalog-row__copy">
-              <span class="catalog-title">{{ hit.title }}</span>
+              @if (hit.state === 'UNDER_COPYRIGHT') { <a class="catalog-title" [routerLink]="['/works', hit.id]">{{ hit.title }}</a> }
+              @else { <span class="catalog-title">{{ hit.title }}</span> }
               @if (meta(hit); as line) { <span class="catalog-meta">{{ line }}</span> }
               @if (hit.state === 'WANTABLE' && freeSince(hit); as note) { <span class="catalog-row__note"><app-free-from-note [note]="note" /></span> }
               @if (hit.state === 'WANTABLE' && defaultSource(hit); as source) {
@@ -80,7 +81,9 @@
               }
             </span>
             <span class="catalog-row__action">
-              @if (hit.state === 'NOT_IN_YOUR_COUNTRY') {
+              @if (hit.state === 'UNDER_COPYRIGHT') {
+                <span class="copyright-chip">{{ copyrightChip(hit) }}</span>
+              } @else if (hit.state === 'NOT_IN_YOUR_COUNTRY') {
                 <span i18n class="catalog-muted">Not available in your country</span>
               } @else {
                 @if (readersLabel(hit); as readers) { <span class="catalog-readers">{{ readers }}</span> }
