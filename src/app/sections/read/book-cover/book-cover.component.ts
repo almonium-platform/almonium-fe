@@ -1,5 +1,6 @@
 import {ChangeDetectorRef, Component, Input, OnChanges, inject, ChangeDetectionStrategy} from '@angular/core';
-import {BookHue, bookColor, dominantBookHue, hashedBookHue} from '../book-hue';
+import {BookHue, bookColor, bookInk, dominantBookHue, hashedBookHue} from '../book-hue';
+import {CoverArt, CoverArtService} from './cover-art.service';
 
 @Component({
   selector: 'app-book-cover',
@@ -14,6 +15,21 @@ export class BookCoverComponent implements OnChanges {
   @Input() coverUrl: string | null = null;
 
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly coverArt = inject(CoverArtService);
+
+  /** The work's period illustration, when one was found for it: printed in the book's one ink on paper. */
+  protected get art(): CoverArt | null {
+    return this.workSlug ? this.coverArt.for(this.workSlug) : null;
+  }
+
+  protected get artImage(): string {
+    return `url("${this.coverArt.imageUrl(this.workSlug)}")`;
+  }
+
+  /** The ink is the book's own hue, darkened until an engraving reads in it. */
+  protected get ink(): string {
+    return bookInk(hashedBookHue(this.workSlug));
+  }
 
   protected get coverLabel(): string {
     return $localize`${this.title}:title: by ${this.author}:author: cover`;

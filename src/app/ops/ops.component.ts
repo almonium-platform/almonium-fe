@@ -7,6 +7,7 @@ import {getErrorMessage} from '../shared/http-error';
 import {RecentAuthGuardService} from '../authentication/auth/recent-auth-guard.service';
 import {RecentAuthGuardComponent} from '../shared/recent-auth-guard/recent-auth-guard.component';
 import {OpsDemandComponent} from './demand/ops-demand.component';
+import {OpsCoversComponent} from './covers/ops-covers.component';
 import {OpsLanguagesComponent} from './languages/ops-languages.component';
 import {OpsRightsComponent} from './rights/ops-rights.component';
 import {OpsEntryReportsComponent} from './reports/ops-entry-reports.component';
@@ -57,7 +58,7 @@ export interface SpendLineItemTotal {
 
 @Component({
   selector: 'app-ops',
-  imports: [ReactiveFormsModule, RecentAuthGuardComponent, OpsDemandComponent, OpsLanguagesComponent, OpsRightsComponent, OpsEntryReportsComponent, DatePipe, DecimalPipe, CurrencyPipe, LowerCasePipe],
+  imports: [ReactiveFormsModule, RecentAuthGuardComponent, OpsDemandComponent, OpsCoversComponent, OpsLanguagesComponent, OpsRightsComponent, OpsEntryReportsComponent, DatePipe, DecimalPipe, CurrencyPipe, LowerCasePipe],
   templateUrl: './ops.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ops.component.less',

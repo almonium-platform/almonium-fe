@@ -1,4 +1,15 @@
-@if (coverUrl && !imageFailed) {
+@if (art; as picture) {
+  <div class="art-cover" [style.--cover-ink]="ink" role="img" [attr.aria-label]="coverLabel">
+    <span class="art-cover__plate" aria-hidden="true">
+      <span class="art-cover__image" [style.background-image]="artImage" [style.background-position]="picture.focusX + '% ' + picture.focusY + '%'"></span>
+      <span class="art-cover__ink"></span>
+    </span>
+    <span class="art-cover__block">
+      <span class="art-cover__name">{{ title }}</span>
+      <span class="art-cover__author">{{ author }}</span>
+    </span>
+  </div>
+} @else if (coverUrl && !imageFailed) {
   <img
     [src]="coverUrl"
     [alt]="coverLabel"

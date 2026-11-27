@@ -1,0 +1,73 @@
+<section class="ops-card ops-card--pulse" aria-labelledby="covers-title">
+  <div class="ops-card__heading ops-card__heading--plain">
+    <div>
+      <h2 id="covers-title">Covers</h2>
+      <p>
+        Cover art is found without anyone approving it: files from Wikimedia Commons whose author died at least a
+        hundred years ago, or that are CC0, are shown to a vision model, and its pick goes on the shelf. New works are
+        looked at each night. Take a cover down here if it is wrong; the book goes back to its typographic cover.
+      </p>
+    </div>
+    <div class="ops-covers__controls">
+      <button class="ops-button ops-button--quiet" type="button" (click)="run()">Look for missing covers</button>
+      <button class="ops-button ops-button--quiet" type="button" [disabled]="loading" (click)="load()">
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  @if (note) { <p class="ops-maintenance__more" role="status">{{ note }}</p> }
+  @if (error) {
+    <div class="ops-maintenance__result" role="alert">
+      <span class="ops-summary__status-dot" aria-hidden="true"></span>
+      <span>{{ error }}</span>
+    </div>
+  }
+  @if (!rows && !error) {
+    <p class="ops-maintenance__more">Loading…</p>
+  } @else if (rows && !rows.length) {
+    <p class="ops-maintenance__more">No work has been looked at yet.</p>
+  } @else if (rows) {
+    <div class="ops-table-scroll">
+      <table class="ops-table ops-covers__table">
+        <thead>
+          <tr>
+            <th scope="col">Work</th>
+            <th scope="col">Cover</th>
+            <th scope="col">Source and licence</th>
+            <th scope="col">Why</th>
+            <th scope="col">Checked</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.workSlug) {
+            <tr>
+              <td>{{ row.workSlug }}</td>
+              <td>
+                @if (row.status === 'APPROVED') { <img class="ops-covers__thumb" [src]="imageUrl(row)" alt="" loading="lazy"> }
+                <small>{{ statusLabel(row) }}</small>
+              </td>
+              <td>
+                @if (row.sourcePageUrl) {
+                  <a [href]="row.sourcePageUrl" target="_blank" rel="noopener">{{ row.artist || 'Commons file' }}</a>
+                  <small>{{ row.licenceBasis }}</small>
+                } @else { — }
+              </td>
+              <td class="ops-covers__reason">{{ row.reason || '—' }}</td>
+              <td>{{ row.checkedAt | date: 'd MMM' }}</td>
+              <td class="ops-covers__actions">
+                @if (row.status === 'APPROVED') {
+                  <button class="ops-button ops-button--quiet" type="button" [disabled]="busy === row.workSlug" (click)="reject(row)">Take down</button>
+                }
+                <button class="ops-button ops-button--quiet" type="button" [disabled]="busy === row.workSlug" (click)="retry(row)">
+                  {{ busy === row.workSlug ? 'Working…' : 'Look again' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

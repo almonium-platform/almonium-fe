@@ -49,6 +49,11 @@ export function bookColor(hue: number): string {
   return `oklch(0.6 0.09 ${hue})`;
 }
 
+/** The ink a cover illustration is printed in: the book's hue, dark enough for an engraving to read. */
+export function bookInk(hue: number): string {
+  return `oklch(0.36 0.09 ${hue})`;
+}
+
 /** The pale tint of the same hue, for chips and grounds. */
 export function bookTint(hue: number): string {
   return `oklch(0.93 0.04 ${hue})`;

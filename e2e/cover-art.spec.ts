@@ -1,0 +1,37 @@
+import {expect, test} from '@playwright/test';
+
+// Book Covers 1a/1d: a work with cover art is printed in one ink on paper; a work without keeps its typographic cover.
+const frankenstein = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-en-c1', workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', language: 'EN', cefrLevel: 'C1', editionType: 'original', description: '', publicationYear: 1818, coverUrl: null, wordCount: 77706, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: false};
+const emma = {...frankenstein, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'emma-en-c1', workSlug: 'emma', title: 'Emma', author: 'Jane Austen'};
+// A 1x1 grey PNG: the treatment is CSS, so any image will do.
+const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==', 'base64');
+
+test('a work with cover art is printed in its ink, and one without keeps the typographic cover', async ({page}, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('read_library_view', JSON.stringify('covers')));
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/books')) await route.fulfill({json: [frankenstein, emma]});
+    else if (path.endsWith('/public/covers')) await route.fulfill({json: [{workSlug: 'frankenstein', focusX: 45, focusY: 20}]});
+    else if (path.endsWith('/public/covers/frankenstein/image')) await route.fulfill({contentType: 'image/png', body: pixel});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+
+  await page.goto('/read');
+  const tiles = page.locator('.book-shelf--library .cover-book');
+  await expect(tiles).toHaveCount(2);
+
+  const art = tiles.filter({hasText: 'Mary Shelley'}).locator('.art-cover');
+  await expect(art).toHaveCount(1);
+  const image = art.locator('.art-cover__image');
+  await expect(image).toHaveCSS('background-position', '45% 20%');
+  await expect(image).toHaveCSS('mix-blend-mode', 'multiply');
+  expect(await image.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('/public/covers/frankenstein/image');
+  // One ink: the block's rule and the title are the colour the plate is screened with.
+  const ink = await art.locator('.art-cover__ink').evaluate(element => getComputedStyle(element).backgroundColor);
+  expect(await art.locator('.art-cover__name').evaluate(element => getComputedStyle(element).color)).toBe(ink);
+
+  const plain = tiles.filter({hasText: 'Jane Austen'});
+  await expect(plain.locator('.typographic-cover')).toHaveCount(1);
+  await expect(plain.locator('.art-cover')).toHaveCount(0);
+  await page.screenshot({path: testInfo.outputPath('cover-art.png'), animations: 'disabled'});
+});

@@ -1,0 +1,20 @@
+// Covers sits inside the ops page and speaks its grammar: the card, buttons and table come from the page's own
+// sheet, and only what is new to the covers card is added here.
+@import '../ops.component.less';
+
+// The page's :host paints the whole console; this host is one card within it.
+:host { display: block; min-height: 0; background: none; }
+
+.ops-covers__controls,
+.ops-covers__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+.ops-covers__table { margin-top: 1rem; }
+.ops-covers__table small { display: block; }
+.ops-covers__thumb { display: block; width: 2.5rem; height: 3.25rem; margin-bottom: .25rem; border-radius: 2px; object-fit: cover; }
+.ops-covers__reason { max-width: 26rem; }
