@@ -1,4 +1,5 @@
 import {Component, EventEmitter, Input, OnDestroy, Output, TemplateRef, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
+import {NgTemplateOutlet} from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {BehaviorSubject, Subject, combineLatest, of} from 'rxjs';
@@ -8,7 +9,7 @@ import {getErrorMessage, httpStatus} from '../../../shared/http-error';
 import {logger} from '../../../shared/logger';
 import {readersLabel, wantedToastMessage} from '../wanted/wanted.model';
 import {WantedService} from '../wanted/wanted.service';
-import {CatalogHit, CatalogResultsPlan, SourceOption, catalogMeta, isCatalogQuery, planCatalogResults, sourceLibraryName} from './catalog.model';
+import {CatalogEntry, CatalogHit, CatalogResultsPlan, SourceOption, catalogMeta, isCatalogQuery, planCatalogResults, seriesPlace, sourceLibraryName} from './catalog.model';
 import {CatalogService} from './catalog.service';
 import {FreeFromNoteComponent} from './free-from-note.component';
 import {FreeFromNote, ReaderFreeNote, copyrightCountdown, countryName, freeSinceNote, readerFreeNote} from './public-domain-day';
@@ -22,7 +23,7 @@ export const CATALOG_DEBOUNCE_MS = 300;
 /** Hits the shelf asks the catalogue for. */
 export const CATALOG_LIMIT = 20;
 
-const EMPTY_PLAN: CatalogResultsPlan = {copyright: null, rows: []};
+const EMPTY_PLAN: CatalogResultsPlan = {copyright: null, entries: []};
 
 /**
  * Under the shelf, while the reader searches (W1, W2): every notable book the shelf does not have yet, as rows
@@ -40,7 +41,7 @@ function languageLabel(code: string): string {
 
 @Component({
   selector: 'app-catalog-results',
-  imports: [RouterLink, FreeFromNoteComponent, UnlockCountdownComponent, UnlockMapComponent],
+  imports: [NgTemplateOutlet, RouterLink, FreeFromNoteComponent, UnlockCountdownComponent, UnlockMapComponent],
   templateUrl: './catalog-results.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './catalog-results.component.less',
@@ -88,6 +89,8 @@ export class CatalogResultsComponent implements OnDestroy {
   protected readonly sources = new Map<string, SourceOption[]>();
   /** The row whose other editions are unfolded. */
   protected editionsOpen: string | null = null;
+  /** Series entries the reader opened onto their works, by series id. */
+  protected readonly openSeries = new Set<string>();
 
   private readonly query$ = new BehaviorSubject<string>('');
   private readonly language$ = new BehaviorSubject<LanguageCode | null>(null);
@@ -117,8 +120,10 @@ export class CatalogResultsComponent implements OnDestroy {
       this.wanted.clear();
       this.sources.clear();
       this.editionsOpen = null;
-      [...plan.rows, ...(plan.copyright ? [plan.copyright] : [])].filter(hit => hit.wantedByMe).forEach(hit => this.wanted.add(hit.id));
-      plan.rows.filter(hit => hit.state === 'WANTABLE').forEach(hit => this.loadSources(hit));
+      this.openSeries.clear();
+      const shown = this.hitsOf(plan);
+      [...shown, ...(plan.copyright ? [plan.copyright] : [])].filter(hit => hit.wantedByMe).forEach(hit => this.wanted.add(hit.id));
+      shown.filter(hit => hit.state === 'WANTABLE').forEach(hit => this.loadSources(hit));
     });
   }
 
@@ -131,7 +136,7 @@ export class CatalogResultsComponent implements OnDestroy {
       }),
       takeUntil(this.destroy$),
     ).subscribe(options => {
-      if (this.plan.rows.some(row => row.id === hit.id)) this.sources.set(hit.id, options);
+      if (this.hitsOf(this.plan).some(row => row.id === hit.id)) this.sources.set(hit.id, options);
     });
   }
 
@@ -174,16 +179,31 @@ export class CatalogResultsComponent implements OnDestroy {
     this.destroy$.complete();
   }
 
-  protected get visibleRows(): CatalogHit[] {
-    return this.expanded ? this.plan.rows : this.plan.rows.slice(0, CATALOG_PREVIEW_ROWS);
+  /** Every work in the entries, each series' works included. */
+  private hitsOf(plan: CatalogResultsPlan): CatalogHit[] {
+    return plan.entries.flatMap(entry => entry.kind === 'work' ? [entry.hit] : entry.hits);
+  }
+
+  protected get visibleEntries(): CatalogEntry[] {
+    return this.expanded ? this.plan.entries : this.plan.entries.slice(0, CATALOG_PREVIEW_ROWS);
   }
 
   protected get hiddenCount(): number {
-    return this.plan.rows.length - this.visibleRows.length;
+    return this.plan.entries.length - this.visibleEntries.length;
   }
 
   protected get hasResults(): boolean {
-    return this.plan.copyright !== null || this.plan.rows.length > 0;
+    return this.plan.copyright !== null || this.plan.entries.length > 0;
+  }
+
+  protected toggleSeries(id: string): void {
+    if (this.openSeries.has(id)) this.openSeries.delete(id);
+    else this.openSeries.add(id);
+  }
+
+  /** "3" before the title of the third book of a series. */
+  protected place(hit: CatalogHit): string | null {
+    return seriesPlace(hit);
   }
 
   protected meta(hit: CatalogHit): string {

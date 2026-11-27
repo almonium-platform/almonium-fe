@@ -3,6 +3,7 @@ import {
   expectBoolean,
   expectEnum,
   expectNullableNumber,
+  expectNumber,
   expectNullableString,
   expectRecord,
   expectString,
@@ -44,6 +45,30 @@ export interface CatalogHit {
   readerFreeFrom: number | null;
   /** Up to three countries where it is already free, best known first (W6); empty unless under copyright. */
   freeIn: string[];
+  /**
+   * Set only when the search unfolded this work's whole series, in reading order, because two or more of its works
+   * matched: the run of hits sharing it is shown as one entry.
+   */
+  series: CatalogSeries | null;
+}
+
+/** A series the search unfolded: its Wikidata id, name, this work's place as Wikidata writes it, and its size. */
+export interface CatalogSeries {
+  id: string;
+  title: string;
+  position: string | null;
+  size: number;
+}
+
+function parseCatalogSeries(value: unknown, path: string): CatalogSeries | null {
+  if (value === undefined || value === null) return null;
+  const data = expectRecord(value, path);
+  return {
+    id: expectString(data['id'], `${path}.id`),
+    title: expectString(data['title'], `${path}.title`),
+    position: expectNullableString(data['position'], `${path}.position`),
+    size: expectNumber(data['size'], `${path}.size`),
+  };
 }
 
 export function parseCatalogHit(value: unknown, path = 'hit'): CatalogHit {
@@ -63,6 +88,7 @@ export function parseCatalogHit(value: unknown, path = 'hit'): CatalogHit {
     readerCountry: data['readerCountry'] === undefined ? null : expectNullableString(data['readerCountry'], `${path}.readerCountry`),
     readerFreeFrom: data['readerFreeFrom'] === undefined ? null : expectNullableNumber(data['readerFreeFrom'], `${path}.readerFreeFrom`),
     freeIn: data['freeIn'] === undefined ? [] : expectArray(data['freeIn'], `${path}.freeIn`).map((code, index) => expectString(code, `${path}.freeIn[${index}]`)),
+    series: parseCatalogSeries(data['series'], `${path}.series`),
   };
 }
 
@@ -70,29 +96,60 @@ export function parseCatalogHits(value: unknown): CatalogHit[] {
   return expectArray(value, 'hits').map((hit, index) => parseCatalogHit(hit, `hits[${index}]`));
 }
 
+/** One entry under the shelf: a single work, or a series folded into one entry that opens onto its works. */
+export type CatalogEntry =
+  | {kind: 'work'; hit: CatalogHit}
+  | {kind: 'series'; id: string; title: string; author: string | null; hits: CatalogHit[]};
+
 /** What the "Not on the shelf yet" section shows for one search. */
 export interface CatalogResultsPlan {
-  /** The best hit, when it is under copyright: one plain card above the rows. */
+  /** The best hit, when it is a single work under copyright: one plain card above the entries. */
   copyright: CatalogHit | null;
   /**
-   * Every other hit the shelf does not have, in the catalogue's order: works the reader can want, works not for
-   * their country, and works under copyright, each with its own chip. The shelf grid already shows the rest.
+   * Everything else in the catalogue's order. A single work is left out when the shelf grid above already shows it;
+   * a series keeps all its works, the ones on the shelf included, so it reads complete.
    */
-  rows: CatalogHit[];
+  entries: CatalogEntry[];
 }
 
 /**
- * Sorts the catalogue's answer into the section. Books on the shelf are already in the grid above. The best hit,
- * when it is under copyright, gets the card with the private import, because the reader most likely meant it; any
- * other book under copyright stays a row with its chip, so a search for a series shows the whole series.
+ * Sorts the catalogue's answer into the section. A run of hits sharing a series becomes one series entry. The best
+ * hit, when it is a single work under copyright, gets the card with the private import, because the reader most
+ * likely meant it; any other book under copyright stays a row with its chip.
  */
 export function planCatalogResults(hits: readonly CatalogHit[]): CatalogResultsPlan {
-  const best = hits[0];
-  const copyright = best?.state === 'UNDER_COPYRIGHT' ? best : null;
+  const entries: CatalogEntry[] = [];
+  for (const hit of hits) {
+    const last = entries[entries.length - 1];
+    if (hit.series && last?.kind === 'series' && last.id === hit.series.id) {
+      last.hits.push(hit);
+    } else if (hit.series) {
+      entries.push({kind: 'series', id: hit.series.id, title: hit.series.title, author: hit.author, hits: [hit]});
+    } else {
+      entries.push({kind: 'work', hit});
+    }
+  }
+  const first = entries[0];
+  const copyright = first?.kind === 'work' && first.hit.state === 'UNDER_COPYRIGHT' ? first.hit : null;
   return {
     copyright,
-    rows: hits.filter(hit => hit !== copyright && hit.state !== 'ON_SHELF'),
+    entries: entries
+      .map(entry => entry.kind === 'series' && entry.hits.length === 1 ? {kind: 'work' as const, hit: entry.hits[0]} : entry)
+      .filter(entry => entry.kind === 'series' || (entry.hit !== copyright && entry.hit.state !== 'ON_SHELF'))
+      .map(entry => entry.kind === 'series' ? {...entry, author: sharedAuthor(entry.hits)} : entry),
   };
+}
+
+/** The author every work of a series shares, or null when they differ. */
+function sharedAuthor(hits: readonly CatalogHit[]): string | null {
+  const authors = new Set(hits.map(hit => hit.author));
+  return authors.size === 1 ? hits[0].author : null;
+}
+
+/** "3" for a whole-number place in a series; null for "0.5" or none, which a reader would not count by. */
+export function seriesPlace(hit: Pick<CatalogHit, 'series'>): string | null {
+  const position = hit.series?.position ?? null;
+  return position !== null && /^\d{1,4}$/.test(position) ? position : null;
 }
 
 /** "author · year", whichever of the two is known. */

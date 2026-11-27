@@ -11,7 +11,7 @@ describe('ComingFreeComponent', () => {
   const nextYear = new Date().getFullYear() + 1;
   const hit = (title: string, extra: Partial<CatalogHit> = {}): CatalogHit => ({
     id: title, title, originalTitle: null, originalLanguage: 'de', author: 'Bertolt Brecht', year: 1928, state: 'UNDER_COPYRIGHT',
-    workSlug: null, freeFrom: nextYear, readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], ...extra,
+    workSlug: null, freeFrom: nextYear, readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], series: null, ...extra,
   });
 
   function setup(answer: Observable<CatalogHit[]>, inputs: {language?: LanguageCode | null; preview?: number | null; seasonal?: boolean; authenticated?: boolean; now?: Date} = {}) {

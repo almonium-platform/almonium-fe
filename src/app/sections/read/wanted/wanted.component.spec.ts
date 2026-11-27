@@ -133,7 +133,7 @@ describe('WantedComponent', () => {
     try {
       const pooh: CatalogHit = {
         id: 'pooh', title: 'Winnie-the-Pooh', originalTitle: null, originalLanguage: 'en', author: 'A. A. Milne', year: 1926,
-        state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: 2027, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: [],
+        state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: 2027, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: [], series: null,
       };
       const {host} = setup(undefined, [pooh]);
       const section = host.querySelector('.coming-free')!;

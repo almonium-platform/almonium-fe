@@ -14,7 +14,7 @@ import {WorldAtlasService} from './world-atlas.service';
 
 describe('CatalogResultsComponent', () => {
   const hit = (title: string, state: CatalogHit['state'], extra: Partial<CatalogHit> = {}): CatalogHit => ({
-    id: title, title, originalTitle: null, originalLanguage: null, author: 'Jules Verne', year: 1870, state, workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], ...extra,
+    id: title, title, originalTitle: null, originalLanguage: null, author: 'Jules Verne', year: 1870, state, workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], series: null, ...extra,
   });
 
   const source = (kind: string, downloadUrl: string, extra: Partial<SourceOption> = {}): SourceOption => ({
@@ -178,6 +178,30 @@ describe('CatalogResultsComponent', () => {
     expect(row.querySelector('.want-button')).toBeNull();
     host.querySelector<HTMLButtonElement>('.copyright-card .catalog-link')!.click();
     expect(imported).toHaveBeenCalledTimes(1);
+  }));
+
+  it('folds a series into one entry that opens onto its books in order, numbered, with Read for one on the shelf', fakeAsync(() => {
+    const series = (position: string) => ({author: 'J. K. Rowling', series: {id: 'Q8337', title: 'Harry Potter', position, size: 3}});
+    const {fixture, host, type} = setup({potter: of([
+      hit('Prequel', 'UNDER_COPYRIGHT', series('0.5')),
+      hit('Stone', 'ON_SHELF', {...series('1'), workSlug: 'stone'}),
+      hit('Chamber', 'UNDER_COPYRIGHT', series('2')),
+    ])});
+    type('potter');
+    expect(host.querySelector('.copyright-card')).toBeNull();
+    const head = host.querySelector<HTMLButtonElement>('.catalog-series__head')!;
+    expect(head.textContent).toContain('Harry Potter');
+    expect(head.textContent).toContain('3 books');
+    expect(head.textContent).toContain('J. K. Rowling');
+    expect(head.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('.catalog-series__books')).toBeNull();
+    head.click();
+    fixture.detectChanges();
+    const rows = Array.from(host.querySelectorAll('.catalog-series__books .catalog-row'));
+    expect(rows.map(row => row.querySelector('.catalog-title')?.textContent)).toEqual(['Prequel', 'Stone', 'Chamber']);
+    expect(rows.map(row => row.querySelector('.catalog-row__place')?.textContent ?? null)).toEqual([null, '1', '2']);
+    expect(rows[1].querySelector('a.want-button--read')?.getAttribute('href')).toBe('/books/stone');
+    expect(rows[2].querySelector('.copyright-chip')).not.toBeNull();
   }));
 
   it('lets the shelf stand alone when the catalogue fails', fakeAsync(() => {

@@ -66,3 +66,15 @@
 .copyright-card h3.catalog-title a:hover { color: var(--dark-raspberry); }
 a.catalog-title { text-decoration: none; }
 a.catalog-title:hover { color: var(--dark-raspberry); }
+
+// A series the search unfolded: one entry, a stack of outlines, opening onto its works in reading order.
+.catalog-series { border-bottom: 1px solid var(--hairline-color); }
+.catalog-series:last-child { border-bottom: 0; }
+.catalog-series__head { display: flex; width: 100%; align-items: center; gap: .85rem; padding: .6rem .25rem; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.catalog-series__head:hover .catalog-title { color: var(--dark-raspberry); }
+.catalog-series__toggle { flex: 0 0 auto; }
+.catalog-series__books { margin: 0 0 .4rem 1.1rem; padding-left: .85rem; border-left: 1px solid var(--hairline-color); }
+.outline-cover--stack { box-shadow: 3px -3px 0 -1.5px var(--card-color), 3px -3px 0 0 var(--control-border-color); }
+.catalog-row__title-line { display: flex; min-width: 0; align-items: baseline; gap: .45rem; }
+.catalog-row__place { flex: 0 0 auto; min-width: 1.1rem; color: var(--metadata-color); font-size: .74rem; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.want-button--read { display: inline-flex; align-items: center; border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--card-color); text-decoration: none; }

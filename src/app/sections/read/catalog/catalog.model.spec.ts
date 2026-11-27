@@ -1,8 +1,10 @@
-import {CatalogHit, catalogMeta, groupUnlocksByYear, isCatalogQuery, parseCatalogHits, parseWorkUnlocks, planCatalogResults} from './catalog.model';
+import {CatalogEntry, CatalogHit, catalogMeta, groupUnlocksByYear, isCatalogQuery, parseCatalogHits, parseWorkUnlocks, planCatalogResults, seriesPlace} from './catalog.model';
+
+const titles = (entries: CatalogEntry[]): string[] => entries.map(entry => entry.kind === 'work' ? entry.hit.title : `${entry.title}: ${entry.hits.map(hit => hit.title).join(', ')}`);
 
 describe('catalog model', () => {
   const hit = (title: string, state: CatalogHit['state'], extra: Partial<CatalogHit> = {}): CatalogHit => ({
-    id: title, title, originalTitle: null, originalLanguage: null, author: 'Someone', year: 1900, state, workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], ...extra,
+    id: title, title, originalTitle: null, originalLanguage: null, author: 'Someone', year: 1900, state, workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], series: null, ...extra,
   });
 
   it('reads the search answer, with every optional field allowed to be missing', () => {
@@ -10,7 +12,7 @@ describe('catalog model', () => {
       {id: 'a', title: 'Dracula', originalTitle: null, originalLanguage: 'en', author: 'Bram Stoker', year: 1897, state: 'WANTABLE', workSlug: null, freeFrom: 1983, readers: 4, wantedByMe: true},
       {id: 'b', title: 'Untitled', state: 'UNDER_COPYRIGHT'},
     ]);
-    expect(first).toEqual({id: 'a', title: 'Dracula', originalTitle: null, originalLanguage: 'en', author: 'Bram Stoker', year: 1897, state: 'WANTABLE', workSlug: null, freeFrom: 1983, readers: 4, wantedByMe: true, readerCountry: null, readerFreeFrom: null, freeIn: []});
+    expect(first).toEqual({id: 'a', title: 'Dracula', originalTitle: null, originalLanguage: 'en', author: 'Bram Stoker', year: 1897, state: 'WANTABLE', workSlug: null, freeFrom: 1983, readers: 4, wantedByMe: true, readerCountry: null, readerFreeFrom: null, freeIn: [], series: null});
     expect(second.author).toBeNull();
     expect(second.year).toBeNull();
     expect(second.readers).toBeNull();
@@ -26,14 +28,35 @@ describe('catalog model', () => {
       hit('Protected', 'UNDER_COPYRIGHT'),
     ]);
     expect(plan.copyright).toBeNull();
-    expect(plan.rows.map(row => row.title)).toEqual(['Wanted', 'Elsewhere', 'Protected']);
+    expect(titles(plan.entries)).toEqual(['Wanted', 'Elsewhere', 'Protected']);
   });
 
   it('gives the card to a book under copyright only when it is the best hit, and keeps the others as rows', () => {
     const plan = planCatalogResults([hit('Lolita', 'UNDER_COPYRIGHT'), hit('Pnin', 'UNDER_COPYRIGHT'), hit('Old', 'WANTABLE')]);
     expect(plan.copyright?.title).toBe('Lolita');
-    expect(plan.rows.map(row => row.title)).toEqual(['Pnin', 'Old']);
-    expect(planCatalogResults([])).toEqual({copyright: null, rows: []});
+    expect(titles(plan.entries)).toEqual(['Pnin', 'Old']);
+    expect(planCatalogResults([])).toEqual({copyright: null, entries: []});
+  });
+
+  it('folds a run of hits sharing a series into one entry, its works on the shelf included, and gives no card', () => {
+    const series = (position: string | null) => ({series: {id: 'Q8337', title: 'Harry Potter', position, size: 3}});
+    const plan = planCatalogResults([
+      hit('Prequel', 'UNDER_COPYRIGHT', series('0.5')),
+      hit('Stone', 'ON_SHELF', series('1')),
+      hit('Chamber', 'UNDER_COPYRIGHT', series('2')),
+      hit('Rise of Harry Potter', 'WANTABLE', {author: 'Other'}),
+    ]);
+    expect(plan.copyright).toBeNull();
+    expect(titles(plan.entries)).toEqual(['Harry Potter: Prequel, Stone, Chamber', 'Rise of Harry Potter']);
+    expect(plan.entries[0].kind === 'series' && plan.entries[0].author).toBe('Someone');
+  });
+
+  it('numbers a series place only when it is a whole number', () => {
+    const at = (position: string | null) => ({series: {id: 'q', title: 'S', position, size: 2}});
+    expect(seriesPlace(at('3'))).toBe('3');
+    expect(seriesPlace(at('0.5'))).toBeNull();
+    expect(seriesPlace(at(null))).toBeNull();
+    expect(seriesPlace({series: null})).toBeNull();
   });
 
   it('writes author · year from whichever is known', () => {

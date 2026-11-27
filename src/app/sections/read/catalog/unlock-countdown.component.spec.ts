@@ -5,7 +5,7 @@ import {UnlockCountdownComponent} from './unlock-countdown.component';
 describe('UnlockCountdownComponent', () => {
   const hit = (extra: Partial<CatalogHit> = {}): CatalogHit => ({
     id: 'pooh', title: 'Winnie-the-Pooh', originalTitle: null, originalLanguage: 'en', author: 'A. A. Milne', year: 1926, state: 'UNDER_COPYRIGHT',
-    workSlug: null, freeFrom: 2027, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: ['US', 'CA', 'IN'], ...extra,
+    workSlug: null, freeFrom: 2027, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: ['US', 'CA', 'IN'], series: null, ...extra,
   });
 
   function setup(work: CatalogHit, now: Date, inputs: {wanted?: boolean} = {}) {
