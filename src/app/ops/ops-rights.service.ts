@@ -24,6 +24,8 @@ export interface RightsReportRow {
   /** Where the reporter's address placed them. */
   detectedCountry: string | null;
   message: string;
+  /** The report is about the cover image, not the text: settled by taking the cover down. */
+  aboutCover: boolean;
   status: RightsReportStatus;
   createdAt: string;
   handledAt: string | null;
@@ -112,6 +114,11 @@ export class OpsRightsService {
 
   dismissReport(id: string): Observable<RightsReportRow> {
     return this.http.post<RightsReportRow>(`${this.rightsUrl}/reports/${id}/dismiss`, {}, {withCredentials: true});
+  }
+
+  /** Settles a report about a cover image: the image comes down, the book stays. */
+  takeCoverDown(id: string): Observable<RightsReportRow> {
+    return this.http.post<RightsReportRow>(`${this.rightsUrl}/reports/${id}/cover-takedown`, {}, {withCredentials: true});
   }
 
   /** The takedown: `*` and BLOCK hides the work everywhere within a minute. */

@@ -158,6 +158,25 @@ export class OpsRightsComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** A cover report needs no form: the image comes down and the book keeps its typographic cover. */
+  protected onTakeCoverDown(report: RightsReportRow): void {
+    if (this.decidingReport) return;
+    this.recentAuthGuardService.guardAction(() => this.performCoverTakedown(report), false, 'Take cover down');
+  }
+
+  private performCoverTakedown(report: RightsReportRow): void {
+    this.decidingReport = report.id;
+    this.rightsService.takeCoverDown(report.id)
+      .pipe(finalize(() => this.decidingReport = null))
+      .subscribe({
+        next: () => {
+          this.notify(`Took down the cover of ${report.bookTitle}.`, 'positive');
+          this.loadReports();
+        },
+        error: error => this.notify(getErrorMessage(error, 'Failed to take the cover down'), 'negative'),
+      });
+  }
+
   /** "Take down…": the override form under the report, set to block where the report points. */
   protected onOpenTakedown(report: RightsReportRow): void {
     if (this.takedownFor === report.id) {

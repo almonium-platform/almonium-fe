@@ -8,6 +8,14 @@
   } @else {
     @if (bookTitle) { <p i18n class="sheet__copy">About <em>{{ bookTitle }}</em>. A person reads every report.</p> }
 
+    @if (hasCover) {
+      <fieldset class="field">
+        <legend i18n>What is it about?</legend>
+        <label class="radio"><input type="radio" name="report-subject" value="TEXT" [formControl]="subject" /><span i18n>The book’s text</span></label>
+        <label class="radio"><input type="radio" name="report-subject" value="COVER" [formControl]="subject" /><span i18n>The cover image</span></label>
+      </fieldset>
+    }
+
     <fieldset class="field">
       <legend i18n>Who are you?</legend>
       @for (option of roles; track option.value) {

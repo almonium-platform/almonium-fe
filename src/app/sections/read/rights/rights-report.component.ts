@@ -34,6 +34,8 @@ export class RightsReportComponent {
   @Input() bookTitle = '';
   /** A guest must leave an email; a member's account address is used. */
   @Input() guest = true;
+  /** The work shows a cover illustration, so the report can be about that image instead of the text. */
+  @Input() hasCover = false;
   @Output() readonly closed = new EventEmitter<void>();
 
   protected readonly roles: {value: ReporterRole; label: string}[] = [
@@ -45,6 +47,8 @@ export class RightsReportComponent {
   protected readonly nameMax = REPORT_NAME_MAX;
   protected readonly messageMax = REPORT_MESSAGE_MAX;
 
+  /** What the report is about; the cover is offered only when the work shows one. */
+  protected subject = new FormControl<'TEXT' | 'COVER'>('TEXT', {nonNullable: true});
   protected role = new FormControl<ReporterRole | null>(null);
   protected name = new FormControl('', {nonNullable: true});
   protected email = new FormControl('', {nonNullable: true});
@@ -75,6 +79,7 @@ export class RightsReportComponent {
       message: this.message.value.trim(),
       ...(name ? {name} : {}),
       ...(this.guest ? {email: this.email.value.trim()} : {}),
+      ...(this.hasCover && this.subject.value === 'COVER' ? {aboutCover: true} : {}),
     };
     this.sending = true;
     this.error = null;

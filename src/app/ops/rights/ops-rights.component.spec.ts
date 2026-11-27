@@ -10,7 +10,7 @@ describe('OpsRightsComponent', () => {
   const report: RightsReportRow = {
     id: 'r1', workSlug: 'lolita', editionSlug: 'lolita-original-en', bookTitle: 'Lolita', role: 'RIGHTS_HOLDER',
     reporterName: 'Dmitri', reporterEmail: 'estate@example.com', country: 'us', detectedCountry: 'US',
-    message: 'Still protected in the US.', status: 'OPEN', createdAt: '2026-10-05T10:00:00Z', handledAt: null,
+    aboutCover: false, message: 'Still protected in the US.', status: 'OPEN', createdAt: '2026-10-05T10:00:00Z', handledAt: null,
   };
   const works: WorkRightsRow[] = [
     {workSlug: 'emma', title: 'Emma', author: 'Jane Austen', linked: true, productionStatus: 'FREE', blockedEverywhere: false, blockedCountries: 0, overrides: 0},

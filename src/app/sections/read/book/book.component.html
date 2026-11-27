@@ -36,7 +36,7 @@
 
 <ng-template #rightsSheet>
   @if (book) {
-    <app-rights-report [editionSlug]="book.editionSlug" [bookTitle]="book.title" [guest]="!authenticated" (closed)="closeRightsReport()" />
+    <app-rights-report [editionSlug]="book.editionSlug" [bookTitle]="book.title" [guest]="!authenticated" [hasCover]="hasCoverArt" (closed)="closeRightsReport()" />
   }
 </ng-template>
 

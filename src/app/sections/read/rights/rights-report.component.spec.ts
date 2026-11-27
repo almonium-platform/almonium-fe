@@ -59,6 +59,20 @@ describe('RightsReportComponent', () => {
     expect(report).toHaveBeenCalledOnceWith('lolita-original-en', {role: 'READER', country: '', message: 'This was published in 1960.'});
   });
 
+  it('offers the cover image as the subject only when the work shows one, and says so in the report', () => {
+    const {fixture, host, report, fill, pick, send} = setup(false);
+    expect(host.textContent).not.toContain('The cover image');
+
+    fixture.componentRef.setInput('hasCover', true);
+    fixture.detectChanges();
+    pick(1);
+    pick(3);
+    fill('textarea', 'The illustrator died in 1990.');
+    send().click();
+    fixture.detectChanges();
+    expect(report).toHaveBeenCalledOnceWith('lolita-original-en', {role: 'READER', country: '', message: 'The illustrator died in 1990.', aboutCover: true});
+  });
+
   it('says plainly when one address has sent too many', () => {
     const {fixture, host, report, fill, pick, send} = setup(false);
     report.and.returnValue(throwError(() => new AppHttpError(new HttpErrorResponse({status: 429, error: {message: 'Too many reports; try again later.'}}))));

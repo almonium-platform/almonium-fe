@@ -31,13 +31,17 @@
       <div class="ops-queue__head"><span>Book</span><span>From</span><span>Country</span><span>Message</span><span></span></div>
       @for (report of reports; track report.id) {
         <div class="ops-queue__row" [class.ops-queue__row--live]="takedownFor === report.id">
-          <span class="ops-queue__book"><strong>{{ report.bookTitle }}</strong><small>{{ report.editionSlug }} · {{ report.createdAt | date:'MMM d, HH:mm' }}</small></span>
+          <span class="ops-queue__book"><strong>{{ report.bookTitle }}</strong><small>@if (report.aboutCover) { <b>cover image</b> · }{{ report.editionSlug }} · {{ report.createdAt | date:'MMM d, HH:mm' }}</small></span>
           <span class="ops-queue__book"><strong>{{ roleLabel(report.role) }}</strong><small>{{ report.reporterName || '—' }}@if (report.reporterEmail) { · <a [href]="'mailto:' + report.reporterEmail">{{ report.reporterEmail }}</a> }</small></span>
           <span class="ops-queue__book"><code>{{ report.country || 'everywhere' }}</code><small>from {{ report.detectedCountry || '??' }}</small></span>
           <span class="ops-rights__message" [title]="report.message">{{ report.message }}</span>
           <span class="ops-queue__actions">
             @if (report.status === 'OPEN') {
-              <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onOpenTakedown(report)">{{ takedownFor === report.id ? 'Close' : 'Take down…' }}</button>
+              @if (report.aboutCover) {
+                <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onTakeCoverDown(report)">Take cover down</button>
+              } @else {
+                <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onOpenTakedown(report)">{{ takedownFor === report.id ? 'Close' : 'Take down…' }}</button>
+              }
               <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onDismiss(report)">Dismiss</button>
             } @else {
               <code class="ops-queue__stamp" [class.ops-queue__stamp--done]="report.status === 'ACTIONED'">{{ report.status | lowercase }} {{ report.handledAt | date:'MMM d' }}</code>

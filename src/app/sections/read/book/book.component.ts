@@ -24,6 +24,7 @@ import {BookChapter, chapterLevelRange, displayChapterTitle} from '../book-chapt
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
 import {levelRank} from '../work-tile';
+import {CoverArtService} from '../book-cover/cover-art.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
 import {RightsReportComponent} from '../rights/rights-report.component';
@@ -87,6 +88,12 @@ export class BookComponent implements OnInit, OnDestroy {
   private popupTemplateStateService = inject(PopupTemplateStateService);
   private supportedLanguagesService = inject(SupportedLanguagesService);
   private positionStorage = inject(ReaderPositionStorage);
+  private coverArt = inject(CoverArtService);
+
+  /** Whether this work shows a cover illustration, which a rights report can then be about. */
+  protected get hasCoverArt(): boolean {
+    return !!this.book?.workSlug && this.coverArt.for(this.book.workSlug) !== null;
+  }
 
   @ViewChild('requestSheet', {static: true}) private requestSheet!: TemplateRef<unknown>;
   @ViewChild('rightsSheet', {static: true}) private rightsSheet!: TemplateRef<unknown>;

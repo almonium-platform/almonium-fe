@@ -16,6 +16,8 @@ export interface RightsReportRequest {
   /** ISO alpha-2 of the country the report is about, or '' for everywhere. */
   country: string;
   message: string;
+  /** Set when the report is about the cover image, not the book's text. */
+  aboutCover?: boolean;
 }
 
 export interface RightsReportReceipt {
