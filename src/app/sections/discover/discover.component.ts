@@ -113,6 +113,9 @@ export class DiscoverComponent implements OnInit {
   protected currentLanguage = LanguageCode.EN;
   private preferredLanguage = LanguageCode.EN;
   private sourceLanguage: LanguageCode | null = null;
+  private routePathLanguage: string | null = null;
+  private routeQueryLanguage: string | null = null;
+  private syncingUrl = false;
   protected guestLanguage = LanguageCode.EN;
   protected sourceBook = '';
   protected sourceBookTitle = '';
@@ -275,19 +278,35 @@ export class DiscoverComponent implements OnInit {
       this.suggestions = suggestions;
       this.activeSuggestion = -1;
     });
+    let initializedPreferred = false;
     this.languageService.currentLanguage$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(language => {
-      this.preferredLanguage = language || LanguageCode.EN;
+      const next = language || LanguageCode.EN;
+      const changed = initializedPreferred && next !== this.preferredLanguage;
+      initializedPreferred = true;
+      this.preferredLanguage = next;
+      if (changed) {
+        this.sourceLanguage = null;
+        this.syncLanguageUrl(next);
+      }
       this.currentLanguage = this.sourceLanguage ?? this.preferredLanguage;
       this.recents = readRecents(this.fieldLanguage);
       this.chip = null;
       this.requestSuggestions();
     });
     combineLatest([this.route.paramMap, this.route.queryParamMap]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(([path, params]) => {
+      if (this.syncingUrl) return;
+      this.routePathLanguage = path.get('language');
+      this.routeQueryLanguage = params.get('language');
       this.searchText = params.get('text') ?? '';
       this.context = params.get('context') ?? '';
       this.comparisonSense = /^\d{1,4}$/.test(params.get('sense') ?? '') ? Number(params.get('sense')) : null;
-      const language = (path.get('language') ?? params.get('language'))?.toUpperCase();
+      const language = (this.routePathLanguage ?? this.routeQueryLanguage)?.toUpperCase();
       this.sourceLanguage = Object.values(LanguageCode).includes(language as LanguageCode) ? language as LanguageCode : null;
+      if (this.sourceLanguage && this.sourceLanguage !== this.preferredLanguage
+        && this.userInfoService.currentUserInfo?.activeTargetLangs.includes(this.sourceLanguage)) {
+        this.preferredLanguage = this.sourceLanguage;
+        this.languageService.setCurrentLanguage(this.sourceLanguage);
+      }
       this.currentLanguage = this.sourceLanguage ?? this.preferredLanguage;
       this.guestLanguage = guessGuestLanguage(this.sourceLanguage, typeof navigator === 'undefined' ? [] : navigator.languages ?? []);
       this.recents = readRecents(this.fieldLanguage);
@@ -965,18 +984,44 @@ export class DiscoverComponent implements OnInit {
     if (!this.signedIn) {
       this.setGuestLanguage(language);
     } else if (this.userInfoService.currentUserInfo?.activeTargetLangs.includes(language)) {
+      this.sourceLanguage = null;
       this.preferredLanguage = language;
-      this.currentLanguage = this.sourceLanguage ?? language;
+      this.currentLanguage = language;
       this.languageService.setCurrentLanguage(language);
+      this.syncLanguageUrl(language);
     }
   }
 
   private setGuestLanguage(language: LanguageCode): void {
+    this.sourceLanguage = null;
     this.guestLanguage = language;
     this.chip = null;
     this.recents = readRecents(language);
     rememberGuestLanguage(language);
     this.requestSuggestions();
+    this.syncLanguageUrl(language);
+  }
+
+  /** Keeps a language-pinned URL (/discover/de or ?language=de) aligned with the active language control. */
+  private syncLanguageUrl(language: LanguageCode): void {
+    const pathLanguage = this.routePathLanguage;
+    const queryLanguage = this.routeQueryLanguage;
+    if (!pathLanguage && !queryLanguage) return;
+    const target = language.toLowerCase();
+    if (pathLanguage?.toLowerCase() === target && !queryLanguage) return;
+    if (!pathLanguage && queryLanguage?.toLowerCase() === target) return;
+    const commands = pathLanguage ? ['/discover', target] : ['/discover'];
+    const queryParams: Record<string, string | null> = {language: pathLanguage ? null : target};
+    if (this.lookup?.language !== language) {
+      queryParams['text'] = null;
+      queryParams['context'] = null;
+      queryParams['sense'] = null;
+    }
+    this.routePathLanguage = pathLanguage ? target : null;
+    this.routeQueryLanguage = pathLanguage ? null : target;
+    this.syncingUrl = true;
+    void this.router.navigate(commands, {queryParams, queryParamsHandling: 'merge', replaceUrl: true})
+      .finally(() => this.syncingUrl = false);
   }
 
   /** Asks for rows while the line holds a word or short expression; anything longer asks for none. */

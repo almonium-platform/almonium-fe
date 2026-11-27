@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ActivatedRoute, convertToParamMap, provideRouter} from '@angular/router';
-import {of} from 'rxjs';
+import {ActivatedRoute, Router, convertToParamMap, provideRouter} from '@angular/router';
+import {BehaviorSubject, of} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {CEFRLevel, DEFAULT_UI_PREFERENCES, Learner, UserInfo} from '../../models/userinfo.model';
@@ -706,6 +706,142 @@ describe('DiscoverComponent', () => {
       scriptMiss.scriptMismatch = true;
       element = await render(scriptMiss, 'en-GB', {text: 'їжак'});
       expect(element.querySelector('.empty-sense')?.textContent).toContain('isn’t written in French');
+    });
+  });
+
+  describe('language URL sync', () => {
+    it('syncs the navbar on arrival and updates the URL and lookup language when a member switches language', async () => {
+      const germanLookup: DiscoverLookup = {...lookupOf([]), entry: 'Vogel', language: LanguageCode.DE};
+      const englishLookup: DiscoverLookup = {...lookupOf([]), entry: 'bird', language: LanguageCode.EN};
+      const localLookupSpy = jasmine.createSpy('lookup').and.callFake((word: string) => of(word === 'Vogel' ? germanLookup : englishLookup));
+      const language$ = new BehaviorSubject<LanguageCode>(LanguageCode.EN);
+      const setCurrentLanguage = jasmine.createSpy('setCurrentLanguage').and.callFake((lang: LanguageCode) => language$.next(lang));
+
+      await TestBed.configureTestingModule({
+        imports: [DiscoverComponent],
+        providers: [
+          provideRouter([]),
+          {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'Vogel'}))}},
+          {provide: DiscoverService, useValue: {lookup: localLookupSpy, suggest: () => of([])}},
+          {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
+          {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
+          {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: language$.asObservable(), setCurrentLanguage}},
+          {provide: UserInfoService, useValue: {currentUserInfo: {
+            learners: [new Learner('l1', LanguageCode.DE, CEFRLevel.B1, true, null), new Learner('l2', LanguageCode.EN, CEFRLevel.B2, true, 'en-GB')],
+            fluentLangs: [LanguageCode.UK], activeTargetLangs: [LanguageCode.DE, LanguageCode.EN], uiPreferences: DEFAULT_UI_PREFERENCES,
+          } as unknown as UserInfo}},
+        ],
+      }).compileComponents();
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+      const localFixture = TestBed.createComponent(DiscoverComponent);
+      localFixture.detectChanges();
+      await localFixture.whenStable();
+
+      expect(setCurrentLanguage).toHaveBeenCalledWith(LanguageCode.DE);
+      expect(localLookupSpy).toHaveBeenCalledWith('Vogel', LanguageCode.DE, LanguageCode.UK, undefined);
+      expect(navigateSpy).not.toHaveBeenCalled();
+
+      // Member changes language in navbar dropdown from DE to EN
+      language$.next(LanguageCode.EN);
+      localFixture.detectChanges();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
+        queryParams: {language: null, text: null, context: null, sense: null},
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+
+      // Next lookup uses EN rather than staying pinned to DE
+      const textarea = (localFixture.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>('textarea')!;
+      textarea.value = 'bird';
+      textarea.dispatchEvent(new Event('input'));
+      textarea.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', cancelable: true}));
+      localFixture.detectChanges();
+
+      expect(localLookupSpy.calls.mostRecent().args).toEqual(['bird', LanguageCode.EN, LanguageCode.UK, undefined]);
+    });
+
+    it('updates the URL when a guest switches language from /discover/de', async () => {
+      const germanLookup: DiscoverLookup = {...lookupOf([]), entry: 'Vogel', language: LanguageCode.DE};
+      const localLookupSpy = jasmine.createSpy('lookup').and.returnValue(of(germanLookup));
+
+      await TestBed.configureTestingModule({
+        imports: [DiscoverComponent],
+        providers: [
+          provideRouter([]),
+          {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'Vogel'}))}},
+          {provide: DiscoverService, useValue: {lookup: localLookupSpy, suggest: () => of([])}},
+          {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
+          {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
+          {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: of(LanguageCode.EN), setCurrentLanguage: () => undefined}},
+          {provide: UserInfoService, useValue: {currentUserInfo: null}},
+        ],
+      }).compileComponents();
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+      const localFixture = TestBed.createComponent(DiscoverComponent);
+      localFixture.detectChanges();
+      await localFixture.whenStable();
+      localFixture.detectChanges();
+
+      const element = localFixture.nativeElement as HTMLElement;
+      element.querySelector<HTMLButtonElement>('.token')!.click();
+      localFixture.detectChanges();
+      const englishButton = Array.from(element.querySelectorAll<HTMLButtonElement>('.language-menu button'))
+        .find(button => button.textContent?.includes('English'))!;
+      englishButton.click();
+      localFixture.detectChanges();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
+        queryParams: {language: null, text: null, context: null, sense: null},
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+
+    it('keeps the query text when switching to the redirected lookup language', async () => {
+      const redirected: DiscoverLookup = {...lookupOf([]), entry: 'bird', language: LanguageCode.EN, requestedLanguage: LanguageCode.DE};
+      const language$ = new BehaviorSubject<LanguageCode>(LanguageCode.DE);
+      const setCurrentLanguage = jasmine.createSpy('setCurrentLanguage').and.callFake((lang: LanguageCode) => language$.next(lang));
+
+      await TestBed.configureTestingModule({
+        imports: [DiscoverComponent],
+        providers: [
+          provideRouter([]),
+          {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'bird'}))}},
+          {provide: DiscoverService, useValue: {lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
+          {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
+          {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
+          {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: language$.asObservable(), setCurrentLanguage}},
+          {provide: UserInfoService, useValue: {currentUserInfo: {
+            learners: [new Learner('l1', LanguageCode.DE, CEFRLevel.B1, true, null), new Learner('l2', LanguageCode.EN, CEFRLevel.B2, true, 'en-GB')],
+            fluentLangs: [LanguageCode.UK], activeTargetLangs: [LanguageCode.DE, LanguageCode.EN], uiPreferences: DEFAULT_UI_PREFERENCES,
+          } as unknown as UserInfo}},
+        ],
+      }).compileComponents();
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+      const localFixture = TestBed.createComponent(DiscoverComponent);
+      localFixture.detectChanges();
+      await localFixture.whenStable();
+      localFixture.detectChanges();
+
+      const switchButton = (localFixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.correction-action')!;
+      switchButton.click();
+      localFixture.detectChanges();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
+        queryParams: {language: null},
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     });
   });
 });
