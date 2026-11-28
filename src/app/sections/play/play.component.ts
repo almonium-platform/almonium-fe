@@ -2,6 +2,7 @@ import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@an
 import {RouterLink} from '@angular/router';
 import {combineLatest, of, Subject} from 'rxjs';
 import {catchError, switchMap, takeUntil} from 'rxjs/operators';
+import {HigherLowerService} from '../../games/higher-lower/higher-lower.service';
 import {CardDto} from '../../models/card.model';
 import {LanguageCode} from '../../models/language.enum';
 import {CardService} from '../../services/card.service';
@@ -21,6 +22,7 @@ export class PlayComponent implements OnInit, OnDestroy {
   private readonly languageService = inject(TargetLanguageDropdownService);
   private readonly languageNames = inject(LanguageNameService);
   private readonly cardService = inject(CardService);
+  private readonly higherLower = inject(HigherLowerService);
   private readonly destroy$ = new Subject<void>();
 
   protected selectedLanguage = LanguageCode.EN;
@@ -28,6 +30,8 @@ export class PlayComponent implements OnInit, OnDestroy {
   protected signedIn = false;
   protected loading = true;
   protected loadError = false;
+  /** The longest Higher or Lower run in the selected language; null before the first one, and for a guest. */
+  protected higherLowerBest: number | null = null;
 
   ngOnInit(): void {
     combineLatest([
@@ -41,19 +45,23 @@ export class PlayComponent implements OnInit, OnDestroy {
         this.loadError = false;
 
         if (!user) {
-          return of([] as CardDto[]);
+          return of([[] as CardDto[], {}] as const);
         }
 
-        return this.cardService.getCardsInLanguage(language).pipe(
-          catchError(() => {
-            this.loadError = true;
-            return of([] as CardDto[]);
-          }),
-        );
+        return combineLatest([
+          this.cardService.getCardsInLanguage(language).pipe(
+            catchError(() => {
+              this.loadError = true;
+              return of([] as CardDto[]);
+            }),
+          ),
+          this.higherLower.bests().pipe(catchError(() => of({}))),
+        ]);
       }),
       takeUntil(this.destroy$),
-    ).subscribe(cards => {
+    ).subscribe(([cards, bests]) => {
       this.cards = cards;
+      this.higherLowerBest = (bests as Partial<Record<LanguageCode, number>>)[this.selectedLanguage] ?? null;
       this.loading = false;
     });
   }

@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {of} from 'rxjs';
+import {HigherLowerService} from '../../games/higher-lower/higher-lower.service';
 import {CardDto} from '../../models/card.model';
 import {LanguageCode} from '../../models/language.enum';
 import {UserInfo} from '../../models/userinfo.model';
@@ -24,6 +25,7 @@ describe('PlayComponent', () => {
       providers: [
         provideRouter([]),
         {provide: CardService, useValue: cardService},
+        {provide: HigherLowerService, useValue: {bests: () => of({DE: 6, FR: 2})}},
         {
           provide: TargetLanguageDropdownService,
           useValue: {currentLanguage$: of(LanguageCode.DE)},
@@ -43,5 +45,6 @@ describe('PlayComponent', () => {
     expect(element.querySelector('h1')?.textContent).toContain('Another way through your words');
     expect(element.querySelector('.primary-action')?.textContent).toContain('Start a 2-word grid');
     expect(element.textContent).toContain('German vocabulary');
+    expect(element.querySelector('.quiet-game small')?.textContent).toContain('Best run: 6');
   });
 });

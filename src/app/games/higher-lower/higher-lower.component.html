@@ -1,1 +1,170 @@
-<app-not-ready></app-not-ready>
+<main class="higher-lower-shell">
+  <section class="game-frame" #card tabindex="-1" aria-labelledby="higher-lower-title">
+    <header class="game-header">
+      <h1 i18n class="eyebrow" id="higher-lower-title">Higher or Lower</h1>
+      @if (phase() !== 'loading' && phase() !== 'unavailable') {
+        <span class="progress">{{ progressLabel() }}</span>
+      }
+      @if (best() !== null) {
+        <span i18n class="tally">best {{ best() }}</span>
+      }
+    </header>
+
+    @switch (phase()) {
+      @case ('loading') {
+        <div class="card quiet-card"><p i18n class="note" aria-live="polite">Finding words…</p></div>
+      }
+      @case ('unavailable') {
+        <div class="card quiet-card">
+          <p i18n class="note">There aren’t enough {{ languageName() }} words with a known frequency to play yet.</p>
+          <a i18n class="text-action" routerLink="/play">Back to Play</a>
+        </div>
+      }
+      @case ('done') {
+        <div class="card result-card">
+          <div class="score">
+            <h2 i18n>Run of {{ run() }}</h2>
+            @if (scoreNote()) {
+              <p>{{ scoreNote() }}</p>
+            }
+          </div>
+          <div class="run-list">
+            <div class="run-list-head"><span i18n>The words you placed, most used first</span><span i18n class="unit">per million words</span></div>
+            @for (row of rows().top; track row.word.headword) {
+              <a class="run-row" [routerLink]="['/discover', discoverLanguage()]" [queryParams]="{text: row.word.headword}">
+                <span class="row-word">{{ row.word.headword }}</span>
+                @if (row.word.gloss) {
+                  <span class="row-gloss">{{ row.word.gloss }}</span>
+                }
+                @if (row.missed) {
+                  <span i18n class="chip chip-missed">Missed</span>
+                }
+                <span class="row-figure" [class.after-chip]="row.missed">{{ row.figure }}</span>
+              </a>
+            }
+            @if (rows().hidden) {
+              <button i18n type="button" class="run-row show-all" (click)="showAll.set(true)">Show all {{ rows().hidden }}</button>
+              @for (row of rows().bottom; track row.word.headword) {
+                <a class="run-row" [routerLink]="['/discover', discoverLanguage()]" [queryParams]="{text: row.word.headword}">
+                  <span class="row-word">{{ row.word.headword }}</span>
+                  @if (row.word.gloss) {
+                    <span class="row-gloss">{{ row.word.gloss }}</span>
+                  }
+                  @if (row.missed) {
+                    <span i18n class="chip chip-missed">Missed</span>
+                  }
+                  <span class="row-figure" [class.after-chip]="row.missed">{{ row.figure }}</span>
+                </a>
+              }
+            }
+          </div>
+          <div class="card-foot">
+            <button i18n type="button" class="primary-action" (click)="again()">Another run</button>
+            <span i18n class="note">Nothing here changes your deck.</span>
+          </div>
+        </div>
+      }
+      @default {
+        @if (known(); as known) {
+          @if (placing(); as placing) {
+            <div class="card">
+              <div class="pair-row">
+                <div class="pair-word">
+                  <span class="word" lang="{{ discoverLanguage() }}">{{ known.headword }}</span>
+                  @if (known.gloss) {
+                    <span class="gloss">{{ known.gloss }}</span>
+                  }
+                </div>
+                <div class="pair-figure">
+                  <span class="figure">{{ knownFigure() }}</span>
+                  <span i18n class="unit">per million words</span>
+                </div>
+              </div>
+              <div class="rule"></div>
+              <div class="pair-row placing">
+                <div class="pair-word">
+                  <span class="word" lang="{{ discoverLanguage() }}">{{ placing.headword }}</span>
+                  @if (placing.gloss) {
+                    <span class="gloss">{{ placing.gloss }}</span>
+                  }
+                </div>
+                <div class="pair-figure">
+                  @if (phase() === 'ask') {
+                    <span class="blank" aria-hidden="true"></span>
+                  } @else {
+                    <span class="figure" aria-live="polite">{{ placingFigure() }}</span>
+                  }
+                  <span i18n class="unit">per million words</span>
+                </div>
+              </div>
+
+              <div class="scale" aria-hidden="true">
+                <div class="track">
+                  <span class="line"></span>
+                  <span class="tick" style="left: 0"></span>
+                  <span class="tick" style="left: 28.6%"></span>
+                  <span class="tick" style="left: 57.1%"></span>
+                  <span class="tick" style="left: 85.7%"></span>
+                  <span class="dot known-dot" [style.left.%]="knownPosition()"></span>
+                  @if (phase() === 'reveal') {
+                    <span class="dot placing-dot" [style.left.%]="placingPosition()"></span>
+                  }
+                </div>
+                <div class="numbers">
+                  <span style="left: 0">1</span>
+                  <span class="centred" style="left: 28.6%">10</span>
+                  <span class="centred" style="left: 57.1%">100</span>
+                  <span class="centred" style="left: 85.7%">1,000</span>
+                </div>
+              </div>
+
+              @if (phase() === 'ask') {
+                <div class="ask">
+                  <p i18n class="question">Is <span class="placing-name">{{ placing.headword }}</span> used more often than <span class="known-name">{{ known.headword }}</span>, or less?</p>
+                  <div class="choices">
+                    <button type="button" class="choice" (click)="choose('higher')" aria-keyshortcuts="ArrowUp" i18n-aria-keyshortcuts>
+                      <span class="key" aria-hidden="true">↑</span>
+                      <span class="choice-copy"><span i18n class="choice-name">Higher</span><span i18n class="choice-note">used more often</span></span>
+                    </button>
+                    <button type="button" class="choice" (click)="choose('lower')" aria-keyshortcuts="ArrowDown" i18n-aria-keyshortcuts>
+                      <span class="key" aria-hidden="true">↓</span>
+                      <span class="choice-copy"><span i18n class="choice-name">Lower</span><span i18n class="choice-note">used less often</span></span>
+                    </button>
+                  </div>
+                </div>
+              }
+
+              @if (settled()) {
+                @if (comparison(); as comparison) {
+                  <div class="verdict" role="status">
+                    <div class="verdict-head">
+                      @if (right()) {
+                        <span i18n class="chip chip-right">Right</span>
+                      } @else {
+                        <span i18n class="chip chip-missed">Missed</span>
+                      }
+                      <span class="note">{{ chipNote() }}</span>
+                    </div>
+                    <div class="sentences">
+                      <p i18n class="ratio"><span class="named">{{ comparison.more }}</span> is used {{ comparison.ratio }} as often as <span class="named">{{ comparison.less }}</span>.</p>
+                      <p i18n class="frequency">About {{ comparison.figure }} uses per million words, roughly the {{ comparison.rank }} most common {{ languageName() }} word.</p>
+                    </div>
+                    <div>
+                      <button #nextButton type="button" class="primary-action" (click)="next()">
+                        @if (lastOfRun()) {
+                          <ng-container i18n>See the run</ng-container>
+                        } @else {
+                          <ng-container i18n>Next pair</ng-container>
+                        }
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          }
+        }
+      }
+    }
+  </section>
+</main>
