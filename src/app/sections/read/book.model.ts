@@ -23,6 +23,11 @@ export interface Book {
   wordCount: number;
   language: LanguageCode;
   cefrLevel: CEFRLevel;
+  /**
+   * True while nobody has judged the level (W21): the book was added as it arrived and `cefrLevel` is a stand-in
+   * the server needs. It is never shown, filtered or sorted on; read the level through {@link ratedLevel}.
+   */
+  levelProvisional?: boolean;
   /** original, adaptation, machine_translation or human_translation; the shelf needs it to pick a tile's edition. */
   editionType?: string;
   literaryRegister?: string;
@@ -114,6 +119,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     wordCount: expectNumber(data['wordCount'], `${path}.wordCount`),
     language: expectEnum(data['language'], Object.values(LanguageCode), `${path}.language`),
     cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
+    ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),
     ...optionalString(data['editionType'], 'editionType', path),
     ...optionalString(data['literaryRegister'], 'literaryRegister', path),
     ...optionalEnum(data['adaptsTo'], Object.values(CEFRLevel), 'adaptsTo', path),
@@ -189,4 +195,14 @@ function optionalEnum<K extends 'originalLanguage' | 'adaptsTo'>(
   return value === null || value === undefined
     ? {}
     : {[key]: expectEnum(value, values, `${path}.${key}`)} as Partial<Pick<Book, K>>;
+}
+
+/** A book's level once somebody has judged it; null for a book added as it arrived, whose level is a stand-in. */
+export function ratedLevel(book: Pick<Book, 'cefrLevel' | 'levelProvisional'>): CEFRLevel | null {
+  return book.levelProvisional ? null : book.cefrLevel;
+}
+
+/** What stands in the level slot: the level, or "Not rated" for a book nobody has judged yet (W21). */
+export function levelLabel(book: Pick<Book, 'cefrLevel' | 'levelProvisional'>): string {
+  return ratedLevel(book) ?? $localize`Not rated`;
 }

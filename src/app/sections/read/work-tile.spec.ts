@@ -132,3 +132,24 @@ describe('the recommended order', () => {
     expect(titles([book('Walden', CEFRLevel.B1, 1), book('Emma', CEFRLevel.C2, 9)].sort(byTitle))).toEqual(['Emma', 'Walden']);
   });
 });
+
+describe('a book nobody has rated yet (W21)', () => {
+  const fresh = edition({editionSlug: 'hound-en', workSlug: 'hound', title: 'The Hound', cefrLevel: CEFRLevel.C1, levelProvisional: true});
+  const rated = (title: string, cefrLevel: CEFRLevel) => edition({editionSlug: title, workSlug: title, title, cefrLevel, wordCount: 100});
+
+  it('reads "Not rated" where its level would be, never the stand-in the server sends', () => {
+    expect(tileEditionsLabel([fresh])).toBe('Not rated');
+  });
+
+  it('is never matched to the reader\'s level: it comes after the rated books of the language', () => {
+    const shelf = [fresh, rated('far', CEFRLevel.A1), rated('near', CEFRLevel.C1)];
+    expect(shelf.sort(recommendedOrder(CEFRLevel.C1, LanguageCode.EN)).map(book => book.title)).toEqual(['near', 'far', 'The Hound']);
+  });
+
+  it('is not the edition a tile opens for a reader at its stand-in level when a rated one exists', () => {
+    const adapted = edition({id: 'a', editionSlug: 'hound-en-b2', workSlug: 'hound', cefrLevel: CEFRLevel.B2, editionType: 'adaptation'});
+    const reader: TilePreferences = {levelFilter: null, lastOpenedRank: new Map(), selfLevel: CEFRLevel.C1, guest: false};
+    expect(pickTileEdition([fresh, adapted], reader)).toBe(adapted);
+    expect(pickTileEdition([fresh, adapted], {...reader, levelFilter: CEFRLevel.C1})).toBe(adapted);
+  });
+});

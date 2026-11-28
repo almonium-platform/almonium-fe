@@ -55,7 +55,7 @@
           @if (book.originalTitle) { <p class="book-original-title">{{ book.originalTitle }}</p> }
           <p class="book-meta">{{ book.author }} · {{ bookLanguage }}</p>
           <div class="book-pills">
-            <span class="pill pill--level">{{ book.cefrLevel }}</span>
+            @if (book.levelProvisional) { <span i18n class="pill">Level not rated yet</span> } @else { <span class="pill pill--level">{{ book.cefrLevel }}</span> }
             <span i18n class="pill">{pages, plural, =1 {1 page} other {{{pages}} pages}}</span>
             @if (book.publicationYear) { <span i18n class="pill">Published {{ book.publicationYear }}</span> }
             @if (book.isTranslation && book.translator) { <span i18n class="pill">Translated by {{ book.translator }}</span> }
@@ -72,6 +72,10 @@
       </header>
 
       @if (book.description) { <p class="book-description">{{ book.description }}</p> }
+      @if (book.levelProvisional) {
+        <!-- Added as it arrived (W19): said once, plainly, until somebody has looked at it. -->
+        <p class="book-unchecked"><ng-container i18n>Nobody has checked this text yet. If something looks wrong,</ng-container>&ngsp;<button i18n type="button" class="rights-line__link" (click)="openRightsReport()">report a problem</button>.</p>
+      }
 
       <span class="hairline" aria-hidden="true"></span>
 

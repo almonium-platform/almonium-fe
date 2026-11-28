@@ -9,8 +9,10 @@ import {getErrorMessage, httpStatus} from '../../../shared/http-error';
 import {logger} from '../../../shared/logger';
 import {readersLabel, wantedToastMessage} from '../wanted/wanted.model';
 import {WantedService} from '../wanted/wanted.service';
-import {CatalogEntry, CatalogHit, CatalogResultsPlan, SourceOption, catalogMeta, isCatalogQuery, planCatalogResults, seriesPlace, sourceLibraryName} from './catalog.model';
+import {CatalogEntry, CatalogHit, CatalogResultsPlan, SourceOption, addable, catalogMeta, isCatalogQuery, planCatalogResults, seriesPlace, sourceLibraryName} from './catalog.model';
 import {CatalogService} from './catalog.service';
+import {liveRefusal} from './live-book.model';
+import {LiveBookService} from './live-book.service';
 import {FreeFromNoteComponent} from './free-from-note.component';
 import {FreeFromNote, ReaderFreeNote, copyrightCountdown, countryName, freeSinceNote, readerFreeNote} from './public-domain-day';
 import {UnlockCountdownComponent} from './unlock-countdown.component';
@@ -50,6 +52,7 @@ export class CatalogResultsComponent implements OnDestroy {
   private catalogService = inject(CatalogService);
   private wantedService = inject(WantedService);
   private alertService = inject(TuiNotificationService);
+  private liveBooks = inject(LiveBookService);
 
   /** The shelf's search text as typed; the component debounces it and drops answers to older queries. */
   @Input() set query(value: string | null) {
@@ -120,6 +123,7 @@ export class CatalogResultsComponent implements OnDestroy {
       this.wanted.clear();
       this.sources.clear();
       this.editionsOpen = null;
+      this.adding.clear();
       this.openSeries.clear();
       const shown = this.hitsOf(plan);
       [...shown, ...(plan.copyright ? [plan.copyright] : [])].filter(hit => hit.wantedByMe).forEach(hit => this.wanted.add(hit.id));
@@ -148,6 +152,44 @@ export class CatalogResultsComponent implements OnDestroy {
   /** The other free texts a reader may choose instead; protected ones are not offered. */
   protected otherSources(hit: CatalogHit): SourceOption[] {
     return (this.sources.get(hit.id) ?? []).filter(option => !option.preferred && option.status === 'FREE');
+  }
+
+  /**
+   * Rows whose original is being added to the shelf (W10): "adding" while it arrives, the edition's slug once it is
+   * there, and nothing again when it failed, so the row falls back to the want.
+   */
+  protected readonly adding = new Map<string, 'adding' | {editionSlug: string}>();
+
+  /** "Add to the shelf" stands where "I want this" would, for a member and a work whose text can be fetched. */
+  protected canAdd(hit: CatalogHit): boolean {
+    return this.authenticated && addable(hit, this.sources.get(hit.id) ?? []);
+  }
+
+  protected addedSlug(hit: CatalogHit): string | null {
+    const state = this.adding.get(hit.id);
+    return state && state !== 'adding' ? state.editionSlug : null;
+  }
+
+  /** Starts the same live fetch as the work's page (W19); the row waits with it. */
+  protected add(hit: CatalogHit): void {
+    if (this.adding.has(hit.id)) return;
+    this.adding.set(hit.id, 'adding');
+    this.liveBooks.open(hit.id).pipe(
+      switchMap(book => book.state === 'ARRIVING' && book.preparationId ? this.liveBooks.watch(book.preparationId) : of(book)),
+      takeUntil(this.destroy$),
+    ).subscribe({
+      next: book => {
+        if (book.state === 'READY' && book.editionSlug) this.adding.set(hit.id, {editionSlug: book.editionSlug});
+        // it did not arrive, or is being prepared the slow way: the row goes back to the want, placed by nobody
+        else if (book.state !== 'ARRIVING') this.adding.delete(hit.id);
+      },
+      error: error => {
+        // a refusal says its sentence in a toast and leaves the row as it was (W10)
+        this.adding.delete(hit.id);
+        const sentence = liveRefusal(error)?.sentence ?? getErrorMessage(error, $localize`The book could not be fetched.`);
+        this.alertService.open(sentence, {appearance: 'info'}).subscribe();
+      },
+    });
   }
 
   /** Where a row's spine and title lead: the shelf book when there is one, the work's own page otherwise. */

@@ -1,7 +1,7 @@
 import {logger} from "../../shared/logger";
 import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ReadService} from "./read.service";
-import {Book} from "./book.model";
+import {Book, ratedLevel} from './book.model';
 import {Router, RouterLink} from "@angular/router";
 import {TargetLanguageDropdownService} from "../../services/target-language-dropdown.service";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
@@ -193,6 +193,8 @@ export class ReadComponent implements OnInit, OnDestroy {
 
     if (this.cefrLevelControl.value !== 'Any level') {
       books = books.filter(book => {
+        // with a level chosen an unrated book is left out, because we cannot say it fits (W21)
+        if (!ratedLevel(book)) return false;
         const bookLevel = this.cefrLevelToNumber(book.cefrLevel);
         const selectedLevelNum = this.cefrLevelToNumber(this.cefrLevelControl.value ?? CEFRLevel.B1);
 
@@ -488,8 +490,12 @@ export class ReadComponent implements OnInit, OnDestroy {
     if (sortBy === 'Oldest first') order = a.publicationYear - b.publicationYear;
     if (sortBy === 'Shortest first') order = a.wordCount - b.wordCount;
     if (sortBy === 'Longest first') order = b.wordCount - a.wordCount;
-    if (sortBy === 'Level: low to high') order = this.cefrLevelToNumber(a.cefrLevel) - this.cefrLevelToNumber(b.cefrLevel);
-    if (sortBy === 'Level: high to low') order = this.cefrLevelToNumber(b.cefrLevel) - this.cefrLevelToNumber(a.cefrLevel);
+    // an unrated book comes after the rated ones in either direction
+    if (sortBy === 'Level: low to high' || sortBy === 'Level: high to low') {
+      const unrated = Number(!ratedLevel(a)) - Number(!ratedLevel(b));
+      const byLevel = this.cefrLevelToNumber(a.cefrLevel) - this.cefrLevelToNumber(b.cefrLevel);
+      order = unrated || (ratedLevel(a) ? (sortBy === 'Level: low to high' ? byLevel : -byLevel) : 0);
+    }
     return order || originalsFirst(a, b);
   }
 

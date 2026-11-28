@@ -10,7 +10,7 @@ import {LanguageNameService} from '../../services/language-name.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
 import {BookCoverComponent} from '../read/book-cover/book-cover.component';
-import {Book, BookshelfView} from '../read/book.model';
+import {Book, BookshelfView, ratedLevel} from '../read/book.model';
 import {ReadService} from '../read/read.service';
 import {ReviewService} from '../review/review.service';
 import {HarnessComponent} from '../../shared/rhythm/harness/harness.component';
@@ -133,7 +133,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   protected get suggestedBooks(): Book[] {
-    return this.shelf.available.slice(0, 3);
+    // a book nobody has rated is never recommended or matched to the reader's level (W21)
+    return this.shelf.available.filter(book => !book.levelProvisional).slice(0, 3);
   }
 
   protected get languageName(): string {
@@ -252,6 +253,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (progress >= 90) return $localize`Almost finished`;
     if (progress >= 50) return $localize`Well underway`;
     return $localize`Your place is saved`;
+  }
+
+  /** "Mary Shelley · B2 English"; a book nobody has rated yet says its language alone (W21). */
+  protected continueMeta(book: Book): string {
+    const level = ratedLevel(book);
+    return `${book.author} · ${level ? `${level} ${this.languageName}` : this.languageName}`;
   }
 
   protected bookAriaLabel(book: Book): string {

@@ -197,3 +197,34 @@ test('a member reads the original now: the wait fills in on the page and ends in
   await expect(page.locator('.work-chips')).toContainText('Level not rated yet');
   await page.screenshot({path: testInfo.outputPath('w19-ready.png'), animations: 'disabled'});
 });
+
+test('a member adds an original from its search row: Adding…, then Read, and a book nobody rated reads Not rated', async ({page}) => {
+  const hound = {...dracula, id: '01989f47-4c2a-7a10-9e5b-751983624a61', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', year: 1902, readers: null, readerCountry: 'DE', readerFreeFrom: null, freeIn: [], series: null};
+  const fresh = {...book, id: '01989f47-4c2a-7a10-9e5b-751983624a80', editionSlug: 'kim-en', workSlug: 'kim', title: 'Kim', author: 'Rudyard Kipling', levelProvisional: true};
+  const live = (state: string, more: object = {}) => ({preparationId: '01989f47-4c2a-7a10-9e5b-751983624a70', catalogWorkId: hound.id, language: 'EN', state, step: state === 'ARRIVING' ? 'SENTENCES' : null, editionSlug: null, error: null, sourceKind: 'GUTENBERG', sourcePageUrl: null, ...more});
+  let polled = 0;
+  await routeSignedIn(page, [], async (route, path) => {
+    if (path.endsWith('/books/language/EN')) await route.fulfill({json: {continueReading: [], available: [book, fresh], favorites: []}});
+    else if (path.endsWith('/public/catalog/search')) await route.fulfill({json: [hound]});
+    else if (path.endsWith(`/works/${hound.id}/sources`)) await route.fulfill({json: [{kind: 'GUTENBERG', language: 'en', label: null, translation: false, pageUrl: 'https://www.gutenberg.org/ebooks/2852', downloadUrl: 'https://www.gutenberg.org/ebooks/2852.epub', status: 'FREE', shape: 'ok', preferred: true}]});
+    else if (path.endsWith('/books/live')) await route.fulfill({json: live('ARRIVING')});
+    else if (path.includes('/books/live/')) await route.fulfill({json: ++polled < 2 ? live('ARRIVING') : live('READY', {editionSlug: 'the-hound-en'})});
+    else return false;
+    return true;
+  });
+
+  await page.goto('/read');
+  // W21: the level slot of a book added as it arrived says so, and a chosen level leaves it out.
+  const tiles = page.locator('.book-shelf--library .cover-book');
+  await expect(tiles.filter({hasText: 'Kim'}).locator('small')).toContainText('Not rated');
+  await expect(tiles.filter({hasText: 'Kim'}).locator('small')).not.toContainText('C1');
+  await page.locator('.filter-bar select').first().selectOption('C1');
+  await expect(tiles.filter({hasText: 'Kim'})).toHaveCount(0);
+  await page.locator('.filter-bar select').first().selectOption('Any level');
+
+  await page.locator('.filter-bar input').fill('hound');
+  const row = page.locator('.catalog-row').filter({hasText: 'The Hound of the Baskervilles'});
+  await row.getByRole('button', {name: 'Add to the shelf'}).click();
+  await expect(row.locator('.want-button--adding')).toHaveText('Adding…');
+  await expect(row.getByRole('link', {name: 'Read'})).toHaveAttribute('href', '/books/the-hound-en', {timeout: 10_000});
+});

@@ -57,7 +57,7 @@
       @if (continueBook; as book) {
         <div class="hero-cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover></div>
         <div class="continue-copy">
-          <p i18n class="section-label">Continue reading</p><h1 id="continue-title">{{ book.title }}</h1><p>{{ book.author }} · {{ book.cefrLevel }} {{ languageName }}</p>
+          <p i18n class="section-label">Continue reading</p><h1 id="continue-title">{{ book.title }}</h1><p>{{ continueMeta(book) }}</p>
           <div class="progress-row"><span class="progress-track" role="progressbar" [attr.aria-label]="progressAriaLabel(book)" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="book.progressPercentage ?? 0"><i [style.width.%]="book.progressPercentage ?? 0"></i></span><small>{{ book.progressPercentage ?? 0 }}% · {{ progressLabel(book) }}</small></div>
         </div>
         <div class="continue-actions"><a i18n class="primary-action" [routerLink]="['/reader', book.editionSlug]">Continue</a><a i18n class="text-action" routerLink="/read">Start something else</a></div>

@@ -128,6 +128,13 @@
       <a i18n class="want-button want-button--read" [routerLink]="['/books', hit.workSlug]">Read</a>
     } @else if (hit.state === 'NOT_IN_YOUR_COUNTRY') {
       <span i18n class="catalog-muted">Not available in your country</span>
+    } @else if (addedSlug(hit); as slug) {
+      <a i18n class="want-button want-button--read" [routerLink]="['/books', slug]">Read</a>
+    } @else if (adding.get(hit.id) === 'adding') {
+      <span i18n class="want-button want-button--adding" role="status">Adding…</span>
+    } @else if (canAdd(hit) && !wanted.has(hit.id)) {
+      <!-- A free text we can fetch (W10): any signed-in reader puts the original on the shelf. -->
+      <button i18n type="button" class="want-button" (click)="add(hit)">Add to the shelf</button>
     } @else {
       @if (readersLabel(hit); as readers) { <span class="catalog-readers">{{ readers }}</span> }
       @if (wanted.has(hit.id)) {

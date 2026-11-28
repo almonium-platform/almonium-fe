@@ -1,6 +1,6 @@
 import {CEFRLevel} from '../../models/userinfo.model';
 import {LanguageCode} from '../../models/language.enum';
-import {Book} from './book.model';
+import {Book, levelLabel, ratedLevel} from './book.model';
 import {editionKind, editionKindLabel} from './edition-kind';
 
 /**
@@ -33,6 +33,15 @@ export function levelRank(level: string | null | undefined): number {
   return LEVEL_RANK[level ?? ''] ?? 0;
 }
 
+/** Where an unrated book sorts among levels: after every rated one, since we cannot say it fits (W21). */
+const UNRATED = 99;
+
+/** An edition's level for ordering: its judged level, or last when nobody has judged it. */
+function editionRank(edition: Pick<Book, 'cefrLevel' | 'levelProvisional'>): number {
+  const level = ratedLevel(edition);
+  return level ? levelRank(level) : UNRATED;
+}
+
 export function workKey(book: Pick<Book, 'workSlug' | 'language'>): string {
   return `${book.workSlug}|${book.language}`;
 }
@@ -54,14 +63,14 @@ export function groupIntoWorks(books: readonly Book[], preferences: TilePreferen
  */
 export function pickTileEdition(editions: readonly Book[], preferences: TilePreferences): Book {
   if (editions.length === 1) return editions[0];
-  const byLevel = [...editions].sort((a, b) => levelRank(a.cefrLevel) - levelRank(b.cefrLevel) || originalsFirst(a, b));
+  const byLevel = [...editions].sort((a, b) => editionRank(a) - editionRank(b) || originalsFirst(a, b));
   const lowest = byLevel[0];
 
   if (preferences.guest) {
     return byLevel.find(edition => editionKind(edition.editionType) === 'original') ?? lowest;
   }
   if (preferences.levelFilter) {
-    const filtered = byLevel.find(edition => edition.cefrLevel === preferences.levelFilter);
+    const filtered = byLevel.find(edition => ratedLevel(edition) === preferences.levelFilter);
     if (filtered) return filtered;
   }
   const opened = byLevel
@@ -71,7 +80,7 @@ export function pickTileEdition(editions: readonly Book[], preferences: TilePref
 
   const self = levelRank(preferences.selfLevel);
   if (self > 0) {
-    const atOrBelow = byLevel.filter(edition => levelRank(edition.cefrLevel) <= self);
+    const atOrBelow = byLevel.filter(edition => editionRank(edition) <= self);
     if (atOrBelow.length > 0) return atOrBelow[atOrBelow.length - 1];
   }
   return lowest;
@@ -84,9 +93,12 @@ export function pickTileEdition(editions: readonly Book[], preferences: TilePref
  */
 export function tileEditionsLabel(editions: readonly Book[]): string {
   const sorted = [...editions].sort(
-    (a, b) => kindOrder(a) - kindOrder(b) || levelRank(a.cefrLevel) - levelRank(b.cefrLevel),
+    (a, b) => kindOrder(a) - kindOrder(b) || editionRank(a) - editionRank(b),
   );
-  const labels = sorted.map(edition => [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' '));
+  // a book nobody has judged reads "Not rated" alone: its kind adds nothing a reader can use yet
+  const labels = sorted.map(edition => ratedLevel(edition)
+    ? [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' ')
+    : levelLabel(edition));
   return [...new Set(labels)].join(' · ');
 }
 
@@ -113,6 +125,8 @@ export function recommendedOrder(selfLevel: CEFRLevel, language: LanguageCode | 
   const self = levelRank(selfLevel);
   const band = (book: Book): number => {
     if (language && book.language !== language) return 100;
+    // never matched to the reader's level until rated: after the rated books of the language
+    if (!ratedLevel(book)) return 50;
     const distance = levelRank(book.cefrLevel) - self;
     if (distance === 0) return 0;
     if (distance === 1) return 1;
