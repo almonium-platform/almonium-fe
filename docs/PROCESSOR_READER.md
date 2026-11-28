@@ -192,9 +192,11 @@ live backend: it still has no published pair.
 ## Side by side: column widths and sync rows (design L9)
 
 The two columns follow the editions' character totals over the whole book,
-clamped to 44–56 %, so the gutter does not move while reading. A paragraph pair
-whose taller side passes 600 characters (about ten lines) is cut into rows of
-about three sentence groups, only where the groups before the cut are the same on
-both sides. Each side stays one `<p>` that borrows the chapter grid's rows with
+clamped to 44–56 %, so the gutter does not move while reading. Each paragraph
+pair is its own grid, and the gap after it belongs to the pair, so neither side
+can take it up. A pair whose taller side passes about ten lines is cut into rows,
+each closed at the first boundary after about four lines where both sides end a
+sentence and hold the same groups. Lines are estimated from the column width and
+the current typeface; `appSyncRows` redoes them on a resize or an Aa change by
+moving the sentence nodes, so a selection survives. Each side stays one `<p>` on
 CSS subgrid, and copying across rows is rewritten to one paragraph.
-

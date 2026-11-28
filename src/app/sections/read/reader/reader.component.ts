@@ -15,6 +15,7 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {BookLanguageVariant} from "../book.model";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
 import {ParallelFormatPipe, primaryColumnShare} from "./parallel-format.pipe";
+import {SyncRowsDirective} from "./sync-rows.directive";
 import {LoadingIndicatorComponent} from "../../../shared/loading-indicator/loading-indicator.component";
 import {ParallelTranslationComponent} from "../parallel-translation/parallel-translation.component";
 import {ParallelSettingsComponent} from "../../../parallel-settings/parallel-settings.component";
@@ -85,6 +86,7 @@ interface WordCardRequest {
     TuiSliderComponent,
     TuiActiveZone,
     ParallelFormatPipe,
+    SyncRowsDirective,
     LoadingIndicatorComponent,
     ParallelTranslationComponent,
     TuiDataListDropdownManager,
