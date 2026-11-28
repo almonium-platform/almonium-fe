@@ -132,7 +132,7 @@
       @case ('underCopyright') {
         @if (demand.underCopyright.length) {
           <div class="ops-queue ops-queue--demand-copyright" role="tabpanel">
-            <div class="ops-queue__head"><span>Work</span><span>Orig.</span><span>Searches</span><span>Readers</span><span>Publisher</span></div>
+            <div class="ops-queue__head"><span>Work</span><span>Orig.</span><span>Searches</span><span>Searchers</span><span>Publisher</span></div>
             @for (row of demand.underCopyright; track row.catalogWorkId) {
               <div class="ops-queue__row">
                 <span class="ops-queue__book"><strong>{{ row.title }}</strong><small>{{ workMeta(row) }}@if (row.freeFrom) { · free from {{ row.freeFrom }} }</small></span>
@@ -150,7 +150,7 @@
       @case ('noMatch') {
         @if (demand.noMatch.length) {
           <div class="ops-queue ops-queue--demand-nomatch" role="tabpanel">
-            <div class="ops-queue__head"><span>Query</span><span>Searches</span><span>Readers</span><span></span></div>
+            <div class="ops-queue__head"><span>Query</span><span>Searches</span><span>Searchers</span><span></span></div>
             @for (row of demand.noMatch; track row.query) {
               <div class="ops-queue__row" [class.ops-queue__row--live]="linkingQuery === row.query">
                 <span class="ops-queue__book"><strong>“{{ row.query }}”</strong></span>
