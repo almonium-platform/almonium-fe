@@ -13,22 +13,25 @@ interface ShelfBook {
 
 const PRINT = 'grayscale(1) contrast(1.2)';
 
-/** The shelf the landing draws (Landing v3, #books). It is the designed shelf, not a query of the catalogue. */
+/**
+ * The shelf the landing draws (Landing v3, #books): books that are in the public library, so a cover's search
+ * finds the book it shows.
+ */
 const SHELF: ShelfBook[] = [
   {title: 'Madame Bovary', author: 'Gustave Flaubert', ink: '#5a1a74', cover: {file: 'bovary', position: '50% 45%', filter: PRINT}},
   {title: 'Die Verwandlung', initial: 'V', author: 'Franz Kafka', ink: '#2c4a52'},
   {title: 'Frankenstein', initial: 'F', author: 'Mary Shelley', ink: '#2c2530'},
   {title: 'Effi Briest', initial: 'E', author: 'Theodor Fontane', ink: '#6b4a2b'},
-  {title: 'Anna Karenina', author: 'Leo Tolstoy', ink: '#7a2e2e', cover: {file: 'anna', position: '50% 15%', filter: PRINT}},
-  {title: 'Don Quijote de la Mancha', author: 'Miguel de Cervantes', ink: '#3d5a3a', cover: {file: 'quix', position: '50% 40%', filter: PRINT}},
+  {title: 'Dracula', initial: 'D', author: 'Bram Stoker', ink: '#7a2e2e'},
+  {title: 'Le avventure di Pinocchio', initial: 'A', author: 'Carlo Collodi', ink: '#8a5a2b'},
   {title: 'Pride and Prejudice', author: 'Jane Austen', ink: '#872657', cover: {file: 'pride', position: '40% 20%', filter: PRINT}},
   {title: 'Buddenbrooks', initial: 'B', author: 'Thomas Mann', ink: '#4a3d6b'},
-  {title: 'Le Comte de Monte-Cristo', author: 'Alexandre Dumas', ink: '#2d4a6b', cover: {file: 'monte2', position: '50% 8%', filter: PRINT}},
-  {title: 'Il fu Mattia Pascal', initial: 'F', author: 'Luigi Pirandello', ink: '#8a5a2b'},
-  {title: 'Кобзар', author: 'Тарас Шевченко', ink: '#5a3a52', cover: {file: 'kobzar', position: '45% 28%', filter: 'grayscale(1) contrast(1.15) brightness(1.1)'}},
-  {title: 'Die Leiden des jungen Werthers', initial: 'L', author: 'J. W. von Goethe', ink: '#3a4f5e'},
-  {title: 'Niebla', initial: 'N', author: 'Miguel de Unamuno', ink: '#6b2e4a'},
-  {title: 'Lazarillo de Tormes', author: 'Anonymous', ink: '#4f5a2e', cover: {file: 'lazar', position: '50% 30%', filter: 'grayscale(1) contrast(1.1) brightness(1.7)'}},
+  {title: 'Les Trois Mousquetaires', initial: 'T', author: 'Alexandre Dumas', ink: '#2d4a6b'},
+  {title: 'Marianela', initial: 'M', author: 'Benito Pérez Galdós', ink: '#6b2e4a'},
+  {title: 'Dom Casmurro', initial: 'C', author: 'Machado de Assis', ink: '#3d5a3a'},
+  {title: 'Candide', initial: 'C', author: 'Voltaire', ink: '#5a3a52'},
+  {title: 'Seitsemän veljestä', initial: 'S', author: 'Aleksis Kivi', ink: '#3a4f5e'},
+  {title: 'Hemsöborna', initial: 'H', author: 'August Strindberg', ink: '#4f5a2e'},
 ];
 
 /**
