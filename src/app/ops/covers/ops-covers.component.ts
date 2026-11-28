@@ -10,7 +10,7 @@ import {CoverRow, OpsCoversService} from '../ops-covers.service';
  * /ops → Covers: nobody approves a cover before it shows, so this is where one is taken down afterwards. Each row
  * says what was chosen for a work, where it came from, the licence category it was accepted on and the model's
  * reason, or why nothing was chosen. The choosing itself runs on the owner's plan, from the backend's
- * scripts/covers/choose_covers.py; this page only says how many works wait for it.
+ * the book processor, after each publication and by its choose_covers command; this page only says how many works wait for it.
  */
 @Component({
   selector: 'app-ops-covers',

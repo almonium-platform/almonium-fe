@@ -18,8 +18,9 @@
 
   @if (pending.length) {
     <p class="ops-maintenance__more" role="status">
-      {{ pending.length }} {{ pending.length === 1 ? 'work waits' : 'works wait' }} to be looked at. Run
-      <code>scripts/covers/choose_covers.py</code> from the backend repository on the machine where the plan is signed in.
+      {{ pending.length }} {{ pending.length === 1 ? 'work waits' : 'works wait' }} to be looked at. A newly published
+      book is looked at by the book processor on its own; to catch up by hand, run
+      <code>./plan-manage choose_covers</code> in the book processor on the machine where the plan is signed in.
     </p>
   }
   @if (error) {
