@@ -1,29 +1,172 @@
 <app-paywall></app-paywall>
 <div class="base-container work-page">
-  @if (work; as book) {
+  @if (page && work; as book) {
     <article class="work-card">
       <header class="work-head">
-        <span class="work-cover" aria-hidden="true"></span>
+        <!-- A blank plate for a book we will never hold, a dashed spine for one we will. No cover art either way. -->
+        <span class="work-cover" [class.work-cover--dashed]="kind !== 'copyright'" [class.work-cover--solid]="live?.state === 'READY'" aria-hidden="true"></span>
         <div class="work-head__copy">
           <h1 class="work-title">{{ book.title }}</h1>
           @if (meta) { <p class="work-meta">{{ meta }}</p> }
-          <span i18n class="work-chip">Under copyright</span>
+          @if (seriesLine; as line) { <p class="work-series">{{ line }}</p> }
+          <span class="work-chips">
+            <span class="work-chip" [class.work-chip--neutral]="kind === 'wantable'">{{ chip }}</span>
+            @if (live?.state === 'READY') { <span i18n class="work-chip work-chip--neutral">Level not rated yet</span> }
+          </span>
         </div>
       </header>
 
-      <section class="work-refusal" aria-labelledby="work-refusal-title">
-        <h2 i18n id="work-refusal-title">We can’t offer this book</h2>
-        <p>{{ refusal }}</p>
-      </section>
+      @switch (kind) {
+        @case ('copyright') {
+          <!-- W15: the refusal sits where Start reading would. No "yet", no Want. -->
+          <section class="work-block" aria-labelledby="work-block-title">
+            <h2 i18n id="work-block-title">We can’t offer this book</h2>
+            <p>{{ refusalCopy }}</p>
+          </section>
+        }
+        @case ('dated') {
+          <!-- W17: the countdown card (W6) promoted to a page, its buttons inside the block. -->
+          <section class="work-block work-block--countdown" aria-label="When it becomes free" i18n-aria-label>
+            <app-unlock-countdown [hit]="book" [wanted]="wanted" [busy]="busy" [mapOpen]="mapOpen" (toggled)="toggleWant()" (whereFree)="mapOpen = !mapOpen" />
+            @if (signIn) { <p class="work-note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/works/' + book.id}">Sign in and we’ll tell you on the day.</a></p> }
+            @if (wantRefusal) { <p class="work-note" role="status">{{ wantRefusal }}</p> }
+          </section>
+          @if (mapOpen) { <app-unlock-map [catalogWorkId]="book.id" /> }
+        }
+        @case ('wantable') {
+          @if (live; as arriving) {
+            @switch (arriving.state) {
+              @case ('ARRIVING') {
+                <!-- W19: the wait sits inside the page. Four rows, no percentage, no time remaining. -->
+                <section class="work-block" aria-labelledby="work-block-title" aria-live="polite">
+                  <h2 i18n id="work-block-title">Getting the book</h2>
+                  <ol class="live-rows">
+                    @for (row of liveRows; track $index) {
+                      <li [class]="'live-row live-row--' + row.state">
+                        <span class="live-row__mark" aria-hidden="true">@if (row.state === 'done') { ✓ }</span>
+                        <span>{{ row.label }}</span>
+                      </li>
+                    }
+                  </ol>
+                  @if (slow) { <p i18n class="work-quiet">This is taking longer than usual. You can leave; the book will be on the shelf either way.</p> }
+                  @else { <p i18n class="work-quiet">You can leave this page. The book will be on the shelf either way.</p> }
+                </section>
+              }
+              @case ('READY') {
+                <section class="work-block" aria-labelledby="work-block-title">
+                  <h2 i18n id="work-block-title">It’s on the shelf</h2>
+                  <div class="work-actions">
+                    <a i18n class="work-button" [routerLink]="['/books', arriving.editionSlug]">Start reading</a>
+                    @if (arriving.sourceKind) {
+                      <span class="work-quiet"><ng-container i18n>Added just now from</ng-container>&ngsp;@if (arriving.sourcePageUrl) { <a [href]="arriving.sourcePageUrl" target="_blank" rel="noopener">{{ libraryName(arriving.sourceKind) }}</a> } @else { {{ libraryName(arriving.sourceKind) }} }</span>
+                    }
+                  </div>
+                  <p i18n class="work-quiet">Nobody has checked this text yet. If something looks wrong, you can report it from the book’s page.</p>
+                </section>
+              }
+              @case ('FAILED') {
+                <!-- W20: the server's one sentence, shown as it came. -->
+                <section class="work-block" aria-labelledby="work-block-title">
+                  <h2 i18n id="work-block-title">The book didn’t arrive</h2>
+                  <p>{{ arriving.error }}</p>
+                  <div class="work-actions">
+                    <button i18n type="button" class="work-button work-button--outline" [disabled]="opening" (click)="readNow()">Try again</button>
+                    <ng-container *ngTemplateOutlet="wantButton" />
+                  </div>
+                </section>
+              }
+              @case ('BEING_PREPARED') {
+                <ng-container *ngTemplateOutlet="onItsWay" />
+              }
+            }
+          } @else if (page.beingPrepared) {
+            <ng-container *ngTemplateOutlet="onItsWay" />
+          } @else if (refusal; as refused) {
+            <!-- W23: the server's sentence in place of the title and paragraph; what sits under it follows its code. -->
+            <section class="work-block" aria-live="polite">
+              <p class="work-block__sentence">{{ refused.sentence }}</p>
+              @if (refused.offer !== 'nothing') {
+                <div class="work-actions">
+                  @if (refused.offer === 'retry') { <button i18n type="button" class="work-button work-button--outline" [disabled]="opening" (click)="readNow()">Read the original</button> }
+                  @if (refused.offer === 'want') { <ng-container *ngTemplateOutlet="wantButton" /> }
+                </div>
+              }
+            </section>
+          } @else if (canOpenNow) {
+            <section class="work-block" aria-labelledby="work-block-title">
+              <h2 i18n id="work-block-title">We can get this book now</h2>
+              <p i18n>It is in the public domain and we know where the original text is. Getting it usually takes under a minute, and then it is on the shelf for everyone. Simpler levels follow later.</p>
+              <div class="work-actions">
+                <button i18n type="button" class="work-button" [disabled]="opening" (click)="readNow()">Read the original</button>
+                <ng-container *ngTemplateOutlet="wantButton; context: {outline: true}" />
+                @if (readersLine; as count) { <span class="work-quiet">{{ count }}</span> }
+              </div>
+              <ng-container *ngTemplateOutlet="wantNotes" />
+            </section>
+          } @else {
+            <!-- W16: the want sits where Start reading would. -->
+            <section class="work-block" aria-labelledby="work-block-title">
+              <h2 i18n id="work-block-title">We can add this book</h2>
+              <p>{{ wantCopy }}</p>
+              <div class="work-actions">
+                <ng-container *ngTemplateOutlet="wantButton" />
+                @if (readersLine; as count) { <span class="work-quiet">{{ count }}</span> }
+              </div>
+              <ng-container *ngTemplateOutlet="wantNotes" />
+            </section>
+          }
 
-      <section class="work-import" aria-labelledby="work-import-title">
-        <h2 i18n id="work-import-title" class="section-label">If you own a copy</h2>
-        <p i18n>Import the EPUB and read it here privately. We estimate its level and prepare its vocabulary for you, the same as for a shelf book. Imported books have no parallel text.</p>
-        <div class="work-import__row">
-          <button i18n type="button" class="work-import__button" (click)="importCopy()">Import your copy</button>
-          <span i18n class="work-import__limit">EPUB or plain text, up to 20 MB</span>
-        </div>
-      </section>
+          @if (defaultSource; as source) {
+            <section class="work-source" aria-labelledby="work-source-title">
+              <h2 i18n id="work-source-title" class="section-label">Where the text comes from</h2>
+              <p class="work-source__line">
+                <ng-container i18n>From <a [href]="source.pageUrl" target="_blank" rel="noopener">{{ libraryName(source.kind) }}</a></ng-container>
+                @if (otherSources.length > 0) {
+                  <button type="button" class="work-link" [attr.aria-expanded]="editionsOpen" (click)="editionsOpen = !editionsOpen">
+                    @if (editionsOpen) { <ng-container i18n>Hide editions</ng-container> } @else { <ng-container i18n>Other editions</ng-container> }
+                  </button>
+                }
+              </p>
+              @if (editionsOpen) {
+                <ul class="work-editions">
+                  @for (option of otherSources; track option.downloadUrl) {
+                    <li><a [href]="option.pageUrl" target="_blank" rel="noopener">{{ libraryName(option.kind) }}</a><button i18n type="button" class="work-link" [disabled]="busy" (click)="toggleWant(option.downloadUrl)">Want it from this one</button></li>
+                  }
+                </ul>
+              }
+            </section>
+          }
+        }
+      }
+
+      @if (kind !== 'wantable') {
+        <section class="work-import" aria-labelledby="work-import-title">
+          <h2 i18n id="work-import-title" class="section-label">If you own a copy</h2>
+          @if (kind === 'dated') { <p i18n>You don’t have to wait. Import the EPUB and read it here privately until the shelf edition arrives.</p> }
+          @else { <p i18n>Import the EPUB and read it here privately. We estimate its level and prepare its vocabulary for you, the same as for a shelf book. Imported books have no parallel text.</p> }
+          <div class="work-actions">
+            <button i18n type="button" class="work-button" [class.work-button--outline]="kind === 'dated'" (click)="importCopy()">Import your copy</button>
+            <span i18n class="work-quiet">EPUB or plain text, up to 20 MB</span>
+          </div>
+        </section>
+      }
+
+      @if (page.meanwhile.length > 0) {
+        <section class="work-meanwhile" aria-labelledby="work-meanwhile-title">
+          <div class="work-divider"><h2 id="work-meanwhile-title" class="section-label">@if (kind === 'copyright') { <ng-container i18n>By the same author, on the shelf</ng-container> } @else { <ng-container i18n>Meanwhile, on the shelf</ng-container> }</h2><span class="work-divider__rule" aria-hidden="true"></span></div>
+          <ul class="work-shelf">
+            @for (near of page.meanwhile; track near.editionSlug) {
+              <li>
+                <a class="work-shelf__book" [routerLink]="['/books', near.editionSlug]">
+                  <span class="work-shelf__cover"><app-book-cover [title]="near.title" [author]="near.author" [workSlug]="near.workSlug" [coverUrl]="near.coverUrl"></app-book-cover></span>
+                  <span class="work-shelf__title">{{ near.title }}</span>
+                  <span class="work-shelf__meta">{{ levelLine(near) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
 
       <a i18n class="work-back" routerLink="/read">Back to the shelf</a>
     </article>
@@ -34,3 +177,39 @@
     </section>
   }
 </div>
+
+<!-- "I want this" and "✓ Wanted": the same want as the search row's and the queue's. -->
+<ng-template #wantButton let-outline="outline">
+  @if (wanted) {
+    <button i18n type="button" class="work-button work-button--wanted" [attr.aria-pressed]="true" [disabled]="busy" (click)="toggleWant()">✓ Wanted</button>
+  } @else {
+    <button i18n type="button" class="work-button" [class.work-button--outline]="outline" [attr.aria-pressed]="false" [disabled]="busy" (click)="toggleWant()">I want this</button>
+  }
+</ng-template>
+
+<ng-template #wantNotes>
+  @if (placeLine; as place) { <p class="work-quiet">{{ place }}&ngsp;<a i18n routerLink="/read/wanted">See the queue</a></p> }
+  @if (signIn) { <p class="work-note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/works/' + work?.id}">Sign in to want this book.</a></p> }
+  @if (wantRefusal) { <p class="work-note" role="status">{{ wantRefusal }}</p> }
+</ng-template>
+
+<!-- Being prepared the slow way (W20): not an error, so no apology, no amber, no Try again. -->
+<ng-template #onItsWay>
+  <section class="work-block" aria-labelledby="work-block-title">
+    <h2 i18n id="work-block-title">This book is on its way</h2>
+    <p i18n>The full edition, with its simpler levels, is already being made. It will come to the shelf the usual way; want it and we’ll tell you when it’s there.</p>
+    @if (stages; as bars) {
+      <ol class="stages" aria-label="Stages" i18n-aria-label>
+        @for (stage of bars; track stage.label) {
+          <li [class]="'stage stage--' + stage.state"><span class="stage__bar" aria-hidden="true"></span><span class="stage__label">{{ stage.label }}</span></li>
+        }
+      </ol>
+    }
+    <div class="work-actions">
+      <ng-container *ngTemplateOutlet="wantButton" />
+      <a i18n class="work-link" routerLink="/read/wanted">See the queue</a>
+    </div>
+    @if (signIn) { <p class="work-note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/works/' + work?.id}">Sign in to want this book.</a></p> }
+    @if (wantRefusal) { <p class="work-note" role="status">{{ wantRefusal }}</p> }
+  </section>
+</ng-template>

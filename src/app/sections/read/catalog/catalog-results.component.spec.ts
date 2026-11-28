@@ -173,7 +173,9 @@ describe('CatalogResultsComponent', () => {
     expect(card.textContent).toContain('Under copyright');
     expect(card.querySelector('img')).toBeNull();
     const row = host.querySelector('.catalog-row')!;
-    expect(row.querySelector('a.catalog-title')?.textContent).toBe('Pnin');
+    // spine, title and meta are one link to the work's page; the chip never navigates
+    expect(row.querySelector('a.catalog-row__link .catalog-title')?.textContent).toBe('Pnin');
+    expect(row.querySelector('a.catalog-row__link')?.getAttribute('href')).toMatch(/^\/works\//);
     expect(row.querySelector('.copyright-chip')?.textContent).toBe('Under copyright');
     expect(row.querySelector('.want-button')).toBeNull();
     host.querySelector<HTMLButtonElement>('.copyright-card .catalog-link')!.click();

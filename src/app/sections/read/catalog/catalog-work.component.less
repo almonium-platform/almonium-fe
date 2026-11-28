@@ -1,4 +1,5 @@
-// The page a copyrighted work opens (W15): the book page's card and header, with nothing that implies a text.
+// The page of a work that is not on the shelf (W15–W17, W19): the book page's card and header, with one status
+// block where Start reading would be and nothing that implies a text we do not hold.
 :host { --amber-ink: #8a5a2a; --amber-ground: #f6ebdc; display: block; }
 :host-context(html[data-theme='dark']) { --amber-ink: #e2b98a; --amber-ground: rgba(138, 90, 42, .28); }
 
@@ -6,25 +7,71 @@
 .work-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.375rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .work-head { display: flex; align-items: flex-start; gap: 1.125rem; }
-// A blank outline where a cover would be: the catalogue holds no art, and a book we cannot offer wears no lock.
+// A blank plate where a cover would be for a book we cannot offer; a dashed spine for one we will hold.
 .work-cover { flex: 0 0 4.75rem; width: 4.75rem; height: 6.625rem; border: 1px solid var(--control-border-color); border-radius: .5rem; background: var(--page-ground); }
+.work-cover--dashed { border: 1.5px dashed var(--control-border-color); background: transparent; }
+.work-cover--solid { border: 0; background: var(--brand-margin); }
 .work-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: .3125rem; }
 .work-title { margin: 0; color: var(--text-color); font: 600 1.625rem/1.15 var(--font-family-reading); overflow-wrap: anywhere; }
-.work-meta { margin: 0; color: var(--subhead-color); font-size: .8125rem; }
-.work-chip { margin-top: .3125rem; padding: .25rem .625rem; border-radius: 999px; background: var(--amber-ground); color: var(--amber-ink); font-size: .6875rem; font-weight: 600; }
+.work-meta, .work-series { margin: 0; color: var(--subhead-color); font-size: .8125rem; }
+.work-series { color: var(--metadata-color); }
+.work-chips { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .3125rem; }
+.work-chip { padding: .25rem .625rem; border-radius: 999px; background: var(--amber-ground); color: var(--amber-ink); font-size: .6875rem; font-weight: 600; }
+.work-chip--neutral { background: var(--nested-color); color: var(--subhead-color); }
 
 // The grey block stands where Start reading would, first thing under the header.
-.work-refusal { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.375rem; border-radius: 1.25rem; background: var(--page-ground); }
-.work-refusal h2 { margin: 0; color: var(--text-color); font: 600 1.25rem/1.25 var(--font-family-reading); }
-.work-refusal p { margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
+.work-block { display: flex; flex-direction: column; gap: .625rem; padding: 1.25rem 1.375rem; border-radius: 1.25rem; background: var(--page-ground); }
+.work-block h2 { margin: 0; color: var(--text-color); font: 600 1.25rem/1.25 var(--font-family-reading); }
+.work-block p { margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
+.work-block .work-block__sentence { color: var(--text-color); font: 500 1.0625rem/1.4 var(--font-family-reading); }
+.work-block--countdown { gap: .5rem; }
 
-.work-import { display: flex; flex-direction: column; gap: .625rem; }
-.work-import .section-label { margin: 0; }
+.work-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .125rem; }
+.work-button { display: inline-flex; align-items: center; border: 1.5px solid var(--dark-raspberry); border-radius: 999px; padding: .5625rem 1.25rem; background: var(--dark-raspberry); color: var(--on-brand-color); font: 600 .9375rem var(--font-family-ui); text-decoration: none; cursor: pointer; }
+.work-button:hover { border-color: var(--brand-primary); background: var(--brand-primary); color: var(--on-brand-color); }
+.work-button--outline { background: transparent; color: var(--dark-raspberry); }
+.work-button--outline:hover { background: var(--state-selected); color: var(--dark-raspberry); }
+.work-button--wanted, .work-button--wanted:hover { border-color: color-mix(in srgb, var(--success-color) 45%, var(--card-color)); background: transparent; color: var(--success-color); }
+.work-button:disabled { cursor: wait; opacity: .6; }
+.work-quiet, .work-block .work-quiet { color: var(--metadata-color); font-size: .8125rem; }
+.work-note, .work-block .work-note { color: var(--subhead-color); font-size: .8125rem; }
+.work-link, .work-quiet a, .work-note a, .work-source a, .work-editions a { padding: 0; border: 0; background: none; color: var(--dark-raspberry); font: 600 .8125rem var(--font-family-ui); text-decoration: none; cursor: pointer; }
+.work-link:hover, .work-quiet a:hover, .work-note a:hover, .work-source a:hover, .work-editions a:hover { text-decoration: underline; }
+
+// The wait: a done row is ticked, the one under way is ink, the ones to come are quiet.
+.live-rows { display: flex; flex-direction: column; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.live-row { display: flex; align-items: baseline; gap: .5rem; color: var(--metadata-color); font-size: .9375rem; }
+.live-row__mark { flex: 0 0 1rem; color: var(--success-color); font-weight: 600; }
+.live-row--done { color: var(--subhead-color); }
+.live-row--current { color: var(--text-color); font-weight: 500; }
+.live-row--current .live-row__mark::before { content: ''; display: inline-block; width: .625rem; height: .625rem; border: 2px solid var(--control-border-color); border-top-color: var(--dark-raspberry); border-radius: 50%; animation: work-spin .8s linear infinite; }
+@keyframes work-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .live-row--current .live-row__mark::before { animation: none; } }
+
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+.stage { display: flex; min-width: 0; flex-direction: column; gap: .3rem; }
+.stage__bar { height: 4px; border-radius: 999px; background: var(--hairline-color); }
+.stage__label { overflow: hidden; color: var(--subhead-color); font-size: .6875rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.stage--done .stage__bar { background: var(--success-color); }
+.stage--current .stage__bar { background: color-mix(in srgb, var(--success-color) 35%, var(--card-color)); }
+.stage--todo .stage__label { color: var(--metadata-color); }
+
+.work-source, .work-import { display: flex; flex-direction: column; gap: .5rem; }
+.work-source .section-label, .work-import .section-label, .work-divider .section-label { margin: 0; }
+.work-source__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: 0; color: var(--text-color); font-size: .8125rem; }
+.work-editions { display: flex; flex-direction: column; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.work-editions li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
 .work-import p { margin: 0; color: var(--text-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
-.work-import__row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .25rem; }
-.work-import__button { border: 0; border-radius: 999px; padding: .625rem 1.25rem; background: var(--dark-raspberry); color: var(--on-brand-color); font: 600 .9375rem var(--font-family-ui); cursor: pointer; }
-.work-import__button:hover { background: var(--brand-primary); }
-.work-import__limit { color: var(--metadata-color); font-size: .8125rem; }
+
+.work-meanwhile { display: flex; flex-direction: column; gap: .875rem; }
+.work-divider { display: flex; align-items: center; gap: .75rem; }
+.work-divider__rule { flex: 1; height: 1px; background: var(--hairline-color); }
+.work-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.work-shelf__book { display: flex; flex-direction: column; gap: .3125rem; color: var(--text-color); text-decoration: none; }
+.work-shelf__cover { display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.work-shelf__title { font: 600 .8125rem/1.25 var(--font-family-reading); }
+.work-shelf__book:hover .work-shelf__title { color: var(--dark-raspberry); text-decoration: underline; }
+.work-shelf__meta { color: var(--metadata-color); font-size: .6875rem; }
 
 .work-back { align-self: flex-start; color: var(--dark-raspberry); font-size: .8125rem; font-weight: 600; text-decoration: none; }
 .work-back:hover { text-decoration: underline; }

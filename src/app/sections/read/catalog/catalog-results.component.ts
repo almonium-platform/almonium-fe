@@ -150,6 +150,11 @@ export class CatalogResultsComponent implements OnDestroy {
     return (this.sources.get(hit.id) ?? []).filter(option => !option.preferred && option.status === 'FREE');
   }
 
+  /** Where a row's spine and title lead: the shelf book when there is one, the work's own page otherwise. */
+  protected workLink(hit: CatalogHit): string[] {
+    return hit.state === 'ON_SHELF' && hit.workSlug ? ['/books', hit.workSlug] : ['/works', hit.id];
+  }
+
   protected libraryName(kind: string): string {
     return sourceLibraryName(kind);
   }

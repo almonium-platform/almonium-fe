@@ -19,10 +19,13 @@
     <ul class="coming-free__rows">
       @for (hit of visibleHits; track hit.id) {
         <li class="coming-free__row">
-          <span class="outline-cover" aria-hidden="true"></span>
+          <!-- Spine and title open the work's page (W17, or its book once it is on the shelf). -->
+          <a class="outline-cover coming-free__spine" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
           <span class="coming-free__copy">
-            <span class="coming-free__title">{{ hit.title }}</span>
-            @if (meta(hit); as line) { <span class="coming-free__meta">{{ line }}</span> }
+            <a class="coming-free__link" [routerLink]="workLink(hit)">
+              <span class="coming-free__title">{{ hit.title }}</span>
+              @if (meta(hit); as line) { <span class="coming-free__meta">{{ line }}</span> }
+            </a>
             @if (signInFor === hit.id) {
               <span class="coming-free__note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/read'}">Sign in and we’ll tell you on the day.</a></span>
             }

@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {AppConstants} from '../../../app.constants';
 import {LanguageCode} from '../../../models/language.enum';
-import {CatalogHit, SourceOption, WorkUnlocks, parseCatalogHit, parseCatalogHits, parseSourceOptions, parseWorkUnlocks} from './catalog.model';
+import {CatalogHit, SourceOption, WorkUnlocks, parseCatalogHit, parseCatalogHits, WorkPage, parseWorkPage, parseSourceOptions, parseWorkUnlocks} from './catalog.model';
 
 /** Every notable book, metadata only: what search lands on when the shelf does not have it. */
 @Injectable({providedIn: 'root'})
@@ -39,6 +39,16 @@ export class CatalogService {
   work(catalogWorkId: string): Observable<CatalogHit> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/catalog/works/${catalogWorkId}`, {withCredentials: true})
       .pipe(map(value => parseCatalogHit(value)));
+  }
+
+  /**
+   * Everything a work's page shows (W15–W17, W19). Open to guests; with a language, the reading language, it also
+   * says the work's place in the queue and whether the viewer wants it.
+   */
+  page(catalogWorkId: string, language: LanguageCode | null = null): Observable<WorkPage> {
+    const params = language ? new HttpParams().set('language', language) : new HttpParams();
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/catalog/works/${catalogWorkId}/page`, {params, withCredentials: true})
+      .pipe(map(parseWorkPage));
   }
 
   /** The libraries a work's text can come from, best first, the default a want is made from marked. */

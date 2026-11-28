@@ -1,4 +1,4 @@
-import {expect, Page, test} from '@playwright/test';
+import {expect, Page, Route, test} from '@playwright/test';
 
 // Wanted books (W1, W3, W4): a search the shelf cannot answer lists the catalogue's rows under it; a member wants
 // one, the toast says its place in line, and the Wanted page shows the queue.
@@ -21,7 +21,8 @@ const wanted = {
   mineCount: 1,
 };
 
-async function routeSignedIn(page: Page, wants: string[]) {
+/** `first` answers the routes a test adds; it returns false to leave a request to the shared answers below. */
+async function routeSignedIn(page: Page, wants: string[], first: (route: Route, path: string) => Promise<boolean> = async () => false) {
   await page.addInitScript(() => {
     localStorage.setItem('current_language', JSON.stringify('EN'));
     localStorage.setItem('read_library_view', JSON.stringify('covers'));
@@ -29,6 +30,7 @@ async function routeSignedIn(page: Page, wants: string[]) {
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (await first(route, path)) return;
     if (path.endsWith('/users/me')) await route.fulfill({json: user});
     else if (path.endsWith('/public/csrf/token')) await route.fulfill({body: 'token'});
     else if (path.endsWith('/books/language/EN')) await route.fulfill({json: {continueReading: [], available: [book], favorites: []}});
@@ -102,23 +104,24 @@ test('a member wants a book from search, hears its place in line, and finds it o
   await page.screenshot({path: testInfo.outputPath('w3-wanted.png'), animations: 'disabled', fullPage: true});
 });
 
-// W15: the page a copyrighted work opens. The refusal sits where Start reading would, and nothing implies a text.
+// The work pages (W15–W17, W19): every catalogue row opens one, and one status block sits where Start reading would.
+const twilight = {id: '01989f47-4c2a-7a10-9e5b-751983624a60', title: 'Twilight', originalTitle: null, originalLanguage: 'en', author: 'Stephenie Meyer', year: 2005, state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: null, freeIn: [], series: {id: 'Q44523', title: 'Twilight', position: '1', size: 4}};
+const pageOf = (work: object, more: object = {}) => ({work, editionSlug: null, rank: null, stagesDone: null, beingPrepared: false, openable: false, yearUnknown: false, meanwhile: [], ...more});
+const holmes = {editionSlug: 'sherlock-holmes-en', workSlug: 'sherlock-holmes', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', cefrLevel: 'B2', levelProvisional: false, coverUrl: null};
+
 test('a copyrighted work opens a book-shaped page that refuses plainly and offers the private import', async ({page}, testInfo) => {
-  const twilight = {id: '01989f47-4c2a-7a10-9e5b-751983624a60', title: 'Twilight', originalTitle: null, originalLanguage: 'en', author: 'Stephenie Meyer', year: 2005, state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: null, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: null, freeIn: []};
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith(`/public/catalog/works/${twilight.id}`)) await route.fulfill({json: twilight});
-    else if (path.endsWith(`/public/catalog/works/${dracula.id}`)) await route.fulfill({json: dracula});
-    else if (path.endsWith('/public/books')) await route.fulfill({json: []});
-    else if (path.endsWith('/public/catalog/search')) await route.fulfill({json: [dracula]});
+    if (path.endsWith(`/public/catalog/works/${twilight.id}/page`)) await route.fulfill({json: pageOf(twilight)});
     else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
   });
 
   await page.goto(`/works/${twilight.id}`);
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Twilight');
   await expect(page.locator('.work-meta')).toHaveText('Stephenie Meyer · 2005 · English');
+  await expect(page.locator('.work-series')).toHaveText('Book 1 of 4 in the Twilight series');
   await expect(page.locator('.work-chip')).toHaveText('Under copyright');
-  await expect(page.locator('.work-refusal')).toHaveText('We can’t offer this bookTwilight is under copyright and will be for decades. We could only publish it with a licence from its publisher, and we don’t expect to get one.');
+  await expect(page.locator('.work-block')).toHaveText('We can’t offer this bookTwilight is under copyright and will be for decades. We could only publish it with a licence from its publisher, and we don’t expect to get one.');
   // No promise and no way to want it: only the reader's own copy.
   await expect(page.getByRole('button', {name: 'I want this'})).toHaveCount(0);
   await expect(page.locator('.work-card')).not.toContainText(/yet|coming soon/i);
@@ -126,8 +129,71 @@ test('a copyrighted work opens a book-shaped page that refuses plainly and offer
   await page.screenshot({path: testInfo.outputPath('w15.png'), animations: 'disabled'});
   await page.getByRole('button', {name: 'Import your copy'}).click();
   await expect(page).toHaveURL(/\/auth#sign-up$/);
+});
 
-  // A work that can be wanted is not this page's business: it goes to the search that shows it.
-  await page.goto(`/works/${dracula.id}`);
-  await expect(page).toHaveURL(/\/read\?q=Dracula$/);
+test('a wantable row is a link to its page, where a guest sees the want, the queue place and the same author’s books', async ({page}, testInfo) => {
+  const hound = {...dracula, id: '01989f47-4c2a-7a10-9e5b-751983624a61', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', year: 1902, readers: 4, readerCountry: 'DE', readerFreeFrom: null, freeIn: [], series: null};
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/books')) await route.fulfill({json: []});
+    else if (path.endsWith('/public/catalog/search')) await route.fulfill({json: [hound]});
+    else if (path.endsWith(`/works/${hound.id}/page`)) await route.fulfill({json: pageOf(hound, {rank: 2, openable: true, meanwhile: [holmes]})});
+    else if (path.endsWith(`/works/${hound.id}/sources`)) await route.fulfill({json: [{kind: 'GUTENBERG', language: 'en', label: null, translation: false, pageUrl: 'https://www.gutenberg.org/ebooks/2852', downloadUrl: 'https://www.gutenberg.org/ebooks/2852.epub', status: 'FREE', shape: 'ok', preferred: true}]});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+
+  // The row is not a dead end: its title leads to the work's page, and its button still acts in place.
+  await page.goto('/read?q=hound');
+  const row = page.locator('.catalog-row').filter({hasText: 'The Hound of the Baskervilles'});
+  await expect(row.getByRole('button', {name: 'I want this'})).toBeVisible();
+  await row.locator('.catalog-row__link').click();
+  await expect(page).toHaveURL(new RegExp(`/works/${hound.id}$`));
+
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('The Hound of the Baskervilles');
+  await expect(page.locator('.work-chip')).toHaveText('Not on the shelf yet');
+  await expect(page.locator('.work-cover')).toHaveClass(/work-cover--dashed/);
+  // A guest is not offered the live fetch; the want sits where Start reading would.
+  await expect(page.locator('.work-block h2')).toHaveText('We can add this book');
+  await expect(page.locator('.work-block')).toContainText('4 readers');
+  await expect(page.locator('.work-block')).toContainText('2nd in the queue.');
+  await expect(page.locator('.work-source__line')).toContainText('From Project Gutenberg');
+  await expect(page.locator('.work-shelf__book')).toHaveAttribute('href', '/books/sherlock-holmes-en');
+  await expect(page.locator('.work-shelf__meta')).toHaveText('Arthur Conan Doyle · B2');
+  await page.screenshot({path: testInfo.outputPath('w16.png'), animations: 'disabled', fullPage: true});
+  await page.getByRole('button', {name: 'I want this'}).click();
+  await expect(page.locator('.work-note')).toHaveText('Sign in to want this book.');
+});
+
+test('a member reads the original now: the wait fills in on the page and ends in Start reading', async ({page}, testInfo) => {
+  const hound = {...dracula, id: '01989f47-4c2a-7a10-9e5b-751983624a61', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', year: 1902, readers: null, readerCountry: 'DE', readerFreeFrom: null, freeIn: [], series: null};
+  const live = (state: string, step: string | null, more: object = {}) => ({preparationId: '01989f47-4c2a-7a10-9e5b-751983624a70', catalogWorkId: hound.id, language: 'EN', state, step, editionSlug: null, error: null, sourceKind: 'GUTENBERG', sourcePageUrl: 'https://www.gutenberg.org/ebooks/2852', ...more});
+  const polls = [live('ARRIVING', 'CHAPTERS'), live('ARRIVING', 'SHELVING'), live('READY', null, {editionSlug: 'the-hound-en'})];
+  let refuse = true;
+  await routeSignedIn(page, [], async (route, path) => {
+    if (path.endsWith(`/works/${hound.id}/page`)) await route.fulfill({json: pageOf(hound, {openable: true})});
+    else if (path.endsWith(`/works/${hound.id}/sources`)) await route.fulfill({json: []});
+    else if (path.endsWith('/books/live') && refuse) await route.fulfill({status: 429, json: {success: false, message: 'Several books are arriving right now; try again in a minute.', code: 'BUSY'}});
+    else if (path.endsWith('/books/live')) await route.fulfill({json: live('ARRIVING', 'FETCHING')});
+    else if (path.includes('/books/live/')) await route.fulfill({json: polls.length > 1 ? polls.shift() : polls[0]});
+    else return false;
+    return true;
+  });
+
+  await page.goto(`/works/${hound.id}`);
+  await expect(page.locator('.work-block h2')).toHaveText('We can get this book now');
+  // A refusal shows the server's sentence as it came; its code decides what sits under it (here, the same button).
+  await page.getByRole('button', {name: 'Read the original'}).click();
+  await expect(page.locator('.work-block__sentence')).toHaveText('Several books are arriving right now; try again in a minute.');
+  await expect(page.getByRole('button', {name: 'I want this'})).toHaveCount(0);
+
+  refuse = false;
+  await page.getByRole('button', {name: 'Read the original'}).click();
+  await expect(page.locator('.work-block h2')).toHaveText('Getting the book');
+  await expect(page.locator('.live-row').first()).toContainText('Project Gutenberg');
+  await page.screenshot({path: testInfo.outputPath('w19-wait.png'), animations: 'disabled'});
+  // Nothing opens by itself: the block becomes Start reading, and the address becomes the book's own.
+  await expect(page.getByRole('link', {name: 'Start reading'})).toHaveAttribute('href', '/books/the-hound-en', {timeout: 10_000});
+  await expect(page).toHaveURL(/\/books\/the-hound-en$/);
+  await expect(page.locator('.work-chips')).toContainText('Level not rated yet');
+  await page.screenshot({path: testInfo.outputPath('w19-ready.png'), animations: 'disabled'});
 });

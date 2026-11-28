@@ -21,7 +21,7 @@
           <article class="prepared-card">
             <div class="prepared-card__copy">
               <span i18n class="prepared-card__label">Being prepared</span>
-              <h2 class="wanted-title prepared-card__title">{{ row.title }}</h2>
+              <h2 class="wanted-title prepared-card__title"><a class="prepared-card__link" [routerLink]="['/works', row.catalogWorkId]">{{ row.title }}</a></h2>
               <p class="wanted-meta">{{ rowMeta(row) }}</p>
               @if (stages(row); as stages) {
                 <!-- Where the free text is (W3): done stages solid, the one under way light, the rest grey. -->
@@ -49,8 +49,10 @@
             <li class="wanted-row">
               <span class="wanted-row__rank">{{ row.rank }}</span>
               <span class="wanted-row__copy">
-                <span class="wanted-title">{{ row.title }}</span>
-                <span class="wanted-meta">{{ rowMeta(row) }}</span>
+                <a class="wanted-row__link" [routerLink]="['/works', row.catalogWorkId]">
+                  <span class="wanted-title">{{ row.title }}</span>
+                  <span class="wanted-meta">{{ rowMeta(row) }}</span>
+                </a>
                 @if (refusal?.key === key(row)) { <span class="wanted-row__note" role="status">{{ refusal?.message }}</span> }
               </span>
               <span class="wanted-row__action">

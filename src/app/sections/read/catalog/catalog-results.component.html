@@ -10,11 +10,12 @@
     @if (plan.copyright; as hit) {
       <!-- The best hit is under copyright (W2): said once, plainly, with the private import as the way to read it. -->
       <article class="copyright-card">
-        <span class="outline-cover outline-cover--card" aria-hidden="true"></span>
+        <a class="outline-cover outline-cover--card catalog-row__spine" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
         <div class="copyright-card__copy">
-          @if (unlock(hit)) { <h3 class="catalog-title">{{ hit.title }}</h3> }
-          @else { <h3 class="catalog-title"><a [routerLink]="['/works', hit.id]">{{ hit.title }}</a></h3> }
-          @if (meta(hit); as line) { <p class="catalog-meta">{{ line }}</p> }
+          <a class="catalog-row__link" [routerLink]="workLink(hit)">
+            <h3 class="catalog-title">{{ hit.title }}</h3>
+            @if (meta(hit); as line) { <p class="catalog-meta">{{ line }}</p> }
+          </a>
           <span class="copyright-card__chips">
             <span class="copyright-chip">{{ copyrightChip(hit) }}</span>
             @if (!unlock(hit)) { <app-free-from-note [note]="countdown(hit)" /> }
@@ -78,14 +79,17 @@
 
 <!-- One work's row: its title, where its text would come from, and the one thing the reader can do about it. -->
 <ng-template #row let-hit>
-  <span class="outline-cover" aria-hidden="true"></span>
+  <!-- Spine, title and meta are one link to the work's page (W1): W16 wantable, W15 under copyright, W17 with a
+       date. The button and the chip act in place and never navigate. -->
+  <a class="outline-cover catalog-row__spine" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
   <span class="catalog-row__copy">
-    <span class="catalog-row__title-line">
-      @if (place(hit); as number) { <span class="catalog-row__place" i18n-title title="Book {{ number }}">{{ number }}</span> }
-      @if (hit.state === 'UNDER_COPYRIGHT') { <a class="catalog-title" [routerLink]="['/works', hit.id]">{{ hit.title }}</a> }
-      @else { <span class="catalog-title">{{ hit.title }}</span> }
-    </span>
-    @if (meta(hit); as line) { <span class="catalog-meta">{{ line }}</span> }
+    <a class="catalog-row__link" [routerLink]="workLink(hit)">
+      <span class="catalog-row__title-line">
+        @if (place(hit); as number) { <span class="catalog-row__place" i18n-title title="Book {{ number }}">{{ number }}</span> }
+        <span class="catalog-title">{{ hit.title }}</span>
+      </span>
+      @if (meta(hit); as line) { <span class="catalog-meta">{{ line }}</span> }
+    </a>
     @if (hit.state === 'WANTABLE' && freeSince(hit); as note) { <span class="catalog-row__note"><app-free-from-note [note]="note" /></span> }
     @if (hit.state === 'WANTABLE' && defaultSource(hit); as source) {
       <span class="catalog-row__source">

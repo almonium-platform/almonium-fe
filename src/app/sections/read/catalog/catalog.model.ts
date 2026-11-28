@@ -273,3 +273,74 @@ export function sourceLibraryName(kind: string): string {
     default: return kind;
   }
 }
+
+
+/** A shelf book as a small tile under a work's page shows it; the level is not shown while it is provisional. */
+export interface ShelfBook {
+  editionSlug: string;
+  workSlug: string;
+  title: string;
+  author: string;
+  cefrLevel: string | null;
+  levelProvisional: boolean;
+  coverUrl: string | null;
+}
+
+/**
+ * What the page of a work that is not on the shelf shows (W15 under copyright, W16 wantable, W17 with a date, W19
+ * when its text can be fetched at once): the catalogue's answer, the work's place in the queue, and the shelf's
+ * books by the same author.
+ */
+export interface WorkPage {
+  work: CatalogHit;
+  /** The shelf book to open instead, when the work is on the shelf and readable here. */
+  editionSlug: string | null;
+  /** The work's place among wanted works in the reading language; null when nobody wants it yet. */
+  rank: number | null;
+  /** How many of the four stages are done when the work is being prepared; null otherwise. */
+  stagesDone: number | null;
+  beingPrepared: boolean;
+  /** A free text of the original can be fetched while the reader waits (W19). */
+  openable: boolean;
+  /** The catalogue has no year of publication, so nothing can be said yet about its rights. */
+  yearUnknown: boolean;
+  meanwhile: ShelfBook[];
+}
+
+export function parseWorkPage(value: unknown): WorkPage {
+  const data = expectRecord(value, 'workPage');
+  return {
+    work: parseCatalogHit(data['work'], 'workPage.work'),
+    editionSlug: expectNullableString(data['editionSlug'], 'workPage.editionSlug'),
+    rank: expectNullableNumber(data['rank'], 'workPage.rank'),
+    stagesDone: expectNullableNumber(data['stagesDone'], 'workPage.stagesDone'),
+    beingPrepared: expectBoolean(data['beingPrepared'], 'workPage.beingPrepared'),
+    openable: expectBoolean(data['openable'], 'workPage.openable'),
+    yearUnknown: expectBoolean(data['yearUnknown'], 'workPage.yearUnknown'),
+    meanwhile: expectArray(data['meanwhile'], 'workPage.meanwhile').map((item, index) => {
+      const book = expectRecord(item, `workPage.meanwhile[${index}]`);
+      return {
+        editionSlug: expectString(book['editionSlug'], `workPage.meanwhile[${index}].editionSlug`),
+        workSlug: expectString(book['workSlug'], `workPage.meanwhile[${index}].workSlug`),
+        title: expectString(book['title'], `workPage.meanwhile[${index}].title`),
+        author: expectString(book['author'], `workPage.meanwhile[${index}].author`),
+        cefrLevel: expectNullableString(book['cefrLevel'], `workPage.meanwhile[${index}].cefrLevel`),
+        levelProvisional: book['levelProvisional'] === true,
+        coverUrl: expectNullableString(book['coverUrl'], `workPage.meanwhile[${index}].coverUrl`),
+      };
+    }),
+  };
+}
+
+/** The libraries whose files the processor fetches while a reader waits; a text from elsewhere can only be wanted. */
+const FETCHED_LIBRARIES: ReadonlySet<string> = new Set(['GUTENBERG', 'STANDARD_EBOOKS', 'WOLNE_LEKTURY', 'WIKISOURCE']);
+
+/**
+ * Whether a search row may offer "Add to the shelf" (W10): a wantable work with a known year and a free text of the
+ * original in a library the processor fetches. The server decides at the tap; this only keeps a button that would
+ * be refused off the row.
+ */
+export function addable(hit: Pick<CatalogHit, 'state' | 'year'>, sources: readonly SourceOption[]): boolean {
+  return hit.state === 'WANTABLE' && hit.year !== null
+    && sources.some(source => source.status === 'FREE' && !source.translation && FETCHED_LIBRARIES.has(source.kind));
+}

@@ -140,6 +140,10 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
     return this.hits.length - this.visibleHits.length;
   }
 
+  protected workLink(hit: CatalogHit): string[] {
+    return hit.state === 'ON_SHELF' && hit.workSlug ? ['/books', hit.workSlug] : ['/works', hit.id];
+  }
+
   protected meta(hit: CatalogHit): string {
     return catalogMeta(hit);
   }
