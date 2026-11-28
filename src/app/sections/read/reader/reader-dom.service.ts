@@ -153,8 +153,8 @@ export class ReaderDomService {
 
   /**
    * The elements that answer for the alignment unit under a point in the text (design L): every
-   * element of the sentence group the target is in, or the paragraph pair's runs when
-   * the target is outside a confident sentence group.
+   * element of the sentence group the target is in, or the paragraph pair's runs where the pair has
+   * no sentence groups at all. Between the sentences of a grouped pair there is no unit.
    */
   unitAt(content: HTMLElement, target: EventTarget | null): HTMLElement[] {
     if (!(target instanceof Element) || !content.contains(target)) return [];
@@ -166,8 +166,9 @@ export class ReaderDomService {
     const paired = target.closest<HTMLElement>('[data-pair]');
     const pair = paired?.dataset['pair'];
     if (!pair || !/^\d+$/.test(pair)) return [];
-    return Array.from(content.querySelectorAll<HTMLElement>(`[data-pair="${pair}"]`))
+    const runs = Array.from(content.querySelectorAll<HTMLElement>(`[data-pair="${pair}"]`))
       .filter(element => !element.classList.contains('companion-source'));
+    return runs.some(run => run.querySelector('[data-alignment]')) ? [] : runs;
   }
 
   /** Marks one unit and no other: the hover tint or the selection, by class. */
