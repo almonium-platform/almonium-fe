@@ -3,9 +3,11 @@ import {RouterLink} from '@angular/router';
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {EMPTY, Subject} from 'rxjs';
 import {catchError, finalize, switchMap, takeUntil} from 'rxjs/operators';
+import {LanguageCode} from '../../../models/language.enum';
+import {TargetLanguageDropdownService} from '../../../services/target-language-dropdown.service';
 import {LanguageNameService} from '../../../services/language-name.service';
 import {getErrorMessage, httpStatus} from '../../../shared/http-error';
-import {bookColor, hashedBookHue} from '../book-hue';
+import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {ComingFreeComponent} from '../catalog/coming-free.component';
 import {ArrivedRow, StageState, WantedQueue, WantedRow, readersLabel, stageStates} from './wanted.model';
 import {WantedService} from './wanted.service';
@@ -18,7 +20,7 @@ export type WantedView = 'everyone' | 'mine';
  */
 @Component({
   selector: 'app-wanted',
-  imports: [RouterLink, ComingFreeComponent],
+  imports: [RouterLink, ComingFreeComponent, BookCoverComponent],
   templateUrl: './wanted.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './wanted.component.less',
@@ -27,6 +29,13 @@ export class WantedComponent implements OnInit, OnDestroy {
   private wantedService = inject(WantedService);
   private languageNameService = inject(LanguageNameService);
   private alertService = inject(TuiNotificationService);
+  private languages = inject(TargetLanguageDropdownService);
+
+  /** The reading language: what "Tell me" on a dated row is a want for. */
+  protected language: LanguageCode | null = null;
+  /** How many rows "Free on a date" and "Recently arrived" show before "Show more". */
+  protected readonly arrivedPreview = 5;
+  protected arrivedExpanded = false;
 
   /** The four stages of a work being prepared from a free text, in order. */
   protected readonly stageLabels = [
@@ -63,6 +72,7 @@ export class WantedComponent implements OnInit, OnDestroy {
       }),
       takeUntil(this.destroy$),
     ).subscribe(wanted => this.wanted = wanted);
+    this.languages.currentLanguage$.pipe(takeUntil(this.destroy$)).subscribe(language => this.language = language);
     this.reload();
   }
 
@@ -86,8 +96,10 @@ export class WantedComponent implements OnInit, OnDestroy {
     return this.wanted?.mineCount ?? 0;
   }
 
-  protected get isEmpty(): boolean {
-    return !!this.wanted && this.wanted.beingPrepared.length === 0 && this.wanted.queue.length === 0;
+  /** Recently arrived: newest first as the server sends them, five until "Show all". */
+  protected get shownArrived(): ArrivedRow[] {
+    const rows = this.wanted?.recentlyArrived ?? [];
+    return this.arrivedExpanded ? rows : rows.slice(0, this.arrivedPreview);
   }
 
   protected key(row: Pick<WantedRow, 'catalogWorkId' | 'language'>): string {
@@ -117,10 +129,6 @@ export class WantedComponent implements OnInit, OnDestroy {
   protected stages(row: WantedRow): {label: string; state: StageState}[] | null {
     if (row.stagesDone === null) return null;
     return stageStates(row.stagesDone).map((state, index) => ({label: this.stageLabels[index], state}));
-  }
-
-  protected coverColor(row: ArrivedRow): string {
-    return bookColor(hashedBookHue(row.editionSlug));
   }
 
   /** "I want this" and "✓ Wanted" as on the search rows; the queue reloads, since rank and readers move with it. */

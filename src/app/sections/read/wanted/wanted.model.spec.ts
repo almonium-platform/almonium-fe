@@ -37,7 +37,7 @@ describe('wanted model', () => {
     expect(queue.queue[0].author).toBeNull();
     expect(queue.queue[0].stagesDone).toBeNull();
     expect(queue.recentlyArrived[0]).toEqual({
-      catalogWorkId: 'a1', title: 'Dracula', author: 'Bram Stoker', language: LanguageCode.EN, editionSlug: 'dracula-b2-en', cefrLevel: CEFRLevel.B2, coverUrl: null,
+      catalogWorkId: 'a1', title: 'Dracula', author: 'Bram Stoker', language: LanguageCode.EN, editionSlug: 'dracula-b2-en', cefrLevel: CEFRLevel.B2, coverUrl: null, workSlug: null,
     });
     expect(queue.mineCount).toBe(1);
     expect(() => parseWantedQueue({beingPrepared: [], queue: [{status: 'DONE'}], recentlyArrived: [], mineCount: 0})).toThrowError(/wanted\.queue\[0\]/);

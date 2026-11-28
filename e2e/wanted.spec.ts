@@ -94,13 +94,20 @@ test('a member wants a book from search, hears its place in line, and finds it o
   await toast.getByRole('link', {name: 'See the queue'}).click();
   await expect(page).toHaveURL(/\/read\/wanted$/);
   await expect(page.locator('h1')).toHaveText('Wanted');
-  await expect(page.locator('.prepared-card')).toContainText('Being prepared');
+  // One white card; what is being prepared is a grey block inside it, not a card of its own.
+  await expect(page.locator('.wanted-card .prepared')).toContainText('Being prepared');
+  await expect(page.locator('#queue-heading')).toHaveText('In line');
   const rows = page.locator('.wanted-row');
   await expect(rows.nth(0)).toContainText('Dracula');
   await expect(rows.nth(0).locator('.wanted-row__rank')).toHaveText('2');
   await expect(rows.nth(1).locator('.wanted-meta')).toHaveText('Adam Mickiewicz · English edition');
   await expect(page.getByRole('button', {name: 'Yours · 1'})).toBeVisible();
+  // Every row leads somewhere: a wanted work to its page, an arrival to its book, with its own cover in miniature.
+  await expect(rows.nth(0).locator('.wanted-row__link')).toHaveAttribute('href', `/works/${dracula.id}`);
+  await expect(rows.nth(0).locator('.wanted-readers')).toHaveText('5 readers');
+  await expect(rows.nth(0).getByRole('button', {name: '✓ Wanted'})).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(rows.nth(2).getByRole('link', {name: 'Read'})).toHaveAttribute('href', '/books/persuasion-en-b2');
+  await expect(rows.nth(2).locator('.arrived-cover app-book-cover')).toHaveCount(1);
   await page.screenshot({path: testInfo.outputPath('w3-wanted.png'), animations: 'disabled', fullPage: true});
 });
 

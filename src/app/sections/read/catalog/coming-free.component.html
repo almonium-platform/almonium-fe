@@ -1,8 +1,10 @@
 @if (shown) {
-  <section class="coming-free" aria-labelledby="coming-free-heading">
+  <section class="coming-free" [class.coming-free--queue]="queue" aria-labelledby="coming-free-heading">
     <div class="kicker-row">
       @if (arrived) {
         <h2 i18n id="coming-free-heading" class="kicker">New this year</h2>
+      } @else if (queue && country) {
+        <h2 i18n id="coming-free-heading" class="kicker">Free in {{ country }} on 1 January</h2>
       } @else if (country; as country) {
         <h2 i18n id="coming-free-heading" class="kicker">Free in {{ country }} from 1 January</h2>
       } @else {
@@ -11,10 +13,13 @@
       <span class="rule" aria-hidden="true"></span>
       @if (!arrived) { <app-free-from-note [note]="countdown" /> }
     </div>
-    @if (arrived) {
-      <p i18n class="coming-free__lede">Their copyright ran out on Public Domain Day, and they are joining the shelf.</p>
-    } @else {
-      <p i18n class="coming-free__lede">On Public Domain Day their copyright runs out, and they can join the shelf.</p>
+    <!-- On the Wanted page the divider says it all: the date and the day count never repeat below it (W3). -->
+    @if (!queue) {
+      @if (arrived) {
+        <p i18n class="coming-free__lede">Their copyright ran out on Public Domain Day, and they are joining the shelf.</p>
+      } @else {
+        <p i18n class="coming-free__lede">On Public Domain Day their copyright runs out, and they can join the shelf.</p>
+      }
     }
     <ul class="coming-free__rows">
       @for (hit of visibleHits; track hit.id) {

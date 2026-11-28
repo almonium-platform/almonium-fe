@@ -1,3 +1,5 @@
+import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {TuiNotificationService} from '@taiga-ui/core/components';
@@ -23,7 +25,7 @@ describe('WantedComponent', () => {
       row('Michel Strogoff', {rank: 2, readers: 12}),
       row('Dracula', {author: 'Bram Stoker', language: LanguageCode.PL, workSlug: 'dracula', rank: 3, wantedByMe: true}),
     ],
-    recentlyArrived: [{catalogWorkId: 'a1', title: 'Persuasion', author: 'Jane Austen', language: LanguageCode.EN, editionSlug: 'persuasion-b2-en', cefrLevel: CEFRLevel.B2, coverUrl: null}],
+    recentlyArrived: [{catalogWorkId: 'a1', title: 'Persuasion', author: 'Jane Austen', language: LanguageCode.EN, editionSlug: 'persuasion-b2-en', cefrLevel: CEFRLevel.B2, coverUrl: null, workSlug: 'persuasion'}],
     mineCount: 2,
   };
   const mine: WantedQueue = {beingPrepared: [], queue: [], recentlyArrived: [], mineCount: 0};
@@ -41,6 +43,8 @@ describe('WantedComponent', () => {
         {provide: WantedService, useValue: {queue, want, withdraw}},
         {provide: TuiNotificationService, useValue: {open: () => of(undefined)}},
         {provide: CatalogService, useValue: {comingFree: () => of(comingFree)}},
+        provideHttpClient(),
+        provideHttpClientTesting(),
       ],
     });
     const fixture = TestBed.createComponent(WantedComponent);
@@ -50,7 +54,7 @@ describe('WantedComponent', () => {
 
   it('shows what is being prepared, the queue in order, and what arrived, without a date', () => {
     const {host} = setup();
-    const prepared = host.querySelector('.prepared-card')!;
+    const prepared = host.querySelector('.prepared')!;
     expect(prepared.textContent).toContain('Being prepared');
     expect(prepared.textContent).toContain('Emma');
     expect(prepared.textContent).toContain('Jane Austen · German');
@@ -77,7 +81,9 @@ describe('WantedComponent', () => {
     yours.click();
     fixture.detectChanges();
     expect(queue).toHaveBeenCalledWith(true);
-    expect(host.querySelector('.wanted-empty')?.textContent).toContain('Nothing yet. Search for a book you’d like to read.');
+    // In line is never skipped: with no wants it says so in its own place
+    expect(host.querySelector('#queue-heading')?.textContent).toBe('In line');
+    expect(host.querySelector('.wanted-nothing')?.textContent).toContain('Nothing yet. Search for a book you’d like to read.');
   });
 
   it('wants and withdraws from the queue, then reloads it', () => {
@@ -117,7 +123,7 @@ describe('WantedComponent', () => {
         row('Persuasion', {status: 'IN_PROGRESS'}),
       ],
     })));
-    const cards = host.querySelectorAll('.prepared-card');
+    const cards = host.querySelectorAll('.prepared');
     const stages = Array.from(cards[0].querySelectorAll('.stage'));
     expect(stages.map(stage => stage.querySelector('.stage__label')?.textContent?.replace(/,.*/, '').trim()))
       .toEqual(['Text', 'Chapters', 'Level & words', 'On the shelf']);

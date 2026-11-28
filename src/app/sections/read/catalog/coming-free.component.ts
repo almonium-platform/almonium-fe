@@ -24,6 +24,8 @@ export const SHELF_MIN_ROWS = 3;
  */
 @Component({
   selector: 'app-coming-free',
+  // an empty section takes no room, so the page around it keeps its rhythm
+  host: {'[style.display]': "shown ? null : 'none'"},
   imports: [FreeFromNoteComponent, RouterLink],
   templateUrl: './coming-free.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -45,6 +47,13 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
 
   /** A member can tap "Tell me"; a guest is sent to sign in. */
   @Input() authenticated = false;
+  /**
+   * The Wanted page's form of the section (W3): no lede, the date and day count once in the divider, the rows
+   * ordered by wanters and then title.
+   */
+  @Input() queue = false;
+  /** "Yours" on the Wanted page: only the works this reader asked to be told about. */
+  @Input() mineOnly = false;
 
   /** The clock; tests set it. */
   now: () => Date = () => new Date();
@@ -80,7 +89,7 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
 
   /** Whether the rail stands at all: out of season or thin on the shelf, it stays away. */
   protected get shown(): boolean {
-    if (this.hits.length === 0) return false;
+    if (this.rows.length === 0) return false;
     if (!this.seasonal) return true;
     const today = this.now();
     return (inUnlockSeason(today) || inArrivalSeason(today)) && this.hits.length >= SHELF_MIN_ROWS;
@@ -132,12 +141,21 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
     return copyrightCountdown(hit.readerFreeFrom ?? hit.freeFrom ?? this.year, new Date());
   }
 
+  /** The rows of this form of the section, before "Show N more" cuts them. */
+  private get rows(): CatalogHit[] {
+    if (!this.queue) return this.hits;
+    return this.hits
+      .filter(hit => !this.mineOnly || this.wanted.has(hit.id))
+      .sort((a, b) => (b.readers ?? 0) - (a.readers ?? 0) || a.title.localeCompare(b.title));
+  }
+
   protected get visibleHits(): CatalogHit[] {
-    return this.expanded || this.preview === null ? this.hits : this.hits.slice(0, this.preview);
+    const rows = this.rows;
+    return this.expanded || this.preview === null ? rows : rows.slice(0, this.preview);
   }
 
   protected get hiddenCount(): number {
-    return this.hits.length - this.visibleHits.length;
+    return this.rows.length - this.visibleHits.length;
   }
 
   protected workLink(hit: CatalogHit): string[] {

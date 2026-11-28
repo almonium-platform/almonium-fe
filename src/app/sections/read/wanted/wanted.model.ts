@@ -66,6 +66,8 @@ export interface ArrivedRow {
   editionSlug: string;
   cefrLevel: CEFRLevel | null;
   coverUrl: string | null;
+  /** The work on the shelf, which is what its cover is drawn from; absent from an older answer. */
+  workSlug: string | null;
 }
 
 export interface WantedQueue {
@@ -113,6 +115,7 @@ function parseArrivedRow(value: unknown, path: string): ArrivedRow {
     editionSlug: expectString(data['editionSlug'], `${path}.editionSlug`),
     cefrLevel: data['cefrLevel'] == null ? null : expectEnum(data['cefrLevel'], LEVELS, `${path}.cefrLevel`),
     coverUrl: expectNullableString(data['coverUrl'], `${path}.coverUrl`),
+    workSlug: data['workSlug'] === undefined ? null : expectNullableString(data['workSlug'], `${path}.workSlug`),
   };
 }
 
