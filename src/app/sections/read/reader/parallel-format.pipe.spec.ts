@@ -134,14 +134,16 @@ describe('ParallelFormatPipe', () => {
   });
 
   describe('column widths (L9)', () => {
-    it('sizes the columns by the editions\' characters, within 44 to 56 percent', () => {
+    it('sizes the columns by the width of the editions\' text, within 44 to 56 percent', () => {
       const page = (primary: number, companion: number): string => '<p><span class="seg-pair">'
         + `<span class="segment" data-side="primary" lang="de">${'a'.repeat(primary)}</span>`
-        + `<span class="segment" data-side="secondary" lang="en">${'b'.repeat(companion)}</span></span></p>`;
+        + `<span class="segment" data-side="secondary" lang="en">${'a'.repeat(companion)}</span></span></p>`;
       expect(primaryColumnShare([page(60, 40), page(46, 54)], 'de', 'en')).toBe(53);
       expect(primaryColumnShare([page(90, 10)], 'de', 'en')).toBe(56);
       expect(primaryColumnShare([page(10, 90)], 'de', 'en')).toBe(44);
       expect(primaryColumnShare(['<p>Plain.</p>'], 'de', 'en')).toBe(50);
+      // As many letters on both sides, but the primary's are wider.
+      expect(primaryColumnShare([page(50, 50).replace('a'.repeat(50), 'm'.repeat(50))], 'de', 'en')).toBe(56);
     });
   });
 });

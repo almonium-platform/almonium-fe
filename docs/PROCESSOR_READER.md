@@ -191,7 +191,8 @@ live backend: it still has no published pair.
 
 ## Side by side: column widths (design L9)
 
-The two columns follow the editions' character totals over the whole book,
+The two columns follow the set width of the editions' text over the whole book
+(measured, not L9's character count: German letters average wider than English),
 clamped to 44–56 %, so the gutter does not move while reading. Each paragraph
 pair is its own grid, and the gap after it belongs to the pair.
 

@@ -15,18 +15,23 @@ const COLUMN_SHARE_MIN = 44;
 const COLUMN_SHARE_MAX = 56;
 
 /**
- * The primary column's width in percent (L9): its share of the two editions' characters over the whole
- * book, so the longer language gets the wider column and the gutter never moves while reading.
+ * The primary column's width in percent (L9): its share of the two editions' set width over the whole
+ * book, so the longer language gets the wider column and the gutter never moves while reading. Width
+ * rather than a character count, because one language's average letter is wider than another's.
  */
 export function primaryColumnShare(pages: string[], targetLang: string, fluentLang: string): number {
   let primary = 0;
   let companion = 0;
+  // Only the ratio counts, and that hardly changes between faces and sizes.
+  const canvas = document.createElement('canvas').getContext('2d');
+  if (canvas) canvas.font = '16px Literata, serif';
+  const widthOf = (text: string): number => canvas?.measureText(text).width ?? text.length;
   pages.forEach(page => {
     new DOMParser().parseFromString(page, 'text/html').querySelectorAll<HTMLElement>('.seg-pair > .segment').forEach(segment => {
-      const length = segment.textContent?.trim().length ?? 0;
+      const width = widthOf(segment.textContent?.trim() ?? '');
       const side = segment.dataset['side'] ?? (segment.lang === targetLang ? 'primary' : segment.lang === fluentLang ? 'secondary' : '');
-      if (side === 'primary') primary += length;
-      else if (side === 'secondary') companion += length;
+      if (side === 'primary') primary += width;
+      else if (side === 'secondary') companion += width;
     });
   });
   if (primary === 0 || companion === 0) return 50;
