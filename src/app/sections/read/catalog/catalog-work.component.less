@@ -76,3 +76,11 @@
 .work-back { align-self: flex-start; color: var(--dark-raspberry); font-size: .8125rem; font-weight: 600; text-decoration: none; }
 .work-back:hover { text-decoration: underline; }
 .work-missing { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding-top: 3rem; text-align: center; }
+
+// Contents during the wait (W19): grey rows until the book is on the shelf, then its chapters.
+.work-contents { display: flex; flex-direction: column; gap: .5rem; }
+.work-contents__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.work-contents__row { display: flex; align-items: center; gap: .75rem; padding: .4375rem 0; border-bottom: 1px solid var(--hairline-color); color: var(--text-color); font: 400 .875rem/1.35 var(--font-family-reading); text-decoration: none; }
+a.work-contents__row:hover { color: var(--dark-raspberry); }
+.work-contents__number { min-width: 1.25rem; color: var(--metadata-color); font: 400 .75rem var(--font-family-mono); }
+.work-contents__bone { height: .625rem; border-radius: 999px; background: var(--hairline-color); }

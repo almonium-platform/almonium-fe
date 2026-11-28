@@ -199,6 +199,7 @@ test('a member reads the original now: the wait fills in on the page and ends in
   await routeSignedIn(page, [], async (route, path) => {
     if (path.endsWith(`/works/${hound.id}/page`)) await route.fulfill({json: pageOf(hound, {openable: true})});
     else if (path.endsWith(`/works/${hound.id}/sources`)) await route.fulfill({json: []});
+    else if (path.endsWith('/books/the-hound-en/chapters')) await route.fulfill({json: [1, 2].map(sequence => ({id: hound.id, sequence, title: sequence === 1 ? 'Mr. Sherlock Holmes' : 'The Curse of the Baskervilles', analysisStatus: 'pending', cefrEstimate: null, descriptions: []}))});
     else if (path.endsWith('/books/live') && refuse) await route.fulfill({status: 429, json: {success: false, message: 'Several books are arriving right now; try again in a minute.', code: 'BUSY'}});
     else if (path.endsWith('/books/live')) await route.fulfill({json: live('ARRIVING', 'FETCHING')});
     else if (path.includes('/books/live/')) await route.fulfill({json: polls.length > 1 ? polls.shift() : polls[0]});
@@ -217,12 +218,16 @@ test('a member reads the original now: the wait fills in on the page and ends in
   await page.getByRole('button', {name: 'Read the original'}).click();
   await expect(page.locator('.work-block h2')).toHaveText('Getting the book');
   await expect(page.locator('.live-row').first()).toContainText('Project Gutenberg');
+  // Contents shows grey rows from the tap, and the chapters' own titles once the book is on the shelf.
+  await expect(page.locator('.work-contents__bone')).toHaveCount(5);
   await page.screenshot({path: testInfo.outputPath('w19-wait.png'), animations: 'disabled'});
   // Nothing opens by itself: the block becomes Start reading, and the address becomes the book's own.
   await expect(page.getByRole('link', {name: 'Start reading'})).toHaveAttribute('href', '/books/the-hound-en', {timeout: 10_000});
   await expect(page).toHaveURL(/\/books\/the-hound-en$/);
   await expect(page.locator('.work-chips')).toContainText('Level not rated yet');
-  await page.screenshot({path: testInfo.outputPath('w19-ready.png'), animations: 'disabled'});
+  await expect(page.locator('a.work-contents__row')).toHaveText(['1Mr. Sherlock Holmes', '2The Curse of the Baskervilles']);
+  await expect(page.locator('.work-contents__bone')).toHaveCount(0);
+  await page.screenshot({path: testInfo.outputPath('w19-ready.png'), animations: 'disabled', fullPage: true});
 });
 
 test('a member adds an original from its search row: Adding…, then Read, and a book nobody rated reads Not rated', async ({page}) => {

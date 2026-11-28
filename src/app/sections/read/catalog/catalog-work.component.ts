@@ -16,6 +16,8 @@ import {StageState, ordinal, readersLabel, stageStates} from '../wanted/wanted.m
 import {WantedService} from '../wanted/wanted.service';
 import {CatalogHit, ShelfBook, SourceOption, WorkPage, sourceLibraryName} from './catalog.model';
 import {CatalogService} from './catalog.service';
+import {BookChapter, displayChapterTitle} from '../book-chapter.model';
+import {ReadService} from '../read.service';
 import {LiveBook, LiveRefusal, LiveRow, liveRefusal, liveRows} from './live-book.model';
 import {LiveBookService} from './live-book.service';
 import {countryName, readerFreeNote} from './public-domain-day';
@@ -52,6 +54,7 @@ export class CatalogWorkComponent implements OnInit, OnDestroy {
   private readonly catalog = inject(CatalogService);
   private readonly wantedService = inject(WantedService);
   private readonly liveBooks = inject(LiveBookService);
+  private readonly readService = inject(ReadService);
   private readonly userInfo = inject(UserInfoService);
   private readonly languages = inject(TargetLanguageDropdownService);
   private readonly popups = inject(PopupTemplateStateService);
@@ -81,6 +84,10 @@ export class CatalogWorkComponent implements OnInit, OnDestroy {
 
   /** The book arriving live, once "Read the original" was tapped or a standing wait was found (W19). */
   protected live: LiveBook | null = null;
+  /** The arrived book's chapters, once it is on the shelf; grey rows stand in for them during the wait (W19). */
+  protected chapters: BookChapter[] = [];
+  protected readonly chapterTitle = (chapter: BookChapter) => displayChapterTitle(chapter.title);
+  protected readonly skeletonRows = [72, 54, 63, 48, 68];
   /** "Read the original" refused before any wait (W23). */
   protected refusal: LiveRefusal | null = null;
   protected opening = false;
@@ -338,6 +345,8 @@ export class CatalogWorkComponent implements OnInit, OnDestroy {
     if (book.state === 'READY' && book.editionSlug) {
       // Nothing opens by itself: the block becomes Start reading, and the address becomes the book's own.
       this.location.replaceState(`/books/${book.editionSlug}`);
+      this.readService.getPublicChapters(book.editionSlug).pipe(catchError(() => of([] as BookChapter[])), takeUntil(this.destroy$))
+        .subscribe(chapters => this.chapters = [...chapters].sort((a, b) => a.sequence - b.sequence));
     }
   }
 

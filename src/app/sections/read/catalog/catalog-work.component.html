@@ -116,6 +116,26 @@
             </section>
           }
 
+          @if (live?.state === 'ARRIVING' || (live?.state === 'READY' && chapters.length > 0)) {
+            <!-- Contents (W19): grey rows from the tap, the chapters' own titles once the book is on the shelf. -->
+            <section class="work-contents" aria-labelledby="work-contents-title">
+              <h2 i18n id="work-contents-title" class="section-label">Contents</h2>
+              @if (live?.state === 'READY') {
+                <ol class="work-contents__list">
+                  @for (chapter of chapters; track chapter.sequence) {
+                    <li><a class="work-contents__row" [routerLink]="['/books', live?.editionSlug, chapter.sequence]"><span class="work-contents__number">{{ chapter.sequence }}</span><span>{{ chapterTitle(chapter) }}</span></a></li>
+                  }
+                </ol>
+              } @else {
+                <ol class="work-contents__list" aria-hidden="true">
+                  @for (width of skeletonRows; track $index) {
+                    <li class="work-contents__row"><span class="work-contents__number">{{ $index + 1 }}</span><span class="work-contents__bone" [style.width.%]="width"></span></li>
+                  }
+                </ol>
+              }
+            </section>
+          }
+
           @if (defaultSource; as source) {
             <section class="work-source" aria-labelledby="work-source-title">
               <h2 i18n id="work-source-title" class="section-label">Where the text comes from</h2>
