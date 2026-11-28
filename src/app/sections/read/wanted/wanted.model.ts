@@ -151,3 +151,34 @@ export function wantedToastMessage(rank: number): string {
 export function readersLabel(readers: number | null): string | null {
   return readers === null ? null : $localize`${readers}:count: readers`;
 }
+
+/** One language a shelf work is wanted in: how many readers (null below three) and whether the viewer is one. */
+export interface LanguageWant {
+  language: LanguageCode;
+  readers: number | null;
+  wantedByMe: boolean;
+}
+
+/**
+ * Who wants a shelf work in the languages it is not in yet (W11). `catalogWorkId` is what a want is placed
+ * against; null when the work has no catalogue entry, and then nothing can be wanted.
+ */
+export interface EditionWants {
+  catalogWorkId: string | null;
+  languages: LanguageWant[];
+}
+
+export function parseEditionWants(value: unknown): EditionWants {
+  const data = expectRecord(value, 'editionWants');
+  return {
+    catalogWorkId: expectNullableString(data['catalogWorkId'], 'editionWants.catalogWorkId'),
+    languages: expectArray(data['languages'], 'editionWants.languages').map((item, index) => {
+      const want = expectRecord(item, `editionWants.languages[${index}]`);
+      return {
+        language: expectEnum(want['language'], Object.values(LanguageCode), `editionWants.languages[${index}].language`),
+        readers: expectNullableNumber(want['readers'], `editionWants.languages[${index}].readers`),
+        wantedByMe: expectBoolean(want['wantedByMe'], `editionWants.languages[${index}].wantedByMe`),
+      };
+    }),
+  };
+}

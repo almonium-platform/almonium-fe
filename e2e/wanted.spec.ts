@@ -255,3 +255,67 @@ test('a member adds an original from its search row: Adding…, then Read, and a
   await expect(row.locator('.want-button--adding')).toHaveText('Adding…');
   await expect(row.getByRole('link', {name: 'Read'})).toHaveAttribute('href', '/books/the-hound-en', {timeout: 10_000});
 });
+
+// W11–W13: the editions a book does not have, in the reader's own languages.
+const dorianPage = {...book, favorite: false, adaptsTo: 'C1', languageVariants: [{id: book.id, editionSlug: book.editionSlug, language: 'EN', editionType: 'original', cefrLevel: 'C1', sourceEditionSlug: null}]};
+
+test('a free reader wants a translation from the book page, and is told what Premium adds once', async ({page}, testInfo) => {
+  const wants: string[] = [];
+  let wanted = false;
+  await routeSignedIn(page, wants, async (route, path) => {
+    if (path.endsWith('/users/me')) await route.fulfill({json: {...user, premium: false, subscription: {...user.subscription, name: 'FREE'}}});
+    else if (path.endsWith(`/books/${book.editionSlug}/chapters`)) await route.fulfill({json: []});
+    else if (path.endsWith(`/books/${book.editionSlug}`)) await route.fulfill({json: dorianPage});
+    else if (path.endsWith(`/works/${book.workSlug}/wants`)) await route.fulfill({json: {catalogWorkId: dracula.id, languages: [{language: 'UK', readers: wanted ? 6 : 5, wantedByMe: wanted}]}});
+    else if (path.endsWith('/books/wants') && route.request().method() === 'POST') {
+      wanted = true;
+      wants.push(route.request().postData() ?? '');
+      await route.fulfill({status: 201, json: {catalogWorkId: dracula.id, language: 'UK', rank: 1, readers: 6}});
+    } else return false;
+    return true;
+  });
+
+  await page.goto(`/books/${book.editionSlug}`);
+  const row = page.locator('.not-made__row');
+  await expect(row.locator('.not-made__title')).toHaveText('Ukrainian translation');
+  await expect(row.locator('.not-made__count')).toHaveText('5 readers');
+  // A free reader is never offered Request; the Premium line shows once, under the rows.
+  await expect(page.getByRole('button', {name: 'Request'})).toHaveCount(0);
+  await expect(page.locator('.parallel__note', {hasText: 'Premium members can have an edition made'})).toHaveCount(1);
+  // The ladder's floor: the original is at the lowest level this book holds up at.
+  await expect(page.locator('.parallel__note', {hasText: 'is as simple as this book gets'})).toContainText('C1 is as simple as this book gets.');
+
+  await row.getByRole('button', {name: 'I want this'}).click();
+  expect(JSON.parse(wants[0])).toEqual({catalogWorkId: dracula.id, language: 'UK'});
+  await expect(row.getByRole('button', {name: '✓ Wanted'})).toBeVisible();
+  await expect(row.locator('.not-made__count')).toHaveText('6 readers');
+  await page.screenshot({path: testInfo.outputPath('w11.png'), animations: 'disabled', fullPage: true});
+});
+
+test('a member with requests left has the edition made: the sheet says what it costs and that a failure returns it', async ({page}, testInfo) => {
+  const ordered: string[] = [];
+  await routeSignedIn(page, [], async (route, path) => {
+    if (path.endsWith(`/books/${book.editionSlug}/chapters`)) await route.fulfill({json: []});
+    else if (path.endsWith(`/books/${book.editionSlug}`)) await route.fulfill({json: dorianPage});
+    else if (path.endsWith(`/works/${book.workSlug}/wants`)) await route.fulfill({json: {catalogWorkId: dracula.id, languages: []}});
+    else if (path.endsWith('/books/orders/quota')) await route.fulfill({json: {limit: 3, used: 1, periodStartsAt: '2026-11-01T00:00:00Z', periodEndsAt: '2026-12-01T00:00:00Z'}});
+    else if (path.endsWith(`/books/${book.id}/language/UK/orders`)) {
+      ordered.push(route.request().method());
+      await route.fulfill({status: 201, json: {}});
+    } else return false;
+    return true;
+  });
+
+  await page.goto(`/books/${book.editionSlug}`);
+  const row = page.locator('.not-made__row');
+  await expect(row.locator('.not-made__title')).toHaveText('Ukrainian translation');
+  // no Premium line for a member
+  await expect(page.locator('.parallel__note', {hasText: 'Premium members'})).toHaveCount(0);
+  await row.getByRole('button', {name: 'Request'}).click();
+  const sheet = page.locator('.sheet');
+  await expect(sheet.locator('.sheet__title')).toHaveText('Have The Picture of Dorian Gray made in Ukrainian?');
+  await expect(sheet.locator('.sheet__copy')).toHaveText('This uses 1 of your 2 requests left this month. When it’s ready it goes on the shelf for everyone, and we’ll tell you. If we can’t make it, you get the request back.');
+  await page.screenshot({path: testInfo.outputPath('w13.png'), animations: 'disabled'});
+  await sheet.getByRole('button', {name: 'Request'}).click();
+  await expect.poll(() => ordered).toEqual(['POST']);
+});

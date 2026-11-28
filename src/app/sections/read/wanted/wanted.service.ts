@@ -4,7 +4,7 @@ import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {AppConstants} from '../../../app.constants';
 import {LanguageCode} from '../../../models/language.enum';
-import {WantReceipt, WantedQueue, parseWantReceipt, parseWantedQueue} from './wanted.model';
+import {EditionWants, WantReceipt, WantedQueue, parseEditionWants, parseWantReceipt, parseWantedQueue} from './wanted.model';
 
 /**
  * Wanting a book (W1–W4): a catalogue work in the language the reader would read it in. Free and unmetered; it
@@ -27,6 +27,12 @@ export class WantedService {
   /** Takes a want back, silently. */
   withdraw(catalogWorkId: string, language: LanguageCode): Observable<unknown> {
     return this.http.delete(`${AppConstants.BOOKS_URL}/wants/${catalogWorkId}/${language}`, {withCredentials: true});
+  }
+
+  /** Who wants a shelf work in other languages, for the "Not made yet" rows of its page (W11). */
+  editionWants(workSlug: string): Observable<EditionWants> {
+    return this.http.get<unknown>(`${AppConstants.BOOKS_URL}/works/${encodeURIComponent(workSlug)}/wants`, {withCredentials: true})
+      .pipe(map(parseEditionWants));
   }
 
   /** The Wanted page: everyone's queue, or only the rows the reader wants. */

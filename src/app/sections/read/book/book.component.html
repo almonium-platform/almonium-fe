@@ -1,35 +1,13 @@
+<!-- Confirming a request (W13): what it costs, where the edition goes, and that a failed job returns it. -->
 <ng-template #requestSheet>
   <div class="sheet">
-    @if (!sheetLanguage) {
-      <h2 class="sheet__title" i18n>Another language for <em>{{ book?.title }}</em></h2>
-      <p class="sheet__copy" i18n>Pick the language you would read it alongside. We add requested translations as we go; when this one is ready, you get an email.</p>
-      <label class="sheet__picker"><span i18n>Language</span><select [ngModel]="pickedLanguage" (ngModelChange)="pickLanguage($event)"><option i18n value="" disabled>Choose a language</option>@for (language of otherLanguages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }</select></label>
+    @if (sheetLanguage; as language) {
+      <h2 class="sheet__title" i18n>Have <em>{{ book?.title }}</em> made in {{ languageName(language) }}?</h2>
+      <p class="sheet__copy">@if (requestUseLabel(); as use) { {{ use }}&ngsp; }<ng-container i18n>When it’s ready it goes on the shelf for everyone, and we’ll tell you. If we can’t make it, you get the request back.</ng-container></p>
       <div class="sheet__actions">
+        <button type="button" class="sheet__primary" [disabled]="orderLoading" (click)="confirmRequest()">{{ requestButtonLabel() }}</button>
         <button i18n type="button" class="sheet__quiet" (click)="closeSheet()">Not now</button>
       </div>
-    } @else if (sheetLanguage; as language) {
-      @if (!atRequestCap) {
-        <h2 class="sheet__title" i18n>{{ languageName(language) }} for <em>{{ book?.title }}</em></h2>
-        <p class="sheet__copy" i18n>We add requested translations as we go. There is no date and no queue position — when this one is ready, you get an email.</p>
-        @if (requestUseLabel(); as note) { <p class="sheet__note">{{ note }}</p> }
-        <div class="sheet__actions">
-          <button type="button" class="sheet__primary" [disabled]="orderLoading" (click)="confirmRequest()">{{ requestButtonLabel(language) }}</button>
-          <button i18n type="button" class="sheet__quiet" (click)="closeSheet()">Not now</button>
-        </div>
-      } @else {
-        <h2 class="sheet__title">{{ capTitle }}</h2>
-        <p class="sheet__copy">{{ capCopy }}</p>
-        @for (order of periodOrders; track order.id) {
-          <div class="sheet__row">
-            <span class="sheet__row-copy"><strong>{{ order.bookTitle }} → {{ languageName(order.language) }}</strong><small i18n>Asked {{ order.createdAt | date:'d MMM' }}</small></span>
-            <button i18n type="button" class="sheet__link" [disabled]="withdrawing === order.language" (click)="withdrawFromSheet(order)">Withdraw</button>
-          </div>
-        }
-        @if (!premium) { <p i18n class="sheet__upsell">Premium gets three a month, read first.</p> }
-        <div class="sheet__actions">
-          <button i18n type="button" class="sheet__quiet" (click)="closeSheet()">Not now</button>
-        </div>
-      }
     }
   </div>
 </ng-template>
@@ -110,19 +88,40 @@
               @case ('asked') {
                 <button type="button" class="lang-chip lang-chip--asked" [disabled]="withdrawing === chip.code" (click)="chip.code && cancelOrder(chip.code)" [tuiHint]="askedHint" tuiHintDirection="bottom" [tuiHintAppearance]="'dark'">{{ chip.name }}<small i18n>asked</small></button>
               }
-              @case ('requestable') {
-                <button type="button" class="lang-chip lang-chip--dashed" (click)="openRequestSheet(chip.code)"><span aria-hidden="true">+</span>{{ chip.name }}</button>
-              }
-              @case ('other') {
-                <button type="button" class="lang-chip lang-chip--dashed lang-chip--other" (click)="openRequestSheet(null)"><span aria-hidden="true">+</span>{{ chip.name }}</button>
-              }
             }
           }
           @if (languageChips.length === 0) { <p i18n class="chip-row__empty">No parallel text for this book yet.</p> }
         </div>
         @for (note of alignmentNotes; track note) { <p class="parallel__note">{{ note }}</p> }
-        @if (parallelNote; as note) { <p class="parallel__note">{{ note }}</p> }
       </section>
+
+      @if (notMade.length > 0 || ladderLimit) {
+        <!-- Editions the book does not have (W11, W12): want one for free, or, as a member, have it made. -->
+        <section class="parallel" aria-labelledby="not-made-heading">
+          @if (notMade.length > 0) {
+            <h2 i18n id="not-made-heading" class="section-label">Not made yet</h2>
+            <ul class="not-made">
+              @for (row of notMade; track row.code) {
+                <li class="not-made__row">
+                  <span class="not-made__title">{{ row.title }}</span>
+                  @if (readersLabel(row); as readers) { <span class="not-made__count">{{ readers }}</span> }
+                  @if (row.action === 'request') {
+                    <button i18n type="button" class="not-made__button" (click)="openRequestSheet(row.code)">Request</button>
+                  } @else if (row.wanted) {
+                    <button i18n type="button" class="not-made__button not-made__button--on" [attr.aria-pressed]="true" [disabled]="wantBusy === row.code" (click)="toggleEditionWant(row)">✓ Wanted</button>
+                  } @else {
+                    <button i18n type="button" class="not-made__button" [attr.aria-pressed]="false" [disabled]="wantBusy === row.code" (click)="toggleEditionWant(row)">I want this</button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (ladderLimit; as limit) { <p class="parallel__note">{{ limit }}</p> }
+          @if (!premium && notMade.length > 0) {
+            <p class="parallel__note"><ng-container i18n>Premium members can have an edition made. It joins the shelf for everyone.</ng-container>&ngsp;<a i18n class="not-made__premium" routerLink="/pricing">See Premium</a></p>
+          }
+        </section>
+      }
 
       @if (chapters.length > 0) {
         <section class="contents" aria-labelledby="contents-heading">

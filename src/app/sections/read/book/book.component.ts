@@ -6,20 +6,18 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TuiNotificationService} from "@taiga-ui/core/components";
 import {TuiHintDirective} from "@taiga-ui/core/portals";
 import {ReadService} from "../read.service";
+import {EditionWants, readersLabel} from "../wanted/wanted.model";
+import {WantedService} from "../wanted/wanted.service";
 import {Book, BookLanguageVariant} from "../book.model";
 import {LanguageCode} from "../../../models/language.enum";
 import {TranslationOrder, TranslationOrderStatus, TranslationRequestQuota} from "../translation-order.model";
 import {TuiSkeleton} from "@taiga-ui/kit/directives";
 import {LanguageNameService} from "../../../services/language-name.service";
 import {SharedLucideIconsModule} from "../../../shared/shared-lucide-icons.module";
-import {DatePipe} from "@angular/common";
 import {catchError, distinctUntilChanged, map, switchMap} from "rxjs/operators";
 import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {UserInfoService} from '../../../services/user-info.service';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
-import {SupportedLanguagesService} from '../../../services/supported-langs.service';
-import {Language} from '../../../models/language.model';
-import {FormsModule} from '@angular/forms';
 import {BookChapter, chapterLevelRange, displayChapterTitle} from '../book-chapter.model';
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
@@ -41,7 +39,16 @@ interface ContentsRow {
 }
 
 /** `other` is the one dashed chip that stands for every language not on the reader's fluent list. */
-type ChipState = 'reading' | 'available' | 'asked' | 'requestable' | 'other';
+type ChipState = 'reading' | 'available' | 'asked';
+
+/** One edition this book does not have yet, in a language the reader reads (W11). */
+interface NotMadeRow {
+  code: LanguageCode;
+  title: string;
+  readers: number | null;
+  wanted: boolean;
+  action: 'request' | 'want';
+}
 
 interface LanguageChip {
   editionSlug?: string;
@@ -67,8 +74,6 @@ interface EditionChip {
     SharedLucideIconsModule,
     TuiSkeleton,
     RouterLink,
-    DatePipe,
-    FormsModule,
     UnavailableInCountryComponent,
     RightsReportComponent,
   ],
@@ -81,12 +86,12 @@ export class BookComponent implements OnInit, OnDestroy {
   private alertService = inject(TuiNotificationService);
   private languageNameService = inject(LanguageNameService);
   private readService = inject(ReadService);
+  private wantedService = inject(WantedService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private userInfoService = inject(UserInfoService);
   private seo = inject(PageSeoService);
   private popupTemplateStateService = inject(PopupTemplateStateService);
-  private supportedLanguagesService = inject(SupportedLanguagesService);
   private positionStorage = inject(ReaderPositionStorage);
   private coverArt = inject(CoverArtService);
 
@@ -106,9 +111,9 @@ export class BookComponent implements OnInit, OnDestroy {
   protected book: Book | null = null;
   protected bookLanguage = "";
   private fluentLanguages: LanguageCode[] = [];
-  private supportedLanguages: Language[] = [];
-  /** The language picked in the sheet when it was opened from the "another language" chip. */
-  protected pickedLanguage: LanguageCode | '' = '';
+  /** Who wants this work in the languages it is not in yet, and what a want is placed against. */
+  private editionWants: EditionWants | null = null;
+  protected wantBusy: LanguageCode | null = null;
   /** Every request this reader has open, across books; the cap sheet lists this period's. */
   private orders: TranslationOrder[] = [];
   protected quota: TranslationRequestQuota | null = null;
@@ -127,10 +132,6 @@ export class BookComponent implements OnInit, OnDestroy {
     this.authenticated = user !== null;
     this.premium = user?.premium ?? false;
     this.fluentLanguages = user?.fluentLangs ?? [];
-    this.supportedLanguagesService.supportedLanguages$.pipe(takeUntil(this.destroy$)).subscribe(languages => {
-      if (languages) this.supportedLanguages = languages;
-    });
-
     this.activatedRoute.paramMap
       .pipe(
         map(params => params.get('slug')),
@@ -164,6 +165,7 @@ export class BookComponent implements OnInit, OnDestroy {
           this.book = book;
           this.bookId = book.id;
           this.describePage(book);
+          this.loadEditionWants();
           this.bookLanguage = this.languageNameService.getLanguageName(book.language);
           logger.debug(`Successfully loaded book: ${book.title}`);
           this.loadRequests();
@@ -364,27 +366,73 @@ export class BookComponent implements OnInit, OnDestroy {
     for (const code of asked) {
       chips.push({code, name: this.languageName(code), state: 'asked'});
     }
-    for (const code of this.fluentLanguages) {
-      if (code === book.language || available.includes(code) || asked.includes(code)) continue;
-      chips.push({code, name: this.languageName(code), state: 'requestable'});
-    }
-    if (this.otherLanguages.length > 0) {
-      chips.push({code: null, name: $localize`Another language`, state: 'other'});
-    }
     return chips;
   }
 
-  /** Every supported language the book is not in, does not have, and nobody here has asked for or is fluent in. */
-  protected get otherLanguages(): Language[] {
+  /**
+   * "Not made yet" (W11, W12): the reader's own languages this book has no edition in and nobody here has
+   * requested. A Premium member with a request left may have the edition made; everyone else says "I want
+   * this", which is free and unmetered. Counts are hidden below three.
+   */
+  protected get notMade(): NotMadeRow[] {
     const book = this.book;
     if (!book || !this.authenticated) return [];
-    const taken = new Set<LanguageCode>([
-      book.language,
-      ...book.languageVariants.map(variant => variant.language),
-      ...this.askedHere,
-      ...this.fluentLanguages,
-    ]);
-    return this.supportedLanguages.filter(language => !taken.has(language.code));
+    const available = this.companions.map(variant => variant.language);
+    const asked = this.askedHere;
+    const canRequest = this.premium && this.quota !== null && !this.atRequestCap;
+    return this.fluentLanguages
+      .filter(code => code !== book.language && !available.includes(code) && !asked.includes(code))
+      .map(code => {
+        const want = this.editionWants?.languages.find(item => item.language === code);
+        return {
+          code,
+          title: $localize`${this.languageName(code)}:language: translation`,
+          readers: want?.readers ?? null,
+          wanted: want?.wantedByMe ?? false,
+          // a want is taken back with the same button, so a wanted row stays a want even with requests left
+          action: canRequest && !want?.wantedByMe ? 'request' : 'want',
+        };
+      });
+  }
+
+  protected readersLabel(row: NotMadeRow): string | null {
+    return readersLabel(row.readers);
+  }
+
+  /**
+   * The ladder's floor (W11): once the shelf has this book at the lowest level it holds up at, the page says so
+   * and nothing simpler can be asked for.
+   */
+  protected get ladderLimit(): string | null {
+    const book = this.book;
+    const floor = book?.adaptsTo;
+    if (!book || !floor) return null;
+    const levels = book.languageVariants
+      .filter(variant => variant.language === book.language && variant.cefrLevel)
+      .map(variant => levelRank(variant.cefrLevel));
+    if (levels.length === 0 || Math.min(...levels) > levelRank(floor)) return null;
+    return $localize`${floor}:level: is as simple as this book gets. Below that, too much of the original would be lost.`;
+  }
+
+  /** "I want this" on an edition row, and "✓ Wanted" tapped again takes it back. */
+  protected toggleEditionWant(row: NotMadeRow): void {
+    const workId = this.editionWants?.catalogWorkId;
+    if (!workId || this.wantBusy) return;
+    this.wantBusy = row.code;
+    const call = row.wanted ? this.wantedService.withdraw(workId, row.code) : this.wantedService.want(workId, row.code);
+    call.pipe(finalize(() => this.wantBusy = null)).subscribe({
+      next: () => this.loadEditionWants(),
+      error: error => this.alertService.open(getErrorMessage(error, $localize`Couldn’t change the want`), {appearance: 'negative'}).subscribe(),
+    });
+  }
+
+  private loadEditionWants(): void {
+    const workSlug = this.book?.workSlug;
+    if (!this.authenticated || !workSlug) return;
+    this.wantedService.editionWants(workSlug).pipe(catchError(() => of(null)), takeUntil(this.destroy$)).subscribe(wants => {
+      this.editionWants = wants;
+      this.cdr.detectChanges();
+    });
   }
 
   /**
@@ -409,18 +457,7 @@ export class BookComponent implements OnInit, OnDestroy {
     return notes;
   }
 
-  protected get parallelNote(): string | null {
-    const requestable = this.languageChips.filter(chip => chip.state === 'requestable');
-    if (requestable.length === 0) {
-      return this.otherLanguages.length > 0 ? $localize`Missing a language you read? You can ask for it.` : null;
-    }
-    const names = requestable.map(chip => chip.name);
-    return names.length === 1
-      ? $localize`${names[0]}:language: is not aligned for this book yet. You can ask for it.`
-      : $localize`${names.join(', ')}:languages: are not aligned for this book yet. You can ask for them.`;
-  }
-
-  // --- The request sheet (G7) ---
+  // --- The request sheet (W13) ---
 
   protected openRequestSheet(language: LanguageCode | null): void {
     if (!this.authenticated) {
@@ -428,20 +465,12 @@ export class BookComponent implements OnInit, OnDestroy {
       return;
     }
     this.sheetLanguage = language;
-    this.pickedLanguage = '';
     this.popupTemplateStateService.open(this.requestSheet, 'translation-request');
-  }
-
-  /** The picker settles the sheet on a language; from there it is the same ask as a fluent chip. */
-  protected pickLanguage(code: LanguageCode | ''): void {
-    this.pickedLanguage = code;
-    this.sheetLanguage = code || null;
   }
 
   protected closeSheet(): void {
     this.popupTemplateStateService.close();
     this.sheetLanguage = null;
-    this.pickedLanguage = '';
   }
 
   protected get atRequestCap(): boolean {
@@ -449,50 +478,16 @@ export class BookComponent implements OnInit, OnDestroy {
     return quota !== null && quota.limit >= 0 && quota.used >= quota.limit;
   }
 
-  /** The requests that spent this period's allowance, oldest first. */
-  protected get periodOrders(): TranslationOrder[] {
-    const quota = this.quota;
-    if (!quota) return [];
-    const start = new Date(quota.periodStartsAt).getTime();
-    return this.orders
-      .filter(order => order.status === TranslationOrderStatus.ASKED && new Date(order.createdAt).getTime() >= start)
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  }
-
-  private get periodMonth(): string {
-    return new Intl.DateTimeFormat(undefined, {month: 'long'}).format(new Date());
-  }
-
+  /** "This uses 1 of your 2 requests left this month." (W13) */
   protected requestUseLabel(): string | null {
     const quota = this.quota;
     if (!quota || quota.limit < 0) return null;
-    const next = quota.used + 1;
-    const month = this.periodMonth;
-    return quota.limit === 1
-      ? $localize`This uses your one request for ${month}:month:.`
-      : $localize`This uses ${next}:next: of your ${quota.limit}:limit: requests for ${month}:month:.`;
+    const left = Math.max(0, quota.limit - quota.used);
+    return $localize`This uses 1 of your ${left}:left: requests left this month.`;
   }
 
-  protected requestButtonLabel(language: LanguageCode): string {
-    return this.orderLoading ? $localize`Requesting…` : $localize`Request ${this.languageName(language)}:language:`;
-  }
-
-  protected get capTitle(): string {
-    const month = this.periodMonth;
-    return this.quota?.limit === 1
-      ? $localize`You have used your ${month}:month: request`
-      : $localize`You have used your ${month}:month: requests`;
-  }
-
-  protected get capCopy(): string {
-    const resets = this.quota
-      ? new Intl.DateTimeFormat(undefined, {day: 'numeric', month: 'long'}).format(new Date(this.quota.periodEndsAt))
-      : '';
-    const first = this.periodOrders[0];
-    if (first && this.periodOrders.length === 1) {
-      return $localize`It went to ${this.languageName(first.language)}:language: on ${first.bookTitle}:book:. Withdraw that one to spend it here instead, or ask again on ${resets}:date:.`;
-    }
-    return $localize`Withdraw one of them to spend it here instead, or ask again on ${resets}:date:.`;
+  protected requestButtonLabel(): string {
+    return this.orderLoading ? $localize`Requesting…` : $localize`Request`;
   }
 
   protected confirmRequest(): void {
@@ -512,20 +507,6 @@ export class BookComponent implements OnInit, OnDestroy {
           logger.error('Failed to order translation:', error);
           this.alertService.open(getErrorMessage(error, $localize`Couldn't request the translation`), {appearance: 'negative'}).subscribe();
         }
-      });
-  }
-
-  protected withdrawFromSheet(order: TranslationOrder): void {
-    this.withdrawing = order.language;
-    this.readService.cancelTranslationOrder(order.bookId, order.language)
-      .pipe(finalize(() => this.withdrawing = null))
-      .subscribe({
-        next: () => {
-          this.orders = this.orders.filter(o => o.id !== order.id);
-          if (this.quota) this.quota = {...this.quota, used: Math.max(0, this.quota.used - 1)};
-          this.cdr.detectChanges();
-        },
-        error: (error) => this.alertService.open(getErrorMessage(error, $localize`Couldn't withdraw the request`), {appearance: 'negative'}).subscribe(),
       });
   }
 
