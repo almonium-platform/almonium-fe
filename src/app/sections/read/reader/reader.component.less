@@ -635,6 +635,13 @@
         [data-ink="0"] { text-decoration-color: var(--pair-ink-plum); }
         [data-ink="1"] { text-decoration-color: var(--pair-ink-teal); }
         [data-ink="2"] { text-decoration-color: var(--pair-ink-ochre); }
+
+        // The group already has a line: the selection darkens it rather than drawing a second rule a
+        // few px away, and keeps only the tint as its fill.
+        [data-ink].is-aligned-current {
+          text-decoration-color: var(--dark-raspberry);
+          background: linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat;
+        }
       }
     }
   }
