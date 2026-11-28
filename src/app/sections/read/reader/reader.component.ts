@@ -1,7 +1,10 @@
+import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
+import {RightsReportComponent} from '../rights/rights-report.component';
+import {sourceLibraryName} from '../catalog/catalog.model';
 import {ReaderAppearanceComponent} from './appearance/reader-appearance.component';
 import {ReaderAppearanceService} from './appearance/reader-appearance.service';
 import {logger} from "../../../shared/logger";
-import {AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DOCUMENT, effect, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, inject} from '@angular/core';
+import {AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DOCUMENT, effect, ElementRef, HostListener, NgZone, OnDestroy, OnInit, TemplateRef, ViewChild, inject} from '@angular/core';
 import {ReadService} from '../read.service';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -77,6 +80,7 @@ interface WordCardRequest {
   selector: 'app-reader',
   standalone: true,
   imports: [
+    RightsReportComponent,
     CommonModule,
     FormsModule,
     RouterLink,
@@ -188,6 +192,35 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected bookTitle = '';
   protected bookAuthor = '';
   protected bookLevel: CEFRLevel | null = null;
+  /** Set for a text added as it arrived and not checked since: where it came from and when (W22). */
+  private unchecked: {from: string | null; at: string | null} | null = null;
+  @ViewChild('rightsSheet', {static: true}) private rightsSheet!: TemplateRef<unknown>;
+  private readonly popupTemplateStateService = inject(PopupTemplateStateService);
+
+  /**
+   * The one grey line above the first paragraph of chapter one, and nowhere else: "This text came from Project
+   * Gutenberg today and nobody has checked it yet." "Today" is the date from the next day on.
+   */
+  protected get uncheckedLine(): string | null {
+    const unchecked = this.unchecked;
+    if (!unchecked || this.currentIndex !== 0) return null;
+    if (!unchecked.from || !unchecked.at) return $localize`Nobody has checked this text yet.`;
+    const library = sourceLibraryName(unchecked.from);
+    const arrived = new Date(unchecked.at);
+    if (arrived.toDateString() === new Date().toDateString()) {
+      return $localize`This text came from ${library}:library: today and nobody has checked it yet.`;
+    }
+    const day = new Intl.DateTimeFormat($localize.locale, {day: 'numeric', month: 'long'}).format(arrived);
+    return $localize`This text came from ${library}:library: on ${day}:date: and nobody has checked it yet.`;
+  }
+
+  protected openProblemReport(): void {
+    this.popupTemplateStateService.open(this.rightsSheet, 'rights-report');
+  }
+
+  protected closeProblemReport(): void {
+    this.popupTemplateStateService.close();
+  }
   protected signedIn = false;
   /** The end of the last chapter has been reached by a member: the certificate arrives under the final paragraph (K3). */
   protected bookFinished = false;
@@ -358,6 +391,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.bookTitle = '';
     this.bookAuthor = '';
     this.bookLevel = null;
+    this.unchecked = null;
     this.bookSlug = null;
     this.privateBookId = null;
     this.bookId = null;
@@ -388,6 +422,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         this.bookTitle = book.title;
         this.bookAuthor = book.author;
         this.bookLevel = book.cefrLevel;
+        this.unchecked = book.levelProvisional ? {from: book.arrivedFrom ?? null, at: book.arrivedAt ?? null} : null;
         this.primaryEdition = book.languageVariants.find(variant => variant.id === book.id);
         // Companions are other-language editions only; switching within the language is the book page's Edition row.
         this.parallelVersions = book.languageVariants.filter(variant => variant.id !== book.id && variant.language !== book.language);

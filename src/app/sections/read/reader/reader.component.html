@@ -1,3 +1,7 @@
+<ng-template #rightsSheet>
+  @if (bookSlug) { <app-rights-report [editionSlug]="bookSlug" [bookTitle]="bookTitle" [guest]="!signedIn" [hasCover]="false" (closed)="closeProblemReport()" /> }
+</ng-template>
+
 <div #readerContainer class="reader-container"
      (click)="onWrapperClick($event)"
      (focus)="onContentHover($event)"
@@ -87,6 +91,10 @@
                   @for (description of descriptions; track $index) { <span>{{ description }}</span> }
                 </p>
               }
+            }
+            @if (uncheckedLine; as line) {
+              <!-- A text added as it arrived (W22): said once, here, until somebody has checked it. -->
+              <p class="chapter-head__unchecked">{{ line }}&ngsp;<button i18n type="button" class="chapter-head__report" (click)="openProblemReport()">Report a problem</button></p>
             }
             <!-- The pair line (L1): codes in mono, the companion in words, the mode as a link into the picker. -->
             @if (isParallelViewActive) {

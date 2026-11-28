@@ -319,3 +319,29 @@ test('a member with requests left has the edition made: the sheet says what it c
   await sheet.getByRole('button', {name: 'Request'}).click();
   await expect.poll(() => ordered).toEqual(['POST']);
 });
+
+test('the reader says once, above chapter one, where an unchecked text came from, and lets the reader report it (W22)', async ({page}, testInfo) => {
+  const id = '01989f47-4c2a-7a10-9e5b-751983624a77';
+  const chapters = [1, 2].map(sequence => ({id, sequence, title: sequence === 1 ? 'Mr. Sherlock Holmes' : 'The Curse of the Baskervilles', analysisStatus: 'pending', cefrEstimate: null, descriptions: []}));
+  const metadata = {id, editionSlug: 'hound-en', workSlug: 'hound', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', description: '', publicationYear: 1902, coverUrl: null, wordCount: 59000, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: false, languageVariants: [], language: 'EN', cefrLevel: 'C1', levelProvisional: true, arrivedFrom: 'GUTENBERG', arrivedAt: new Date().toISOString()};
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/hound-en/chapters')) await route.fulfill({json: chapters});
+    else if (path.endsWith('/hound-en/text')) await route.fulfill({contentType: 'text/html', body: chapters.map(chapter => `<section class="chapter"><h2 id="chapter-${chapter.sequence}" class="chapter-title">${chapter.title}</h2><p>Mr. Sherlock Holmes, who was usually very late in the mornings, was seated at the breakfast table.</p></section>`).join('')});
+    else if (path.endsWith('/hound-en')) await route.fulfill({json: metadata});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+
+  await page.goto('/books/hound-en/1');
+  const line = page.locator('.chapter-head__unchecked');
+  await expect(line).toContainText('This text came from Project Gutenberg today and nobody has checked it yet.');
+  await page.screenshot({path: testInfo.outputPath('w22.png'), animations: 'disabled'});
+  await line.getByRole('button', {name: 'Report a problem'}).click();
+  await expect(page.locator('app-rights-report')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // nowhere else: chapter two has no such line
+  await page.goto('/books/hound-en/2');
+  await expect(page.locator('.chapter-head__place')).toContainText('Chapter 2 of 2');
+  await expect(page.locator('.chapter-head__unchecked')).toHaveCount(0);
+});

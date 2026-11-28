@@ -28,6 +28,9 @@ export interface Book {
    * the server needs. It is never shown, filtered or sorted on; read the level through {@link ratedLevel}.
    */
   levelProvisional?: boolean;
+  /** For a text nobody has checked yet: the library it was fetched from, by its kind, and when (W22). */
+  arrivedFrom?: string;
+  arrivedAt?: string;
   /** original, adaptation, machine_translation or human_translation; the shelf needs it to pick a tile's edition. */
   editionType?: string;
   literaryRegister?: string;
@@ -120,6 +123,8 @@ export function parseBook(value: unknown, path = 'book'): Book {
     language: expectEnum(data['language'], Object.values(LanguageCode), `${path}.language`),
     cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
     ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),
+    ...optionalString(data['arrivedFrom'], 'arrivedFrom', path),
+    ...optionalString(data['arrivedAt'], 'arrivedAt', path),
     ...optionalString(data['editionType'], 'editionType', path),
     ...optionalString(data['literaryRegister'], 'literaryRegister', path),
     ...optionalEnum(data['adaptsTo'], Object.values(CEFRLevel), 'adaptsTo', path),
@@ -166,7 +171,7 @@ function parseLanguageVariants(value: unknown, path: string): BookLanguageVarian
   });
 }
 
-function optionalString<K extends 'translator' | 'originalTitle' | 'editionType' | 'literaryRegister'>(
+function optionalString<K extends 'arrivedFrom' | 'arrivedAt' | 'translator' | 'originalTitle' | 'editionType' | 'literaryRegister'>(
   value: unknown,
   key: K,
   path: string,
