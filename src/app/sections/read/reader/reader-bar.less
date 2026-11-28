@@ -1,0 +1,132 @@
+@import (reference) '../../../../styles/variables.less';
+
+// --- The bottom bar (J4): a white pill floating over the cream ground ---
+.pagination-controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // Fitted to its contents (G25): a pill in the middle of the page, not a plank across it.
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: .5rem auto .75rem;
+  padding: 5px;
+  border: 1px solid var(--hairline-on-ground);
+  border-radius: 999px;
+  background-color: var(--float-color);
+  box-shadow: var(--box-shadow);
+  user-select: none;
+  min-height: 3rem;
+}
+
+@media (max-width: 640px) {
+  .pagination-controls { margin: .4rem auto .5rem; }
+}
+
+.pagination-center-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-width: 0;
+}
+
+.bar-rule { flex: 0 0 1px; width: 1px; height: 1.25rem; margin: 0 .375rem; background: var(--hairline-on-ground); }
+
+.slider-chapter-area {
+  display: flex;
+  align-items: center;
+  gap: .1rem;
+  flex-grow: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.page-slider {
+  flex: 0 1 9rem;
+  width: 9rem;
+  min-width: 4rem;
+  cursor: pointer;
+}
+
+.pagination-info {
+  font-family: var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums;
+  font-size: 14px;
+  color: var(--subhead-color);
+  white-space: nowrap;
+  text-align: right;
+  min-width: 2.5rem;
+}
+
+.parallel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// The bar's own toggles (J4): icon and label, filled tint when on.
+.bar-toggles { display: flex; align-items: center; gap: .25rem; }
+
+.bar-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.375rem;
+  padding: 0 .875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+  font: 500 .84375rem/1 var(--font-family-ui);
+
+  &:hover { background: var(--state-hover); }
+  &:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 2px; }
+  &.is-on { background: var(--state-selected); color: var(--dark-raspberry); }
+}
+
+@media (max-width: 640px) {
+  .bar-toggle span { display: none; }
+  .bar-toggle { padding: 0 .5rem; }
+  .pagination-center-area { gap: .125rem; }
+  .bar-rule { margin: 0 .125rem; }
+}
+
+
+// Aa (G25): the last item in the bar, a disc that fills while its panel is open.
+.bar-aa {
+  flex: 0 0 auto;
+  width: 2.375rem;
+  height: 2.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+  font: 600 15px/1 var(--font-family-reading);
+
+  &:hover { background: var(--state-hover); }
+  &:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 2px; }
+  &.is-on { background: var(--state-selected); color: var(--dark-raspberry); }
+}
+
+.appearance-popover { position: absolute; right: 0; bottom: calc(100% + .625rem); z-index: 9; }
+.appearance-sheet { position: fixed; right: 0; bottom: 0; left: 0; z-index: 9; }
+
+.phone-progress { display: none; }
+
+// A phone's bar is Contents, Words, Companion and Aa (L6); the arrows and slider give way to the top line.
+@media (max-width: 599px) {
+  .phone-progress { display: block; flex: 0 0 3px; background: var(--hairline-on-ground); }
+  .phone-progress i { display: block; height: 3px; background: var(--brand-primary); }
+  .pagination-center-area > app-button,
+  .pagination-center-area > .bar-rule,
+  .slider-chapter-area { display: none; }
+}
+
+// A phone runs 2px under the same step (G26), so one saved size reads right on both; the screen is the measure.
+@media (max-width: 599px) {
+  .reader-content { font-size: calc(var(--reader-size) - 2px); }
+}

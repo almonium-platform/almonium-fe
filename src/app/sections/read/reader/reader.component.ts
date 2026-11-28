@@ -100,7 +100,7 @@ interface WordCardRequest {
     ReaderAppearanceComponent,
   ],
   templateUrl: './reader.component.html',
-  styleUrls: ['./reader.component.less'],
+  styleUrls: ['./reader.component.less', './reader-chapter.less', './reader-text.less', './reader-bar.less'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ReaderDomService, ReaderProgressTracker],
 })
