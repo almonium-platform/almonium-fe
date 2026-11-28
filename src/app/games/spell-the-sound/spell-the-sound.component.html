@@ -1,0 +1,224 @@
+<main class="spell-shell">
+  <section class="game-frame" aria-labelledby="spell-title">
+    <header class="game-header">
+      <h1 i18n class="eyebrow" id="spell-title">Spell the sound</h1>
+      @if (phase() !== 'loading') {
+        <span class="progress">{{ progressLabel() }}</span>
+      }
+    </header>
+
+    @switch (phase()) {
+      @case ('loading') {
+        <div class="card quiet-card"><p i18n class="note" aria-live="polite">Finding words in your deck…</p></div>
+      }
+      @case ('unsupported') {
+        <div class="card quiet-card">
+          <p i18n class="note">Spell the sound isn’t available in {{ languageName() }} yet.</p>
+          <a i18n class="text-action" routerLink="/play">Back to Play</a>
+        </div>
+      }
+      @case ('short') {
+        <div class="card quiet-card">
+          <p i18n class="note">Needs {{ needed() }} words in your deck whose spelling is hard to guess from the sound. You have {{ have() }}. Words you save while reading count.</p>
+          <a i18n class="text-action" routerLink="/read">Open a book</a>
+        </div>
+      }
+      @case ('failed') {
+        <div class="card quiet-card">
+          <p i18n class="note">Your words couldn’t be loaded. Please try again.</p>
+          <a i18n class="text-action" routerLink="/play">Back to Play</a>
+        </div>
+      }
+      @case ('setup') {
+        <div class="card setup-card">
+          <div class="setup-copy">
+            <h2 i18n class="card-title">Read the sound, type the word</h2>
+            <p i18n class="lede">Words from your deck whose spelling you could not guess from how they sound.</p>
+          </div>
+          <div class="mode">
+            <div class="mode-switch" role="radiogroup" i18n-aria-label aria-label="How the word is given">
+              <button i18n type="button" role="radio" [attr.aria-checked]="mode() === 'eye'" [class.on]="mode() === 'eye'" (click)="pickMode('eye')">By eye</button>
+              <button i18n type="button" role="radio" [attr.aria-checked]="mode() === 'ear'" [class.on]="mode() === 'ear'" (click)="pickMode('ear')">By ear</button>
+            </div>
+            <p class="mode-line">{{ modeLine() }}</p>
+          </div>
+          <button type="button" class="say-after" role="switch" [attr.aria-checked]="sayAfter()" (click)="toggleSayAfter()">
+            <span class="switch" [class.on]="sayAfter()"><span class="knob"></span></span>
+            <span i18n>Say the word after each answer</span>
+          </button>
+          <div class="card-foot">
+            <button i18n type="button" class="primary-action" (click)="start()">Start</button>
+            <span class="note">{{ roundLine() }}</span>
+          </div>
+        </div>
+      }
+      @case ('prompt') {
+        @if (word(); as word) {
+          <div class="card prompt-card">
+            @if (byEye()) {
+              <p i18n class="ask">Which word is this?</p>
+            } @else {
+              <p i18n class="ask">Which word did you hear?</p>
+            }
+            <div class="sound-row">
+              @if (!byEye()) {
+                <button type="button" class="speaker big" [class.on]="playing()" (click)="hear()" i18n-aria-label aria-label="Play the word">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+                </button>
+              }
+              @if (showIpa()) {
+                <div class="ipa-block">
+                  <span class="ipa" [class.helper]="!byEye()" [class.long]="word.ipa.length > 14">{{ word.ipa }}</span>
+                  @if (varietyLabel()) {
+                    <span class="accent">{{ varietyLabel() }}</span>
+                  }
+                </div>
+              }
+              @if (playing() && slow()) {
+                <span i18n class="slow">slow</span>
+              }
+            </div>
+            @if (showMeaning() && word.meaning) {
+              <p class="meaning">@if (posLabel()) {<span class="pos">{{ posLabel() }}</span> · }{{ word.meaning }}</p>
+            }
+            <div class="answer">
+              <div class="answer-row">
+                <input #spelling type="text" class="spelling" [class.missed]="misses() > 0 && !value()" [value]="value()" (input)="onInput($event)"
+                       (keydown.enter)="check()" i18n-placeholder placeholder="type it" i18n-aria-label aria-label="Spelling"
+                       autocomplete="off" autocapitalize="off" spellcheck="false" [attr.lang]="lexiconLanguage()">
+                <button i18n type="button" class="primary-action" (click)="check()">Check</button>
+              </div>
+              @if (nudge() && homophone(); as homophone) {
+                <p i18n class="nudge" role="status"><span class="named" [attr.lang]="lexiconLanguage()">{{ homophone.word }}</span> sounds the same. This is the other one.</p>
+              } @else if (misses() > 0) {
+                <p i18n class="miss" role="status">Not <span class="named" [attr.lang]="lexiconLanguage()">{{ lastMiss() }}</span>. One more try.</p>
+              }
+            </div>
+            <div class="hints">
+              @if (byEye() && !earFailed()) {
+                <button type="button" class="hint" [class.used]="heard()" (click)="hear()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+                  @if (heard()) {
+                    <span i18n>Hear it again</span>
+                  } @else {
+                    <span i18n>Hear it</span>
+                  }
+                </button>
+              }
+              @if (!byEye() && !showIpa()) {
+                <button i18n type="button" class="hint" (click)="revealIpa()">Show IPA</button>
+              }
+              @if (!showMeaning() && word.meaning) {
+                <button i18n type="button" class="hint" (click)="revealMeaning()">Meaning</button>
+              }
+              <span class="hint-note">{{ hintNote() }}</span>
+            </div>
+          </div>
+        }
+      }
+      @case ('reveal') {
+        @if (word(); as word) {
+          <div class="card reveal-card">
+            <div class="verdict-head">
+              @if (right()) {
+                <span i18n class="chip chip-right">Right</span>
+              } @else {
+                <span i18n class="chip chip-missed">Missed</span>
+              }
+              <span class="note">{{ gradeNote() }}</span>
+            </div>
+            @if (!right()) {
+              <p class="typed"><span i18n class="note">You typed</span><s [attr.lang]="lexiconLanguage()">{{ typed() }}</s></p>
+            }
+            <div class="spelled">
+              <div class="cells" [attr.lang]="lexiconLanguage()" [attr.aria-label]="word.accepted[0] + ' ' + word.ipa">
+                @for (cell of word.cells; track $index) {
+                  <span class="cell" [class.unusual]="cell.unusual" aria-hidden="true">
+                    <span class="letters">{{ cell.letters }}</span>
+                    <span class="sound">{{ cellSound(cell.sound) }}</span>
+                  </span>
+                }
+              </div>
+              <button type="button" class="speaker" [class.on]="playing()" (click)="replay()" i18n-aria-label aria-label="Play the word">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+              </button>
+            </div>
+            @if (word.meaning) {
+              <p class="meaning">@if (posLabel()) {<span class="pos">{{ posLabel() }}</span> · }{{ word.meaning }}</p>
+            }
+            @if (context(); as context) {
+              <figure class="context">
+                <blockquote [attr.lang]="lexiconLanguage()">{{ context.before }}<b>{{ context.word }}</b>{{ context.after }}</blockquote>
+                @if (source()) {
+                  <figcaption>{{ source() }}</figcaption>
+                }
+              </figure>
+            }
+            @if (homophone(); as homophone) {
+              <p class="nudge">
+                @if (homophone.meaning) {
+                  <ng-container i18n>Sounds the same: <span class="named" [attr.lang]="lexiconLanguage()">{{ homophone.word }}</span>, {{ homophone.meaning }}</ng-container>
+                } @else {
+                  <ng-container i18n>Sounds the same: <span class="named" [attr.lang]="lexiconLanguage()">{{ homophone.word }}</span>.</ng-container>
+                }
+              </p>
+            }
+            @if (saveFailed()) {
+              <p i18n class="miss" role="status">This answer couldn’t be saved, so review won’t count it.</p>
+            }
+            <div>
+              <button #nextButton type="button" class="primary-action" (click)="next()">
+                @if (lastOfRound()) {
+                  <ng-container i18n>See the round</ng-container>
+                } @else {
+                  <ng-container i18n>Next word</ng-container>
+                }
+              </button>
+            </div>
+          </div>
+        }
+      }
+      @case ('done') {
+        <div class="card result-card">
+          <div class="score">
+            <h2>{{ score().title }}</h2>
+            <p>{{ score().note }}</p>
+          </div>
+          <div class="result-list">
+            @for (result of results(); track result.word.itemId) {
+              <div class="result-row">
+                <span class="row-word" [attr.lang]="lexiconLanguage()">{{ result.word.accepted[0] }}</span>
+                <span class="row-ipa">{{ result.word.ipa }}</span>
+                @switch (result.grade) {
+                  @case ('GOOD') {
+                    <span i18n class="chip chip-right">Good</span>
+                  }
+                  @case ('HARD') {
+                    <span i18n class="chip chip-hard">Hard</span>
+                  }
+                  @default {
+                    <span i18n class="chip chip-missed">Again</span>
+                  }
+                }
+              </div>
+            }
+          </div>
+          @if (caught().length > 0) {
+            <div class="caught">
+              <p i18n class="caught-title">Spellings to look at again</p>
+              <div class="caught-list">
+                @for (group of caught(); track group.letters + group.sound) {
+                  <span class="caught-pill"><span class="letters" [attr.lang]="lexiconLanguage()">{{ group.letters }}</span><span class="sound">{{ group.sound }}</span></span>
+                }
+              </div>
+            </div>
+          }
+          <div class="card-foot">
+            <button i18n type="button" class="primary-action" (click)="again()">Another round</button>
+            <span class="note">{{ footNote() }}</span>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</main>

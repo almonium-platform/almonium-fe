@@ -34,6 +34,19 @@
   <section class="game-group" aria-labelledby="deck-games-title">
     <h2 i18n class="section-label" id="deck-games-title">Also from your deck</h2>
 
+    @if (spellStatus?.supported !== false) {
+      <article class="game-row">
+        <div class="game-name"><h3 i18n>Spell the sound</h3><p i18n>Produce · solo</p></div>
+        @if (spellShort) {
+          <p i18n class="game-description">Needs {{ spellStatus?.needed }} words in your deck whose spelling is hard to guess from the sound. You have {{ spellStatus?.words }}. Words you save while reading count.</p>
+          <div class="game-action"><a i18n class="secondary-action" routerLink="/read">Open a book</a><small i18n>{{ spellToGo }} more to go</small></div>
+        } @else {
+          <p i18n class="game-description">A word from your deck, written the way it sounds. You type the spelling. It picks the words whose spelling you could not guess by ear.</p>
+          <div class="game-action"><a i18n class="secondary-action" routerLink="/play/spell-the-sound">Start</a><small i18n>10 words · about 3 minutes</small></div>
+        }
+      </article>
+    }
+
     <article class="game-row">
       <div class="game-name"><h3 i18n>Duel</h3><p i18n>Recall · two players</p></div>
       <p i18n class="game-description">Your deck against a friend’s. You answer from theirs, they answer from yours, and missed words get another chance to stick.</p>
