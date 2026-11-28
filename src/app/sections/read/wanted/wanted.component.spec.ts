@@ -133,7 +133,7 @@ describe('WantedComponent', () => {
     expect(cards[1].querySelector('.stages')).toBeNull();
   });
 
-  it('counts down to Public Domain Day under the queue, without a want button', () => {
+  it('lists what frees up next 1 January under the queue, each row a link with Tell me', () => {
     jasmine.clock().install();
     jasmine.clock().mockDate(new Date(2026, 9, 9, 12));
     try {
@@ -143,23 +143,37 @@ describe('WantedComponent', () => {
       };
       const {host} = setup(undefined, [pooh]);
       const section = host.querySelector('.coming-free')!;
-      expect(section.querySelector('h2')?.textContent).toContain('Free in Germany from 1 January');
+      // the date and the day count sit once in the divider and never repeat on the rows (W3)
+      expect(section.querySelector('h2')?.textContent).toContain('Free in Germany on 1 January');
       expect(section.querySelector('.free-note--chip')?.textContent).toContain('Free in 84 days');
-      const shelfRow = section.querySelector('.coming-free__row')!;
-      expect(shelfRow.textContent).toContain('Winnie-the-Pooh');
-      expect(shelfRow.textContent).toContain('A. A. Milne · 1926');
-      expect(shelfRow.textContent).toContain('Free in 84 days');
-      expect(shelfRow.querySelector('button')).toBeNull();
+      expect(section.querySelector('.coming-free__lede')).toBeNull();
+      const dated = section.querySelector('.coming-free__row')!;
+      expect(dated.textContent).toContain('Winnie-the-Pooh');
+      expect(dated.textContent).toContain('A. A. Milne · 1926');
+      expect(dated.textContent).not.toContain('84 days');
+      expect(dated.querySelector('a.coming-free__link')?.getAttribute('href')).toBe('/works/pooh');
+      expect(dated.querySelector('button')?.textContent).toContain('Tell me');
     } finally {
       jasmine.clock().uninstall();
     }
   });
 
-  it('leaves Public Domain Day out of the reader’s own wants and out when nothing frees up', () => {
-    const {fixture, host} = setup();
-    expect(host.querySelector('.coming-free')).toBeNull();
+  it('leaves Free on a date out when nothing frees up, and Yours keeps only the works the reader asked about', () => {
+    const none = setup();
+    expect(none.host.querySelector('.coming-free')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const pooh: CatalogHit = {
+      id: 'pooh', title: 'Winnie-the-Pooh', originalTitle: null, originalLanguage: 'en', author: 'A. A. Milne', year: 1926,
+      state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: 2027, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: [], series: null,
+    };
+    const {fixture, host} = setup(undefined, [pooh, {...pooh, id: 'bambi', title: 'Bambi', wantedByMe: true}]);
+    expect(host.querySelectorAll('.coming-free__row').length).toBe(2);
     host.querySelectorAll<HTMLButtonElement>('.view-toggle button')[1].click();
     fixture.detectChanges();
-    expect(host.querySelector('app-coming-free')).toBeNull();
+    const rows = host.querySelectorAll('.coming-free__row');
+    expect(rows.length).toBe(1);
+    expect(rows[0].textContent).toContain('Bambi');
   });
+
 });
