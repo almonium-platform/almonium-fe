@@ -1,6 +1,6 @@
 import {LanguageCode} from '../../models/language.enum';
 import {ApiContractError} from '../../shared/runtime-validation';
-import {BookImportMetadataStatus, BookImportStatus, parseBookImport} from './book-import.model';
+import {BookImportMetadataStatus, BookImportStatus, parseBookImport, importCoverUrl} from './book-import.model';
 
 describe('book import API runtime validation', () => {
   const pending = {
@@ -40,6 +40,12 @@ describe('book import API runtime validation', () => {
 
     expect(bookImport.language).toBe(LanguageCode.EN);
     expect(bookImport.metadataProvenance).toEqual({title: 'source', author: 'ai', language: 'user', publication_year: 'ai'});
+  });
+
+  it('asks for an upload\'s own cover only when the file carries one', () => {
+    expect(importCoverUrl(parseBookImport(pending))).toBeNull();
+    const withCover = parseBookImport({...pending, hasCover: true});
+    expect(importCoverUrl(withCover)).toMatch(new RegExp(`/book-imports/${withCover.id}/cover$`));
   });
 
   it('rejects an unknown provenance', () => {

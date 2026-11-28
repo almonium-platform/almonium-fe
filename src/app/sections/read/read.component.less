@@ -105,6 +105,10 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .private-cover .spine-title, .private-cover .spine-author { writing-mode: initial; transform: none; white-space: normal; }
 .private-cover .spine-title { font-size: .9rem; line-height: 1.25; }
 .private-cover .spine-status { position: static; margin-top: .4rem; border-radius: 3px; }
+// An upload's own cover lies over the typographic one; the status chip stays readable on top of it.
+.private-cover { position: relative; overflow: hidden; }
+.private-cover__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.private-cover .spine-status { z-index: 1; }
 .loading-row { min-height: 10rem; padding: 2rem; }
 
 // The foot of the shelf (G18): one quiet line, centred, grey with the verb in plum. Never a tile.

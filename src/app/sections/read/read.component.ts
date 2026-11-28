@@ -15,7 +15,7 @@ import {TuiNotificationService, TuiOption} from "@taiga-ui/core/components";
 import {TuiDropdownContext, TuiDropdownDirective, TuiHint} from "@taiga-ui/core/portals";
 import {AsyncPipe, DatePipe, NgStyle} from "@angular/common";
 import {BookCoverComponent} from './book-cover/book-cover.component';
-import {BookImport, BookImportMetadataStatus, BookImportQuota, BookImportStatus} from './book-import.model';
+import {BookImport, BookImportMetadataStatus, BookImportQuota, BookImportStatus, importCoverUrl} from './book-import.model';
 import {PaywallComponent} from '../../shared/paywall/paywall.component';
 import {PopupTemplateStateService} from '../../shared/modals/popup-template/popup-template-state.service';
 import {LocalStorageService} from '../../services/local-storage.service';
@@ -663,6 +663,17 @@ export class ReadComponent implements OnInit, OnDestroy {
    * A spine's colour comes from the palette, its thickness from the id, and its height from the
    * page count within a 142–174px band: two dimensions of variation is what makes a shelf scannable.
    */
+  /** The upload's own cover, until the image fails to load once; then the typographic cover stays. */
+  protected privateCoverUrl(book: BookImport): string | null {
+    return this.failedCovers.has(book.id) ? null : importCoverUrl(book);
+  }
+
+  protected coverFailed(id: string): void {
+    this.failedCovers.add(id);
+  }
+
+  private readonly failedCovers = new Set<string>();
+
   protected spineStyle(key: string, wordCount: number, coverUrl: string | null = null): Record<string, string> {
     const height = 142 + Math.min(32, Math.max(0, Math.round(wordCount / 3500)));
     return {

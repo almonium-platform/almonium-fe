@@ -43,7 +43,7 @@
 
       <article class="book-card">
         <header class="book-head">
-          <span class="book-thumb" [class.book-thumb--ink]="unnamed"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.id" [coverUrl]="null"></app-book-cover></span>
+          <span class="book-thumb" [class.book-thumb--ink]="unnamed"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.id" [coverUrl]="coverUrl"></app-book-cover></span>
           <div class="book-head__copy">
             <h1 class="book-title" [class.book-title--mono]="unnamed">{{ book.title }}</h1>
             <p class="book-meta">{{ metaLine }}</p>

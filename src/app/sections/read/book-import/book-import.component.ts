@@ -14,8 +14,7 @@ import {
   BookImportMetadataStatus,
   BookImportQuota,
   BookImportStatus,
-  LibrarySuggestionStatus,
-} from '../book-import.model';
+  LibrarySuggestionStatus, importCoverUrl} from '../book-import.model';
 import {ReadService} from '../read.service';
 import {PaywallComponent} from '../../../shared/paywall/paywall.component';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
@@ -163,6 +162,11 @@ export class BookImportComponent implements OnInit, OnDestroy {
   // --- The header (G10) ---
 
   /** A file the processor could not name yet keeps its filename, in mono, on an ink cover. */
+  /** The cover the upload carries, when it has one; the typographic cover otherwise. */
+  protected get coverUrl(): string | null {
+    return this.bookImport ? importCoverUrl(this.bookImport) : null;
+  }
+
   protected get unnamed(): boolean {
     return this.bookImport?.metadataStatus === BookImportMetadataStatus.PENDING;
   }

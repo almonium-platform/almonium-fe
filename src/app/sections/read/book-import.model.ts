@@ -1,3 +1,4 @@
+import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {expectArray, expectEnum, expectNumber, expectRecord, expectString, expectUuid} from '../../shared/runtime-validation';
 
@@ -51,6 +52,8 @@ export interface BookImport {
   wordCount: number;
   error: string;
   librarySuggestion: LibrarySuggestion | null;
+  /** The upload carries a cover image of its own, served to its owner at `/book-imports/{id}/cover`. */
+  hasCover: boolean;
 }
 
 export type BookImportMetadataField = 'title' | 'author' | 'description' | 'language' | 'publication_year';
@@ -95,7 +98,13 @@ export function parseBookImport(value: unknown): BookImport {
     librarySuggestion: data['librarySuggestion'] === null || data['librarySuggestion'] === undefined
       ? null
       : parseLibrarySuggestion(data['librarySuggestion']),
+    hasCover: data['hasCover'] === true,
   };
+}
+
+/** Where an upload's own cover is served to its owner, or null when the file carries none. */
+export function importCoverUrl(book: Pick<BookImport, 'id' | 'hasCover'>): string | null {
+  return book.hasCover ? `${AppConstants.BOOK_IMPORTS_URL}/${book.id}/cover` : null;
 }
 
 export function parseLibrarySuggestion(value: unknown, path = 'bookImport.librarySuggestion'): LibrarySuggestion {
