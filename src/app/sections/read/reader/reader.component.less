@@ -532,20 +532,27 @@
   // --- The companion modes (design L) ---
   // Alignment is invisible at rest. Sentence spans stay in the DOM for hit-testing and have no paint
   // until the reader hovers a unit (the tint on both sides) or selects one (the tint and a plum rule).
-  // The rule is a border under the run, never an outline, so it breaks cleanly per line.
+  // A wrapped run paints line by line, and Literata's glyph box (~1.49em) is taller than the tightest
+  // leading, so a full-box tint on one line covered the rule of the line above: the rule only showed
+  // where the next line was shorter. The tint is therefore a band of at most 1.4em, ending with the
+  // rule just under the descenders; at 1.45em leading or more the bands of two lines never meet.
+  // Both are background layers, never an outline, so they break cleanly per line.
   ::ng-deep {
     .aligned-sentence, .sbs-segment, .companion-run, [data-pair] { cursor: pointer; }
     .aligned-sentence:focus-visible, .sbs-segment:focus-visible, .segment:focus-visible, .companion-run:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 1px; border-radius: 2px; }
 
     .is-lit, .is-aligned-current {
-      padding: 1px 0;
       border-radius: 2px;
-      background: var(--parallel-tint);
+      background: linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat;
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
     }
 
-    .is-aligned-current { border-bottom: 2px solid var(--dark-raspberry); }
+    .is-aligned-current {
+      background:
+        linear-gradient(var(--dark-raspberry), var(--dark-raspberry)) 0 calc(100% - .05em) / 100% 2px no-repeat,
+        linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat;
+    }
   }
 
   // On demand (L3): the companion stays hidden until one unit opens it under its paragraph.
@@ -585,7 +592,7 @@
       .companion-run { color: var(--companion-ink); font-size: calc(var(--reader-size) - 3px); }
       .companion-paragraph { color: var(--companion-ink); font-size: calc(var(--reader-size) - 3px); text-indent: 0; }
       // The pair is already adjacent, so the selection needs no rule here.
-      .is-aligned-current { border-bottom: 0; }
+      .is-aligned-current { background: linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat; }
     }
   }
 
