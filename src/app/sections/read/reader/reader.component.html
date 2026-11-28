@@ -47,6 +47,10 @@
   }
 
   @if (!isLoading && !blocked && !missingChapter) {
+    <!-- A phone has no slider (L6): progress is a line at the top of the page. -->
+    <div class="phone-progress" role="progressbar" aria-label="Reading progress" i18n-aria-label aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="currentScrollPercentage">
+      <i [style.width.%]="currentScrollPercentage"></i>
+    </div>
     <div #readerContentWrapper
          class="reader-content-wrapper"
          [class.mode-side]="isParallelViewActive && effectiveMode === 'side'"
@@ -193,7 +197,7 @@
       </aside>
     }
     @if (parallelSettingsOpen) {
-      <div #settingsPanel class="parallel-settings-panel" [class.parallel-settings-panel--sheet]="isPhone">
+      <div #settingsPanel class="parallel-settings-panel" [class.parallel-settings-panel--sheet]="isPhone" [style.right.px]="isPhone ? null : settingsPanelRight">
         <app-parallel-settings
           [sheet]="isPhone"
           [companionOpen]="isParallelViewActive"
@@ -236,6 +240,10 @@
             </button>
           }
         </div>
+        <!-- Three groups (L10): where, how far, how it looks. -->
+        @if (chapters.length > 1 || wordsAvailable) {
+          <span class="bar-rule" aria-hidden="true"></span>
+        }
         <app-button
           appearance="text"
           [style.visibility]="canGoBack ? null : 'hidden'"
@@ -279,16 +287,19 @@
           >
           </lucide-icon>
         </app-button>
+        <span class="bar-rule" aria-hidden="true"></span>
         @if (parallelVersions.length > 0) {
           <div class="parallel">
             <app-parallel-translation
+              #companionButton
               #langDropdown="tuiDropdown"
               (click)="openCompanionMenu(langDropdown); $event.stopPropagation()"
               (tuiActiveZoneChange)="!$event && langDropdown.toggle(false)"
               [tuiDropdown]="parallelLangMenu"
               [loading]="isLoadingParallel"
-              [showHint]="false"
               [code]="isParallelViewActive ? (companionEdition?.language ?? null) : null"
+              [mode]="effectiveMode"
+              [label]="companionButtonLabel"
               [expanded]="parallelSettingsOpen"
             >
             </app-parallel-translation>
@@ -332,7 +343,7 @@
             </ng-template>
           </div>
         }
-        <button #appearanceToggle type="button" class="bar-aa" [class.is-on]="appearanceOpen" [attr.aria-expanded]="appearanceOpen" aria-label="Appearance" i18n-aria-label (click)="toggleAppearance()">{{ 'Aa' }}</button>
+        <button #appearanceToggle type="button" class="bar-aa" [class.is-on]="appearanceOpen" [attr.aria-expanded]="appearanceOpen" aria-label="Text appearance" i18n-aria-label title="Text appearance" i18n-title (click)="toggleAppearance()">{{ 'Aa' }}</button>
       </div>
       <!-- The appearance panel (G25): anchored above Aa, undimmed, so the page behind it is the preview. -->
       @if (appearanceOpen && !isPhone) {

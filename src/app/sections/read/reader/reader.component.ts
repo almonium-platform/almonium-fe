@@ -146,6 +146,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   @ViewChild('readerContent') readerContentRef!: ElementRef<HTMLDivElement>;
   @ViewChild('paginationControls') paginationControlsRef!: ElementRef<HTMLDivElement>;
   @ViewChild('settingsPanel', {read: ElementRef}) private settingsPanel?: ElementRef<HTMLElement>;
+  @ViewChild('companionButton', {read: ElementRef}) private companionButton?: ElementRef<HTMLElement>;
+  /** Where the picker sits: its right edge over the companion button's (L10). */
+  protected settingsPanelRight: number | null = null;
   @ViewChild('contentsSheet', {read: ElementRef}) private contentsSheet?: ElementRef<HTMLElement>;
   @ViewChild('contentsToggle', {read: ElementRef}) private contentsToggle?: ElementRef<HTMLElement>;
   @ViewChild('glossNote') private glossNoteRef?: ElementRef<HTMLElement>;
@@ -1405,6 +1408,14 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   /** The picker's companion line (L5): language and level, then the kind. */
+  /** "Companion: English, on demand", for the bar button's tooltip and name (L10). */
+  protected get companionButtonLabel(): string | null {
+    const edition = this.companionEdition;
+    if (!this.isParallelViewActive || !edition) return null;
+    const language = this.languageNames.getLanguageName(edition.language);
+    return $localize`Companion: ${language}:language:, ${this.modeLabel.toLocaleLowerCase()}:mode:`;
+  }
+
   protected get companionLine(): string {
     const edition = this.companionEdition;
     if (!edition) return '';
@@ -1572,9 +1583,20 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   protected toggleParallelSettings(): void {
     this.parallelSettingsOpen = !this.parallelSettingsOpen;
+    if (this.parallelSettingsOpen) this.settingsPanelRight = this.rightOverCompanionButton();
     if (this.parallelSettingsOpen && this.isNarrow) this.contentsOpen = false;
     if (this.parallelSettingsOpen) this.appearanceOpen = false;
     this.cdRef.markForCheck();
+  }
+
+  /** The offset that lines the picker's right edge up with the button's, kept on screen. */
+  private rightOverCompanionButton(): number | null {
+    const button = this.companionButton?.nativeElement;
+    const frame = button?.closest<HTMLElement>('.pagination-controls')?.offsetParent;
+    if (!button || !frame) return null;
+    const bounds = frame.getBoundingClientRect();
+    const pickerWidth = Math.min(window.innerWidth * .92, 560);
+    return Math.max(8, Math.min(bounds.right - button.getBoundingClientRect().right, bounds.width - pickerWidth - 8));
   }
 
   protected toggleAppearance(): void {

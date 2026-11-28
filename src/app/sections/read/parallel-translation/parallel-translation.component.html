@@ -1,12 +1,27 @@
-<button type="button" class="parallel" [class.parallel--on]="!!code" [tuiSkeleton]="loading"
-        [attr.aria-label]="code ? openLabel : closedLabel" [attr.aria-expanded]="expanded"
-        [tuiHintAppearance]="'dark'" tuiHintDirection="top" [tuiHint]="showHint && !code ? tooltip : null">
+<button type="button" class="companion" [class.is-on]="expanded" [tuiSkeleton]="loading"
+        [attr.aria-label]="label || closedLabel" [attr.title]="label || closedLabel" [attr.aria-expanded]="expanded">
+  <!-- The current mode's diagram from the picker (L5), or two grey columns while no companion is open. -->
+  <span class="glyph" [attr.data-mode]="code ? mode : 'none'" aria-hidden="true">
+    @switch (code ? mode : 'none') {
+      @case ('demand') {
+        <span class="column"><i></i><i class="lit"></i><i class="indent"></i><i></i></span>
+      }
+      @case ('inline') {
+        <span class="column"><i class="ink"></i><i class="w85"></i><i class="ink"></i><i class="w70"></i></span>
+      }
+      @case ('side') {
+        <span class="column"><i></i><i class="lit"></i><i class="w70"></i></span>
+        <span class="column"><i></i><i class="lit"></i><i class="w80"></i></span>
+      }
+      @default {
+        <span class="column"><i></i><i></i><i class="w70"></i></span>
+        <span class="column"><i></i><i></i><i class="w80"></i></span>
+      }
+    }
+  </span>
   @if (code) {
-    <span class="parallel__code">{{ code }}</span>
+    <span class="code">{{ code }}</span>
   } @else {
-    <lucide-icon name="book-open-text" size="18" strokeWidth="1.75" aria-hidden="true"></lucide-icon>
+    <span i18n class="word">Companion</span>
   }
 </button>
-<ng-template #tooltip>
-  <div i18n>You can read this book in parallel mode.</div>
-</ng-template>

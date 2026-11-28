@@ -200,3 +200,18 @@ L9's sync rows were built and then removed (2026-11-28). Level rows with normal
 leading leave a blank line on the shorter side, which reads as a paragraph break
 that is not in the book. A long paragraph pair therefore flows as one on each
 side, and matching sentences may drift apart; selecting one lights both.
+
+## Bottom bar, covers and type (2026-11-28)
+
+The bar is three groups split by hairlines (L10): Contents and Words, the
+chapter arrows with the slider, then the Companion button and Aa. The companion
+button carries the mode's diagram and the companion's code; the filled language
+circle is gone. A phone has no arrows or slider (L6): progress is a 3px line
+at the top of the page. The Continue row uses the Library's cover with the
+progress bar under it (Book Covers 3a); a finished book keeps its K4 caption.
+
+A work without art gets the two-part cover with its initial (Book Covers 2a),
+and cover titles break only between words (2b). After the design's mono sweep,
+numbers and IPA are Literata and levels and place lines the UI sans, which
+replaces the mono described above.
+
