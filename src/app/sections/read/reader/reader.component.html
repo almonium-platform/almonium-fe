@@ -97,7 +97,6 @@
           </header>
 
           <div #readerContent
-               appSyncRows
                tabindex="-1"
                class="reader-content"
                [ngClass]="isParallelViewActive ? ('mode-' + effectiveMode) : null"
@@ -109,7 +108,6 @@
                   targetLang: targetLangCode,
                   fluentLang: fluentLangCode} | bookHtml"
                (click)="onContentClick($event)"
-               (copy)="onContentCopy($event)"
                (mouseup)="captureLookupSelection()"
                (touchend)="captureLookupSelection()"
                (mouseover)="onContentHover($event)"

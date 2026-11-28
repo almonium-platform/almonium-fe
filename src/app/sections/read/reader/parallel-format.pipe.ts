@@ -39,8 +39,7 @@ export function primaryColumnShare(pages: string[], targetLang: string, fluentLa
  * invisible until the reader hovers or selects a unit, which the reader itself marks in the DOM.
  *
  * - `side`: one CSS grid per block pair, a primary cell and a companion cell, so paragraph pairs
- *   stay level without any height sync and the gap between pairs belongs to neither side. A long
- *   pair is later cut into sync rows on the rendered page (L9, `sync-rows.ts`). Each cell wraps its text in an inline run that shares a
+ *   stay level without any height sync and the gap between pairs belongs to neither side. Each cell wraps its text in an inline run that shares a
  *   `data-pair` id with its counterpart, the unit where no sentence groups exist. Every sentence group
  *   also carries a `data-ink` from a three-ink cycle (L8), which the reader paints only while the
  *   reader has asked to see the pairs.

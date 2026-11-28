@@ -597,8 +597,7 @@
   }
 
   // Side by side (L2): one grid per paragraph pair, the taller cell setting the row. No column
-  // backgrounds, no borders, no height sync. The column widths follow the two editions' lengths,
-  // and a long pair takes several rows (L9).
+  // backgrounds, no borders, no height sync. The column widths follow the two editions' lengths (L9).
   &.mode-side {
     font-size: calc(var(--reader-size) - 1px);
     line-height: calc(var(--reader-leading) + .05);
@@ -612,8 +611,7 @@
         align-items: start;
       }
 
-      // The paragraph gap belongs to the pair, not to either side, so a longer side's last row
-      // cannot take it up (L9).
+      // The paragraph gap belongs to the pair, not to either side (L9).
       .sbs-pair--paragraph {
         margin-bottom: .85em;
         > .sbs-cell { margin-top: 0; margin-bottom: 0; }
@@ -624,11 +622,6 @@
       p.sbs-cell { text-indent: 0; }
       h3.sbs-cell { text-align: left; }
 
-      // A synced cell stays one paragraph and borrows its pair's rows, one per sync row.
-      .sbs-cell--synced { display: grid; grid-template-rows: subgrid; align-self: stretch; }
-      .sbs-cell--synced.sbs-cell--primary { grid-column: 1; }
-      .sbs-cell--synced.sbs-cell--companion { grid-column: 2; }
-      .sbs-row { display: block; }
     }
 
     // Pairs shown (L8, opt-in): each sentence group underlined in one of three low-chroma inks, the

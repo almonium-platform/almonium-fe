@@ -15,7 +15,6 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {BookLanguageVariant} from "../book.model";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
 import {ParallelFormatPipe, primaryColumnShare} from "./parallel-format.pipe";
-import {SyncRowsDirective} from "./sync-rows.directive";
 import {LoadingIndicatorComponent} from "../../../shared/loading-indicator/loading-indicator.component";
 import {ParallelTranslationComponent} from "../parallel-translation/parallel-translation.component";
 import {ParallelSettingsComponent} from "../../../parallel-settings/parallel-settings.component";
@@ -86,7 +85,6 @@ interface WordCardRequest {
     TuiSliderComponent,
     TuiActiveZone,
     ParallelFormatPipe,
-    SyncRowsDirective,
     LoadingIndicatorComponent,
     ParallelTranslationComponent,
     TuiDataListDropdownManager,
@@ -825,14 +823,6 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const pages = splitBookChapters(html, this.targetLangCode);
     this.companionChapters = new Map(pages.map(page => [page.key, page]));
     this.primaryColumnShare = primaryColumnShare(pages.map(page => page.html), this.targetLangCode ?? '', this.fluentLangCode ?? '');
-  }
-
-  /** Sync rows (L9) are only layout: what is copied stays one paragraph per side. */
-  protected onContentCopy(event: ClipboardEvent): void {
-    const text = this.readerDom.copyText(window.getSelection());
-    if (text === null || !event.clipboardData) return;
-    event.clipboardData.setData('text/plain', text);
-    event.preventDefault();
   }
 
   protected captureLookupSelection(): void {

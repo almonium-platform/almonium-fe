@@ -189,14 +189,13 @@ block, the pair line, the picker, the phone sheet and the width fallback).
 Screenshots in `docs/evidence/parallel-20260917`. Not checked against the
 live backend: it still has no published pair.
 
-## Side by side: column widths and sync rows (design L9)
+## Side by side: column widths (design L9)
 
 The two columns follow the editions' character totals over the whole book,
 clamped to 44–56 %, so the gutter does not move while reading. Each paragraph
-pair is its own grid, and the gap after it belongs to the pair, so neither side
-can take it up. A pair whose taller side passes about ten lines is cut into rows,
-each closed at the first boundary after about four lines where both sides end a
-sentence and hold the same groups. Lines are estimated from the column width and
-the current typeface; `appSyncRows` redoes them on a resize or an Aa change by
-moving the sentence nodes, so a selection survives. Each side stays one `<p>` on
-CSS subgrid, and copying across rows is rewritten to one paragraph.
+pair is its own grid, and the gap after it belongs to the pair.
+
+L9's sync rows were built and then removed (2026-11-28). Level rows with normal
+leading leave a blank line on the shorter side, which reads as a paragraph break
+that is not in the book. A long paragraph pair therefore flows as one on each
+side, and matching sentences may drift apart; selecting one lights both.

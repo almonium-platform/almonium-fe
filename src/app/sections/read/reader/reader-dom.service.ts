@@ -222,22 +222,6 @@ export class ReaderDomService {
     return true;
   }
 
-  /**
-   * The selection as plain text when it crosses side-by-side sync rows (L9), which the browser would
-   * otherwise copy as separate paragraphs; null leaves the copy to the browser.
-   */
-  copyText(selection: Selection | null): string | null {
-    if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
-    const fragment = selection.getRangeAt(0).cloneContents();
-    if (!fragment.querySelector('.sbs-row')) return null;
-    const textOf = (node: Node): string => {
-      if (node.nodeType === Node.TEXT_NODE) return node.textContent?.replace(/\s+/g, ' ') ?? '';
-      const inner = Array.from(node.childNodes, textOf).join('');
-      return node instanceof Element && node.matches('p, h1, h2, h3, h4, h5, h6, blockquote, div, section') ? `\n\n${inner}\n\n` : inner;
-    };
-    return textOf(fragment).replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  }
-
   measureChapters(content: HTMLElement, targetLanguage: string | null): ReaderChapter[] {
     // Chapter identity is the heading anchor, not its presentation class.
     return Array.from(content.querySelectorAll<HTMLElement>('h2[id]'))
