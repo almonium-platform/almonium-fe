@@ -1,6 +1,7 @@
 import {ChangeDetectorRef, Component, Input, OnChanges, inject, ChangeDetectionStrategy} from '@angular/core';
-import {BookHue, bookColor, bookInk, dominantBookHue, hashedBookHue} from '../book-hue';
+import {BookHue, bookInk, dominantBookHue, hashedBookHue} from '../book-hue';
 import {CoverArt, CoverArtService} from './cover-art.service';
+import {TitleFit, titleFit, titleInitial} from './title-fit';
 
 @Component({
   selector: 'app-book-cover',
@@ -31,6 +32,11 @@ export class BookCoverComponent implements OnChanges {
     return bookInk(hashedBookHue(this.workSlug));
   }
 
+  /** Without art the cover takes the hue of the book's own image when that failed to load or has one. */
+  protected get fallbackInk(): string {
+    return bookInk(this.hue);
+  }
+
   protected get coverLabel(): string {
     return $localize`${this.title}:title: by ${this.author}:author: cover`;
   }
@@ -38,20 +44,34 @@ export class BookCoverComponent implements OnChanges {
   protected imageFailed = false;
   /** One of the eight shelf hues: sampled from the cover art when it can be read, hashed from the work otherwise. */
   protected hue: BookHue = hashedBookHue('');
-
-  protected get color(): string {
-    return bookColor(this.hue);
-  }
+  protected initial = '';
+  protected fit: TitleFit = 'large';
 
   ngOnChanges(): void {
     this.imageFailed = false;
     this.hue = hashedBookHue(this.workSlug);
+    this.initial = titleInitial(this.title);
+    this.setFit();
+    // The title face may still be on its way; measure again once it is here.
+    void document.fonts.ready.then(() => {
+      this.setFit();
+      this.cdr.markForCheck();
+    });
     const url = this.coverUrl;
     if (!url) return;
     void dominantBookHue(url).then(sampled => {
       if (sampled === null || url !== this.coverUrl) return;
       this.hue = sampled;
       this.cdr.markForCheck();
+    });
+  }
+
+  private setFit(): void {
+    const canvas = document.createElement('canvas').getContext('2d');
+    if (!canvas) return;
+    this.fit = titleFit(this.title, (text, size) => {
+      canvas.font = `600 ${size}px Literata, serif`;
+      return canvas.measureText(text).width;
     });
   }
 

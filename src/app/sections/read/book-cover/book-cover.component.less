@@ -5,97 +5,21 @@
   container-type: inline-size;
 }
 
-img,
-.typographic-cover {
+img {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-img {
   object-fit: cover;
 }
 
-// A typographic cover is a face-out spine: the book's own hue as the ground, the title in the
-// reading face, the author small and quiet at the foot. No ornament, no frame, so it sits beside
-// real cover art without pretending to be some.
-.typographic-cover {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  padding: 9% 8% 8%;
-  background: var(--cover-color);
-  color: #fff;
-  font-family: var(--font-family-reading);
-  text-align: left;
-}
-
-.color-field,
-.rule,
-.ornament {
-  display: none;
-}
-
-strong {
-  font-size: clamp(.6rem, 11cqw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  overflow: hidden;
-}
-
-.author {
-  color: rgba(255, 255, 255, .75);
-  font-family: var(--font-family-ui);
-  font-size: clamp(.5rem, 6cqw, .8rem);
-  letter-spacing: .06em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@container (max-width: 70px) {
-  .author {
-    display: none;
-  }
-}
-
-// A thumbnail (the 64px book-page cover) trims its gutters so a long title can still wrap on syllables.
-@container (max-width: 80px) {
-  .typographic-cover {
-    padding: 8% 6% 7%;
-    hyphens: auto;
-  }
-
-  strong {
-    font-size: clamp(.5rem, 11cqw, 1.5rem);
-    -webkit-line-clamp: 6;
-  }
-}
-
-@container (max-width: 48px) {
-  strong {
-    font-size: .45rem;
-    line-height: 1.15;
-    -webkit-line-clamp: 4;
-  }
-}
-
-// Cover art (Book Covers 1a): a public-domain period illustration, greyscaled, multiplied onto paper and screened
-// with the book's ink, over a title block on the same paper. Every book is one ink on one paper, so scans from a
-// dozen sources read as a series, and the block matches in dark mode because a printed cover does not invert.
+// Book Covers 1a and 2a: two parts, a picture over a title block on the same paper. The picture is a
+// public-domain period illustration printed in the book's one ink, or, without one, the title's initial
+// on that ink. Every book is one ink on one paper, so the shelf reads as a series, and it matches in dark
+// mode because a printed cover does not invert. Sizes are those of the 196px cover, in container widths.
 @cover-paper: #f4eee6;
 @cover-author: #5f5560;
 
-.art-cover {
+.two-part {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -103,13 +27,18 @@ strong {
   height: 100%;
   overflow: hidden;
   background: @cover-paper;
+  text-align: left;
+}
+
+.art-cover__plate,
+.typographic-cover__initial {
+  flex: 0 0 66.667%;
+  overflow: hidden;
 }
 
 .art-cover__plate {
   position: relative;
   isolation: isolate;
-  flex: 0 0 66.667%;
-  overflow: hidden;
   background: @cover-paper;
 }
 
@@ -130,43 +59,74 @@ strong {
   mix-blend-mode: screen;
 }
 
-.art-cover__block {
+.typographic-cover__initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cover-ink);
+  color: @cover-paper;
+  font: italic 500 59cqw/1 var(--font-family-reading);
+}
+
+.cover-block {
   display: flex;
   flex: 1;
   min-height: 0;
   flex-direction: column;
   justify-content: space-between;
   gap: 2cqw;
-  padding: 6cqw 7.5cqw 7cqw;
-  border-top: 1.5px solid var(--cover-ink);
+  padding: 6.1cqw 7.65cqw 6.6cqw;
+  border-top: max(1px, 1cqw) solid var(--cover-ink);
 }
 
-.art-cover__name {
+// Whole words only, three lines at most (2b); the component picks the step.
+.cover-name {
   display: -webkit-box;
   overflow: hidden;
+  margin-bottom: -3px;
+  padding-bottom: 3px;
   color: var(--cover-ink);
-  font: 600 clamp(.4rem, 8.4cqw, 1.1rem)/1.18 var(--font-family-reading);
-  overflow-wrap: anywhere;
+  font: 600 clamp(.4rem, 8.16cqw, 1.5rem)/1.18 var(--font-family-reading);
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  text-wrap: balance;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+
+  &[data-fit="medium"] { font-size: clamp(.4rem, 7.14cqw, 1.3rem); }
+  &[data-fit="small"] { font-size: clamp(.35rem, 6.12cqw, 1.1rem); }
+
+  // A word no size holds: one line, clipped. The caption under the card has the full title.
+  &[data-fit="line"] {
+    display: block;
+    font-size: clamp(.35rem, 6.12cqw, 1.1rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
-.art-cover__author {
+.cover-author {
   overflow: hidden;
   color: @cover-author;
-  font: 500 clamp(.3rem, 5.4cqw, .7rem)/1.2 var(--font-family-ui);
-  letter-spacing: .05em;
+  font: 500 clamp(.3rem, 5.1cqw, .75rem)/1.2 var(--font-family-ui);
+  letter-spacing: .06em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
+// The Continue size (3a) sets the author a touch larger than a straight scaling would.
+@container (min-width: 140px) and (max-width: 170px) {
+  .cover-author { font-size: 9px; }
+}
+
 @container (max-width: 70px) {
-  .art-cover__author {
+  .cover-author {
     display: none;
   }
 
-  .art-cover__name {
+  .cover-name {
     -webkit-line-clamp: 2;
   }
 }

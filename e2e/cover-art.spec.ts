@@ -1,6 +1,6 @@
 import {expect, test} from '@playwright/test';
 
-// Book Covers 1a/1d: a work with cover art is printed in one ink on paper; a work without keeps its typographic cover.
+// Book Covers 1a/2a: a work with cover art is printed in one ink on paper; a work without carries its initial on that ink.
 const frankenstein = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-en-c1', workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', language: 'EN', cefrLevel: 'C1', editionType: 'original', description: '', publicationYear: 1818, coverUrl: null, wordCount: 77706, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: false};
 const emma = {...frankenstein, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'emma-en-c1', workSlug: 'emma', title: 'Emma', author: 'Jane Austen'};
 // A 1x1 grey PNG: the treatment is CSS, so any image will do.
@@ -28,7 +28,7 @@ test('a work with cover art is printed in its ink, and one without keeps the typ
   expect(await image.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('/public/covers/frankenstein/image');
   // One ink: the block's rule and the title are the colour the plate is screened with.
   const ink = await art.locator('.art-cover__ink').evaluate(element => getComputedStyle(element).backgroundColor);
-  expect(await art.locator('.art-cover__name').evaluate(element => getComputedStyle(element).color)).toBe(ink);
+  expect(await art.locator('.cover-name').evaluate(element => getComputedStyle(element).color)).toBe(ink);
 
   const plain = tiles.filter({hasText: 'Jane Austen'});
   await expect(plain.locator('.typographic-cover')).toHaveCount(1);

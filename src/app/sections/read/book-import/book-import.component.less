@@ -30,8 +30,8 @@
 .book-card { display: flex; flex-direction: column; gap: 1.2rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
 .book-head { display: flex; align-items: flex-start; gap: 1rem; }
 .book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: .5rem; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
-.book-thumb--ink { --cover-color: #3d3d3d; }
-.book-thumb--ink ::ng-deep .typographic-cover { background: #3d3d3d; font-family: var(--font-family-mono); }
+.book-thumb--ink ::ng-deep .typographic-cover { --cover-ink: #3d3d3d !important; }
+.book-thumb--ink ::ng-deep .cover-name { font-family: var(--font-family-mono); }
 .book-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .25rem; }
 .book-title { margin: 0; font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .book-title--mono { font-family: var(--font-family-mono); font-size: 1.1rem; font-weight: 500; }

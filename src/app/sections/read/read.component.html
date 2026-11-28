@@ -60,22 +60,24 @@
       <div class="kicker-row"><h2 i18n id="continue-heading" class="kicker">Continue</h2><span class="rule" aria-hidden="true"></span></div>
       <div class="continue-row">
         @for (book of continueBooks; track book.id) {
+          <!-- The Library's own cover (Book Covers 3a), with the progress directly under it. -->
           @if (isFinished(book)) {
             <!-- A finished book (K4): the bar is full, the caption says so, and two actions appear on hover. -->
-            <div class="continue-card continue-card--finished" [style.--book-color]="bookColor(book.workSlug, book.coverUrl)" [attr.aria-label]="bookAriaLabel(book)">
-              @if (book.coverUrl) { <app-book-cover class="continue-art" [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover> }
-              @else { <strong class="continue-title">{{ book.title }}</strong> }
-              <span class="continue-foot"><small i18n>Read to the end</small><span class="progress-hairline"><i style="width: 100%"></i></span></span>
-              <span class="continue-card__actions">
-                <a i18n class="continue-card__action continue-card__action--primary" [routerLink]="['/books', book.editionSlug]">Read again</a>
-                <button i18n type="button" class="continue-card__action continue-card__action--outline" (click)="openCertificate(book)">Certificate</button>
+            <div class="continue-card continue-card--finished" [style.--book-color]="continueInk(book.workSlug, book.coverUrl)" [attr.aria-label]="bookAriaLabel(book)">
+              <span class="continue-cover">
+                <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover>
+                <span class="continue-card__actions">
+                  <a i18n class="continue-card__action continue-card__action--primary" [routerLink]="['/books', book.editionSlug]">Read again</a>
+                  <button i18n type="button" class="continue-card__action continue-card__action--outline" (click)="openCertificate(book)">Certificate</button>
+                </span>
               </span>
+              <span class="progress-hairline"><i style="width: 100%"></i></span>
+              <small i18n class="continue-note">Read to the end</small>
             </div>
           } @else {
-            <a class="continue-card" [routerLink]="['/books', book.editionSlug]" [style.--book-color]="bookColor(book.workSlug, book.coverUrl)" [attr.aria-label]="bookAriaLabel(book)">
-              @if (book.coverUrl) { <app-book-cover class="continue-art" [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover> }
-              @else { <strong class="continue-title">{{ book.title }}</strong> }
-              <span class="continue-foot"><small>{{ book.author }}</small><span class="progress-hairline"><i [style.width.%]="book.progressPercentage ?? 0"></i></span></span>
+            <a class="continue-card" [routerLink]="['/books', book.editionSlug]" [style.--book-color]="continueInk(book.workSlug, book.coverUrl)" [attr.aria-label]="bookAriaLabel(book)">
+              <span class="continue-cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover></span>
+              <span class="progress-hairline"><i [style.width.%]="book.progressPercentage ?? 0"></i></span>
             </a>
           }
         }

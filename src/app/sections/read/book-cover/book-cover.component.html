@@ -1,12 +1,12 @@
 @if (art; as picture) {
-  <div class="art-cover" [style.--cover-ink]="ink" role="img" [attr.aria-label]="coverLabel">
+  <div class="two-part art-cover" [style.--cover-ink]="ink" role="img" [attr.aria-label]="coverLabel">
     <span class="art-cover__plate" aria-hidden="true">
       <span class="art-cover__image" [style.background-image]="artImage" [style.background-position]="picture.focusX + '% ' + picture.focusY + '%'"></span>
       <span class="art-cover__ink"></span>
     </span>
-    <span class="art-cover__block">
-      <span class="art-cover__name">{{ title }}</span>
-      <span class="art-cover__author">{{ author }}</span>
+    <span class="cover-block">
+      <span class="cover-name" [attr.data-fit]="fit">{{ title }}</span>
+      <span class="cover-author">{{ author }}</span>
     </span>
   </div>
 } @else if (coverUrl && !imageFailed) {
@@ -16,11 +16,12 @@
     (error)="onImageError()"
   />
 } @else {
-  <div class="typographic-cover" [style.--cover-color]="color" role="img" [attr.aria-label]="coverLabel">
-    <span class="color-field" aria-hidden="true"></span>
-    <span class="ornament" aria-hidden="true">{{ 'ALMONIUM' }}</span>
-    <strong>{{ title }}</strong>
-    <span class="rule" aria-hidden="true"></span>
-    <span class="author">{{ author }}</span>
+  <!-- No art (2a): the same two parts, with the title's initial on the book's ink where the picture would be. -->
+  <div class="two-part typographic-cover" [style.--cover-ink]="fallbackInk" role="img" [attr.aria-label]="coverLabel">
+    <span class="typographic-cover__initial" aria-hidden="true">{{ initial }}</span>
+    <span class="cover-block">
+      <span class="cover-name" [attr.data-fit]="fit">{{ title }}</span>
+      <span class="cover-author">{{ author }}</span>
+    </span>
   </div>
 }

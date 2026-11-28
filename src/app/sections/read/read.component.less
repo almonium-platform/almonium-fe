@@ -34,21 +34,17 @@
 .view-toggle button.active { background: var(--state-selected); color: var(--brand-margin); }
 
 // Continue: two or three books lying flat, face out, with a hairline of progress at the foot.
-.continue-row { display: flex; flex-wrap: wrap; gap: .65rem; align-items: flex-end; }
-.continue-card { position: relative; display: flex; width: 7rem; height: 9.4rem; flex-direction: column; justify-content: space-between; padding: .6rem; overflow: hidden; border-radius: .5rem; background: var(--book-color); color: #fff; text-decoration: none; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
-.continue-card:hover { transform: translateY(-2px); }
-.continue-art { position: absolute; inset: 0; }
-.continue-title { position: relative; font-family: var(--font-family-reading); font-size: .82rem; font-weight: 500; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
-.continue-foot { position: relative; display: flex; flex-direction: column; gap: .35rem; margin-top: auto; }
-.continue-card:has(.continue-art) .continue-foot { padding: .4rem .5rem .1rem; margin: 0 -.6rem -.6rem; background: linear-gradient(to top, rgba(20, 14, 22, .78), rgba(20, 14, 22, 0)); }
-.continue-foot small { overflow: hidden; color: rgba(255, 255, 255, .78); font-size: .62rem; text-overflow: ellipsis; white-space: nowrap; }
-.progress-hairline { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
-.progress-hairline i { display: block; height: 100%; border-radius: 2px; background: #fff; }
+.continue-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+// Book Covers 3a: the Library cover at 156 x 234, the progress 8px under it, nothing on the cover.
+.continue-card { display: flex; width: 9.75rem; flex-direction: column; gap: .5rem; color: inherit; text-decoration: none; }
+.continue-cover { position: relative; display: block; height: 14.625rem; overflow: hidden; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+a.continue-card:hover .continue-cover { transform: translateY(-2px); }
+.progress-hairline { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--hairline-on-ground); }
+.progress-hairline i { display: block; height: 100%; border-radius: 2px; background: var(--book-color); }
 // A finished book (K4): no badge, ribbon or check mark; the full bar and the caption are the only marks. On hover
 // the cover dims to ink and two actions appear, Read again primary and Certificate outlined.
-.continue-card--finished { cursor: default; }
-.continue-card--finished:hover { transform: none; box-shadow: 0 6px 16px rgba(44, 37, 48, .24); }
-.continue-card__actions { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem; padding: .6rem; border-radius: .5rem; background: rgba(44, 37, 48, .72); opacity: 0; transition: opacity 150ms ease; }
+.continue-note { color: var(--metadata-color); font-size: .72rem; }
+.continue-card__actions { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem; padding: .6rem; background: rgba(44, 37, 48, .72); opacity: 0; transition: opacity 150ms ease; }
 .continue-card--finished:hover .continue-card__actions, .continue-card--finished:focus-within .continue-card__actions { opacity: 1; }
 .continue-card__action { display: block; padding: .45rem .5rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .68rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
 .continue-card__action--primary { border: 0; background: #fff; color: #2c2530; }

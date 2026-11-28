@@ -23,6 +23,7 @@ describe('BookCoverComponent', () => {
     expect(fixture.debugElement.query(By.css('.typographic-cover'))).not.toBeNull();
     expect(element.textContent).toContain('Frankenstein');
     expect(element.textContent).toContain('Mary Shelley');
+    expect(element.querySelector('.typographic-cover__initial')?.textContent).toBe('F');
   });
 
   it('prints the work\'s illustration in one ink once the server says it has one', () => {

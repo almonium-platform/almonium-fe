@@ -143,7 +143,7 @@ test('a finished book on the shelf offers Read again and the certificate', async
   await page.goto('/read');
   const tile = page.locator('.continue-card--finished');
   await expect(tile).toHaveCount(1);
-  await expect(tile.locator('.continue-foot small')).toHaveText('Read to the end');
+  await expect(tile.locator('.continue-note')).toHaveText('Read to the end');
   await expect(tile.locator('.progress-hairline i')).toHaveCSS('width', /px/);
   await expect(tile.locator('.continue-card__actions')).toHaveCSS('opacity', '0');
   await tile.hover();

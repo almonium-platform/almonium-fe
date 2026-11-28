@@ -22,7 +22,7 @@ import {LocalStorageService} from '../../services/local-storage.service';
 import {TranslationOrder, TranslationOrderStatus, TranslationRequestQuota} from './translation-order.model';
 import {LanguageNameService} from '../../services/language-name.service';
 import {LanguageCode} from '../../models/language.enum';
-import {BookHue, bookColor, dominantBookHue, hashedBookHue, hashedSpineWidth} from './book-hue';
+import {BookHue, bookColor, bookInk, dominantBookHue, hashedBookHue, hashedSpineWidth} from './book-hue';
 import {getErrorMessage} from '../../shared/http-error';
 import {TilePreferences, WorkTile, byTitle, groupIntoWorks, originalsFirst, recommendedOrder, tileEditionsLabel} from './work-tile';
 import {ReaderPositionStorage} from './reader/reader-position-storage.service';
@@ -648,6 +648,11 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** `key` is the work for a library book and the import id for a private one: the same book, the same colour forever. */
   protected bookColor(key: string, coverUrl: string | null = null): string {
     return bookColor(this.hueFor(key, coverUrl));
+  }
+
+  /** The Continue bar's fill: the ink the book's cover is printed in (Book Covers 3a). */
+  protected continueInk(key: string, coverUrl: string | null): string {
+    return bookInk(this.hueFor(key, coverUrl));
   }
 
   private hueFor(key: string, coverUrl: string | null): BookHue {
