@@ -130,3 +130,16 @@ img {
     -webkit-line-clamp: 2;
   }
 }
+
+// A miniature (the 30px covers of a list row): no room for a title block, so the picture, or the initial on its
+// ink, is the whole cover. The row beside it already says the title.
+@container (max-width: 44px) {
+  .cover-block {
+    display: none;
+  }
+
+  .art-cover__plate,
+  .typographic-cover__initial {
+    flex: 1 1 100%;
+  }
+}

@@ -108,6 +108,8 @@ test('a member wants a book from search, hears its place in line, and finds it o
   await expect(rows.nth(0).getByRole('button', {name: '✓ Wanted'})).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(rows.nth(2).getByRole('link', {name: 'Read'})).toHaveAttribute('href', '/books/persuasion-en-b2');
   await expect(rows.nth(2).locator('.arrived-cover app-book-cover')).toHaveCount(1);
+  // at this size the cover is its picture or initial alone: a title block would be cut off
+  await expect(rows.nth(2).locator('.arrived-cover .cover-block')).toBeHidden();
   await page.screenshot({path: testInfo.outputPath('w3-wanted.png'), animations: 'disabled', fullPage: true});
 });
 
