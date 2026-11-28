@@ -5,8 +5,7 @@
 // The page's :host paints the whole console; this host is one card within it.
 :host { display: block; min-height: 0; background: none; }
 
-.ops-covers__controls,
-.ops-covers__actions {
+.ops-covers__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -14,7 +13,64 @@
   gap: .5rem;
 }
 
-.ops-covers__table { margin-top: 1rem; }
-.ops-covers__table small { display: block; }
-.ops-covers__thumb { display: block; width: 2.5rem; height: 3.25rem; margin-bottom: .25rem; border-radius: 2px; object-fit: cover; }
-.ops-covers__reason { max-width: 26rem; }
+.ops-covers__table {
+  margin-top: 1rem;
+}
+
+.ops-covers__table td {
+  line-height: 1.45;
+}
+
+.ops-covers__table small {
+  display: block;
+  margin-top: .15rem;
+  font-size: .78rem;
+}
+
+// .ops-table td sets white-space: nowrap; override on the prose and metadata columns so long text wraps cleanly.
+.ops-covers__table .ops-covers__work {
+  min-width: 8rem;
+  max-width: 12rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ops-covers__table .ops-covers__cover {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.ops-covers__thumb {
+  display: block;
+  width: 2.5rem;
+  height: 3.25rem;
+  margin-bottom: .25rem;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.ops-covers__table .ops-covers__source {
+  min-width: 9rem;
+  max-width: 14rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.ops-covers__table .ops-covers__reason {
+  min-width: 15rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.ops-covers__table .ops-covers__date,
+.ops-covers__table .ops-covers__actions-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.ops-covers__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .4rem;
+}

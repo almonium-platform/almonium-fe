@@ -49,26 +49,28 @@
         <tbody>
           @for (row of rows; track row.workSlug) {
             <tr>
-              <td>{{ row.workSlug }}</td>
-              <td>
+              <td class="ops-covers__work">{{ row.workSlug }}</td>
+              <td class="ops-covers__cover">
                 @if (row.status === 'APPROVED') { <img class="ops-covers__thumb" [src]="imageUrl(row)" alt="" loading="lazy"> }
                 <small>{{ statusLabel(row) }}</small>
               </td>
-              <td>
+              <td class="ops-covers__source">
                 @if (row.sourcePageUrl) {
                   <a [href]="row.sourcePageUrl" target="_blank" rel="noopener">{{ row.artist || 'Commons file' }}</a>
                   <small>{{ row.licenceBasis }}</small>
                 } @else { — }
               </td>
               <td class="ops-covers__reason">{{ row.reason || '—' }}</td>
-              <td>{{ row.checkedAt | date: 'd MMM' }}</td>
-              <td class="ops-covers__actions">
-                @if (row.status === 'APPROVED') {
-                  <button class="ops-button ops-button--quiet" type="button" [disabled]="busy === row.workSlug" (click)="reject(row)">Take down</button>
-                }
-                <button class="ops-button ops-button--quiet" type="button" [disabled]="busy === row.workSlug" (click)="retry(row)">
-                  {{ busy === row.workSlug ? 'Working…' : 'Queue again' }}
-                </button>
+              <td class="ops-covers__date">{{ row.checkedAt | date: 'd MMM' }}</td>
+              <td class="ops-covers__actions-cell">
+                <div class="ops-covers__actions">
+                  @if (row.status === 'APPROVED') {
+                    <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="busy === row.workSlug" (click)="reject(row)">Take down</button>
+                  }
+                  <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="busy === row.workSlug" (click)="retry(row)">
+                    {{ busy === row.workSlug ? 'Working…' : 'Queue again' }}
+                  </button>
+                </div>
               </td>
             </tr>
           }
