@@ -1,4 +1,4 @@
-import {ParallelFormatPipe, ParallelFormatOptions} from './parallel-format.pipe';
+import {ParallelFormatPipe, ParallelFormatOptions, primaryColumnShare} from './parallel-format.pipe';
 
 describe('ParallelFormatPipe', () => {
   const pipe = new ParallelFormatPipe();
@@ -131,5 +131,47 @@ describe('ParallelFormatPipe', () => {
     const alone = document.querySelectorAll('.segment[data-side="primary"]')[1];
     expect(alone.getAttribute('role')).toBe('button');
     expect(alone.getAttribute('data-pair')).toBe('1');
+  });
+
+  describe('sync rows and columns (L9)', () => {
+    const long = (key: number): string => sentence(`1-1-${key}`, `Sentence ${key} ${'x'.repeat(100)}.`);
+    const pairOf = (primary: number[], companion: number[]): string => '<p><span class="seg-pair">'
+      + `<span class="segment" data-side="primary" lang="en">${primary.map(long).join(' ')}</span>`
+      + `<span class="segment" data-side="secondary" lang="uk">${companion.map(long).join(' ')}</span></span></p>`;
+    const rowsOf = (html: string): {primary: string[][]; companion: string[][]; paragraphs: number} => {
+      const result = new DOMParser().parseFromString(pipe.transform(html, {mode: 'side', targetLang: 'en', fluentLang: 'uk'}), 'text/html');
+      const side = (name: string): string[][] => Array.from(result.querySelectorAll(`.sbs-cell--${name} .sbs-row`),
+        row => Array.from(row.querySelectorAll<HTMLElement>('[data-alignment]'), node => node.dataset['alignment']!.slice(4)));
+      return {primary: side('primary'), companion: side('companion'), paragraphs: result.querySelectorAll('p').length};
+    };
+
+    it('cuts a long pair into rows of the same groups, each side still one paragraph', () => {
+      const rows = rowsOf(pairOf([0, 1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]));
+      expect(rows.primary).toEqual([['0', '1', '2'], ['3', '4', '5', '6']]);
+      expect(rows.companion).toEqual(rows.primary);
+      expect(rows.paragraphs).toBe(2);
+    });
+
+    it('stretches a row to the next clean boundary where groups cross or split', () => {
+      const rows = rowsOf(pairOf([0, 1, 2, 3, 4, 5, 6], [0, 1, 3, 2, 3, 4, 5, 6]));
+      expect(rows.primary).toEqual([['0', '1', '2', '3'], ['4', '5', '6']]);
+      expect(rows.companion).toEqual([['0', '1', '3', '2', '3'], ['4', '5', '6']]);
+    });
+
+    it('leaves a short pair and a paragraph-only alignment whole', () => {
+      expect(rowsOf(pairOf([0, 1, 2, 3, 4], [0, 1, 2, 3, 4]).replace(/x{100}/g, '')).primary).toEqual([]);
+      const plain = `<p><span class="seg-pair"><span class="segment" data-side="primary" lang="en">${'x'.repeat(900)}</span><span class="segment" data-side="secondary" lang="uk">y</span></span></p>`;
+      expect(rowsOf(plain).primary).toEqual([]);
+    });
+
+    it('sizes the columns by the editions\' characters, within 44 to 56 percent', () => {
+      const page = (primary: number, companion: number): string => '<p><span class="seg-pair">'
+        + `<span class="segment" data-side="primary" lang="de">${'a'.repeat(primary)}</span>`
+        + `<span class="segment" data-side="secondary" lang="en">${'b'.repeat(companion)}</span></span></p>`;
+      expect(primaryColumnShare([page(60, 40), page(46, 54)], 'de', 'en')).toBe(53);
+      expect(primaryColumnShare([page(90, 10)], 'de', 'en')).toBe(56);
+      expect(primaryColumnShare([page(10, 90)], 'de', 'en')).toBe(44);
+      expect(primaryColumnShare(['<p>Plain.</p>'], 'de', 'en')).toBe(50);
+    });
   });
 });

@@ -101,11 +101,14 @@
                class="reader-content"
                [ngClass]="isParallelViewActive ? ('mode-' + effectiveMode) : null"
                [class.show-pairs]="isParallelViewActive && effectiveMode === 'side' && showPairs"
+               [style.--sbs-primary]="primaryColumnShare + 'fr'"
+               [style.--sbs-companion]="(100 - primaryColumnShare) + 'fr'"
                [innerHTML]="bookHtmlContent | parallelFormat:{
                   mode: isParallelViewActive ? effectiveMode : null,
                   targetLang: targetLangCode,
                   fluentLang: fluentLangCode} | bookHtml"
                (click)="onContentClick($event)"
+               (copy)="onContentCopy($event)"
                (mouseup)="captureLookupSelection()"
                (touchend)="captureLookupSelection()"
                (mouseover)="onContentHover($event)"

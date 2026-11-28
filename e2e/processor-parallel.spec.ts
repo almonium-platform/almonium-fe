@@ -246,3 +246,54 @@ test('falls back to On demand below 1100px and offers the merged sheet on a phon
   await expect(page.locator('.chapter-head__pair')).toHaveCount(0);
   await expect(page.locator('.reader-content')).toContainText('Base text');
 });
+
+test('keeps a long side-by-side pair level row by row', async ({page}, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('parallel_mode', JSON.stringify('side')));
+  const primary = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'turn-de', language: 'DE', editionType: 'translation', cefrLevel: 'C1'};
+  const original = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'turn-en', language: 'EN', editionType: 'original', cefrLevel: 'C1'};
+  const metadata = {...primary, workSlug: 'turn', title: 'Die Drehung der Schraube', author: 'Henry James', description: '', publicationYear: 1898, coverUrl: null, wordCount: 42000, progressPercentage: null, isTranslation: true, hasTranslation: true, hasParallelTranslation: true, languageVariants: [primary, original]};
+  const sentences = (text: string, repeat: (index: number) => number) => Array.from({length: 10}, (_, index) =>
+    `<span class="aligned-sentence" role="button" tabindex="0" data-alignment="1-1-${index}">${`${text} `.repeat(repeat(index)).trim()}.</span>`).join(' ');
+  const html = '<section class="chapter"><h2 id="chapter-1" class="chapter-title">X</h2><p><span class="seg-pair">'
+    + `<span class="segment" data-side="primary" lang="de">${sentences('Es war die ganze Romantik des Kinderzimmers', index => index % 3 + 1)}</span>`
+    + `<span class="segment" data-side="secondary" lang="en">${sentences('It was all the romance of the nursery', index => (index + 1) % 3 + 1)}</span>`
+    + '</span></p><p><span class="seg-pair"><span class="segment" data-side="primary" lang="de">Danach.</span><span class="segment" data-side="secondary" lang="en">After.</span></span></p></section>';
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/turn-de/parallel-edition/turn-en')) await route.fulfill({contentType: 'text/html', body: html});
+    else if (path.endsWith('/turn-de/text')) await route.fulfill({contentType: 'text/html', body: '<section class="chapter"><h2 id="chapter-1">X</h2><p>Basis</p></section>'});
+    else if (path.endsWith('/turn-de')) await route.fulfill({json: metadata});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+  await page.setViewportSize({width: 1400, height: 1000});
+  await page.goto('/reader/turn-de?parallel=turn-en');
+  const primaryRows = page.locator('.sbs-cell--primary .sbs-row');
+  const companionRows = page.locator('.sbs-cell--companion .sbs-row');
+  await expect(primaryRows).toHaveCount(3);
+  await expect(companionRows).toHaveCount(3);
+  for (let row = 0; row < 3; row++) {
+    const left = (await primaryRows.nth(row).boundingBox())!;
+    const right = (await companionRows.nth(row).boundingBox())!;
+    expect(Math.abs(left.y - right.y)).toBeLessThan(1);
+    expect(left.x).toBeLessThan(right.x);
+  }
+  // The German side is the longer one here, so its column is the wider one.
+  const widths = await page.locator('.sbs-cell--synced').evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect().width));
+  expect(widths[0]).toBeGreaterThanOrEqual(widths[1]);
+  // The next paragraph starts under both.
+  const after = (await page.locator('.sbs-cell--primary').last().boundingBox())!;
+  const lastRow = (await primaryRows.last().boundingBox())!;
+  expect(after.y).toBeGreaterThan(lastRow.y);
+  // Copying across rows gives one paragraph, not one per row.
+  const copied = await page.locator('.sbs-cell--primary').first().evaluate(cell => {
+    window.getSelection()!.selectAllChildren(cell);
+    const data = new DataTransfer();
+    cell.dispatchEvent(new ClipboardEvent('copy', {clipboardData: data, bubbles: true, cancelable: true}));
+    return data.getData('text/plain');
+  });
+  expect(copied).toContain('Kinderzimmers');
+  expect(copied).not.toContain('\n');
+  await page.evaluate(() => window.getSelection()!.removeAllRanges());
+  await page.locator('.sbs-cell--primary [data-alignment="1-1-7"]').click();
+  await page.screenshot({path: testInfo.outputPath('parallel-sync-rows.png'), fullPage: true, animations: 'disabled'});
+});

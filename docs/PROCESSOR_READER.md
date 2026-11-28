@@ -188,3 +188,13 @@ files and ten browser tests with intercepted fixtures pass
 block, the pair line, the picker, the phone sheet and the width fallback).
 Screenshots in `docs/evidence/parallel-20260917`. Not checked against the
 live backend: it still has no published pair.
+
+## Side by side: column widths and sync rows (design L9)
+
+The two columns follow the editions' character totals over the whole book,
+clamped to 44–56 %, so the gutter does not move while reading. A paragraph pair
+whose taller side passes 600 characters (about ten lines) is cut into rows of
+about three sentence groups, only where the groups before the cut are the same on
+both sides. Each side stays one `<p>` that borrows the chapter grid's rows with
+CSS subgrid, and copying across rows is rewritten to one paragraph.
+

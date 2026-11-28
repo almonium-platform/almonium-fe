@@ -437,6 +437,11 @@
 // Inside the white sheet the current row sits on the tint instead.
 .content-map--sheet .content-map__row.is-current { background: var(--state-selected); box-shadow: none; }
 
+.sync-row-spans(@rows) when (@rows <= 24) {
+  .sbs-cell--synced[data-rows="@{rows}"] { grid-row: span @rows; }
+  .sync-row-spans(@rows + 1);
+}
+
 .reader-content {
   font-family: var(--reader-face);
   font-size: var(--reader-size);
@@ -597,7 +602,8 @@
   }
 
   // Side by side (L2): one grid per chapter, a row per paragraph pair, the taller cell setting the
-  // row. No column backgrounds, no borders, no height sync.
+  // row. No column backgrounds, no borders, no height sync. The column widths follow the two
+  // editions' lengths, and a long pair takes several rows (L9).
   &.mode-side {
     font-size: calc(var(--reader-size) - 1px);
     line-height: calc(var(--reader-leading) + .05);
@@ -605,7 +611,7 @@
     ::ng-deep {
       .sbs-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, var(--sbs-primary, 1fr)) minmax(0, var(--sbs-companion, 1fr));
         column-gap: 3.5rem;
         row-gap: 0;
         align-items: start;
@@ -616,6 +622,13 @@
       .sbs-cell--companion { text-indent: 0; }
       p.sbs-cell { text-indent: 0; }
       h3.sbs-cell { text-align: left; }
+
+      // A synced cell stays one paragraph and borrows the chapter grid's rows, one per sync row.
+      .sbs-cell--synced { display: grid; grid-template-rows: subgrid; align-self: stretch; }
+      .sbs-cell--synced.sbs-cell--primary { grid-column: 1; }
+      .sbs-cell--synced.sbs-cell--companion { grid-column: 2; }
+      .sbs-row { display: block; }
+      .sync-row-spans(2);
     }
 
     // Pairs shown (L8, opt-in): each sentence group underlined in one of three low-chroma inks, the

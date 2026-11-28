@@ -14,7 +14,7 @@ import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {BookLanguageVariant} from "../book.model";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
-import {ParallelFormatPipe} from "./parallel-format.pipe";
+import {ParallelFormatPipe, primaryColumnShare} from "./parallel-format.pipe";
 import {LoadingIndicatorComponent} from "../../../shared/loading-indicator/loading-indicator.component";
 import {ParallelTranslationComponent} from "../parallel-translation/parallel-translation.component";
 import {ParallelSettingsComponent} from "../../../parallel-settings/parallel-settings.component";
@@ -157,6 +157,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected chapters: ChapterPage[] = [];
   /** The companion edition's pages by chapter key, while a parallel text is loaded. */
   private companionChapters = new Map<number, ChapterPage>();
+  /** The primary column's share of Side by side in percent, set once per loaded pair (L9). */
+  protected primaryColumnShare = 50;
   /** Processor chapter information by sequence; optional, its absence never blocks reading. */
   protected chapterMetadata: Record<number, BookChapter> = {};
   /** The chapter key from the route; resolved against the split once the text is known. */
@@ -817,6 +819,20 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     return hadSelection;
   }
 
+  private setCompanionChapters(html: string): void {
+    const pages = splitBookChapters(html, this.targetLangCode);
+    this.companionChapters = new Map(pages.map(page => [page.key, page]));
+    this.primaryColumnShare = primaryColumnShare(pages.map(page => page.html), this.targetLangCode ?? '', this.fluentLangCode ?? '');
+  }
+
+  /** Sync rows (L9) are only layout: what is copied stays one paragraph per side. */
+  protected onContentCopy(event: ClipboardEvent): void {
+    const text = this.readerDom.copyText(window.getSelection());
+    if (text === null || !event.clipboardData) return;
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+  }
+
   protected captureLookupSelection(): void {
     const selection = window.getSelection();
     const content = this.readerContentRef?.nativeElement;
@@ -938,7 +954,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
               this.baseBookHtmlContent = fetchedHtml;
               this.chapters = splitBookChapters(fetchedHtml, this.targetLangCode);
             } else {
-              this.companionChapters = new Map(splitBookChapters(fetchedHtml, this.targetLangCode).map(page => [page.key, page]));
+              this.setCompanionChapters(fetchedHtml);
               this.isParallelViewActive = true;
             }
             this.isLoading = false;
@@ -1516,7 +1532,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
           if (response.status === 200 && response.body) {
             try {
               const html = this.readerDom.decode(response.body);
-              this.companionChapters = new Map(splitBookChapters(html, this.targetLangCode).map(page => [page.key, page]));
+              this.setCompanionChapters(html);
               this.isParallelViewActive = true;
               this.errorMessage = null;
               // The same place in the same chapter, now in the pair.
