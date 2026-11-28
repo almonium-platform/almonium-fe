@@ -609,7 +609,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   /** The one action a reading row offers; the row itself opens the same place. */
   protected bookActionLabel(notification: Notification): string | null {
     switch (notification.type) {
-      case NotificationType.TRANSLATION_ORDER_COMPLETED: return $localize`Open chapter one`;
+      case NotificationType.TRANSLATION_ORDER_COMPLETED: return $localize`Read it now`;
       case NotificationType.LIBRARY_SUGGESTION_PUBLISHED: return $localize`Open the library copy`;
       case NotificationType.BOOK_REQUEST_PUBLISHED: return $localize`Open the book`;
       case NotificationType.BOOK_IMPORT_READY: return $localize`Start reading`;
