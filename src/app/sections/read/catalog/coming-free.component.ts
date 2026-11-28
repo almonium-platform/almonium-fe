@@ -1,18 +1,21 @@
 import {Component, Input, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
+import {NgTemplateOutlet} from '@angular/common';
 import {RouterLink} from '@angular/router';
-import {BehaviorSubject, Subject, of} from 'rxjs';
+import {BehaviorSubject, Subject, forkJoin, of} from 'rxjs';
 import {catchError, finalize, switchMap, takeUntil} from 'rxjs/operators';
 import {LanguageCode} from '../../../models/language.enum';
 import {logger} from '../../../shared/logger';
 import {readersLabel} from '../wanted/wanted.model';
 import {WantedService} from '../wanted/wanted.service';
-import {CatalogHit, catalogMeta} from './catalog.model';
+import {AuthorBatch, BATCH_PREVIEW, CatalogHit, authorBatches, catalogMeta} from './catalog.model';
 import {CatalogService} from './catalog.service';
 import {FreeFromNoteComponent} from './free-from-note.component';
 import {FreeFromNote, copyrightCountdown, countryName, inArrivalSeason, inUnlockSeason, nextPublicDomainYear} from './public-domain-day';
 
 /** Works the Public Domain Day shelf asks for. */
 export const COMING_FREE_LIMIT = 12;
+/** The Wanted page groups the whole batch by author, so it asks for as much of it as the server gives. */
+export const COMING_FREE_QUEUE_LIMIT = 50;
 /** On the shelf the rail waits for this many works lined up for the reader's country. */
 export const SHELF_MIN_ROWS = 3;
 
@@ -26,7 +29,7 @@ export const SHELF_MIN_ROWS = 3;
   selector: 'app-coming-free',
   // an empty section takes no room, so the page around it keeps its rhythm
   host: {'[style.display]': "shown ? null : 'none'"},
-  imports: [FreeFromNoteComponent, RouterLink],
+  imports: [FreeFromNoteComponent, RouterLink, NgTemplateOutlet],
   templateUrl: './coming-free.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './coming-free.component.less',
@@ -73,7 +76,7 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
   /** Subscribed once the first inputs are in, so the shelf's language is not preceded by a request without one. */
   ngOnInit(): void {
     this.language$.pipe(
-      switchMap(language => this.catalogService.comingFree(this.year, COMING_FREE_LIMIT, language).pipe(
+      switchMap(language => this.catalogService.comingFree(this.year, this.queue ? COMING_FREE_QUEUE_LIMIT : COMING_FREE_LIMIT, language).pipe(
         catchError(error => {
           logger.warn('The coming-free list did not load; the section stays away.', error);
           return of([] as CatalogHit[]);
@@ -147,6 +150,63 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
     return this.hits
       .filter(hit => !this.mineOnly || this.wanted.has(hit.id))
       .sort((a, b) => (b.readers ?? 0) - (a.readers ?? 0) || a.title.localeCompare(b.title));
+  }
+
+  /** The batch by author, as the Wanted page draws it (W3). */
+  protected get batches(): AuthorBatch[] {
+    return authorBatches(this.rows);
+  }
+
+  protected get visibleBatches(): AuthorBatch[] {
+    const batches = this.batches;
+    return this.expanded || this.preview === null ? batches : batches.slice(0, this.preview);
+  }
+
+  protected get hiddenBatches(): number {
+    return this.batches.length - this.visibleBatches.length;
+  }
+
+  /** Authors whose rows the reader opened: a large group onto all its titles, a pair onto its two. */
+  protected readonly openBatches = new Set<string>();
+  protected readonly batchPreview = BATCH_PREVIEW;
+
+  protected shownWorks(batch: AuthorBatch): CatalogHit[] {
+    return this.openBatches.has(batch.key) ? batch.works : batch.works.slice(0, BATCH_PREVIEW);
+  }
+
+  protected titles(batch: AuthorBatch): string {
+    return batch.works.map(work => work.title).join(', ');
+  }
+
+  protected allWanted(batch: AuthorBatch): boolean {
+    return batch.works.every(work => this.wanted.has(work.id));
+  }
+
+  /** "Tell me about all 8": a dated want on each work not asked about yet; tapped when all are on, it takes them back. */
+  protected toggleAll(batch: AuthorBatch): void {
+    if (!this.authenticated) {
+      this.signInFor = batch.key;
+      return;
+    }
+    const language = this.language$.value;
+    if (!language || this.busy) return;
+    const withdraw = this.allWanted(batch);
+    const works = withdraw ? batch.works : batch.works.filter(work => !this.wanted.has(work.id));
+    this.busy = batch.key;
+    forkJoin(works.map(work => (withdraw ? this.wantedService.withdraw(work.id, language) : this.wantedService.want(work.id, language)).pipe(
+      // one work the server refuses must not undo the others
+      catchError(error => {
+        logger.warn('A want in the batch did not go through.', error);
+        return of(null);
+      }),
+      switchMap(answer => of({work, done: answer !== null || withdraw})),
+    ))).pipe(finalize(() => this.busy = null)).subscribe(results => {
+      for (const {work, done} of results) {
+        if (!done) continue;
+        if (withdraw) this.wanted.delete(work.id);
+        else this.wanted.add(work.id);
+      }
+    });
   }
 
   protected get visibleHits(): CatalogHit[] {

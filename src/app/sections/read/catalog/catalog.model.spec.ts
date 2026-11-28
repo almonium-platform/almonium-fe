@@ -1,4 +1,4 @@
-import {CatalogEntry, CatalogHit, catalogMeta, groupUnlocksByYear, isCatalogQuery, parseCatalogHits, parseWorkUnlocks, planCatalogResults, seriesPlace} from './catalog.model';
+import {CatalogEntry, CatalogHit, addable, authorBatches, catalogMeta, groupUnlocksByYear, isCatalogQuery, parseCatalogHits, parseWorkUnlocks, planCatalogResults, seriesPlace} from './catalog.model';
 
 const titles = (entries: CatalogEntry[]): string[] => entries.map(entry => entry.kind === 'work' ? entry.hit.title : `${entry.title}: ${entry.hits.map(hit => hit.title).join(', ')}`);
 
@@ -92,5 +92,37 @@ describe('the unlock map data (W7)', () => {
     ]);
     expect(() => parseWorkUnlocks({id: 'w', title: 'X', readerCountry: 'DE', countries: [{country: 'DE', status: 'LOCKED', year: null, rule: ''}]}))
       .toThrowError(/unlocks\.countries\[0\]\.status/);
+  });
+});
+
+describe('a batch by author, and what a row may offer', () => {
+  const hit = (title: string, state: CatalogHit['state'], extra: Partial<CatalogHit> = {}): CatalogHit => ({
+    id: title, title, originalTitle: null, originalLanguage: null, author: 'Someone', year: 1900, state, workSlug: null, freeFrom: null,
+    readers: null, wantedByMe: false, readerCountry: null, readerFreeFrom: null, freeIn: [], series: null, ...extra,
+  });
+
+  it('groups a batch by author, the most wanted author and title first, a work with no author standing alone', () => {
+    const batches = authorBatches([
+      hit('Zeta', 'UNDER_COPYRIGHT', {author: 'Ann Young'}),
+      hit('Baal', 'UNDER_COPYRIGHT', {author: 'Bertolt Brecht'}),
+      hit('Galileo', 'UNDER_COPYRIGHT', {author: 'Bertolt Brecht', readers: 7}),
+      hit('Orphan', 'UNDER_COPYRIGHT', {author: null}),
+      hit('Alpha', 'UNDER_COPYRIGHT', {author: 'Carl Adams'}),
+    ]);
+
+    expect(batches.map(batch => batch.author)).toEqual(['Bertolt Brecht', null, 'Carl Adams', 'Ann Young']);
+    expect(batches[0].surname).toBe('Brecht');
+    expect(batches[0].works.map(work => work.title)).toEqual(['Galileo', 'Baal']);
+    expect(batches[1].works.map(work => work.title)).toEqual(['Orphan']);
+  });
+
+  it('offers Add to the shelf only for a wantable work with a year and a free original we can fetch', () => {
+    const source = (kind: string, more: object = {}) => ({kind, language: 'en', label: null, translation: false, pageUrl: '', downloadUrl: '', status: 'FREE' as const, shape: null, preferred: true, ...more});
+    const wantable = hit('Kim', 'WANTABLE');
+    expect(addable(wantable, [source('GUTENBERG')])).toBeTrue();
+    expect(addable(wantable, [source('ELTEC')])).toBeFalse();
+    expect(addable(wantable, [source('GUTENBERG', {translation: true})])).toBeFalse();
+    expect(addable({...wantable, year: null}, [source('GUTENBERG')])).toBeFalse();
+    expect(addable(hit('Lolita', 'UNDER_COPYRIGHT'), [source('GUTENBERG')])).toBeFalse();
   });
 });

@@ -21,39 +21,122 @@
         <p i18n class="coming-free__lede">On Public Domain Day their copyright runs out, and they can join the shelf.</p>
       }
     }
-    <ul class="coming-free__rows">
-      @for (hit of visibleHits; track hit.id) {
-        <li class="coming-free__row">
-          <!-- Spine and title open the work's page (W17, or its book once it is on the shelf). -->
-          <a class="outline-cover coming-free__spine" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
-          <span class="coming-free__copy">
-            <a class="coming-free__link" [routerLink]="workLink(hit)">
-              <span class="coming-free__title">{{ hit.title }}</span>
-              @if (meta(hit); as line) { <span class="coming-free__meta">{{ line }}</span> }
-            </a>
-            @if (signInFor === hit.id) {
-              <span class="coming-free__note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/read'}">Sign in and we’ll tell you on the day.</a></span>
-            }
-          </span>
-          <span class="coming-free__aside">
-            @if (readersLabel(hit); as readers) { <span class="coming-free__readers">{{ readers }}</span> }
-            @if (arrived && hit.state === 'ON_SHELF' && hit.workSlug) {
-              <a i18n class="want-button want-button--read" [routerLink]="['/books', hit.workSlug]">Read</a>
-            } @else if (canWant) {
-              @if (wanted.has(hit.id)) {
-                <button i18n type="button" class="want-button want-button--wanted" [attr.aria-pressed]="true" [disabled]="busy === hit.id" (click)="toggle(hit)">✓ On the day</button>
-              } @else {
-                <button i18n type="button" class="want-button" [attr.aria-pressed]="false" [disabled]="busy === hit.id" (click)="toggle(hit)">Tell me</button>
+    @if (queue) {
+      <!-- By author (W3): everyone in one batch died in the same year. No spines here: the heading carries the status. -->
+      <ul class="coming-free__rows">
+        @for (batch of visibleBatches; track batch.key) {
+          @if (batch.works.length >= batchPreview) {
+            <li class="batch">
+              <div class="batch__head">
+                <span class="coming-free__copy">
+                  <span class="coming-free__title">{{ batch.author }}</span>
+                  <span i18n class="coming-free__meta">{{ batch.works.length }} works</span>
+                  @if (signInFor === batch.key) { <span class="coming-free__note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/read/wanted'}">Sign in and we’ll tell you on the day.</a></span> }
+                </span>
+                @if (canWant) {
+                  <button type="button" class="want-button" [class.want-button--wanted]="allWanted(batch)" [attr.aria-pressed]="allWanted(batch)" [disabled]="busy === batch.key" (click)="toggleAll(batch)">
+                    @if (allWanted(batch)) { <ng-container i18n>✓ On the day</ng-container> } @else { <ng-container i18n>Tell me about all {{ batch.works.length }}</ng-container> }
+                  </button>
+                }
+              </div>
+              <ul class="batch__works">
+                @for (hit of shownWorks(batch); track hit.id) { <ng-container *ngTemplateOutlet="titleRow; context: {$implicit: hit}" /> }
+              </ul>
+              @if (!openBatches.has(batch.key) && batch.works.length > batchPreview) {
+                <button i18n type="button" class="batch__more" (click)="openBatches.add(batch.key)">Show {{ batch.works.length - batchPreview }} more by {{ batch.surname }}</button>
               }
-            } @else {
-              <app-free-from-note [note]="rowCountdown(hit)" [muted]="true" />
-            }
-          </span>
-        </li>
+            </li>
+          } @else if (batch.works.length === 2) {
+            <li class="batch">
+              <div class="batch__head">
+                <button type="button" class="coming-free__copy batch__pair" [attr.aria-expanded]="openBatches.has(batch.key)" (click)="openBatches.has(batch.key) ? openBatches.delete(batch.key) : openBatches.add(batch.key)">
+                  <span class="coming-free__title">{{ batch.author }}</span>
+                  <span class="coming-free__meta">{{ titles(batch) }}</span>
+                </button>
+                @if (canWant) {
+                  <button type="button" class="want-button" [class.want-button--wanted]="allWanted(batch)" [attr.aria-pressed]="allWanted(batch)" [disabled]="busy === batch.key" (click)="toggleAll(batch)">
+                    @if (allWanted(batch)) { <ng-container i18n>✓ On the day</ng-container> } @else { <ng-container i18n>Tell me about both</ng-container> }
+                  </button>
+                }
+              </div>
+              @if (signInFor === batch.key) { <span class="coming-free__note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/read/wanted'}">Sign in and we’ll tell you on the day.</a></span> }
+              @if (openBatches.has(batch.key)) {
+                <ul class="batch__works">
+                  @for (hit of batch.works; track hit.id) { <ng-container *ngTemplateOutlet="titleRow; context: {$implicit: hit}" /> }
+                </ul>
+              }
+            </li>
+          } @else {
+            <li class="coming-free__row">
+              <span class="coming-free__copy">
+                <a class="coming-free__link" [routerLink]="workLink(batch.works[0])">
+                  <span class="coming-free__title">{{ batch.works[0].title }}</span>
+                  @if (meta(batch.works[0]); as line) { <span class="coming-free__meta">{{ line }}</span> }
+                </a>
+                @if (signInFor === batch.works[0].id) { <span class="coming-free__note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/read/wanted'}">Sign in and we’ll tell you on the day.</a></span> }
+              </span>
+              @if (canWant) {
+                <button type="button" class="want-button" [class.want-button--wanted]="wanted.has(batch.works[0].id)" [attr.aria-pressed]="wanted.has(batch.works[0].id)" [disabled]="busy === batch.works[0].id" (click)="toggle(batch.works[0])">
+                  @if (wanted.has(batch.works[0].id)) { <ng-container i18n>✓ On the day</ng-container> } @else { <ng-container i18n>Tell me</ng-container> }
+                </button>
+              }
+            </li>
+          }
+        }
+      </ul>
+      @if (hiddenBatches > 0) {
+        <button i18n type="button" class="coming-free__more" (click)="expanded = true">Show {{ hiddenBatches }} more</button>
       }
-    </ul>
-    @if (hiddenCount > 0) {
-      <button i18n type="button" class="coming-free__more" (click)="expanded = true">Show {{ hiddenCount }} more</button>
+    } @else {
+        <ul class="coming-free__rows">
+        @for (hit of visibleHits; track hit.id) {
+          <li class="coming-free__row">
+            <!-- Spine and title open the work's page (W17, or its book once it is on the shelf). -->
+            <a class="outline-cover coming-free__spine" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
+            <span class="coming-free__copy">
+              <a class="coming-free__link" [routerLink]="workLink(hit)">
+                <span class="coming-free__title">{{ hit.title }}</span>
+                @if (meta(hit); as line) { <span class="coming-free__meta">{{ line }}</span> }
+              </a>
+              @if (signInFor === hit.id) {
+                <span class="coming-free__note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/read'}">Sign in and we’ll tell you on the day.</a></span>
+              }
+            </span>
+            <span class="coming-free__aside">
+              @if (readersLabel(hit); as readers) { <span class="coming-free__readers">{{ readers }}</span> }
+              @if (arrived && hit.state === 'ON_SHELF' && hit.workSlug) {
+                <a i18n class="want-button want-button--read" [routerLink]="['/books', hit.workSlug]">Read</a>
+              } @else if (canWant) {
+                @if (wanted.has(hit.id)) {
+                  <button i18n type="button" class="want-button want-button--wanted" [attr.aria-pressed]="true" [disabled]="busy === hit.id" (click)="toggle(hit)">✓ On the day</button>
+                } @else {
+                  <button i18n type="button" class="want-button" [attr.aria-pressed]="false" [disabled]="busy === hit.id" (click)="toggle(hit)">Tell me</button>
+                }
+              } @else {
+                <app-free-from-note [note]="rowCountdown(hit)" [muted]="true" />
+              }
+            </span>
+          </li>
+        }
+      </ul>
+      @if (hiddenCount > 0) {
+        <button i18n type="button" class="coming-free__more" (click)="expanded = true">Show {{ hiddenCount }} more</button>
+      }
     }
   </section>
 }
+
+<!-- One title under its author: the title and year are the link, and Tell me is plain text beside it. -->
+<ng-template #titleRow let-hit>
+  <li class="batch__work">
+    <a class="batch__link" [routerLink]="workLink(hit)">
+      <span class="batch__title">{{ hit.title }}</span>
+      @if (hit.year) { <span class="coming-free__meta">{{ hit.year }}</span> }
+    </a>
+    @if (canWant) {
+      <button type="button" class="batch__tell" [attr.aria-pressed]="wanted.has(hit.id)" [disabled]="busy === hit.id" (click)="toggle(hit)">
+        @if (wanted.has(hit.id)) { <ng-container i18n>✓ On the day</ng-container> } @else { <ng-container i18n>Tell me</ng-container> }
+      </button>
+    }
+  </li>
+</ng-template>

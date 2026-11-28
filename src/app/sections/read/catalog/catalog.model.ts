@@ -344,3 +344,47 @@ export function addable(hit: Pick<CatalogHit, 'state' | 'year'>, sources: readon
   return hit.state === 'WANTABLE' && hit.year !== null
     && sources.some(source => source.status === 'FREE' && !source.translation && FETCHED_LIBRARIES.has(source.kind));
 }
+
+/**
+ * The works one author has freeing up on a date (W3). Everyone in one batch died in the same year, so the batch
+ * reads by author: three or more works are a group under the name, two are one row naming both, one is a plain row.
+ */
+export interface AuthorBatch {
+  /** The author as the catalogue writes them, or the work's id for a work with no author on record. */
+  key: string;
+  author: string | null;
+  /** The last word of the name, for "Show 5 more by Brecht". */
+  surname: string;
+  /** The author's works, the most wanted first, then by title. */
+  works: CatalogHit[];
+}
+
+/** How many of a large group's titles show before "Show N more by …". */
+export const BATCH_PREVIEW = 3;
+
+function authorOf(hit: Pick<CatalogHit, 'author'>): string | null {
+  const name = hit.author?.trim();
+  return name === undefined || name === '' ? null : name;
+}
+
+/** The batch by author: authors with the most wanters first, then by surname. */
+export function authorBatches(hits: readonly CatalogHit[]): AuthorBatch[] {
+  const byAuthor = new Map<string, CatalogHit[]>();
+  for (const hit of hits) {
+    // a blank author is no author: the work then stands alone under its own id
+    const key = authorOf(hit) ?? hit.id;
+    const works = byAuthor.get(key);
+    if (works) works.push(hit);
+    else byAuthor.set(key, [hit]);
+  }
+  const wanters = (works: readonly CatalogHit[]) => works.reduce((sum, hit) => sum + (hit.readers ?? 0), 0);
+  return [...byAuthor].map(([key, works]) => {
+    const author = authorOf(works[0]);
+    return {
+      key,
+      author,
+      surname: author ? author.slice(author.lastIndexOf(' ') + 1) : '',
+      works: [...works].sort((a, b) => (b.readers ?? 0) - (a.readers ?? 0) || a.title.localeCompare(b.title)),
+    };
+  }).sort((a, b) => wanters(b.works) - wanters(a.works) || a.surname.localeCompare(b.surname) || a.key.localeCompare(b.key));
+}

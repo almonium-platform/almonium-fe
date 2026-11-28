@@ -21,6 +21,15 @@ const wanted = {
   mineCount: 1,
 };
 
+// What frees up next 1 January: five works by one author, two by another, one alone.
+const dated = (id: string, title: string, author: string, year: number, readers: number | null = null) => ({id: `01989f47-4c2a-7a10-9e5b-7519836250${id}`, title, originalTitle: null, originalLanguage: 'de', author, year, state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: 2027, readers, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: [], series: null});
+const comingFree = [
+  dated('01', 'Mother Courage and Her Children', 'Bertolt Brecht', 1939, 6), dated('02', 'Life of Galileo', 'Bertolt Brecht', 1943, 4), dated('03', 'The Caucasian Chalk Circle', 'Bertolt Brecht', 1948),
+  dated('04', 'Baal', 'Bertolt Brecht', 1923), dated('05', 'The Threepenny Novel', 'Bertolt Brecht', 1934),
+  dated('06', 'Winnie-the-Pooh', 'A. A. Milne', 1926), dated('07', 'The House at Pooh Corner', 'A. A. Milne', 1928),
+  dated('08', 'Annihilation of Caste', 'B. R. Ambedkar', 1936),
+];
+
 /** `first` answers the routes a test adds; it returns false to leave a request to the shared answers below. */
 async function routeSignedIn(page: Page, wants: string[], first: (route: Route, path: string) => Promise<boolean> = async () => false) {
   await page.addInitScript(() => {
@@ -44,6 +53,7 @@ async function routeSignedIn(page: Page, wants: string[], first: (route: Route, 
       wants.push(request.postData() ?? '');
       await route.fulfill({status: 201, json: {catalogWorkId: dracula.id, language: 'EN', rank: 2, readers: 5}});
     } else if (path.endsWith('/books/wanted')) await route.fulfill({json: wanted});
+    else if (path.endsWith('/public/catalog/coming-free')) await route.fulfill({json: comingFree});
     else await route.fulfill({status: 404, json: {message: `Unexpected ${path}`}});
   });
 }
@@ -110,6 +120,14 @@ test('a member wants a book from search, hears its place in line, and finds it o
   await expect(rows.nth(2).locator('.arrived-cover app-book-cover')).toHaveCount(1);
   // at this size the cover is its picture or initial alone: a title block would be cut off
   await expect(rows.nth(2).locator('.arrived-cover .cover-block')).toBeHidden();
+  // Free on a date, by author: a group for five works, one row for two, a plain row for one; no spines.
+  const free = page.locator('.coming-free');
+  await expect(free.locator('.batch').first()).toContainText('Bertolt Brecht');
+  await expect(free.locator('.batch').first().getByRole('button', {name: 'Tell me about all 5'})).toBeVisible();
+  await expect(free.locator('.batch').first().locator('.batch__work')).toHaveCount(3);
+  await expect(free.getByRole('button', {name: 'Show 2 more by Brecht'})).toBeVisible();
+  await expect(free.getByRole('button', {name: 'Tell me about both'})).toBeVisible();
+  await expect(free.locator('.outline-cover')).toHaveCount(0);
   await page.screenshot({path: testInfo.outputPath('w3-wanted.png'), animations: 'disabled', fullPage: true});
 });
 

@@ -158,6 +158,44 @@ describe('WantedComponent', () => {
     }
   });
 
+  it('groups what frees up by author: a name with its titles for three or more, one row for two', () => {
+    const work = (id: string, title: string, author: string, year: number, more: Partial<CatalogHit> = {}): CatalogHit => ({
+      id, title, originalTitle: null, originalLanguage: 'de', author, year, state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: 2027,
+      readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: [], series: null, ...more,
+    });
+    const brecht = ['Mother Courage', 'Life of Galileo', 'The Caucasian Chalk Circle', 'Baal', 'Drums in the Night']
+      .map((title, index) => work(`b${index}`, title, 'Bertolt Brecht', 1920 + index, {readers: index === 1 ? 9 : null}));
+    const {fixture, host} = setup(undefined, [
+      work('caste', 'Annihilation of Caste', 'B. R. Ambedkar', 1936),
+      ...brecht,
+      work('pooh', 'Winnie-the-Pooh', 'A. A. Milne', 1926),
+      work('corner', 'The House at Pooh Corner', 'A. A. Milne', 1928),
+    ]);
+    const section = host.querySelector('.coming-free')!;
+    // no spines here: every row has the same status, so the heading carries it
+    expect(section.querySelector('.outline-cover')).toBeNull();
+
+    // the author with the most wanters leads; the most wanted title leads inside the group
+    const groups = section.querySelectorAll('.batch');
+    expect(groups[0].querySelector('.coming-free__title')?.textContent).toBe('Bertolt Brecht');
+    expect(groups[0].querySelector('.coming-free__meta')?.textContent).toBe('5 works');
+    expect(Array.from(groups[0].querySelectorAll('.batch__title')).map(title => title.textContent))
+      .toEqual(['Life of Galileo', 'Baal', 'Drums in the Night']);
+    expect(groups[0].querySelector('.batch__link')?.getAttribute('href')).toBe('/works/b1');
+    const more = groups[0].querySelector<HTMLButtonElement>('.batch__more')!;
+    expect(more.textContent).toContain('Show 2 more by Brecht');
+    more.click();
+    fixture.detectChanges();
+    expect(groups[0].querySelectorAll('.batch__work').length).toBe(5);
+
+    // two works are one row naming both
+    expect(groups[1].querySelector('.coming-free__title')?.textContent).toBe('A. A. Milne');
+    expect(groups[1].querySelector('.coming-free__meta')?.textContent).toBe('The House at Pooh Corner, Winnie-the-Pooh');
+    expect(groups[1].querySelector('.want-button')?.textContent).toContain('Tell me about both');
+    // one work is a plain row, title first
+    expect(section.querySelector('.coming-free__row .coming-free__title')?.textContent).toBe('Annihilation of Caste');
+  });
+
   it('leaves Free on a date out when nothing frees up, and Yours keeps only the works the reader asked about', () => {
     const none = setup();
     expect(none.host.querySelector('.coming-free')).toBeNull();
@@ -167,7 +205,7 @@ describe('WantedComponent', () => {
       id: 'pooh', title: 'Winnie-the-Pooh', originalTitle: null, originalLanguage: 'en', author: 'A. A. Milne', year: 1926,
       state: 'UNDER_COPYRIGHT', workSlug: null, freeFrom: 2027, readers: null, wantedByMe: false, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: [], series: null,
     };
-    const {fixture, host} = setup(undefined, [pooh, {...pooh, id: 'bambi', title: 'Bambi', wantedByMe: true}]);
+    const {fixture, host} = setup(undefined, [pooh, {...pooh, id: 'bambi', title: 'Bambi', author: 'Felix Salten', wantedByMe: true}]);
     expect(host.querySelectorAll('.coming-free__row').length).toBe(2);
     host.querySelectorAll<HTMLButtonElement>('.view-toggle button')[1].click();
     fixture.detectChanges();
