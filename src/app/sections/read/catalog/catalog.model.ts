@@ -384,7 +384,8 @@ export function authorBatches(hits: readonly CatalogHit[]): AuthorBatch[] {
       key,
       author,
       surname: author ? author.slice(author.lastIndexOf(' ') + 1) : '',
-      works: [...works].sort((a, b) => (b.readers ?? 0) - (a.readers ?? 0) || a.title.localeCompare(b.title)),
+      // the most wanted first; titles nobody has asked about yet in the order they were written
+      works: [...works].sort((a, b) => (b.readers ?? 0) - (a.readers ?? 0) || (a.year ?? 0) - (b.year ?? 0) || a.title.localeCompare(b.title)),
     };
   }).sort((a, b) => wanters(b.works) - wanters(a.works) || a.surname.localeCompare(b.surname) || a.key.localeCompare(b.key));
 }

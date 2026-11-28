@@ -140,6 +140,12 @@ export class ComingFreeComponent implements OnInit, OnDestroy {
     return copyrightCountdown(this.year, new Date());
   }
 
+  /** Whole days to next 1 January, for the Wanted page's divider. */
+  protected get daysLeft(): number | null {
+    const note = this.countdown;
+    return note?.kind === 'countdown' ? note.days : null;
+  }
+
   protected rowCountdown(hit: CatalogHit): FreeFromNote | null {
     return copyrightCountdown(hit.readerFreeFrom ?? hit.freeFrom ?? this.year, new Date());
   }

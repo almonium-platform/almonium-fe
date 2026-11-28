@@ -1169,6 +1169,7 @@
     "2585862204086557234": "Free in {$INTERPOLATION} on 1 January",
     "3891607313756636764": "Free in {$INTERPOLATION} from 1 January",
     "7882347296798788557": "Free on 1 January {$INTERPOLATION}",
+    "4537206516838118453": "{VAR_PLURAL, plural, =0 {today} =1 {tomorrow} other {in {INTERPOLATION} days}}",
     "7740612841612604309": "Their copyright ran out on Public Domain Day, and they are joining the shelf.",
     "3234993520761760518": "On Public Domain Day their copyright runs out, and they can join the shelf.",
     "6511854455213108560": "{$INTERPOLATION} works",

@@ -11,7 +11,10 @@
         <h2 i18n id="coming-free-heading" class="kicker">Free on 1 January {{ year }}</h2>
       }
       <span class="rule" aria-hidden="true"></span>
-      @if (!arrived) { <app-free-from-note [note]="countdown" /> }
+      @if (!arrived && queue && daysLeft !== null) {
+        <!-- The Wanted page's day count is plain mono in the divider, said once (W3). -->
+        <span i18n class="coming-free__days">{daysLeft, plural, =0 {today} =1 {tomorrow} other {in {{ daysLeft }} days}}</span>
+      } @else if (!arrived) { <app-free-from-note [note]="countdown" /> }
     </div>
     <!-- On the Wanted page the divider says it all: the date and the day count never repeat below it (W3). -->
     @if (!queue) {

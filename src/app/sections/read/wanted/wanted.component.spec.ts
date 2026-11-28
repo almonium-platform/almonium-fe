@@ -145,7 +145,8 @@ describe('WantedComponent', () => {
       const section = host.querySelector('.coming-free')!;
       // the date and the day count sit once in the divider and never repeat on the rows (W3)
       expect(section.querySelector('h2')?.textContent).toContain('Free in Germany on 1 January');
-      expect(section.querySelector('.free-note--chip')?.textContent).toContain('Free in 84 days');
+      expect(section.querySelector('.coming-free__days')?.textContent).toContain('in 84 days');
+      expect(section.querySelector('.free-note--chip')).toBeNull();
       expect(section.querySelector('.coming-free__lede')).toBeNull();
       const dated = section.querySelector('.coming-free__row')!;
       expect(dated.textContent).toContain('Winnie-the-Pooh');
@@ -180,7 +181,7 @@ describe('WantedComponent', () => {
     expect(groups[0].querySelector('.coming-free__title')?.textContent).toBe('Bertolt Brecht');
     expect(groups[0].querySelector('.coming-free__meta')?.textContent).toBe('5 works');
     expect(Array.from(groups[0].querySelectorAll('.batch__title')).map(title => title.textContent))
-      .toEqual(['Life of Galileo', 'Baal', 'Drums in the Night']);
+      .toEqual(['Life of Galileo', 'Mother Courage', 'The Caucasian Chalk Circle']);
     expect(groups[0].querySelector('.batch__link')?.getAttribute('href')).toBe('/works/b1');
     const more = groups[0].querySelector<HTMLButtonElement>('.batch__more')!;
     expect(more.textContent).toContain('Show 2 more by Brecht');
@@ -190,7 +191,7 @@ describe('WantedComponent', () => {
 
     // two works are one row naming both
     expect(groups[1].querySelector('.coming-free__title')?.textContent).toBe('A. A. Milne');
-    expect(groups[1].querySelector('.coming-free__meta')?.textContent).toBe('The House at Pooh Corner, Winnie-the-Pooh');
+    expect(groups[1].querySelector('.coming-free__meta')?.textContent).toBe('Winnie-the-Pooh, The House at Pooh Corner');
     expect(groups[1].querySelector('.want-button')?.textContent).toContain('Tell me about both');
     // one work is a plain row, title first
     expect(section.querySelector('.coming-free__row .coming-free__title')?.textContent).toBe('Annihilation of Caste');
