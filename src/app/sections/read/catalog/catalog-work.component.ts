@@ -1,5 +1,5 @@
 import {Location, NgTemplateOutlet} from '@angular/common';
-import {Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Subject, Subscription, combineLatest, of} from 'rxjs';
 import {catchError, finalize, switchMap, take, takeUntil} from 'rxjs/operators';
@@ -43,6 +43,7 @@ export const SLOW_AFTER_MS = 45_000;
  */
 @Component({
   selector: 'app-catalog-work',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, NgTemplateOutlet, PaywallComponent, BookCoverComponent, UnlockCountdownComponent, UnlockMapComponent],
   templateUrl: './catalog-work.component.html',
   styleUrl: './catalog-work.component.less',

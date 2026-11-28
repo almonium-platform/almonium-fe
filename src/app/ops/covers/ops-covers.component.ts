@@ -1,4 +1,4 @@
-import {Component, OnInit, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, inject} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {Observable} from 'rxjs';
 import {finalize} from 'rxjs/operators';
@@ -14,6 +14,7 @@ import {CoverRow, OpsCoversService} from '../ops-covers.service';
  */
 @Component({
   selector: 'app-ops-covers',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DatePipe],
   templateUrl: './ops-covers.component.html',
   styleUrl: './ops-covers.component.less',
