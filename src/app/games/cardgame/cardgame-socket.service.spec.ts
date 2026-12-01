@@ -253,6 +253,19 @@ describe('CardgameSocketService', () => {
     expect(sockets[0].sent[2]).toEqual({type: 'sync', gameId: GAME, lastSeq: 5});
   });
 
+  it('asks for the table again after a server error', () => {
+    service.connect(GAME);
+    sockets[0].accept();
+    sockets[0].serve(update(5));
+    service.sendAction({type: 'pass'});
+
+    sockets[0].serve({type: 'rejected', gameId: GAME, reason: 'server_error'});
+
+    expect(service.lastRejection()?.reason).toBe('server_error');
+    expect(service.awaitingAnswer()).toBeFalse();
+    expect(sockets[0].sent[2]).toEqual({type: 'sync', gameId: GAME, lastSeq: 5});
+  });
+
   it('lets the player send again after the line dropped mid-answer', fakeAsync(() => {
     service.connect(GAME);
     sockets[0].accept();

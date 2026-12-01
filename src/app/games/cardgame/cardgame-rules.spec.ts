@@ -17,7 +17,10 @@ const CARDS: CardIndex = new Map([
   def('silverfish', 'Silverfish', 'monster', {level: 2}),
   def('red_herring', 'Red Herring', 'monster', {level: 6}),
   def('spoiler', 'Spoiler', 'curse'),
-  def('unreturned_book', 'Unreturned Book', 'curse', {kind: 'junk'}),
+  def('unreturned_book', 'Unreturned Book', 'curse', {kind: 'junk', effects: [{id: 'junk', remove_cost_gold: 300}]}),
+  def('space_bureaucrat', 'Space Bureaucrat', 'monster', {level: 8, abilities: [{id: 'toll', gold: 500}]}),
+  def('plot_armour', 'Plot Armour', 'special', {subtype: 'one_shot'}),
+  def('second_draft', 'Second Draft', 'special', {subtype: 'one_shot'}),
   def('chain_letter', 'Chain Letter', 'curse', {kind: 'junk'}),
   def('ray_gun', 'Ray Gun', 'gear'),
   def('jetpack', 'Jetpack', 'gear'),
@@ -110,11 +113,13 @@ function view(extra: Partial<GameView> = {}): GameView {
 function fight(fighter = 3): GameView {
   return view({
     fight: {
-      fighter, helpers: [], modifiers: [], fighters: 9, monstersTotal: 5, doubleDown: false, toAct: 3, step: 'actions',
+      fighter, helpers: [], fighters: 9, monstersTotal: 5, doubleDown: false, toAct: 3, step: 'actions',
       cardsPlayed: {}, monsterSideSeats: [],
+      modifiers: [{card: 109, def: 'plot_armour', side: 'FIGHTER', amount: 3, by: 3}, {side: 'FIGHTER', amount: 1, by: 3}],
       monsters: [
-        {key: 0, def: 'wedding_crasher', level: 4, treasure: 2, enhancers: [], isCopy: false},
-        {key: 2, def: 'paper_cut', level: 1, treasure: 1, enhancers: [], isCopy: false},
+        {key: 0, card: 7, def: 'wedding_crasher', level: 4, treasure: 2, enhancers: [{card: 119, def: 'annotated_edition'}], isCopy: false},
+        {key: 2, card: 8, def: 'paper_cut', level: 1, treasure: 1, enhancers: [], isCopy: false},
+        {key: 3, card: 9, def: 'space_bureaucrat', level: 8, treasure: 3, enhancers: [], isCopy: false},
       ],
     },
   });
@@ -159,6 +164,14 @@ describe('cardgame rules', () => {
       expect(seen.get(71)).toBe('jetpack');
       expect(seen.get(72)).toBe('silence_please');
     });
+
+    it('finds the monsters, enhancers and one-shots of a fight, and skips a bonus with no card', () => {
+      const seen = visibleCards(fight());
+      expect(seen.get(7)).toBe('wedding_crasher');
+      expect(seen.get(119)).toBe('annotated_edition');
+      expect(seen.get(109)).toBe('plot_armour');
+      expect(seen.has(undefined as unknown as number)).toBeFalse();
+    });
   });
 
   describe('describeAction', () => {
@@ -178,11 +191,15 @@ describe('cardgame rules', () => {
         .toBe('Sell Throne of Overdue Books, Trench Coat and Ray Gun for a level');
       expect(label({type: 'sell', cards: [31], doubled: 31}, 'PREPARE'))
         .toBe('Sell Throne of Overdue Books for a level, Throne of Overdue Books at double value');
-      expect(label({type: 'pay_gold', cards: [30], forCard: 21}, 'PREPARE')).toBe('Pay with Trench Coat to get rid of Unreturned Book');
-      expect(label({type: 'pay_gold', cards: [30, 10], forCard: 99}, 'PAY_TOLL', {monster: 'paper_cut'}))
-        .toBe('Pay the toll with Trench Coat and Ray Gun');
-      expect(label({type: 'pay_gold', cards: [30], forCard: 99}, 'PASS_OR_FIGHT', {monster: 'paper_cut'}))
-        .toBe('Pay the toll with Trench Coat');
+      expect(label({type: 'pay_gold', cards: [30], forCard: 21}, 'PREPARE')).toBe('Pay 300 gold with Trench Coat to get rid of Unreturned Book');
+      expect(label({type: 'pay_gold', cards: [30], forCard: 14}, 'PREPARE')).toBe('Pay with Trench Coat to get rid of Spoiler');
+      expect(label({type: 'pay_gold', cards: [30], forCard: 999}, 'PREPARE')).toBe('Pay with Trench Coat');
+      expect(label({type: 'pay_gold', cards: [30, 10], forCard: 9}, 'PAY_TOLL', {monster: 'space_bureaucrat'}, fight()))
+        .toBe('Pay Space Bureaucrat’s toll of 500 gold with Trench Coat and Ray Gun');
+      expect(label({type: 'pay_gold', cards: [30], forCard: 99}, 'PASS_OR_FIGHT', {monster: 'space_bureaucrat'}))
+        .toBe('Pay Space Bureaucrat’s toll of 500 gold with Trench Coat');
+      expect(label({type: 'pay_gold', cards: [30], forCard: 99}, 'PAY_TOLL', {monster: 'paper_cut'})).toBe('Pay Paper Cut’s toll with Trench Coat');
+      expect(label({type: 'pay_gold', cards: [30], forCard: 99}, 'PAY_TOLL', {})).toBe('Pay the toll with Trench Coat');
     });
 
     it('labels the turn actions', () => {
@@ -233,6 +250,12 @@ describe('cardgame rules', () => {
       expect(label({type: 'play_card', card: 26, targets: {seat: 1}}, 'FIGHT_ACTION', {}, fight())).toBe('Play Dead End on Bot 1');
     });
 
+    it('names the one-shot a Second Draft doubles', () => {
+      const table = fight();
+      table.you?.hand.push({card: 61, def: 'second_draft'});
+      expect(label({type: 'play_card', card: 61, targets: {card: 109}}, 'FIGHT_ACTION', {}, table)).toBe('Play Second Draft on Plot Armour');
+    });
+
     it('reads a monster key the fight no longer holds as "the monster"', () => {
       expect(label({type: 'play_card', card: 13, targets: {monster: 7}}, 'FIGHT_ACTION', {}, fight()))
         .toBe('Play Annotated Edition on the monster');
@@ -276,6 +299,8 @@ describe('cardgame rules', () => {
         .toBe('Discard your hand to charm Paper Cut (Poet)');
       expect(label({type: 'use_ability', role: 'editor', ability: 'cancel', cost: [10], targets: {card: 500}}, 'FIGHT_ACTION', {}, fight()))
         .toBe('Discard Ray Gun: cancel an enhancer (Editor)');
+      expect(label({type: 'use_ability', role: 'editor', ability: 'cancel', cost: [10], targets: {card: 119}}, 'FIGHT_ACTION', {}, fight()))
+        .toBe('Discard Ray Gun: cancel Annotated Edition (Editor)');
       expect(label({type: 'use_ability', role: 'editor', ability: 'take_discard'}, 'PHASE_THREE'))
         .toBe('Take the top of the book discard instead (Editor)');
       expect(label({type: 'use_ability', role: 'librarian', ability: 'peek', cost: [10], targets: {seat: 0}}, 'PREPARE'))
@@ -312,6 +337,11 @@ describe('cardgame rules', () => {
       expect(label({type: 'choose', cards: [30]}, 'CHOOSE_CARDS', {for: 'give_gear:fantasy,scifi', from: 3, count: 1})).toBe('Give Trench Coat away');
       expect(label({type: 'choose', cards: [40]}, 'CHOOSE_CARDS', {for: 'steal_gear', from: 0, count: 1})).toBe('Take Ray Gun');
       expect(label({type: 'choose', cards: [32]}, 'CHOOSE_CARDS', {for: 'lose_role', from: 3, count: 1})).toBe('Give up Poet');
+      expect(label(pick, 'CHOOSE_CARDS', {for: 'give_card', from: 3, count: 1, to: 0})).toBe('Give Ray Gun to olena');
+      expect(label({type: 'choose', cards: [30]}, 'CHOOSE_CARDS', {for: 'give_gear:fantasy,scifi', from: 3, count: 1, to: 1})).toBe('Give Trench Coat to Bot 1');
+      expect(label({type: 'choose', cards: [40]}, 'CHOOSE_CARDS', {for: 'steal_gear', from: 0, count: 1, to: 3})).toBe('Take Ray Gun');
+      expect(label({type: 'choose', cards: [30]}, 'CHOOSE_CARDS', {for: 'steal_gear', from: 3, count: 1, to: 0})).toBe('olena takes Trench Coat');
+      expect(label({type: 'choose', cards: [30]}, 'CHOOSE_CARDS', {for: 'fit_gear', from: 3, count: 1})).toBe('Give up Trench Coat');
       expect(label(pick, 'CHOOSE_CARDS', {for: 'something_new', from: 3, count: 1})).toBe('Choose Ray Gun');
       expect(label({type: 'choose', cards: [999]}, 'CHOOSE_CARDS', {for: 'discard', from: 3, count: 1})).toBe('Discard a card');
     });
@@ -531,10 +561,17 @@ describe('cardgame rules', () => {
     });
 
     it('says what a run-away roll needs', () => {
-      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 0})).toBe('Run from Paper Cut: you need 5 or more');
-      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 2})).toBe('Run from Paper Cut: you need 3 or more');
-      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: -1})).toBe('Run from Paper Cut: you need a 6');
-      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 9})).toBe('Run from Paper Cut: you need 1 or more');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 0, need: 5})).toBe('Run from Paper Cut: you need 5 or more');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 2, need: 3})).toBe('Run from Paper Cut: you need 3 or more');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: -1, need: 6})).toBe('Run from Paper Cut: you need a 6');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 4, need: 1})).toBe('Run from Paper Cut: any roll gets you away');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 9, need: -4})).toBe('Run from Paper Cut: any roll gets you away');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: -2, need: 7})).toBe('Run from Paper Cut: no roll can get you away');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', bonus: 0})).toBe('Run from Paper Cut: roll the die');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', roll: 2, need: 5})).toBe('You rolled 2 and needed 5 or more: roll again or let Paper Cut have you');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', roll: 5, need: 6})).toBe('You rolled 5 and needed a 6: roll again or let Paper Cut have you');
+      expect(prompt('RUN_AWAY', {monster: 'paper_cut', roll: 6, need: 8}))
+        .toBe('You rolled 6 and needed more than a die can show: roll again or let Paper Cut have you');
       expect(prompt('RUN_AWAY', {monster: 'paper_cut', roll: 2})).toBe('You rolled 2 and Paper Cut has you: roll again or accept it');
     });
 
@@ -547,6 +584,11 @@ describe('cardgame rules', () => {
       expect(prompt('CHOOSE_CARDS', {for: 'give_gear:fantasy,scifi', from: 3, count: 1})).toBe('Choose a piece of gear to give away');
       expect(prompt('CHOOSE_CARDS', {for: 'steal_gear', from: 0, count: 1})).toBe('Choose a piece of gear to take');
       expect(prompt('CHOOSE_CARDS', {for: 'lose_role', from: 3, count: 1})).toBe('Choose a role to give up');
+      expect(prompt('CHOOSE_CARDS', {for: 'give_card', from: 3, count: 2, to: 0})).toBe('Choose a card to give to olena (2 left)');
+      expect(prompt('CHOOSE_CARDS', {for: 'give_gear', from: 3, count: 1, to: 1})).toBe('Choose a piece of gear to give to Bot 1');
+      expect(prompt('CHOOSE_CARDS', {for: 'steal_gear', from: 0, count: 1, to: 3})).toBe('Choose a piece of gear to take');
+      expect(prompt('CHOOSE_CARDS', {for: 'steal_gear', from: 3, count: 1, to: 0})).toBe('Choose a piece of gear for olena to take');
+      expect(prompt('CHOOSE_CARDS', {for: 'fit_gear', from: 3, count: 3})).toBe('Your gear no longer fits: give up a piece');
       expect(prompt('CHOOSE_CARDS', {for: 'something_new', count: 3})).toBe('Choose a card (3 left)');
     });
   });
@@ -559,7 +601,8 @@ describe('cardgame rules', () => {
     });
 
     it('explains each rejection', () => {
-      const reasons = ['stale_decision', 'not_your_decision', 'illegal_action', 'not_in_game', 'game_over', 'bad_message'];
+      const reasons = ['stale_decision', 'not_your_decision', 'illegal_action', 'not_in_game', 'game_over', 'bad_message', 'server_error'];
+      expect(describeRejection('server_error')).toBe('That did not go through. Try again in a moment.');
       const texts = reasons.map(describeRejection);
       expect(new Set(texts).size).toBe(reasons.length);
       expect(texts.every(text => text.length > 10 && !text.includes('!'))).toBeTrue();
@@ -641,6 +684,8 @@ describe('cardgame rules', () => {
       expect(line({type: 'card_discarded', seat: 0})).toBe('olena discards a card.');
       expect(line({type: 'card_moved', from: 0, to: 3})).toBe('A card goes from olena to taras.');
       expect(line({type: 'card_moved', def: 'ray_gun', from: 0, to: 3})).toBe('Ray Gun goes from olena to taras.');
+      expect(line({type: 'card_moved', from: 0, to: 3, reason: 'charity'})).toBe('A card goes from olena to taras, over the hand limit.');
+      expect(line({type: 'hand_revealed', seat: 0, to: 1})).toBe('Bot 1 looks at olena’s hand.');
       expect(line({type: 'card_moved', def: 'paper_cut', to: 'book_deck_top'})).toBe('Paper Cut goes to the top of the book deck.');
       expect(line({type: 'card_moved', def: 'paper_cut', to: 'book_deck'})).toBe('Paper Cut goes to the book deck.');
       expect(line({type: 'hand_revealed', seat: 0})).toBe('olena’s hand is looked at.');
@@ -648,8 +693,16 @@ describe('cardgame rules', () => {
     });
 
     it('tells what happens to a player', () => {
-      expect(line({type: 'level_changed', seat: 0, from: 2, to: 3, reason: 'sell'})).toBe('olena goes up to level 3.');
-      expect(line({type: 'level_changed', seat: 0, from: 3, to: 1, reason: 'penalty'})).toBe('olena drops to level 1.');
+      expect(line({type: 'level_changed', seat: 0, from: 2, to: 3, reason: 'sell'})).toBe('olena goes up to level 3 by selling.');
+      expect(line({type: 'level_changed', seat: 0, from: 2, to: 3, reason: 'objective'})).toBe('olena goes up to level 3 for an objective.');
+      expect(line({type: 'level_changed', seat: 0, from: 2, to: 3, reason: 'underdog'})).toBe('olena goes up to level 3 as the lowest helper.');
+      expect(line({type: 'level_changed', seat: 0, from: 2, to: 3, reason: 'shared_glory'})).toBe('olena goes up to level 3 for helping to win.');
+      expect(line({type: 'level_changed', seat: 0, from: 3, to: 2, reason: 'fire_exit_key'})).toBe('olena drops to level 2 for the Fire Exit Key.');
+      for (const reason of ['fight', 'card', 'effect', 'checkpoint', 'drop_to_lowest', 'double_down']) {
+        expect(line({type: 'level_changed', seat: 0, from: 2, to: 3, reason})).withContext(reason).toBe('olena goes up to level 3.');
+      }
+      expect(line({type: 'level_changed', seat: 0, from: 3, to: 1, reason: 'effect'})).toBe('olena drops to level 1.');
+      expect(line({type: 'gear_changed', seat: 0, card: 17, def: 'annotation', attachedTo: 'ray_gun'})).toBe('olena attaches Annotation to Ray Gun.');
       expect(line({type: 'gear_changed', seat: 0})).toBe('olena’s gear changes.');
       expect(line({type: 'gear_changed', seat: 0, card: 10, def: 'ray_gun'})).toBe('olena puts Ray Gun on the table.');
       expect(line({type: 'role_changed', seat: 0, roles: ['critic']})).toBe('olena is now the Critic.');
@@ -666,7 +719,9 @@ describe('cardgame rules', () => {
       expect(line({type: 'fight_started', fighter: 0, card: 5, def: 'paper_cut'})).toBe('olena fights Paper Cut.');
       expect(line({type: 'monster_added', def: 'silverfish', by: 1})).toBe('Silverfish joins the fight.');
       expect(line({type: 'monster_added', def: 'silverfish', by: 1, copy: true})).toBe('A copy of Silverfish joins the fight.');
-      expect(line({type: 'monster_removed', def: 'silverfish', reason: 'charmed'})).toBe('Silverfish leaves the fight.');
+      expect(line({type: 'monster_removed', def: 'silverfish', reason: 'charmed'})).toBe('Silverfish is charmed and leaves the fight.');
+      expect(line({type: 'monster_removed', def: 'silverfish', reason: 'defended'})).toBe('Silverfish is driven out of the fight.');
+      expect(line({type: 'monster_removed', def: 'silverfish'})).toBe('Silverfish leaves the fight.');
       expect(line({type: 'help_asked', fighter: 0, seat: 2, treasure: 1})).toBe('olena asks Bot 2 for help for 1 treasure.');
       expect(line({type: 'help_answered', seat: 2, accept: true, treasure: 1})).toBe('Bot 2 joins the fight.');
       expect(line({type: 'help_answered', seat: 2, accept: false})).toBe('Bot 2 refuses to help.');
@@ -693,6 +748,7 @@ describe('cardgame rules', () => {
       expect(line({type: 'die_set', seat: 1, roll: 6})).toBe('Bot 1 sets the die to 6.');
       expect(line({type: 'escaped', seat: 0, def: 'paper_cut', how: 'roll'})).toBe('olena escapes from Paper Cut.');
       expect(line({type: 'escaped', seat: 0, def: 'paper_cut', how: 'no_roll'})).toBe('olena slips away from Paper Cut without a roll.');
+      expect(line({type: 'escaped', seat: 0, def: 'paper_cut', how: 'reroll'})).toBe('olena escapes from Paper Cut on the second roll.');
       expect(line({type: 'caught', seat: 0, def: 'paper_cut'})).toBe('Paper Cut catches olena.');
     });
 

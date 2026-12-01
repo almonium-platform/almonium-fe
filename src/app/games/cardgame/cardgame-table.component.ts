@@ -206,7 +206,7 @@ export class CardgameTableComponent {
     if (!fight) return null;
     const room = this.room();
     const side = (wanted: FightModifierView['side']) => fight.modifiers.filter(modifier => modifier.side === wanted).map(modifier => ({
-      name: modifier.def ? cardName(this.cards(), modifier.def) : $localize`A bonus`,
+      name: modifier.def ? cardName(this.cards(), modifier.def) : $localize`A card discarded by the Critic`,
       amount: modifier.amount > 0 ? `+${modifier.amount}` : `${modifier.amount}`.replace('-', '−'),
       by: seatName(room, modifier.by),
     }));
@@ -223,7 +223,7 @@ export class CardgameTableComponent {
         def: this.def(monster.def),
         note: [
           monster.isCopy ? $localize`A copy` : '',
-          ...monster.enhancers.map(enhancer => cardName(this.cards(), enhancer)),
+          ...monster.enhancers.map(enhancer => cardName(this.cards(), enhancer.def)),
         ].filter(Boolean).join(' · '),
       })),
       fighterSide: side('FIGHTER'),

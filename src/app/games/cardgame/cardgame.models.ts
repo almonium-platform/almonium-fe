@@ -144,16 +144,20 @@ export interface FightHelperView {
 
 export interface FightMonsterView {
   key: number;
+  /** The monster's instance id. A Double Booking copy carries the id of the monster it copies. */
+  card: number;
   def: string;
   /** Null until the monster's level rule has set it. */
   level: number | null;
   treasure: number;
-  enhancers: string[];
+  enhancers: CardRef[];
   isCopy: boolean;
 }
 
 export interface FightModifierView {
-  def: string | null;
+  /** Absent, like `def`, for a Critic's paid +1. */
+  card?: number | null;
+  def?: string | null;
   side: 'FIGHTER' | 'MONSTERS';
   amount: number;
   by: number;
@@ -243,12 +247,15 @@ export interface DecisionContext {
   monster?: string;
   fighter?: number;
   treasure?: number;
-  to?: string;
+  /** In `RESPOND`, what is being answered (a def, `run_away` or `die`); in `CHOOSE_CARDS`, the seat that receives. */
+  to?: string | number;
   card?: number;
   runner?: number;
   roller?: number;
   roll?: number;
   bonus?: number;
+  /** In `RUN_AWAY`, the face the die must show or beat, every bonus counted. Below 1 is certain, above 6 impossible. */
+  need?: number;
   monsters?: number[];
   from?: number;
   count?: number;
@@ -321,7 +328,7 @@ export interface UpdateFrame {
 }
 
 export type RejectionReason =
-  | 'stale_decision' | 'not_your_decision' | 'illegal_action' | 'not_in_game' | 'game_over' | 'bad_message';
+  | 'stale_decision' | 'not_your_decision' | 'illegal_action' | 'not_in_game' | 'game_over' | 'bad_message' | 'server_error';
 
 export interface RejectedFrame {
   type: 'rejected';

@@ -160,8 +160,9 @@ describe('CardgameTableComponent', () => {
 
   it('shows the fight with both totals', () => {
     render(frame(null, {view: view({fight: {
-      fighter: 0, helpers: [{seat: 1, treasure: 1, noReward: false}], modifiers: [{def: 'spoiler', side: 'MONSTERS', amount: 2, by: 2}],
-      monsters: [{key: 0, def: 'paper_cut', level: 6, treasure: 2, enhancers: [], isCopy: false}],
+      fighter: 0, helpers: [{seat: 1, treasure: 1, noReward: false}],
+      modifiers: [{card: 109, def: 'spoiler', side: 'MONSTERS', amount: 2, by: 2}, {side: 'FIGHTER', amount: 1, by: 0}],
+      monsters: [{key: 0, card: 7, def: 'paper_cut', level: 6, treasure: 2, enhancers: [{card: 119, def: 'ray_gun'}], isCopy: true}],
       fighters: 14, monstersTotal: 16, doubleDown: true, toAct: 1, step: 'actions', cardsPlayed: {}, monsterSideSeats: [2],
     }})}));
     const fight = element.querySelector<HTMLElement>('.fight');
@@ -172,6 +173,9 @@ describe('CardgameTableComponent', () => {
     expect(fight?.textContent).toContain('Doubled down');
     expect(fight?.textContent).toContain('Bot 1 to act');
     expect(fight?.querySelector('.level')?.textContent).toBe('6');
+    expect(fight?.querySelector('.fight-monsters .note')?.textContent).toBe('A copy · Ray Gun');
+    expect(fight?.querySelector('.monsters-side')?.textContent).toContain('+2 Spoiler · taras');
+    expect(fight?.querySelector('.side')?.textContent).toContain('+1 A card discarded by the Critic · olena');
   });
 
   it('opens a discard pile to look through', () => {

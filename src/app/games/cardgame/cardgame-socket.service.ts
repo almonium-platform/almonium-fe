@@ -160,8 +160,8 @@ export class CardgameSocketService {
         if (frame.gameId !== this.gameId) break;
         this.awaitingAnswer.set(false);
         this.lastRejection.set(frame);
-        // Somebody else's action got in first, so what is on screen is old.
-        if (frame.reason === 'stale_decision') this.resync();
+        // Somebody else's action got in first, or the server tripped: either way what is on screen may be old.
+        if (frame.reason === 'stale_decision' || frame.reason === 'server_error') this.resync();
         break;
     }
   }

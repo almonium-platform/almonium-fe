@@ -7,9 +7,6 @@ import {
  * and these functions name them, sort them onto cards and buttons, and write the log.
  */
 
-/** A roll plus its bonus has to reach this to escape (the rulebook's run-away target). */
-export const RUN_AWAY_TARGET = 5;
-
 // ---- Names ----
 
 export function seatName(room: Room | null, seat: number | null | undefined): string {
@@ -46,6 +43,13 @@ export function visibleCards(view: GameView): Map<number, string> {
   add(view.bookDiscard);
   add(view.treasureDiscard);
   add(view.activeEvents);
+  for (const monster of view.fight?.monsters ?? []) {
+    seen.set(monster.card, monster.def);
+    add(monster.enhancers);
+  }
+  for (const modifier of view.fight?.modifiers ?? []) {
+    if (typeof modifier.card === 'number' && modifier.def) seen.set(modifier.card, modifier.def);
+  }
   return seen;
 }
 
@@ -173,9 +177,21 @@ function describeSell(action: GameAction, telling: Telling): string {
 function describePayGold(action: GameAction, telling: Telling): string {
   const names = joinNames((action.cards ?? []).map(card => instanceName(telling, card) ?? $localize`a card`));
   const kind = telling.decision?.kind;
-  if (kind === 'PAY_TOLL' || kind === 'PASS_OR_FIGHT') return $localize`Pay the toll with ${names}:cards:`;
-  const bought = instanceName(telling, action.forCard);
-  return bought ? $localize`Pay with ${names}:cards: to get rid of ${bought}:card:` : $localize`Pay with ${names}:cards:`;
+  const paidFor = action.forCard === null || action.forCard === undefined ? undefined : telling.instances.get(action.forCard);
+  const card = paidFor ? telling.cards.get(paidFor) : undefined;
+  if (card?.type === 'monster' || kind === 'PAY_TOLL' || kind === 'PASS_OR_FIGHT') {
+    const monster = card?.type === 'monster' ? card : telling.cards.get(telling.decision?.context.monster ?? '');
+    if (!monster) return $localize`Pay the toll with ${names}:cards:`;
+    const gold = monster.abilities?.find(ability => ability.id === 'toll')?.['gold'];
+    return typeof gold === 'number'
+      ? $localize`Pay ${monster.name}:monster:’s toll of ${gold}:gold: gold with ${names}:cards:`
+      : $localize`Pay ${monster.name}:monster:’s toll with ${names}:cards:`;
+  }
+  if (!card) return $localize`Pay with ${names}:cards:`;
+  const price = card.effects?.find(effect => effect.id === 'junk')?.['remove_cost_gold'];
+  return typeof price === 'number'
+    ? $localize`Pay ${price}:gold: gold with ${names}:cards: to get rid of ${card.name}:card:`
+    : $localize`Pay with ${names}:cards: to get rid of ${card.name}:card:`;
 }
 
 function describePlayCard(action: GameAction, telling: Telling): string {
@@ -195,7 +211,7 @@ function describePlayCard(action: GameAction, telling: Telling): string {
   if (card?.type === 'curse' && hasSeat) return $localize`Curse ${seatName(room, seat)}:name: with ${name}:card:`;
 
   if (decision?.kind === 'RESPOND') {
-    const answered = decision.context.to;
+    const answered = typeof decision.context.to === 'string' ? decision.context.to : undefined;
     const against = answered && answered !== 'run_away' && answered !== 'die' ? cardName(cards, answered) : null;
     if (def === 'nullifier') {
       return against ? $localize`Cancel ${against}:target: with ${name}:card:` : $localize`Cancel it with ${name}:card:`;
@@ -289,16 +305,19 @@ function describeChoose(action: GameAction, telling: Telling): string {
       return hasSeat ? $localize`Give ${picked}:card: to ${seatName(room, action.seat)}:name:` : $localize`Give ${picked}:card: away`;
     }
     const theirs = context.from !== undefined && view.you !== null && context.from !== view.you.seat;
+    const taker = typeof context.to === 'number' && context.to !== view.you?.seat ? seatName(room, context.to) : null;
     switch (purposeOf(decision)) {
       case 'discard':
         return $localize`Discard ${picked}:card:`;
       case 'give_card':
       case 'give_gear':
-        return $localize`Give ${picked}:card: away`;
+        return taker ? $localize`Give ${picked}:card: to ${taker}:name:` : $localize`Give ${picked}:card: away`;
       case 'lose_gear':
         return theirs ? $localize`${seatName(room, context.from)}:name: loses ${picked}:card:` : $localize`Lose ${picked}:card:`;
+      case 'fit_gear':
+        return $localize`Give up ${picked}:card:`;
       case 'steal_gear':
-        return $localize`Take ${picked}:card:`;
+        return taker ? $localize`${taker}:name: takes ${picked}:card:` : $localize`Take ${picked}:card:`;
       case 'lose_role':
         return $localize`Give up ${picked}:card:`;
       default:
@@ -526,6 +545,13 @@ function left(count: number | undefined): string {
   return count !== undefined && count > 1 ? $localize` (${count}:count: left)` : '';
 }
 
+/** A die face to reach: "a 6", or "5 or more". Faces outside the die are said plainly by the caller. */
+function describeNeed(need: number): string {
+  if (need > 6) return $localize`more than a die can show`;
+  if (need >= 6) return $localize`a 6`;
+  return $localize`${Math.max(1, need)}:need: or more`;
+}
+
 /** The question the viewer is being asked, in plain words. */
 export function describeDecision(decision: Decision, view: GameView, cards: CardIndex, room: Room | null = null): string {
   const context = decision.context ?? {};
@@ -560,31 +586,45 @@ export function describeDecision(decision: Decision, view: GameView, cards: Card
     case 'RESPOND':
       if (context.to === 'run_away') return $localize`${seatName(room, context.runner)}:name: is about to roll to run away`;
       if (context.to === 'die') return $localize`${seatName(room, context.roller)}:name: rolled ${context.roll ?? 0}:roll:: change it or let it stand`;
-      return $localize`${cardName(cards, context.to)}:card: is being played: answer it or let it happen`;
+      return $localize`${cardName(cards, typeof context.to === 'string' ? context.to : null)}:card: is being played: answer it or let it happen`;
     case 'RUN_ORDER':
       return $localize`Choose which monster to run from first`;
     case 'RUN_AWAY': {
-      if (context.roll !== undefined) return $localize`You rolled ${context.roll}:roll: and ${monster}:monster: has you: roll again or accept it`;
-      const need = Math.max(1, RUN_AWAY_TARGET - (context.bonus ?? 0));
-      return need >= 6
-        ? $localize`Run from ${monster}:monster:: you need a 6`
-        : $localize`Run from ${monster}:monster:: you need ${need}:need: or more`;
+      const need = context.need;
+      if (context.roll !== undefined) {
+        return need === undefined
+          ? $localize`You rolled ${context.roll}:roll: and ${monster}:monster: has you: roll again or accept it`
+          : $localize`You rolled ${context.roll}:roll: and needed ${describeNeed(need)}:need:: roll again or let ${monster}:monster: have you`;
+      }
+      if (need === undefined) return $localize`Run from ${monster}:monster:: roll the die`;
+      if (need <= 1) return $localize`Run from ${monster}:monster:: any roll gets you away`;
+      if (need > 6) return $localize`Run from ${monster}:monster:: no roll can get you away`;
+      return $localize`Run from ${monster}:monster:: you need ${describeNeed(need)}:need:`;
     }
     case 'CHOOSE_CARDS': {
       const other = context.from !== undefined && view.you !== null && context.from !== view.you.seat;
+      const taker = typeof context.to === 'number' && context.to !== view.you?.seat ? seatName(room, context.to) : null;
       switch (purposeOf(decision)) {
         case 'discard':
           return $localize`Choose a card to discard${left(context.count)}:left:`;
+        case 'fit_gear':
+          return $localize`Your gear no longer fits: give up a piece`;
         case 'give_card':
-          return $localize`Choose a card to give away${left(context.count)}:left:`;
+          return taker
+            ? $localize`Choose a card to give to ${taker}:name:${left(context.count)}:left:`
+            : $localize`Choose a card to give away${left(context.count)}:left:`;
         case 'lose_gear':
           return other
             ? $localize`Choose a piece of ${seatName(room, context.from)}:name:’s gear for them to lose${left(context.count)}:left:`
             : $localize`Choose a piece of gear to lose${left(context.count)}:left:`;
         case 'give_gear':
-          return $localize`Choose a piece of gear to give away${left(context.count)}:left:`;
+          return taker
+            ? $localize`Choose a piece of gear to give to ${taker}:name:${left(context.count)}:left:`
+            : $localize`Choose a piece of gear to give away${left(context.count)}:left:`;
         case 'steal_gear':
-          return $localize`Choose a piece of gear to take${left(context.count)}:left:`;
+          return taker
+            ? $localize`Choose a piece of gear for ${taker}:name: to take${left(context.count)}:left:`
+            : $localize`Choose a piece of gear to take${left(context.count)}:left:`;
         case 'lose_role':
           return $localize`Choose a role to give up`;
         default:
@@ -626,6 +666,8 @@ export function describeRejection(reason: string): string {
       return $localize`You are not seated at this table.`;
     case 'game_over':
       return $localize`The game is over.`;
+    case 'server_error':
+      return $localize`That did not go through. Try again in a moment.`;
     default:
       return $localize`The table did not understand that. Try again.`;
   }
@@ -736,6 +778,24 @@ function place(room: Room | null, where: number | string | null | undefined): st
   }
 }
 
+/** Why a level changed, where the reason adds something the neighbouring lines do not already say. */
+function levelReason(reason: string | undefined): string {
+  switch (reason) {
+    case 'sell':
+      return $localize` by selling`;
+    case 'objective':
+      return $localize` for an objective`;
+    case 'underdog':
+      return $localize` as the lowest helper`;
+    case 'shared_glory':
+      return $localize` for helping to win`;
+    case 'fire_exit_key':
+      return $localize` for the Fire Exit Key`;
+    default:
+      return '';
+  }
+}
+
 function rollPurpose(purpose: string | undefined): string {
   switch (purpose) {
     case 'run_away':
@@ -800,20 +860,29 @@ export function describeEvent(event: GameEvent, cards: CardIndex, room: Room | n
     case 'card_moved': {
       const what = event.def ? card : $localize`A card`;
       if (event.from === null || event.from === undefined) return $localize`${what}:card: goes to ${place(room, event.to)}:to:.`;
+      if (event.reason === 'charity') {
+        return $localize`${what}:card: goes from ${place(room, event.from)}:from: to ${place(room, event.to)}:to:, over the hand limit.`;
+      }
       return $localize`${what}:card: goes from ${place(room, event.from)}:from: to ${place(room, event.to)}:to:.`;
     }
     case 'hand_revealed':
-      return $localize`${who}:name:’s hand is looked at.`;
+      return typeof event.to === 'number'
+        ? $localize`${seatName(room, event.to)}:looker: looks at ${who}:name:’s hand.`
+        : $localize`${who}:name:’s hand is looked at.`;
     case 'curse_applied':
       return $localize`${card}:card: hits ${who}:name:.`;
     case 'level_changed': {
       const from = number('from');
       const to = number('to');
+      const why = levelReason(event.reason);
       return to >= from
-        ? $localize`${who}:name: goes up to level ${to}:level:.`
-        : $localize`${who}:name: drops to level ${to}:level:.`;
+        ? $localize`${who}:name: goes up to level ${to}:level:${why}:reason:.`
+        : $localize`${who}:name: drops to level ${to}:level:${why}:reason:.`;
     }
     case 'gear_changed':
+      if (event.def && typeof event['attachedTo'] === 'string') {
+        return $localize`${who}:name: attaches ${card}:card: to ${cardName(cards, event['attachedTo'])}:gear:.`;
+      }
       return event.def ? $localize`${who}:name: puts ${card}:card: on the table.` : $localize`${who}:name:’s gear changes.`;
     case 'role_changed': {
       const roles = ((event['roles'] as string[] | undefined) ?? []).map(role => cardName(cards, role));
@@ -832,6 +901,8 @@ export function describeEvent(event: GameEvent, cards: CardIndex, room: Room | n
     case 'monster_added':
       return event['copy'] ? $localize`A copy of ${card}:monster: joins the fight.` : $localize`${card}:monster: joins the fight.`;
     case 'monster_removed':
+      if (event.reason === 'defended') return $localize`${card}:monster: is driven out of the fight.`;
+      if (event.reason === 'charmed') return $localize`${card}:monster: is charmed and leaves the fight.`;
       return $localize`${card}:monster: leaves the fight.`;
     case 'help_asked':
       return $localize`${seatName(room, number('fighter'))}:fighter: asks ${who}:name: for help for ${treasures(number('treasure'))}:treasure:.`;
@@ -867,8 +938,9 @@ export function describeEvent(event: GameEvent, cards: CardIndex, room: Room | n
     case 'die_set':
       return $localize`${who}:name: sets the die to ${event.roll ?? 0}:roll:.`;
     case 'escaped':
-      return event['how'] === 'no_roll'
-        ? $localize`${who}:name: slips away from ${card}:monster: without a roll.`
+      if (event['how'] === 'no_roll') return $localize`${who}:name: slips away from ${card}:monster: without a roll.`;
+      return event['how'] === 'reroll'
+        ? $localize`${who}:name: escapes from ${card}:monster: on the second roll.`
         : $localize`${who}:name: escapes from ${card}:monster:.`;
     case 'caught':
       return $localize`${card}:monster: catches ${who}:name:.`;
