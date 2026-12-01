@@ -47,6 +47,8 @@ export const routes: Routes = [
       {path: 'play/crossword', loadComponent: () => import('./games/crossword/crossword.component').then(m => m.CrosswordComponent)},
       {path: 'play/duel', loadComponent: () => import('./games/duel/duel.component').then(m => m.DuelComponent)},
       {path: 'play/spell-the-sound', loadComponent: () => import('./games/spell-the-sound/spell-the-sound.component').then(m => m.SpellTheSoundComponent)},
+      {path: 'play/cardgame', loadComponent: () => import('./games/cardgame/cardgame-lobby.component').then(m => m.CardgameLobbyComponent)},
+      {path: 'play/cardgame/:id', loadComponent: () => import('./games/cardgame/cardgame-room.component').then(m => m.CardgameRoomComponent)},
     ]
   },
 

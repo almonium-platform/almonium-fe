@@ -1,0 +1,131 @@
+<main class="cardgame-room" [class.at-table]="room()?.status !== 'LOBBY' && !!update()">
+  @if (missing()) {
+    <section class="panel quiet">
+      <p i18n class="eyebrow">Forbidden Library</p>
+      <h1 i18n>No table here</h1>
+      <p i18n class="subhead">This link does not lead to a table. It may have been closed.</p>
+      <a i18n class="primary-action" routerLink="/play/cardgame">Back to the tables</a>
+    </section>
+  } @else if (room(); as room) {
+    @if (result()) {
+      <section class="panel result" aria-labelledby="cardgame-result-title">
+        <p i18n class="eyebrow">The game is over</p>
+        <h1 id="cardgame-result-title">{{ resultText() }}</h1>
+        <a i18n class="primary-action" routerLink="/play/cardgame">Back to the tables</a>
+      </section>
+    }
+
+    @if (room.status === 'LOBBY') {
+      <header class="page-head">
+        <p i18n class="eyebrow">Forbidden Library</p>
+        <h1 i18n>Waiting for the table to fill</h1>
+        <p i18n class="subhead">{{ room.seats }} seats · the host starts the game once every seat is taken.</p>
+      </header>
+
+      <ul class="seats" i18n-aria-label aria-label="Seats">
+        @for (seat of seats(); track seat.seat) {
+          <li class="seat" [class.empty]="!seat.player">
+            @if (seat.player; as player) {
+              <app-avatar [avatarUrl]="player.avatarUrl" [username]="player.username" size="m" />
+              <div class="seat-name">
+                <span class="username">{{ player.username }}</span>
+                <span class="seat-facts">
+                  @if (seat.you) {
+                    <span i18n>You</span>
+                  }
+                  @if (seat.host) {
+                    <span i18n>Host</span>
+                  }
+                  @if (player.bot) {
+                    <span i18n>Bot</span>
+                  }
+                </span>
+              </div>
+              @if (isHost() && !seat.host) {
+                <button type="button" class="text-action" [disabled]="busy() !== null" (click)="clearSeat(seat.seat)">
+                  @if (player.bot) {
+                    <ng-container i18n>Remove bot</ng-container>
+                  } @else {
+                    <ng-container i18n>Free the seat</ng-container>
+                  }
+                </button>
+              }
+            } @else {
+              <span class="seat-mark" aria-hidden="true">+</span>
+              <span i18n class="seat-empty">Empty seat</span>
+            }
+          </li>
+        }
+      </ul>
+
+      <section class="lobby-actions">
+        @if (left()) {
+          <p i18n class="note" role="status">You left this table.</p>
+          <a i18n class="secondary-action" routerLink="/play/cardgame">Back to the tables</a>
+        } @else if (canJoin()) {
+          <button i18n type="button" class="primary-action" [disabled]="busy() !== null" (click)="join()">Take a seat</button>
+        } @else if (isHost()) {
+          <div class="start">
+            <button i18n type="button" class="primary-action" [disabled]="emptySeats() > 0 || busy() !== null" (click)="start()">Start the game</button>
+            @if (startNote()) {
+              <p class="note under">{{ startNote() }}</p>
+            }
+          </div>
+          @if (emptySeats() > 0) {
+            <button i18n type="button" class="secondary-action" [disabled]="busy() !== null" (click)="addBot()">Add a bot</button>
+          }
+        } @else if (seated()) {
+          <p i18n class="note" role="status">You are seated. The host starts the game once every seat is taken.</p>
+          <button i18n type="button" class="text-action" [disabled]="busy() !== null" (click)="leave()">Leave the table</button>
+        } @else {
+          <p i18n class="note" role="status">Every seat is taken. You can watch once the game starts.</p>
+        }
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+      </section>
+
+      @if (!left()) {
+        <section class="invite" aria-labelledby="cardgame-invite-title">
+          <h2 i18n class="mini-label" id="cardgame-invite-title">Invite link</h2>
+          <div class="invite-row">
+            <code class="invite-link">{{ inviteLink() }}</code>
+            <button i18n type="button" class="secondary-action" (click)="copyLink()">Copy link</button>
+          </div>
+          <p class="note" aria-live="polite">
+            @if (copied()) {
+              <ng-container i18n>Link copied.</ng-container>
+            } @else {
+              <ng-container i18n>Anyone signed in who opens this link can take a free seat.</ng-container>
+            }
+          </p>
+        </section>
+      }
+    } @else if (cardsFailed()) {
+      <section class="panel quiet">
+        <p i18n class="note" role="alert">The cards could not be loaded. Reload the page to try again.</p>
+      </section>
+    } @else {
+      @if (update(); as update) {
+        @if (cards(); as cards) {
+          <app-cardgame-table [update]="update" [room]="room" [cards]="cards" [log]="socket.events()" [busy]="socket.awaitingAnswer()"
+                              [connected]="socket.connected()" [rejection]="socket.lastRejection()" (act)="act($event)" (interrupt)="interrupt($event)" />
+        } @else {
+          <section class="panel quiet"><p i18n class="note" aria-live="polite">Fetching the cards…</p></section>
+        }
+      } @else if (!result()) {
+        <section class="panel quiet">
+          <p class="note" aria-live="polite">
+            @if (socket.connected()) {
+              <ng-container i18n>Laying out the table…</ng-container>
+            } @else {
+              <ng-container i18n>Connecting to the table…</ng-container>
+            }
+          </p>
+        </section>
+      }
+    }
+  } @else {
+    <section class="panel quiet"><p i18n class="note" aria-live="polite">Finding the table…</p></section>
+  }
+</main>
