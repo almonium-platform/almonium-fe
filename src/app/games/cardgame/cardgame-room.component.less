@@ -36,7 +36,7 @@ h1 { font-family: var(--font-family-reading); font-size: 2rem; font-weight: 600;
 .note { color: var(--subhead-color); font-size: .84375rem; line-height: 1.5; }
 .error { color: var(--danger-text-color); font-size: .84375rem; }
 
-.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .625rem; }
+.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .625rem; }
 .seat {
   display: flex;
   align-items: center;
@@ -55,10 +55,10 @@ h1 { font-family: var(--font-family-reading); font-size: 2rem; font-weight: 600;
 .username { overflow: hidden; font-size: .9375rem; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .seat-facts { display: flex; gap: .5rem; color: var(--metadata-color); font-size: .71875rem; }
 
-.lobby-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1rem; }
+.lobby-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; }
+.lobby-actions .note.under { flex-basis: 100%; }
 .lobby-actions .error { flex-basis: 100%; }
-.start { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
-.note.under { max-width: 22rem; font-size: .78125rem; }
+.note.under { font-size: .78125rem; }
 
 .invite { display: flex; flex-direction: column; gap: .5rem; padding-top: 1.25rem; border-top: 1px solid var(--hairline-on-ground); }
 .invite-row { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }

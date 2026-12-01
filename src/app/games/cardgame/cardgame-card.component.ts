@@ -28,9 +28,8 @@ export function genreName(genre: string | null | undefined): string {
   }
 }
 
-/** The small line over a card's name: what kind of card it is, with a gear bonus where there is one. */
+/** The small line over a card's name: what kind of card it is. A bonus is printed beside it as the card's figure. */
 export function cardEyebrow(card: CardDef): string {
-  const bonus = card.bonus ? ` +${card.bonus}` : '';
   switch (card.type) {
     case 'monster':
       return card.genre ? $localize`Monster · ${genreName(card.genre)}:genre:` : $localize`Monster`;
@@ -38,9 +37,9 @@ export function cardEyebrow(card: CardDef): string {
       if (card.kind === 'lingering') return $localize`Lingering curse`;
       return card.kind === 'junk' ? $localize`Junk curse` : $localize`Curse`;
     case 'gear':
-      return card.slot === 'trinket' ? $localize`Trinket${bonus}:bonus:` : $localize`Gear${bonus}:bonus:`;
+      return card.slot === 'trinket' ? $localize`Trinket` : $localize`Gear`;
     case 'boost':
-      return $localize`Boost${bonus}:bonus:`;
+      return $localize`Boost`;
     case 'special':
       if (card.subtype === 'one_shot') return $localize`One-shot`;
       if (card.subtype === 'enhancer') return $localize`Enhancer`;

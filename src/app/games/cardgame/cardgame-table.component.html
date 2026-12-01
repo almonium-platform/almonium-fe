@@ -48,7 +48,11 @@
             <span i18n><span class="fact-figure">{{ seat.player.handCount }}</span> in hand</span>
           </span>
           @if (seat.player.completed.length) {
-            <span i18n class="fact"><span class="fact-figure">{{ seat.player.completed.length }}</span> objectives done</span>
+            @if (seat.player.completed.length === 1) {
+              <span i18n class="fact"><span class="fact-figure">1</span> objective done</span>
+            } @else {
+              <span i18n class="fact"><span class="fact-figure">{{ seat.player.completed.length }}</span> objectives done</span>
+            }
           }
         </div>
         @if (seat.player.roles.length || seat.player.gear.length || seat.player.attached.length || seat.statuses.length) {
@@ -82,45 +86,62 @@
   <div class="centre">
     <div class="piles">
       <div class="pile">
-        <span i18n class="mini-label">Books</span>
-        <app-cardgame-card size="table" [card]="topBook()" [faceDown]="!topBook()" />
-        <span i18n class="pile-count"><span class="fact-figure">{{ view().bookDeckCount }}</span> left</span>
-        @if (topBook()) {
-          <span i18n class="pile-note">You see the top book</span>
-        }
-        @if (view().finalRound) {
-          <span i18n class="pile-note">Last round</span>
-        }
+        <span class="pile-back" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Books</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().bookDeckCount }}</span> left</span>
+          @if (view().finalRound) {
+            <span i18n class="pile-note">Last round</span>
+          }
+        </span>
       </div>
+      <button type="button" class="pile pile-button" (click)="openPile('book')" [disabled]="!view().bookDiscard.length"
+              i18n-aria-label aria-label="Look through the book discard">
+        <span class="pile-back" [class.face-up]="!!bookTop()" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Book discard</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().bookDiscard.length }}</span> cards</span>
+          @if (bookTop(); as top) {
+            <span class="pile-top">{{ top.name }}</span>
+          }
+        </span>
+      </button>
       <div class="pile">
-        <span i18n class="mini-label">Book discard</span>
-        <button type="button" class="pile-button" (click)="openPile('book')" [disabled]="!view().bookDiscard.length"
-                i18n-aria-label aria-label="Look through the book discard">
-          <app-cardgame-card size="table" [card]="bookTop()" [faceDown]="!bookTop()" />
-        </button>
-        <span i18n class="pile-count"><span class="fact-figure">{{ view().bookDiscard.length }}</span> cards</span>
+        <span class="pile-back" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Treasure</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().treasureDeckCount }}</span> left</span>
+        </span>
       </div>
-      <div class="pile">
-        <span i18n class="mini-label">Treasure</span>
-        <app-cardgame-card size="table" [faceDown]="true" />
-        <span i18n class="pile-count"><span class="fact-figure">{{ view().treasureDeckCount }}</span> left</span>
-      </div>
-      <div class="pile">
-        <span i18n class="mini-label">Treasure discard</span>
-        <button type="button" class="pile-button" (click)="openPile('treasure')" [disabled]="!view().treasureDiscard.length"
-                i18n-aria-label aria-label="Look through the treasure discard">
-          <app-cardgame-card size="table" [card]="treasureTop()" [faceDown]="!treasureTop()" />
-        </button>
-        <span i18n class="pile-count"><span class="fact-figure">{{ view().treasureDiscard.length }}</span> cards</span>
-      </div>
-      @for (event of events(); track event.ref.card) {
-        <div class="pile event">
-          <span i18n class="mini-label">In force</span>
-          <app-cardgame-card size="table" [card]="event.def" />
-          <span i18n class="pile-count">Opened by {{ event.by }}</span>
-        </div>
-      }
+      <button type="button" class="pile pile-button" (click)="openPile('treasure')" [disabled]="!view().treasureDiscard.length"
+              i18n-aria-label aria-label="Look through the treasure discard">
+        <span class="pile-back" [class.face-up]="!!treasureTop()" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Treasure discard</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().treasureDiscard.length }}</span> cards</span>
+          @if (treasureTop(); as top) {
+            <span class="pile-top">{{ top.name }}</span>
+          }
+        </span>
+      </button>
     </div>
+
+    @if (topBook() || events().length) {
+      <div class="in-force">
+        @if (topBook(); as top) {
+          <div class="in-force-card">
+            <span i18n class="mini-label">Top book · only you see it</span>
+            <app-cardgame-card size="table" [card]="top" />
+          </div>
+        }
+        @for (event of events(); track event.ref.card) {
+          <div class="in-force-card">
+            <span i18n class="mini-label">In force · opened by {{ event.by }}</span>
+            <app-cardgame-card size="table" [card]="event.def" />
+          </div>
+        }
+      </div>
+    }
 
     @if (fight(); as fight) {
       <section class="fight" aria-labelledby="cardgame-fight-title">
@@ -133,7 +154,16 @@
             <span class="to-act">{{ fight.toAct }}</span>
           }
         </div>
-        <div class="fight-body">
+        <div class="totals" [attr.aria-label]="fight.totalsLabel" role="img">
+          @for (key of [fight.totalsKey]; track key) {
+            <span class="totals-figures">
+              <span class="total">{{ fight.fighters }}</span>
+              <span i18n class="against">against</span>
+              <span class="total">{{ fight.monstersTotal }}</span>
+            </span>
+          }
+        </div>
+        <div class="fight-sides">
           <div class="side">
             <span i18n class="mini-label">Fighter</span>
             <span class="side-name">{{ fight.fighter }}</span>
@@ -144,17 +174,13 @@
               <span class="side-line"><span class="fact-figure">{{ modifier.amount }}</span> {{ modifier.name }} · {{ modifier.by }}</span>
             }
           </div>
-          <div class="totals" [attr.aria-label]="fight.totalsLabel" role="img">
-            @for (key of [fight.totalsKey]; track key) {
-              <span class="totals-figures">
-                <span class="total">{{ fight.fighters }}</span>
-                <span i18n class="against">against</span>
-                <span class="total">{{ fight.monstersTotal }}</span>
-              </span>
-            }
-          </div>
           <div class="side monsters-side">
             <span i18n class="mini-label">Monsters</span>
+            <div class="fight-monsters">
+              @for (entry of fight.monsters; track entry.monster.key) {
+                <app-cardgame-card size="hand" [card]="entry.def" [level]="entry.monster.level" [treasure]="entry.monster.treasure" [note]="entry.note" />
+              }
+            </div>
             @for (modifier of fight.monsterSide; track $index) {
               <span class="side-line"><span class="fact-figure">{{ modifier.amount }}</span> {{ modifier.name }} · {{ modifier.by }}</span>
             }
@@ -162,11 +188,6 @@
               <span i18n class="side-line">Backed by {{ fight.backers }}</span>
             }
           </div>
-        </div>
-        <div class="fight-monsters">
-          @for (entry of fight.monsters; track entry.monster.key) {
-            <app-cardgame-card size="hand" [card]="entry.def" [level]="entry.monster.level" [treasure]="entry.monster.treasure" [note]="entry.note" />
-          }
         </div>
       </section>
     }
@@ -234,7 +255,7 @@
   <ng-template #cardSlot let-slot let-size="size" let-note="note" let-dimmed="dimmed" let-bonus="bonus">
     @if (slot.actions.length) {
       <button type="button" class="slot playable" [class.interrupt]="interrupting()" [attr.aria-label]="slot.label" [disabled]="busy()"
-              aria-haspopup="menu" (click)="openMenu(slot.label, slot.actions, $event.currentTarget)">
+              aria-haspopup="menu" (click)="openMenu(slot.name, slot.actions, $event.currentTarget)">
         <app-cardgame-card [size]="size" [card]="slot.def" [note]="note" [dimmed]="dimmed" [bonus]="bonus" />
       </button>
     } @else {
@@ -244,20 +265,22 @@
     }
   </ng-template>
 
-  <div class="action-bar" [class.yours]="!!decision()">
-    <p class="prompt" role="status">{{ prompt() }}</p>
-    @if (buttons().length) {
-      <div class="bar-buttons">
-        @for (button of buttons(); track button.key) {
-          <button type="button" [class.primary-action]="button.primary" [class.secondary-action]="!button.primary" [disabled]="busy()"
-                  [attr.aria-haspopup]="button.actions.length > 1 ? 'menu' : null" (click)="press(button, $event)">{{ button.label }}</button>
-        }
-      </div>
-    }
-    @if (rejectionText()) {
-      <p class="rejection" role="alert">{{ rejectionText() }}</p>
-    }
-  </div>
+  @if (!view().result) {
+    <div class="action-bar" [class.yours]="!!decision()">
+      <p class="prompt" role="status">{{ prompt() }}</p>
+      @if (buttons().length) {
+        <div class="bar-buttons">
+          @for (button of buttons(); track button.key) {
+            <button type="button" [class.primary-action]="button.primary" [class.secondary-action]="!button.primary" [disabled]="busy()"
+                    [attr.aria-haspopup]="button.actions.length > 1 ? 'menu' : null" (click)="press(button, $event)">{{ button.label }}</button>
+          }
+        </div>
+      }
+      @if (rejectionText()) {
+        <p class="rejection" role="alert">{{ rejectionText() }}</p>
+      }
+    </div>
+  }
 
   <section class="log" aria-labelledby="cardgame-log-title">
     <div class="log-head">
@@ -270,7 +293,7 @@
         }
       </button>
     </div>
-    <p class="latest" aria-live="polite" [class.roll]="latestLine()?.tone === 'roll'" [class.level]="latestLine()?.tone === 'level'" [class.fight]="latestLine()?.tone === 'fight'">
+    <p class="latest" aria-live="polite" [class.tone-roll]="latestLine()?.tone === 'roll'" [class.tone-level]="latestLine()?.tone === 'level'" [class.tone-fight]="latestLine()?.tone === 'fight'">
       @if (latestLine(); as latest) {
         {{ latest.text }}
       } @else {
@@ -279,14 +302,14 @@
     </p>
     <ol class="log-list" id="cardgame-log-list" [hidden]="!logOpen()">
       @for (line of lines(); track line.id) {
-        <li [class.roll]="line.tone === 'roll'" [class.level]="line.tone === 'level'" [class.fight]="line.tone === 'fight'">{{ line.text }}</li>
+        <li [class.tone-roll]="line.tone === 'roll'" [class.tone-level]="line.tone === 'level'" [class.tone-fight]="line.tone === 'fight'">{{ line.text }}</li>
       }
     </ol>
   </section>
 </section>
 
 @if (menu(); as menu) {
-  <div class="action-menu" role="menu" [attr.aria-label]="menu.title" [style.left.px]="menu.left" [style.bottom.px]="menu.bottom">
+  <div class="action-menu" role="menu" [attr.aria-label]="menu.title" [style.left.px]="menu.left" [style.top.px]="menu.top">
     <p class="menu-title">{{ menu.title }}</p>
     @for (item of menu.actions; track $index) {
       <button type="button" role="menuitem" class="menu-item" [disabled]="busy()" (click)="send(item.action)">{{ item.label }}</button>

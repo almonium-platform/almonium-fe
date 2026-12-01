@@ -50,7 +50,7 @@ describe('CardgameCardComponent', () => {
   it('sets any other card as a light card with an eyebrow, a figure and a foot line', () => {
     render({card: STAFF, size: 'table', note: 'with Annotation', bonus: 6});
     expect(element.querySelector('.face.light')).not.toBeNull();
-    expect(element.querySelector('.eyebrow')?.textContent).toBe('Gear +4');
+    expect(element.querySelector('.eyebrow')?.textContent).toBe('Gear');
     expect(element.querySelector('.figure')?.textContent).toBe('+6');
     expect(element.querySelector('.note')?.textContent).toBe('with Annotation');
     expect(element.querySelector('.foot')?.textContent).toBe('Only for Librarian · 400 gold');
@@ -77,9 +77,9 @@ describe('CardgameCardComponent', () => {
   });
 
   it('names every kind of card', () => {
-    expect(cardEyebrow(def({id: 'a', name: 'A', type: 'gear', bonus: 1, slot: 'trinket'}))).toBe('Trinket +1');
+    expect(cardEyebrow(def({id: 'a', name: 'A', type: 'gear', bonus: 1, slot: 'trinket'}))).toBe('Trinket');
     expect(cardEyebrow(def({id: 'a', name: 'A', type: 'gear', bonus: 0, slot: 'none'}))).toBe('Gear');
-    expect(cardEyebrow(def({id: 'a', name: 'A', type: 'boost', bonus: 2}))).toBe('Boost +2');
+    expect(cardEyebrow(def({id: 'a', name: 'A', type: 'boost', bonus: 2}))).toBe('Boost');
     expect(cardEyebrow(def({id: 'a', name: 'A', type: 'special', subtype: 'one_shot'}))).toBe('One-shot');
     expect(cardEyebrow(def({id: 'a', name: 'A', type: 'special', subtype: 'enhancer'}))).toBe('Enhancer');
     expect(cardEyebrow(def({id: 'a', name: 'A', type: 'special', subtype: 'attached'}))).toBe('Stays on the table');

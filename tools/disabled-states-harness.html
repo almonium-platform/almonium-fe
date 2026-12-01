@@ -5252,7 +5252,7 @@ tui-data-list button[tuiOption].context-button.negative {
 }
 .scope-cardgame-room .seats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: 0.625rem;
 }
 .scope-cardgame-room .seat {
@@ -5305,20 +5305,16 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-cardgame-room .lobby-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.75rem 1rem;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+.scope-cardgame-room .lobby-actions .note.under {
+  flex-basis: 100%;
 }
 .scope-cardgame-room .lobby-actions .error {
   flex-basis: 100%;
 }
-.scope-cardgame-room .start {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-}
 .scope-cardgame-room .note.under {
-  max-width: 22rem;
   font-size: 0.78125rem;
 }
 .scope-cardgame-room .invite {
@@ -5808,11 +5804,9 @@ tui-data-list button[tuiOption].context-button.negative {
           <li class="seat empty"><span class="seat-mark" aria-hidden="true">+</span><span class="seat-empty">Empty seat</span></li>
         </ul>
         <section class="lobby-actions">
-          <div class="start">
-            <button type="button" class="primary-action" data-blocked>Start the game</button>
-            <p class="note under" data-note>One seat is still empty. Invite a player or add a bot.</p>
-          </div>
+          <button type="button" class="primary-action" data-blocked>Start the game</button>
           <button type="button" class="secondary-action">Add a bot</button>
+          <p class="note under" data-note>One seat is still empty. Invite a player or add a bot.</p>
         </section>
       </div>
   </section>

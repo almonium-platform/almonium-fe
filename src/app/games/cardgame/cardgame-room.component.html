@@ -65,14 +65,12 @@
         } @else if (canJoin()) {
           <button i18n type="button" class="primary-action" [disabled]="busy() !== null" (click)="join()">Take a seat</button>
         } @else if (isHost()) {
-          <div class="start">
-            <button i18n type="button" class="primary-action" [disabled]="emptySeats() > 0 || busy() !== null" (click)="start()">Start the game</button>
-            @if (startNote()) {
-              <p class="note under">{{ startNote() }}</p>
-            }
-          </div>
+          <button i18n type="button" class="primary-action" [disabled]="emptySeats() > 0 || busy() !== null" (click)="start()">Start the game</button>
           @if (emptySeats() > 0) {
             <button i18n type="button" class="secondary-action" [disabled]="busy() !== null" (click)="addBot()">Add a bot</button>
+          }
+          @if (startNote()) {
+            <p class="note under">{{ startNote() }}</p>
           }
         } @else if (seated()) {
           <p i18n class="note" role="status">You are seated. The host starts the game once every seat is taken.</p>

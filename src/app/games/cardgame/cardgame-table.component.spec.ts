@@ -102,6 +102,7 @@ describe('CardgameTableComponent', () => {
 
     expect(acted).toEqual([]);
     expect(menuItems().map(item => item.textContent.trim())).toEqual(['Equip Ray Gun', 'Not now']);
+    expect(element.querySelector('.menu-title')?.textContent).toBe('Ray Gun');
 
     menuItems()[0].click();
     fixture.detectChanges();
@@ -195,7 +196,7 @@ describe('CardgameTableComponent', () => {
     const latest = element.querySelector('.latest');
     expect(latest?.getAttribute('aria-live')).toBe('polite');
     expect(latest?.textContent.trim()).toBe('olena rolls 5 to run away.');
-    expect(latest?.classList).toContain('roll');
+    expect(latest?.classList).toContain('tone-roll');
     expect([...element.querySelectorAll('.log-list li')].map(line => line.textContent)).toEqual(['olena rolls 5 to run away.', 'Turn 3: taras.']);
   });
 

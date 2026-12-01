@@ -21,6 +21,9 @@ interface Slot {
   ref: CardRef;
   def: CardDef | null;
   actions: LabelledAction[];
+  /** The card's name, which heads its menu. */
+  name: string;
+  /** The name with how many actions wait on it, for a screen reader. */
   label: string;
 }
 
@@ -40,7 +43,7 @@ interface Menu {
   title: string;
   actions: LabelledAction[];
   left: number;
-  bottom: number;
+  top: number;
 }
 
 interface Seat {
@@ -58,6 +61,8 @@ interface Seat {
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const MENU_WIDTH_PX = 288;
+const MENU_ROW_PX = 48;
+const MENU_CHROME_PX = 48;
 const LOG_SHOWN = 80;
 
 /**
@@ -111,7 +116,7 @@ export class CardgameTableComponent {
   private readonly seats = computed<Seat[]>(() => {
     const view = this.view();
     const room = this.room();
-    const fight = view.fight;
+    const fight = view.result ? null : view.fight;
     return rotateSeats(view.players, this.youSeat()).map(player => {
       const helper = fight?.helpers.some(candidate => candidate.seat === player.seat);
       let inFight = '';
@@ -124,7 +129,7 @@ export class CardgameTableComponent {
         name: seatName(room, player.seat),
         power: playerPower(player),
         levelLabel: $localize`Level ${player.level}:level: of 10`,
-        active: view.activeSeat === player.seat,
+        active: !view.result && view.activeSeat === player.seat,
         waiting: this.waitingFor() === player.seat,
         inFight,
         statuses: player.statuses.map(status => describeStatus(status.name, status.amount)),
@@ -147,12 +152,14 @@ export class CardgameTableComponent {
 
   protected readonly buttons = computed<BarButton[]>(() => {
     const primary = primaryAction(this.decision());
-    return this.groups().table.map(entry => ({
+    const buttons = this.groups().table.map(entry => ({
       key: entry.key,
       label: entry.title ?? this.describe(entry.actions[0]),
       actions: entry.actions.map(action => ({label: this.describe(action), action})),
       primary: entry.actions.length === 1 && entry.actions[0] === primary,
     }));
+    // The primary button comes first, for the eye and for the Tab key alike.
+    return [...buttons.filter(button => button.primary), ...buttons.filter(button => !button.primary)];
   });
 
   protected readonly prompt = computed(() => {
@@ -203,7 +210,8 @@ export class CardgameTableComponent {
 
   protected readonly fight = computed(() => {
     const fight = this.view().fight;
-    if (!fight) return null;
+    // A finished game may still carry its last fight; the result is what matters then.
+    if (!fight || this.view().result) return null;
     const room = this.room();
     const side = (wanted: FightModifierView['side']) => fight.modifiers.filter(modifier => modifier.side === wanted).map(modifier => ({
       name: modifier.def ? cardName(this.cards(), modifier.def) : $localize`A card discarded by the Critic`,
@@ -262,16 +270,16 @@ export class CardgameTableComponent {
       return;
     }
     this.menuOpener = element;
-    const rect = element?.getBoundingClientRect();
+    // The menu is laid on the table itself, not on the window, so it stays by its card when the page scrolls.
+    const table = this.host.nativeElement.getBoundingClientRect();
+    const rect = element?.getBoundingClientRect() ?? table;
     const width = Math.min(MENU_WIDTH_PX, window.innerWidth - 16);
-    const centre = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-    this.menu.set({
-      title,
-      actions,
-      left: Math.max(8, Math.min(centre - width / 2, window.innerWidth - width - 8)),
-      bottom: Math.max(8, Math.min(window.innerHeight - (rect?.top ?? window.innerHeight / 2) + 8, window.innerHeight - 160)),
-    });
-    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.action-menu button')?.focus());
+    const left = Math.max(8, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 8));
+    // One row per action, the title and "Not now": above the card when there is room in the window, else below it.
+    const height = (actions.length + 1) * MENU_ROW_PX + MENU_CHROME_PX;
+    const top = rect.top - height - 8 >= 8 ? rect.top - height - 8 : rect.bottom + 8;
+    this.menu.set({title, actions, left: left - table.left, top: top - table.top});
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.action-menu button')?.focus({preventScroll: false}));
   }
 
   protected press(button: BarButton, event: Event): void {
@@ -317,10 +325,9 @@ export class CardgameTableComponent {
     if (!insideMenu && !this.menuOpener?.contains(target)) this.closeMenu(false);
   }
 
-  /** The menu is pinned to where its card was; once the page moves under it, it goes. */
+  /** The menu was placed for the window as it was. */
   @HostListener('window:resize')
-  @HostListener('window:scroll')
-  protected onViewportMoved(): void {
+  protected onViewportResized(): void {
     this.closeMenu(false);
   }
 
@@ -342,7 +349,7 @@ export class CardgameTableComponent {
     let label = name;
     if (actions.length === 1) label = $localize`${name}:card:: 1 action available`;
     else if (actions.length > 1) label = $localize`${name}:card:: ${actions.length}:count: actions available`;
-    return {ref, def: this.def(ref.def), actions, label};
+    return {ref, def: this.def(ref.def), actions, name, label};
   }
 
   private gearNote(gear: GearView): string {
@@ -354,7 +361,8 @@ export class CardgameTableComponent {
   }
 
   protected gearChip(gear: GearView): string {
-    return `${cardName(this.cards(), gear.def)} +${gear.bonus}`;
+    const name = cardName(this.cards(), gear.def);
+    return gear.bonus ? `${name} +${gear.bonus}` : name;
   }
 
   protected gearTitle(gear: GearView): string {

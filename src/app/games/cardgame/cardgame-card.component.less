@@ -4,7 +4,7 @@
 @monster-ink: #F9F6F5;
 
 :host {
-  display: inline-block;
+  display: inline-flex;
   flex: none;
   width: 10.5rem;
   text-align: left;
@@ -19,6 +19,7 @@
   flex-direction: column;
   gap: .4rem;
   box-sizing: border-box;
+  flex: 1;
   width: 100%;
   min-height: 14.5rem;
   padding: .8rem .85rem .75rem;
@@ -42,7 +43,7 @@
   line-height: 1.3;
   text-transform: uppercase;
 }
-.name { font-family: var(--font-family-reading); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.name { font-family: var(--font-family-reading); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
 :host(.size-table) .name { font-size: .875rem; }
 .text { color: var(--subhead-color); text-wrap: pretty; }
 :host(.size-table) .text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
@@ -92,3 +93,8 @@
 .back-mark { width: 38%; aspect-ratio: 1; border: 1px solid var(--control-border-color); border-radius: 50%; }
 :host(.size-mini) .back { width: 1.1rem; min-height: 1.5rem; padding: 0; border-radius: .25rem; }
 :host(.size-mini) .back-mark { display: none; }
+
+// A phone's hand card is narrow: a long name is set smaller and may break at a syllable.
+@media (max-width: 40rem) {
+  :host(.size-hand) .name { font-size: .9375rem; hyphens: auto; }
+}

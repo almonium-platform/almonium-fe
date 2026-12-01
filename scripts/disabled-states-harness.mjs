@@ -398,11 +398,9 @@ const CARDS = [
           <li class="seat empty"><span class="seat-mark" aria-hidden="true">+</span><span class="seat-empty">Empty seat</span></li>
         </ul>
         <section class="lobby-actions">
-          <div class="start">
-            <button type="button" class="primary-action" data-blocked>Start the game</button>
-            <p class="note under" data-note>One seat is still empty. Invite a player or add a bot.</p>
-          </div>
+          <button type="button" class="primary-action" data-blocked>Start the game</button>
           <button type="button" class="secondary-action">Add a bot</button>
+          <p class="note under" data-note>One seat is still empty. Invite a player or add a bot.</p>
         </section>
       </div>`,
   },
