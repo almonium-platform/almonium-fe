@@ -1,0 +1,52 @@
+@if (back()) {
+  <span class="face back" aria-hidden="true"><span class="back-mark"></span></span>
+} @else if (card(); as card) {
+  @if (size() === 'mini') {
+    <span class="face mini" [class.monster]="monster()">
+      <span class="mini-name">{{ card.name }}</span>
+      @if (miniFigure()) {
+        <span class="mini-figure">{{ miniFigure() }}</span>
+      }
+    </span>
+  } @else if (monster()) {
+    <span class="face monster">
+      @if (art(); as src) {
+        <img class="art" [src]="src" alt="" loading="lazy" />
+      }
+      <span class="monster-head">
+        <span class="level">{{ shownLevel() }}</span>
+        <span class="eyebrow">{{ eyebrow() }}</span>
+      </span>
+      <span class="name">{{ card.name }}</span>
+      @if (card.trait_text) {
+        <span class="text">{{ card.trait_text }}</span>
+      }
+      @if (card.penalty_text) {
+        <span class="text penalty"><span i18n class="label">If you lose</span> {{ card.penalty_text }}</span>
+      }
+      @if (note()) {
+        <span class="note">{{ note() }}</span>
+      }
+      <span class="foot">{{ reward() }}</span>
+    </span>
+  } @else {
+    <span class="face light" [class.objective]="card.type === 'objective'">
+      <span class="light-head">
+        <span class="eyebrow">{{ eyebrow() }}</span>
+        @if (shownBonus() && (card.type === 'gear' || card.type === 'boost')) {
+          <span class="figure">{{ shownBonus() }}</span>
+        }
+      </span>
+      <span class="name">{{ card.name }}</span>
+      @for (line of body(); track $index) {
+        <span class="text">{{ line }}</span>
+      }
+      @if (note()) {
+        <span class="note">{{ note() }}</span>
+      }
+      @if (foot()) {
+        <span class="foot">{{ foot() }}</span>
+      }
+    </span>
+  }
+}
