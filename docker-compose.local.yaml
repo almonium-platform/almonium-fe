@@ -1,5 +1,6 @@
 services:
   almonium-fe:
+    restart: unless-stopped  # comes back with the laptop (owner, 2 December 2026)
     container_name: almonium-fe
     image: almonium-fe-dev
     init: true
