@@ -4,7 +4,8 @@
   color: var(--text-color);
 }
 
-p, h1, h2, ul, ol { margin: 0; padding: 0; }
+p, h1, h2, h3, ul, ol, fieldset { margin: 0; padding: 0; }
+fieldset { min-width: 0; border: 0; }
 ul, ol { list-style: none; }
 
 .table { display: flex; flex-direction: column; gap: 1.25rem; }
@@ -81,6 +82,22 @@ ul, ol { list-style: none; }
 .chip.role { border-color: var(--brand-primary); color: var(--brand-primary); font-weight: 550; }
 .chip.gear.inactive { border-style: dashed; color: var(--metadata-color); text-decoration: line-through; }
 .chip.lingering, .chip.status { border-color: var(--control-border-color); color: var(--dark-raspberry); }
+
+.more-toggle { display: none; }
+.seat-control { margin-left: auto; }
+
+.autopilot-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .625rem 1rem;
+  padding: .85rem 1.1rem;
+  border: 1px solid var(--brand-primary);
+  border-radius: 1.1rem;
+  background: var(--state-selected);
+  font-size: .875rem;
+}
 
 // ---- The middle of the table ----
 
@@ -190,6 +207,39 @@ ul, ol { list-style: none; }
 .slot.playable:focus-visible { outline-width: 3px; }
 .slot.playable:disabled { cursor: default; opacity: .6; }
 
+.own-controls { display: inline-flex; flex-wrap: wrap; gap: .25rem 1.1rem; margin-left: auto; }
+.own-note { flex-basis: 100%; color: var(--subhead-color); font-size: .78125rem; line-height: 1.45; }
+.own-head > .own-note { text-align: right; }
+
+.trade {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--control-border-color);
+  border-radius: 1rem;
+}
+.trade-with { display: flex; flex-wrap: wrap; gap: .4rem; }
+.trade-partner {
+  min-height: 2.5rem;
+  padding: .35rem 1rem;
+  border: 1px solid var(--control-border-color);
+  border-radius: 999px;
+  background: var(--card-color);
+  color: var(--text-color);
+  font: inherit;
+  font-size: .84375rem;
+  cursor: pointer;
+}
+.trade-partner:hover, .trade-partner:focus-visible { border-color: var(--brand-primary); background: var(--state-hover); }
+.trade-partner.chosen { border-color: var(--brand-primary); background: var(--state-selected); color: var(--brand-primary); font-weight: 600; }
+.trade-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.trade-sides fieldset { display: flex; flex-direction: column; gap: .15rem; }
+.trade-sides legend { padding: 0 0 .3rem; color: var(--subhead-color); font-size: .78125rem; font-weight: 550; }
+.tick { display: flex; align-items: center; gap: .55rem; min-height: 2.5rem; font-size: .875rem; cursor: pointer; }
+.tick input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--brand-primary); }
+.trade-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+
 // ---- The action bar ----
 
 .action-bar {
@@ -227,6 +277,7 @@ ul, ol { list-style: none; }
 .primary-action:disabled, .secondary-action:disabled { border-color: transparent; background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: default; transform: none; }
 .text-action { padding: 0; border: 0; background: none; color: var(--brand-primary); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
 .text-action:hover, .text-action:focus-visible { color: var(--brand-hover); }
+.text-action:disabled { color: var(--disabled-label-color); cursor: default; }
 
 // ---- The menu of one card ----
 
@@ -301,8 +352,18 @@ ul, ol { list-style: none; }
 
 @media (max-width: 40rem) {
   .table { gap: 1rem; }
-  .opponents { grid-template-columns: 1fr; gap: .5rem; }
-  .opponent { gap: .45rem; padding: .7rem .85rem; }
+  // A phone gives each player two short lines; gear and statuses unfold on a tap.
+  .opponents { grid-template-columns: 1fr; gap: .4rem; }
+  .opponent { gap: .3rem; padding: .5rem .75rem; border-radius: .9rem; }
+  .opponent .track, .opponent .level-word, .opponent .hand-backs .back { display: none; }
+  .opponent .level-number { font-size: 1.375rem; }
+  .opponent .markers { min-height: 0; }
+  .opponent .facts { gap: .2rem .7rem; }
+  .more-toggle { display: inline; margin-left: auto; min-height: 1.75rem; }
+  .opponent:not(.open) .more { display: none; }
+  .own-controls { margin-left: 0; }
+  .own-head > .own-note { text-align: left; }
+  .trade-sides { grid-template-columns: 1fr; }
   .piles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .pile { padding: .55rem .65rem; }
   .fight, .own { padding: .9rem; }
@@ -310,7 +371,7 @@ ul, ol { list-style: none; }
   .total { font-size: 2.75rem; }
   // The hand becomes one row that scrolls sideways, so the bar stays within reach of the thumb.
   .hand, .fight-monsters { flex-wrap: nowrap; margin: 0 -.9rem; padding: .75rem .9rem .35rem; overflow-x: auto; }
-  .hand app-cardgame-card { width: 9.25rem; }
+  .hand app-cardgame-card { width: 9.75rem; }
   .action-bar { margin: 0 -.5rem; padding: .75rem .9rem; border-radius: 1rem 1rem 0 0; }
   .bar-buttons { flex-wrap: nowrap; margin: 0 -.9rem; padding: 0 .9rem .15rem; overflow-x: auto; }
   .bar-buttons button { flex: none; }

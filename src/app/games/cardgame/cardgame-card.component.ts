@@ -93,6 +93,8 @@ export function cardFoot(card: CardDef): string {
     '[class.size-table]': "size() === 'table'",
     '[class.size-mini]': "size() === 'mini'",
     '[class.dimmed]': 'dimmed()',
+    // The card data is English whatever the interface language, and the browser hyphenates by this.
+    lang: 'en',
   },
 })
 export class CardgameCardComponent {

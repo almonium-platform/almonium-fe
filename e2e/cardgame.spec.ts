@@ -10,8 +10,9 @@ const SHOTS = process.env['CARDGAME_SHOTS'];
 const read = (name: string) => JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), 'utf8')) as Update;
 
 interface Action { type: string; [field: string]: unknown }
-interface Update { gameId: string; seq: number; decision?: {id: number; kind: string; legalActions: Action[]} | null; [field: string]: unknown }
-interface Sent { type: string; gameId: string; decisionId?: number; lastSeq?: number; action?: Action }
+interface Update { gameId: string; seq: number; decision?: {id: number; kind: string; legalActions: Action[]} | null; interrupts?: Action[]; [field: string]: unknown }
+interface Sent { type: string; gameId: string; decisionId?: number; seq?: number; lastSeq?: number; action?: Action }
+interface AutopilotCall { seat: number; on: boolean }
 
 const GAME = '0198f1c2-0000-7000-8000-000000000001';
 const cards = JSON.parse(readFileSync(join(FIXTURES, 'cards.json'), 'utf8')) as object;
@@ -34,7 +35,7 @@ const room = (status: 'LOBBY' | 'ACTIVE' | 'FINISHED', extra: object = {}) =>
 const VIEWPORTS = [{name: 'desktop', width: 1280, height: 800}, {name: 'mobile', width: 390, height: 844}] as const;
 
 /** Mocks the session, the card data, the rooms and the socket. Returns every frame the page sends after its `sync`. */
-async function mockGame(page: Page, options: {room?: object; rooms?: object[]; update?: Update}): Promise<Sent[]> {
+async function mockGame(page: Page, options: {room?: object; rooms?: object[]; update?: Update; autopilot?: AutopilotCall[]}): Promise<Sent[]> {
   const sent: Sent[] = [];
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.addInitScript(() => {
@@ -48,6 +49,13 @@ async function mockGame(page: Page, options: {room?: object; rooms?: object[]; u
     else if (path.endsWith('/cardgame/cards')) await route.fulfill({json: cards});
     else if (path.endsWith('/cardgame/rooms')) await route.fulfill({json: options.rooms ?? []});
     else if (path.endsWith(`/cardgame/rooms/${GAME}`) && options.room) await route.fulfill({json: options.room});
+    else if (path.endsWith('/autopilot') && options.autopilot) {
+      const seat = Number(path.split('/').at(-2));
+      const {on} = route.request().postDataJSON() as {on: boolean};
+      options.autopilot.push({seat, on});
+      // The same room with a bot on that member's seat, or off it: what the server answers and then broadcasts.
+      await route.fulfill({json: {...options.room, players: players.map(player => (player.seat === seat ? {...player, bot: on} : player))}});
+    }
     else await route.fulfill({status: 404, json: {message: `Unexpected ${path}`}});
   });
   await page.routeWebSocket(/\/v1\/cardgame\/ws/, socket => {
@@ -67,6 +75,8 @@ async function mockGame(page: Page, options: {room?: object; rooms?: object[]; u
 /** Saves the page as it stands in the light theme and again in the dark one. `ready` waits for the screen to be back. */
 async function shoot(page: Page, screen: string, viewport: string, ready: () => Promise<void>): Promise<void> {
   if (!SHOTS) return;
+  // A full-page picture draws the sticky action bar across the middle; these show it where it really sits.
+  if (IN_WINDOW.includes(screen)) await page.screenshot({path: join(SHOTS, `${screen}-${viewport}-light-window.png`)});
   await page.screenshot({path: join(SHOTS, `${screen}-${viewport}-light.png`), fullPage: true});
   await page.evaluate(() => localStorage.setItem('app_preferences', JSON.stringify({appearance: 'dark'})));
   await page.reload();
@@ -74,6 +84,8 @@ async function shoot(page: Page, screen: string, viewport: string, ready: () => 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.screenshot({path: join(SHOTS, `${screen}-${viewport}-dark.png`), fullPage: true});
 }
+
+const IN_WINDOW = ['prepare', 'fight', 'big_fight', 'trade'];
 
 /** Nothing may stick out past the right edge of the window. */
 async function expectNoSidewaysScroll(page: Page): Promise<void> {
@@ -91,6 +103,23 @@ const TABLES: {fixture: string; prompt: string | RegExp; primary: string | null;
   {fixture: 'choose_cards', prompt: 'Choose a card to discard (2 left)', primary: null},
   {fixture: 'charity', prompt: 'You hold too many cards: give one away (2 left)', primary: null},
   {fixture: 'waiting', prompt: 'Waiting for Bot 4…', primary: null, buttons: []},
+  {fixture: 'big_fight', prompt: 'marta’s fight: play a card or pass', primary: 'Pass', buttons: ['Pass']},
+  {fixture: 'interrupt', prompt: 'Waiting for marta… It is not your turn, but you may play a raised card.', primary: null, buttons: []},
+  {fixture: 'trade', prompt: 'marta offers Ray Gun for your Jetpack', primary: 'Accept', buttons: ['Accept', 'Decline']},
+  {fixture: 'trade_start', prompt: 'Phase 1: prepare, then open a book', primary: 'Open a book'},
+  {fixture: 'respond', prompt: 'marta plays Spoiler on you: answer it or let it happen', primary: 'Let it happen', buttons: ['Let it happen']},
+  {fixture: 'setup_objective', prompt: 'Before the game: return one of your three objectives', primary: null, buttons: []},
+  {fixture: 'setup_table', prompt: 'Before the game: put gear and a role on the table, then say you are ready', primary: 'Ready', buttons: ['Ready']},
+  {fixture: 'run_order', prompt: 'Choose which monster to run from first', primary: null, buttons: ['Run from Unpronounceable Name first', 'Run from Nemesis first']},
+  {fixture: 'choose_option', prompt: 'Choose one', primary: null, buttons: ['Go up a level', 'Draw 2 treasures']},
+  {
+    fixture: 'before_fight', prompt: 'Space Bureaucrat is out: decide before the fight starts', primary: 'Fight Space Bureaucrat',
+    buttons: ['Fight Space Bureaucrat', 'Pay Space Bureaucrat’s toll of 500 gold with Fainting Couch', 'Try the Saucer of Milk'],
+  },
+  {
+    fixture: 'double_down', prompt: 'Double down? One more level if you win, one more lost if you fail to escape', primary: 'Fight without doubling',
+    buttons: ['Fight without doubling', 'Double down'],
+  },
 ];
 
 for (const viewport of VIEWPORTS) {
@@ -118,6 +147,14 @@ for (const viewport of VIEWPORTS) {
         await expect(page.locator('app-cardgame-table')).not.toContainText(/undefined|\[object|[a-z]+_[a-z]+/);
         // Every card on the table is known to the card data: nothing visible is drawn as a blank back by mistake.
         await expect(page.locator('.hand app-cardgame-card .back')).toHaveCount(0);
+        // No card name is cut in the middle of a word: every name fits the width its card gives it.
+        const cut = await page.locator('app-cardgame-card .name').evaluateAll(names => names.filter(name => {
+          const style = getComputedStyle(name);
+          const pen = document.createElement('canvas').getContext('2d')!;
+          pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          return (name.textContent ?? '').split(/[\s-]+/).some(word => pen.measureText(word).width > name.clientWidth + 0.5);
+        }).map(name => name.textContent));
+        expect(cut, 'names wider than their card').toEqual([]);
         await expectNoSidewaysScroll(page);
         await shoot(page, screen.fixture, viewport.name, ready);
       });
@@ -177,6 +214,107 @@ for (const viewport of VIEWPORTS) {
       await items.nth(1).click();
       const ask = update.decision!.legalActions.find(action => action.type === 'ask_help' && action['seat'] === 1 && (action['deal'] as {treasure: number}).treasure === 1)!;
       await expect.poll(() => sent).toEqual([{type: 'action', gameId: GAME, decisionId: update.decision!.id, action: ask}]);
+    });
+
+    test('a crowded fight shows both monsters, the helper’s share, the bonus and the fighter’s open hand', async ({page}) => {
+      await mockGame(page, {room: room('ACTIVE'), update: read('big_fight')});
+      await page.goto(`/play/cardgame/${GAME}`);
+      const fight = page.locator('section.fight');
+      await expect(fight.locator('.total')).toHaveText(['21', '8']);
+      await expect(fight.locator('.fight-monsters .name')).toHaveText(['The Butler', 'Silverfish']);
+      await expect(fight.locator('.side').first()).toContainText('Bot 3 helps for 1 treasure');
+      await expect(fight.locator('.side').first()).toContainText('+2 Dramatic Pause · marta');
+      await expect(fight.locator('.monsters-side')).toContainText('Backed by olena');
+      const marta = page.locator('.opponent').first();
+      await expect(marta.locator('.shown-hand')).toContainText('Nullifier');
+      // A card with several targets lists each of them by name.
+      await page.locator('.hand .slot.playable').filter({hasText: 'Annotated Edition'}).click();
+      await expect(page.locator('.action-menu .menu-item')).toHaveText(['Play Annotated Edition on The Butler', 'Play Annotated Edition on Silverfish', 'Not now']);
+    });
+
+    test('a card played out of turn goes out as an interrupt with the current seq', async ({page}) => {
+      const update = read('interrupt');
+      const sent = await mockGame(page, {room: room('ACTIVE'), update});
+      await page.goto(`/play/cardgame/${GAME}`);
+      await expect(page.locator('.hand .slot.playable')).toHaveCount(4);
+      await page.locator('.hand .slot.playable').filter({hasText: 'Spoiler'}).click();
+      const items = page.locator('.action-menu .menu-item');
+      await expect(items).toHaveText(['Curse marta with Spoiler', 'Curse Bot 3 with Spoiler', 'Curse Bot 4 with Spoiler', 'Not now']);
+      await items.first().click();
+      const curse = update.interrupts!.find(action => action.type === 'play_card' && action['card'] === 40)!;
+      await expect.poll(() => sent).toEqual([{type: 'interrupt', gameId: GAME, seq: update.seq, action: curse}]);
+    });
+
+    test('a trade is built from ticked gear and sent as the answer to your own decision', async ({page}) => {
+      const update = read('trade_start');
+      const sent = await mockGame(page, {room: room('ACTIVE'), update});
+      await page.goto(`/play/cardgame/${GAME}`);
+      await page.getByRole('button', {name: 'Propose a trade'}).click();
+      const panel = page.locator('.trade');
+      await expect(panel.getByRole('radio', {checked: true})).toHaveText('marta');
+      await expect(panel.getByRole('button', {name: 'Offer'})).toBeDisabled();
+      await expect(panel.locator('.trade-foot .own-note')).toHaveText('Tick at least one piece of gear, yours or theirs.');
+      await panel.getByLabel('Jetpack').check();
+      await panel.getByLabel('Ray Gun').check();
+      await expect(panel.locator('.trade-foot .own-note')).toHaveText('Offer marta Jetpack for Ray Gun');
+      if (SHOTS) await page.screenshot({path: join(SHOTS, `trade-panel-${viewport.name}-light.png`), fullPage: true});
+      // Another partner starts the asking side afresh.
+      await panel.getByRole('radio', {name: 'Bot 3'}).click();
+      await expect(panel.getByLabel('Fainting Couch')).not.toBeChecked();
+      await panel.getByRole('radio', {name: 'marta'}).click();
+      await panel.getByLabel('Ray Gun').check();
+      await panel.getByRole('button', {name: 'Offer'}).click();
+      await expect.poll(() => sent).toEqual([
+        {type: 'action', gameId: GAME, decisionId: update.decision!.id, action: {type: 'propose_trade', to: 1, give: [90], take: [88]}},
+      ]);
+      await expect(panel).toHaveCount(0);
+    });
+
+    test('a trade offered on somebody else’s turn goes out as an interrupt', async ({page}) => {
+      const update = read('interrupt');
+      const sent = await mockGame(page, {room: room('ACTIVE'), update});
+      await page.goto(`/play/cardgame/${GAME}`);
+      await page.getByRole('button', {name: 'Propose a trade'}).click();
+      await page.locator('.trade').getByLabel('Jetpack').check();
+      await page.locator('.trade').getByRole('button', {name: 'Offer'}).click();
+      await expect.poll(() => sent).toEqual([{type: 'interrupt', gameId: GAME, seq: update.seq, action: {type: 'propose_trade', to: 1, give: [], take: [90]}}]);
+    });
+
+    test('a trade cannot be offered during a fight, and the control says why', async ({page}) => {
+      await mockGame(page, {room: room('ACTIVE'), update: read('big_fight')});
+      await page.goto(`/play/cardgame/${GAME}`);
+      await expect(page.getByRole('button', {name: 'Propose a trade'})).toBeDisabled();
+      await expect(page.locator('.own-head > .own-note')).toHaveText('A trade waits for a quiet moment in a turn: no fight, and nobody in the middle of answering.');
+    });
+
+    test('stepping away puts a bot on your seat and says so until you come back', async ({page}) => {
+      const autopilot: AutopilotCall[] = [];
+      await mockGame(page, {room: room('ACTIVE'), update: read('prepare'), autopilot});
+      await page.goto(`/play/cardgame/${GAME}`);
+      await expect(page.locator('.autopilot-banner')).toHaveCount(0);
+      await page.getByRole('button', {name: 'Step away'}).click();
+      await expect(page.locator('.autopilot-banner')).toContainText('A bot is playing your seat');
+      expect(autopilot).toEqual([{seat: 0, on: true}]);
+      await expect(page.getByRole('button', {name: 'Step away'})).toHaveCount(0);
+      if (SHOTS) await page.screenshot({path: join(SHOTS, `autopilot-${viewport.name}-light.png`)});
+      await page.getByRole('button', {name: 'I am back'}).click();
+      await expect(page.locator('.autopilot-banner')).toHaveCount(0);
+      expect(autopilot).toEqual([{seat: 0, on: true}, {seat: 0, on: false}]);
+    });
+
+    test('the host can let a bot play for a member and hand the seat back, but not for a bot', async ({page}) => {
+      const autopilot: AutopilotCall[] = [];
+      await mockGame(page, {room: room('ACTIVE'), update: read('prepare'), autopilot});
+      await page.goto(`/play/cardgame/${GAME}`);
+      // On a phone the host's control sits with the seat's gear, one tap away.
+      const more = page.locator('.opponent').first().locator('.more-toggle');
+      if (await more.isVisible()) await more.click();
+      await expect(page.locator('.seat-control')).toHaveText(['Let a bot play for marta']);
+      await page.getByRole('button', {name: 'Let a bot play for marta'}).click();
+      await expect(page.locator('.opponent').first().locator('.markers')).toContainText('Bot playing');
+      await page.getByRole('button', {name: 'Hand the seat back'}).click();
+      await expect(page.getByRole('button', {name: 'Let a bot play for marta'})).toBeVisible();
+      expect(autopilot).toEqual([{seat: 1, on: true}, {seat: 1, on: false}]);
     });
 
     test('a monster with a drawing shows it', async ({page}) => {

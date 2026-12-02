@@ -5,7 +5,7 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {Observable, catchError, of} from 'rxjs';
 import {AvatarComponent} from '../../shared/avatar/avatar.component';
 import {CardgameApiService} from './cardgame-api.service';
-import {CardgameTableComponent} from './cardgame-table.component';
+import {AutopilotChange, CardgameTableComponent} from './cardgame-table.component';
 import {CardIndex, GameAction, Room, RoomPlayer} from './cardgame.models';
 import {describeResult} from './cardgame-rules';
 import {CardgameSocketService} from './cardgame-socket.service';
@@ -17,7 +17,7 @@ interface LobbySeat {
   you: boolean;
 }
 
-type Busy = 'join' | 'bot' | 'start' | 'leave' | 'seat' | null;
+type Busy = 'join' | 'bot' | 'start' | 'leave' | 'seat' | 'autopilot' | null;
 
 /**
  * /play/cardgame/:id: one room. Before the start it is the seats and who sits in them; once the host starts the
@@ -147,6 +147,11 @@ export class CardgameRoomComponent {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2400);
     });
+  }
+
+  /** The room frame that follows over the socket is the truth; the reply only gets there first. */
+  protected setAutopilot(change: AutopilotChange): void {
+    this.call('autopilot', this.api.autopilot(this.roomId(), change.seat, change.on));
   }
 
   protected act(action: GameAction): void {

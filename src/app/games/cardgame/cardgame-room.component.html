@@ -107,7 +107,10 @@
       @if (update(); as update) {
         @if (cards(); as cards) {
           <app-cardgame-table [update]="update" [room]="room" [cards]="cards" [log]="socket.events()" [busy]="socket.awaitingAnswer()"
-                              [connected]="socket.connected()" [rejection]="socket.lastRejection()" (act)="act($event)" (interrupt)="interrupt($event)" />
+                              [connected]="socket.connected()" [rejection]="socket.lastRejection()" (act)="act($event)" (interrupt)="interrupt($event)" (autopilot)="setAutopilot($event)" />
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
         } @else {
           <section class="panel quiet"><p i18n class="note" aria-live="polite">Fetching the cards…</p></section>
         }

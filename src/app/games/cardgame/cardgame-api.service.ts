@@ -52,6 +52,12 @@ export class CardgameApiService {
     return this.http.delete<unknown>(`${this.roomUrl(id)}/seats/${seat}`, {withCredentials: true}).pipe(map(body => expectRoom(body, 'room')));
   }
 
+  /** While the game runs: lets a bot play a member's seat, or hands it back. The member themself or the host. */
+  autopilot(id: string, seat: number, on: boolean): Observable<Room> {
+    return this.http.post<unknown>(`${this.roomUrl(id)}/seats/${seat}/autopilot`, {on}, {withCredentials: true})
+      .pipe(map(body => expectRoom(body, 'room')));
+  }
+
   start(id: string): Observable<Room> {
     return this.post(id, 'start');
   }

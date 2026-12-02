@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {CardDef, CardIndex, Decision, GameAction, GameView, PlayerView, Room, UpdateFrame} from './cardgame.models';
-import {CardgameTableComponent} from './cardgame-table.component';
+import {AutopilotChange, CardgameTableComponent} from './cardgame-table.component';
 
 function def(id: string, name: string, type: CardDef['type'], extra: Partial<CardDef> = {}): CardDef {
   return {id, name, type, deck: 'book', set: 'core', ...extra};
@@ -60,15 +60,18 @@ describe('CardgameTableComponent', () => {
   let element: HTMLElement;
   let acted: GameAction[];
   let interrupted: GameAction[];
+  let autopilot: AutopilotChange[];
 
   function render(update: UpdateFrame, inputs: Record<string, unknown> = {}): void {
     fixture = TestBed.createComponent(CardgameTableComponent);
     fixture.componentRef.setInput('update', update);
-    fixture.componentRef.setInput('room', ROOM);
+    fixture.componentRef.setInput('room', inputs['room'] ?? ROOM);
     fixture.componentRef.setInput('cards', CARDS);
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     acted = [];
     interrupted = [];
+    autopilot = [];
+    fixture.componentInstance.autopilot.subscribe(change => autopilot.push(change));
     fixture.componentInstance.act.subscribe(action => acted.push(action));
     fixture.componentInstance.interrupt.subscribe(action => interrupted.push(action));
     fixture.detectChanges();
@@ -132,7 +135,7 @@ describe('CardgameTableComponent', () => {
   it('sends a card played out of turn as an interrupt', () => {
     const curse: GameAction = {type: 'play_card', card: 11, targets: {seat: 0}};
     render(frame(null, {interrupts: [curse]}));
-    expect(element.querySelector('.prompt')?.textContent).toContain('You may play a raised card now.');
+    expect(element.querySelector('.prompt')?.textContent).toBe('Waiting for olena… It is not your turn, but you may play a raised card.');
 
     playable()[0].click();
     fixture.detectChanges();
@@ -198,6 +201,106 @@ describe('CardgameTableComponent', () => {
     expect(latest?.textContent.trim()).toBe('olena rolls 5 to run away.');
     expect(latest?.classList).toContain('tone-roll');
     expect([...element.querySelectorAll('.log-list li')].map(line => line.textContent)).toEqual(['olena rolls 5 to run away.', 'Turn 3: taras.']);
+  });
+
+  const click = (text: string) => {
+    const button = [...element.querySelectorAll<HTMLButtonElement>('button')].find(candidate => candidate.textContent.trim() === text);
+    expect(button).withContext(text).toBeDefined();
+    button?.click();
+    fixture.detectChanges();
+  };
+  const withGear = (extra: Partial<GameView> = {}) => {
+    const table = view(extra);
+    table.players[2].gear = [{card: 30, def: 'ray_gun', boost: null, permit: false, active: true, bonus: 3}];
+    return table;
+  };
+
+  it('builds a trade from ticked gear and sends it as the answer to the viewer’s own decision', () => {
+    render(frame(PREPARE, {view: withGear()}));
+    click('Propose a trade');
+    expect([...element.querySelectorAll('.trade-partner')].map(partner => partner.textContent)).toEqual(['olena', 'Bot 1']);
+    expect(element.querySelector('.trade-partner.chosen')?.textContent).toBe('olena');
+    const offer = [...element.querySelectorAll<HTMLButtonElement>('.trade-foot button')][0];
+    expect(offer.disabled).toBeTrue();
+    expect(element.querySelector('.trade-foot .own-note')?.textContent).toBe('Tick at least one piece of gear, yours or theirs.');
+
+    const ticks = [...element.querySelectorAll<HTMLInputElement>('.trade .tick input')];
+    expect(ticks.length).toBe(2);
+    ticks.forEach(tick => tick.click());
+    fixture.detectChanges();
+    expect(element.querySelector('.trade-foot .own-note')?.textContent).toBe('Offer olena Ray Gun for Trench Coat');
+
+    click('Offer');
+    expect(acted).toEqual([{type: 'propose_trade', to: 0, give: [30], take: [40]}]);
+    expect(interrupted).toEqual([]);
+    expect(element.querySelector('.trade')).toBeNull();
+  });
+
+  it('sends a trade out of turn as an interrupt', () => {
+    render(frame(null, {view: withGear({activeSeat: 0, waitingFor: 0})}));
+    click('Propose a trade');
+    element.querySelector<HTMLInputElement>('.trade .tick input')?.click();
+    fixture.detectChanges();
+    click('Offer');
+    expect(interrupted).toEqual([{type: 'propose_trade', to: 0, give: [30], take: []}]);
+    expect(acted).toEqual([]);
+  });
+
+  it('greys the trade control and says why during a fight, and when nobody has gear', () => {
+    render(frame(null, {view: withGear({waitingKind: 'FIGHT_ACTION'})}));
+    const trade = () => [...element.querySelectorAll<HTMLButtonElement>('.own-controls button')].find(button => button.textContent.trim() === 'Propose a trade');
+    expect(trade()?.disabled).toBeTrue();
+    expect(element.querySelector('.own-head > .own-note')?.textContent).toContain('A trade waits for a quiet moment');
+
+    const bare = view();
+    bare.players[0].gear = [];
+    render(frame(PREPARE, {view: bare}));
+    expect(trade()?.disabled).toBeTrue();
+    expect(element.querySelector('.own-head > .own-note')?.textContent).toBe('Nobody has gear on the table to trade.');
+  });
+
+  it('lets the viewer step away and come back, with a banner while a bot plays the seat', () => {
+    render(frame(PREPARE));
+    expect(element.querySelector('.autopilot-banner')).toBeNull();
+    click('Step away');
+    expect(autopilot).toEqual([{seat: 2, on: true}]);
+
+    const away = {...ROOM, players: ROOM.players.map(player => (player.seat === 2 ? {...player, bot: true} : player))};
+    render(frame(PREPARE), {room: away});
+    expect(element.querySelector('.autopilot-banner')?.textContent).toContain('A bot is playing your seat');
+    expect([...element.querySelectorAll('.own-controls button')].map(button => button.textContent.trim())).toEqual(['Propose a trade']);
+    click('I am back');
+    expect(autopilot).toEqual([{seat: 2, on: false}]);
+  });
+
+  it('lets the host put a bot on a member’s seat and hand it back, and never on a bot’s own seat', () => {
+    const hosting = {...ROOM, hostSeat: 2};
+    render(frame(PREPARE), {room: hosting});
+    expect([...element.querySelectorAll('.seat-control')].map(control => control.textContent.trim())).toEqual(['Let a bot play for olena']);
+    click('Let a bot play for olena');
+    expect(autopilot).toEqual([{seat: 0, on: true}]);
+
+    render(frame(PREPARE), {room: {...hosting, players: hosting.players.map(player => (player.seat === 0 ? {...player, bot: true} : player))}});
+    expect(element.querySelector('.opponent .markers')?.textContent).toContain('Bot playing');
+    click('Hand the seat back');
+    expect(autopilot).toEqual([{seat: 0, on: false}]);
+
+    render(frame(PREPARE));
+    expect(element.querySelector('.seat-control')).toBeNull();
+    render(frame(PREPARE, {view: view({result: {winners: [0], reason: 'clock'}})}), {room: hosting});
+    expect(element.querySelector('.seat-control')).toBeNull();
+  });
+
+  it('unfolds a player’s gear on a tap', () => {
+    render(frame(PREPARE));
+    const olena = element.querySelector<HTMLElement>('.opponent');
+    const toggle = olena?.querySelector<HTMLButtonElement>('.more-toggle');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    toggle?.click();
+    fixture.detectChanges();
+    expect(olena?.classList).toContain('open');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelectorAll('.more-toggle').length).toBe(1);
   });
 
   it('tells a spectator that hands stay hidden', () => {

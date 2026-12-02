@@ -2,7 +2,7 @@ import {
   CardDef, CardIndex, Decision, DecisionContext, DecisionKind, GameAction, GameEvent, GameView, PlayerView, Room,
 } from './cardgame.models';
 import {
-  cardName, describeAction, describeDecision, describeEffects, describeEvent, describeRejection, describeResult,
+  canProposeTrade, cardName, describeAction, describeDecision, describeEffects, describeEvent, describeRejection, describeResult,
   describeStatus, describeWaiting, eventTone, groupActionList, groupActions, ownCards, playerPower, primaryAction,
   rotateSeats, seatName, visibleCards,
 } from './cardgame-rules';
@@ -283,6 +283,16 @@ describe('cardgame rules', () => {
         .toBe('Discard the Fire Exit Key to cancel it');
     });
 
+    it('labels a trade offered and a trade answered', () => {
+      expect(label({type: 'propose_trade', to: 0, give: [30], take: [40]}, 'PREPARE')).toBe('Offer olena Trench Coat for Ray Gun');
+      expect(label({type: 'propose_trade', to: 0, give: [30, 31], take: []}, 'PREPARE')).toBe('Give Trench Coat and Throne of Overdue Books to olena');
+      expect(label({type: 'propose_trade', to: 0, give: [], take: [40]}, 'END_TURN')).toBe('Ask olena for Ray Gun');
+      expect(describeAction({type: 'propose_trade', to: 0, give: [30], take: [40]}, view(), CARDS, null, ROOM)).toBe('Offer olena Trench Coat for Ray Gun');
+      const context = {from: 0, give: [{card: 40, def: 'ray_gun'}], take: [{card: 30, def: 'trench_coat'}]};
+      expect(label({type: 'answer_trade', accept: true}, 'ANSWER_TRADE', context)).toBe('Accept');
+      expect(label({type: 'answer_trade', accept: false}, 'ANSWER_TRADE', context)).toBe('Decline');
+    });
+
     it('labels Payback', () => {
       expect(label({type: 'play_card', card: 22, option: 'cards'}, 'CHOOSE_OPTION', {for: 'payback'}))
         .toBe('Payback: take a hand card from each of them');
@@ -392,7 +402,7 @@ describe('cardgame rules', () => {
     it('gives every action type a label under every decision kind', () => {
       const kinds: DecisionKind[] = [
         'SETUP', 'PREPARE', 'OPEN_BOOK', 'PASS_OR_FIGHT', 'PAY_TOLL', 'PHASE_THREE', 'END_TURN', 'DOUBLE_DOWN', 'FIGHT_ACTION',
-        'ANSWER_HELP', 'RESPOND', 'RUN_ORDER', 'RUN_AWAY', 'CHOOSE_CARDS', 'CHOOSE_PLAYER', 'CHOOSE_OPTION', 'CHARITY', 'SHARE_WIN',
+        'ANSWER_HELP', 'ANSWER_TRADE', 'RESPOND', 'RUN_ORDER', 'RUN_AWAY', 'CHOOSE_CARDS', 'CHOOSE_PLAYER', 'CHOOSE_OPTION', 'CHARITY', 'SHARE_WIN',
       ];
       const actions: GameAction[] = [
         {type: 'equip', card: 10}, {type: 'unequip', card: 30}, {type: 'attach_boost', boost: 17, gear: 30},
@@ -401,6 +411,7 @@ describe('cardgame rules', () => {
         {type: 'double_down', declare: true}, {type: 'ask_help', seat: 0, deal: {treasure: 1}}, {type: 'answer_help', accept: true},
         {type: 'play_card', card: 12}, {type: 'use_ability', role: 'critic', ability: 'bonus', cost: [10]},
         {type: 'choose', cards: [10]}, {type: 'choose', seat: 0}, {type: 'choose', option: '0'},
+        {type: 'answer_trade', accept: true}, {type: 'propose_trade', to: 0, give: [30], take: [40]},
       ];
       for (const kind of kinds) {
         for (const action of actions) {
@@ -526,6 +537,8 @@ describe('cardgame rules', () => {
       expect(primaryAction(decision('DOUBLE_DOWN', [{type: 'double_down', declare: false}, {type: 'double_down', declare: true}])))
         .toEqual({type: 'double_down', declare: false});
       expect(primaryAction(decision('ANSWER_HELP', [{type: 'answer_help', accept: true}, {type: 'answer_help', accept: false}]))).toBeNull();
+      expect(primaryAction(decision('ANSWER_TRADE', [{type: 'answer_trade', accept: false}, {type: 'answer_trade', accept: true}])))
+        .toEqual({type: 'answer_trade', accept: true});
       expect(primaryAction(null)).toBeNull();
     });
   });
@@ -543,7 +556,7 @@ describe('cardgame rules', () => {
       expect(prompt('PAY_TOLL', {monster: 'paper_cut'})).toBe('Paper Cut asks for a toll: pay it or fight');
       expect(prompt('PHASE_THREE')).toBe('Phase 3: look for trouble or draw a second book');
       expect(prompt('END_TURN')).toBe('Phase 4: set your table, then end your turn');
-      expect(prompt('DOUBLE_DOWN')).toBe('Before the fight: double down or fight as it is');
+      expect(prompt('DOUBLE_DOWN')).toBe('Double down? One more level if you win, one more lost if you fail to escape');
       expect(prompt('FIGHT_ACTION', {}, fight())).toBe('Your fight: play a card or pass');
       expect(prompt('FIGHT_ACTION', {}, fight(0))).toBe('olena’s fight: play a card or pass');
       expect(prompt('ANSWER_HELP', {fighter: 0, treasure: 1})).toBe('olena asks for your help for 1 treasure');
@@ -558,6 +571,33 @@ describe('cardgame rules', () => {
       expect(prompt('CHOOSE_OPTION', {for: 'light_fingers'})).toBe('Light Fingers: roll to take one of the treasures, or leave it');
       expect(prompt('CHOOSE_OPTION', {for: 'payback'})).toBe('Payback: take cards or a piece of gear, or keep it');
       expect(prompt('SHARE_WIN', {tied: [0, 3]})).toBe('The game ends level: share the win or settle it with a duel');
+    });
+
+    it('says what is offered in a trade', () => {
+      const ray = [{card: 40, def: 'ray_gun'}];
+      const coat = [{card: 30, def: 'trench_coat'}];
+      expect(prompt('ANSWER_TRADE', {from: 0, give: ray, take: coat})).toBe('olena offers Ray Gun for your Trench Coat');
+      expect(prompt('ANSWER_TRADE', {from: 0, give: ray, take: []})).toBe('olena offers you Ray Gun for nothing');
+      expect(prompt('ANSWER_TRADE', {from: 0, give: [], take: coat})).toBe('olena asks for your Trench Coat for nothing');
+    });
+
+    it('says who played the card being answered, from the event that came with the question', () => {
+      const ask = (events: GameEvent[]) => describeDecision(decision('RESPOND', [], {to: 'spoiler', card: 77}), view(), CARDS, ROOM, events);
+      expect(ask([{type: 'card_played', seat: 1, card: 77, def: 'spoiler', targetSeat: 3}])).toBe('Bot 1 plays Spoiler on you: answer it or let it happen');
+      expect(ask([{type: 'card_played', seat: 1, card: 77, def: 'spoiler', targetSeat: 0}])).toBe('Bot 1 plays Spoiler on olena: answer it or let it happen');
+      expect(ask([{type: 'card_played', seat: 1, card: 77, def: 'spoiler', targetSeat: null}])).toBe('Bot 1 plays Spoiler: answer it or let it happen');
+      expect(ask([{type: 'card_played', seat: 1, card: 12, def: 'dramatic_pause'}])).toBe('Spoiler is being played: answer it or let it happen');
+    });
+
+    it('allows a trade only in a quiet moment of a turn', () => {
+      expect(canProposeTrade(view())).toBeTrue();
+      expect(canProposeTrade(view({waitingKind: 'PHASE_THREE'}))).toBeTrue();
+      expect(canProposeTrade(view({waitingKind: 'END_TURN'}))).toBeTrue();
+      expect(canProposeTrade(view({waitingKind: 'RESPOND'}))).toBeFalse();
+      expect(canProposeTrade(view({waitingKind: 'ANSWER_TRADE'}))).toBeFalse();
+      expect(canProposeTrade(fight())).toBeFalse();
+      expect(canProposeTrade(view({you: null}))).toBeFalse();
+      expect(canProposeTrade(view({result: {winners: [0], reason: 'clock'}}))).toBeFalse();
     });
 
     it('says what a run-away roll needs', () => {
@@ -755,6 +795,12 @@ describe('cardgame rules', () => {
     it('tells table events and still writes a line for a type it does not know', () => {
       expect(line({type: 'event_started', card: 190, def: 'silence_please', seat: 1})).toBe('Silence, Please begins.');
       expect(line({type: 'event_ended', card: 190, def: 'silence_please'})).toBe('Silence, Please is over.');
+      expect(line({type: 'trade_proposed', from: 1, to: 0, give: ['ray_gun'], take: ['jetpack']})).toBe('Bot 1 offers olena Ray Gun for Jetpack.');
+      expect(line({type: 'trade_proposed', from: 1, to: 0, give: ['ray_gun'], take: []})).toBe('Bot 1 offers olena Ray Gun for nothing.');
+      expect(line({type: 'trade_done', from: 1, to: 0, give: ['ray_gun'], take: ['jetpack', 'trench_coat']}))
+        .toBe('Bot 1 and olena trade: Ray Gun for Jetpack and Trench Coat.');
+      expect(line({type: 'trade_declined', from: 1, to: 0})).toBe('olena turns the trade down.');
+      expect(line({type: 'trade_declined'})).toBe('The trade is turned down.');
       expect(line({type: 'something_new'})).toBe('Something new.');
     });
 
@@ -765,6 +811,7 @@ describe('cardgame rules', () => {
         'status_added', 'status_removed', 'objective_completed', 'checkpoint_fall', 'fight_started', 'monster_added',
         'monster_removed', 'help_asked', 'help_answered', 'helper_left', 'fighter_changed', 'double_down', 'totals_changed',
         'fight_won', 'fight_lost', 'fight_ended', 'die_rolled', 'die_set', 'escaped', 'caught', 'event_started', 'event_ended',
+        'trade_proposed', 'trade_done', 'trade_declined',
       ];
       for (const type of types) {
         const bare = line({type});

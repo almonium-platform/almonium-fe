@@ -10,9 +10,16 @@
     }
   </header>
 
+  @if (me()?.autopilot && !gameOver()) {
+    <div class="autopilot-banner" role="status">
+      <p i18n>A bot is playing your seat. You still see your cards, and you can take the seat back at any moment.</p>
+      <button i18n type="button" class="secondary-action" (click)="autopilot.emit({seat: me()!.player.seat, on: false})">I am back</button>
+    </div>
+  }
+
   <ul class="opponents" i18n-aria-label aria-label="The other players">
     @for (seat of opponents(); track seat.player.seat) {
-      <li class="opponent" [class.active]="seat.active" [class.awaited]="seat.waiting">
+      <li class="opponent" [class.active]="seat.active" [class.awaited]="seat.waiting" [class.open]="openSeats().has(seat.player.seat)">
         <div class="who">
           <app-avatar [avatarUrl]="seat.who?.avatarUrl ?? null" [username]="seat.name" size="s" />
           <div class="who-name">
@@ -26,6 +33,9 @@
               }
               @if (seat.inFight) {
                 <span class="marker">{{ seat.inFight }}</span>
+              }
+              @if (seat.autopilot) {
+                <span i18n class="marker">Bot playing</span>
               }
             </span>
           </div>
@@ -54,12 +64,21 @@
               <span i18n class="fact"><span class="fact-figure">{{ seat.player.completed.length }}</span> objectives done</span>
             }
           }
+          @for (role of seat.player.roles; track role.card) {
+            <span class="chip role" [title]="rules(role.def)">{{ name(role.def) }}</span>
+          }
+          @if (seat.hasMore) {
+            <button type="button" class="text-action more-toggle" [attr.aria-expanded]="openSeats().has(seat.player.seat)" (click)="toggleSeat(seat.player.seat)">
+              @if (openSeats().has(seat.player.seat)) {
+                <ng-container i18n>Less</ng-container>
+              } @else {
+                <ng-container i18n>Gear and more</ng-container>
+              }
+            </button>
+          }
         </div>
-        @if (seat.player.roles.length || seat.player.gear.length || seat.player.attached.length || seat.statuses.length) {
-          <div class="chips">
-            @for (role of seat.player.roles; track role.card) {
-              <span class="chip role" [title]="rules(role.def)">{{ name(role.def) }}</span>
-            }
+        @if (seat.hasMore) {
+          <div class="chips more">
             @for (gear of seat.player.gear; track gear.card) {
               <span class="chip gear" [class.inactive]="!gear.active" [title]="gearTitle(gear)">{{ gearChip(gear) }}</span>
             }
@@ -69,6 +88,15 @@
             @for (status of seat.statuses; track $index) {
               <span class="chip status">{{ status }}</span>
             }
+            @if (seat.hostMay) {
+              <button type="button" class="text-action seat-control" (click)="autopilot.emit({seat: seat.player.seat, on: !seat.autopilot})">
+                @if (seat.autopilot) {
+                  <ng-container i18n>Hand the seat back</ng-container>
+                } @else {
+                  <ng-container i18n>Let a bot play for {{ seat.name }}</ng-container>
+                }
+              </button>
+            }
           </div>
         }
         @if (seat.player.hand; as shown) {
@@ -76,6 +104,8 @@
             <span i18n class="mini-label">Hand face up</span>
             @for (card of shown; track card.card) {
               <app-cardgame-card size="mini" [card]="defOf(card.def)" />
+            } @empty {
+              <span i18n class="fact">no cards</span>
             }
           </div>
         }
@@ -213,7 +243,57 @@
         @for (status of me.statuses; track $index) {
           <span class="chip status">{{ status }}</span>
         }
+        @if (!gameOver() && view().phase !== 'SETUP') {
+          <span class="own-controls">
+            <button i18n type="button" class="text-action" [disabled]="!!tradeBlock() && !tradeOpen()" [attr.aria-expanded]="tradeOpen()"
+                    aria-controls="cardgame-trade" (click)="toggleTrade()">Propose a trade</button>
+            @if (!me.autopilot) {
+              <button i18n type="button" class="text-action" i18n-title title="A bot plays your seat until you come back"
+                      (click)="autopilot.emit({seat: me.player.seat, on: true})">Step away</button>
+            }
+          </span>
+          @if (tradeBlock() && !tradeOpen()) {
+            <p class="own-note">{{ tradeBlock() }}</p>
+          }
+        }
       </div>
+
+      @if (tradeOpen()) {
+        <section class="trade" id="cardgame-trade" aria-labelledby="cardgame-trade-title">
+          <h3 i18n class="mini-label" id="cardgame-trade-title">Propose a trade</h3>
+          <div class="trade-with" role="radiogroup" i18n-aria-label aria-label="Trade with">
+            @for (seat of opponents(); track seat.player.seat) {
+              <button type="button" role="radio" class="trade-partner" [class.chosen]="tradePartner() === seat"
+                      [attr.aria-checked]="tradePartner() === seat" (click)="chooseTradePartner(seat.player.seat)">{{ seat.name }}</button>
+            }
+          </div>
+          <div class="trade-sides">
+            <fieldset>
+              <legend i18n>You give</legend>
+              @for (piece of me.player.gear; track piece.card) {
+                <label class="tick"><input type="checkbox" [checked]="giving().includes(piece.card)" (change)="tickGive(piece.card)" /> {{ gearChip(piece) }}</label>
+              } @empty {
+                <p i18n class="own-note">You have no gear on the table.</p>
+              }
+            </fieldset>
+            @if (tradePartner(); as partner) {
+              <fieldset>
+                <legend i18n>You ask {{ partner.name }} for</legend>
+                @for (piece of partner.player.gear; track piece.card) {
+                  <label class="tick"><input type="checkbox" [checked]="taking().includes(piece.card)" (change)="tickTake(piece.card)" /> {{ gearChip(piece) }}</label>
+                } @empty {
+                  <p i18n class="own-note">{{ partner.name }} has no gear on the table.</p>
+                }
+              </fieldset>
+            }
+          </div>
+          <div class="trade-foot">
+            <button i18n type="button" class="secondary-action" [disabled]="!tradeOffer() || busy()" (click)="offerTrade()">Offer</button>
+            <button i18n type="button" class="text-action" (click)="toggleTrade()">Cancel</button>
+            <p class="own-note" aria-live="polite">{{ tradeBlock() || tradeLine() }}</p>
+          </div>
+        </section>
+      }
 
       @if (roles().length || gear().length || attached().length || objectives().length) {
         <div class="own-table">
@@ -240,7 +320,7 @@
         </div>
       }
 
-      <div class="hand" role="group" i18n-aria-label aria-label="Your hand">
+      <div class="hand" role="group" i18n-aria-label aria-label="Your hand" (scroll)="onRowScroll($event)">
         @for (slot of hand(); track slot.ref.card) {
           <ng-container *ngTemplateOutlet="cardSlot; context: {$implicit: slot, size: 'hand', note: '', dimmed: false, bonus: undefined}" />
         } @empty {

@@ -6,8 +6,8 @@ import {
   CardDef, CardIndex, CardRef, FightModifierView, GameAction, GearView, PlayerView, RejectedFrame, Room, RoomPlayer, UpdateFrame,
 } from './cardgame.models';
 import {
-  cardName, describeAction, describeDecision, describeEvent, describeRejection, describeStatus, describeWaiting, eventTone,
-  groupActionList, playerPower, primaryAction, rotateSeats, seatName,
+  canProposeTrade, cardName, describeAction, describeDecision, describeEvent, describeRejection, describeStatus, describeWaiting,
+  eventTone, groupActionList, playerPower, primaryAction, rotateSeats, seatName,
 } from './cardgame-rules';
 import {LoggedEvent} from './cardgame-socket.service';
 
@@ -57,6 +57,20 @@ interface Seat {
   inFight: string;
   statuses: string[];
   backs: number[];
+  /** A member's seat that a bot is playing for now. */
+  autopilot: boolean;
+  /** A person's seat, whoever is playing it: the host may put a bot on it or hand it back. */
+  member: boolean;
+  /** The viewer is the host and this is a person's seat, so a bot may be put on it or taken off. */
+  hostMay: boolean;
+  /** Whether there is anything behind "Gear and more" on a phone. */
+  hasMore: boolean;
+}
+
+/** A bot put on a member's seat, or taken off it. */
+export interface AutopilotChange {
+  seat: number;
+  on: boolean;
 }
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -93,11 +107,19 @@ export class CardgameTableComponent {
   readonly act = output<GameAction>();
   /** A card played out of turn. */
   readonly interrupt = output<GameAction>();
+  /** A bot asked to play a member's seat, or to give it back. */
+  readonly autopilot = output<AutopilotChange>();
 
   protected readonly levels = LEVELS;
   protected readonly menu = signal<Menu | null>(null);
   protected readonly pile = signal<'book' | 'treasure' | null>(null);
   protected readonly logOpen = signal(false);
+  /** The seats whose gear and statuses are unfolded on a phone. */
+  protected readonly openSeats = signal<ReadonlySet<number>>(new Set());
+  protected readonly tradeOpen = signal(false);
+  private readonly tradeWith = signal<number | null>(null);
+  private readonly tradeGive = signal<readonly number[]>([]);
+  private readonly tradeTake = signal<readonly number[]>([]);
   private menuOpener: HTMLElement | null = null;
 
   protected readonly view = computed(() => this.update().view);
@@ -118,6 +140,8 @@ export class CardgameTableComponent {
     const room = this.room();
     const fight = view.result ? null : view.fight;
     return rotateSeats(view.players, this.youSeat()).map(player => {
+      const who = room?.players.find(candidate => candidate.seat === player.seat) ?? null;
+      const hostMay = !!who?.userId && !view.result && this.youSeat() !== null && room?.hostSeat === this.youSeat() && player.seat !== this.youSeat();
       const helper = fight?.helpers.some(candidate => candidate.seat === player.seat);
       let inFight = '';
       if (fight?.fighter === player.seat) inFight = $localize`Fighting`;
@@ -125,7 +149,11 @@ export class CardgameTableComponent {
       else if (fight?.monsterSideSeats.includes(player.seat)) inFight = $localize`Backing the monsters`;
       return {
         player,
-        who: room?.players.find(candidate => candidate.seat === player.seat) ?? null,
+        who,
+        autopilot: !!who?.bot && !!who.userId,
+        member: !!who?.userId,
+        hostMay,
+        hasMore: hostMay || player.gear.length + player.attached.length + player.statuses.length > 0,
         name: seatName(room, player.seat),
         power: playerPower(player),
         levelLabel: $localize`Level ${player.level}:level: of 10`,
@@ -164,9 +192,9 @@ export class CardgameTableComponent {
 
   protected readonly prompt = computed(() => {
     const decision = this.decision();
-    if (decision) return describeDecision(decision, this.view(), this.cards(), this.room());
+    if (decision) return describeDecision(decision, this.view(), this.cards(), this.room(), this.update().events);
     const waiting = describeWaiting(this.view(), this.room(), this.waitingFor());
-    return this.interrupting() ? $localize`${waiting}:waiting: You may play a raised card now.` : waiting;
+    return this.interrupting() ? $localize`${waiting}:waiting: It is not your turn, but you may play a raised card.` : waiting;
   });
   protected readonly rejectionText = computed(() => {
     const rejection = this.rejection();
@@ -191,6 +219,36 @@ export class CardgameTableComponent {
       default:
         return $localize`The game is over`;
     }
+  });
+
+  protected readonly gameOver = computed(() => !!this.view().result);
+
+  // ---- Trading ----
+
+  /** Why a trade cannot be offered right now; empty when it can. */
+  protected readonly tradeBlock = computed(() => {
+    if (!canProposeTrade(this.view())) return $localize`A trade waits for a quiet moment in a turn: no fight, and nobody in the middle of answering.`;
+    const gear = this.view().players.some(player => player.gear.length > 0);
+    return gear ? '' : $localize`Nobody has gear on the table to trade.`;
+  });
+  protected readonly tradePartner = computed(() => {
+    const others = this.opponents();
+    return others.find(seat => seat.player.seat === this.tradeWith())
+      ?? others.find(seat => seat.player.gear.length > 0)
+      ?? others[0]
+      ?? null;
+  });
+  /** The ticked pieces that are still on the two tables. */
+  protected readonly giving = computed(() => this.tradeGive().filter(card => this.me()?.player.gear.some(gear => gear.card === card)));
+  protected readonly taking = computed(() => this.tradeTake().filter(card => this.tradePartner()?.player.gear.some(gear => gear.card === card)));
+  protected readonly tradeOffer = computed<GameAction | null>(() => {
+    const partner = this.tradePartner();
+    if (!partner || this.tradeBlock() || this.giving().length + this.taking().length === 0) return null;
+    return {type: 'propose_trade', to: partner.player.seat, give: this.giving(), take: this.taking()};
+  });
+  protected readonly tradeLine = computed(() => {
+    const offer = this.tradeOffer();
+    return offer ? this.describe(offer) : $localize`Tick at least one piece of gear, yours or theirs.`;
   });
 
   protected readonly bookTop = computed(() => this.top(this.view().bookDiscard));
@@ -270,16 +328,69 @@ export class CardgameTableComponent {
       return;
     }
     this.menuOpener = element;
-    // The menu is laid on the table itself, not on the window, so it stays by its card when the page scrolls.
+    this.placeMenu(title, actions);
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.action-menu button')?.focus({preventScroll: false}));
+  }
+
+  /** Lays the menu on the table itself, not on the window, so it stays by its card when the page scrolls. */
+  private placeMenu(title: string, actions: LabelledAction[]): void {
     const table = this.host.nativeElement.getBoundingClientRect();
-    const rect = element?.getBoundingClientRect() ?? table;
+    const rect = this.menuOpener?.getBoundingClientRect() ?? table;
     const width = Math.min(MENU_WIDTH_PX, window.innerWidth - 16);
     const left = Math.max(8, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 8));
     // One row per action, the title and "Not now": above the card when there is room in the window, else below it.
     const height = (actions.length + 1) * MENU_ROW_PX + MENU_CHROME_PX;
     const top = rect.top - height - 8 >= 8 ? rect.top - height - 8 : rect.bottom + 8;
     this.menu.set({title, actions, left: left - table.left, top: top - table.top});
-    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('.action-menu button')?.focus({preventScroll: false}));
+  }
+
+  /** A row of cards was scrolled sideways: the menu follows its card, and goes once the card has left the row. */
+  protected onRowScroll(event: Event): void {
+    const menu = this.menu();
+    const opener = this.menuOpener;
+    const row = event.currentTarget;
+    if (!menu || !opener || !(row instanceof HTMLElement) || !row.contains(opener)) return;
+    const card = opener.getBoundingClientRect();
+    const frame = row.getBoundingClientRect();
+    const centre = card.left + card.width / 2;
+    if (centre < frame.left || centre > frame.right) this.closeMenu(false);
+    else this.placeMenu(menu.title, menu.actions);
+  }
+
+  protected toggleSeat(seat: number): void {
+    this.openSeats.update(open => {
+      const next = new Set(open);
+      if (!next.delete(seat)) next.add(seat);
+      return next;
+    });
+  }
+
+  protected toggleTrade(): void {
+    this.closeMenu(false);
+    this.tradeOpen.update(open => !open);
+  }
+
+  protected chooseTradePartner(seat: number): void {
+    this.tradeWith.set(seat);
+    this.tradeTake.set([]);
+  }
+
+  protected tickGive(card: number): void {
+    this.tradeGive.update(cards => (cards.includes(card) ? cards.filter(other => other !== card) : [...cards, card]));
+  }
+
+  protected tickTake(card: number): void {
+    this.tradeTake.update(cards => (cards.includes(card) ? cards.filter(other => other !== card) : [...cards, card]));
+  }
+
+  /** A trade is never in the legal list: the offer is built here and goes out like any other move. */
+  protected offerTrade(): void {
+    const offer = this.tradeOffer();
+    if (!offer || this.busy()) return;
+    this.send(offer);
+    this.tradeOpen.set(false);
+    this.tradeGive.set([]);
+    this.tradeTake.set([]);
   }
 
   protected press(button: BarButton, event: Event): void {

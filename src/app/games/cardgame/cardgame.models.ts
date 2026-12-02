@@ -10,6 +10,7 @@ export interface RoomPlayer {
   userId: string | null;
   username: string;
   avatarUrl: string | null;
+  /** True with a `userId`: a member's seat that a bot is playing for now. True without one: a bot's own seat. */
   bot: boolean;
 }
 
@@ -202,12 +203,13 @@ export interface GameView {
 
 export type DecisionKind =
   | 'SETUP' | 'PREPARE' | 'OPEN_BOOK' | 'PASS_OR_FIGHT' | 'PAY_TOLL' | 'PHASE_THREE' | 'END_TURN' | 'DOUBLE_DOWN'
-  | 'FIGHT_ACTION' | 'ANSWER_HELP' | 'RESPOND' | 'RUN_ORDER' | 'RUN_AWAY' | 'CHOOSE_CARDS' | 'CHOOSE_PLAYER'
+  | 'FIGHT_ACTION' | 'ANSWER_HELP' | 'ANSWER_TRADE' | 'RESPOND' | 'RUN_ORDER' | 'RUN_AWAY' | 'CHOOSE_CARDS' | 'CHOOSE_PLAYER'
   | 'CHOOSE_OPTION' | 'CHARITY' | 'SHARE_WIN';
 
 export type ActionType =
   | 'equip' | 'unequip' | 'attach_boost' | 'sell' | 'pay_gold' | 'play_role' | 'open_book' | 'second_draw' | 'pass'
-  | 'look_for_trouble' | 'double_down' | 'ask_help' | 'answer_help' | 'play_card' | 'use_ability' | 'choose';
+  | 'look_for_trouble' | 'double_down' | 'ask_help' | 'answer_help' | 'play_card' | 'use_ability' | 'choose'
+  | 'propose_trade' | 'answer_trade';
 
 export interface ActionTargets {
   seat?: number | null;
@@ -238,6 +240,10 @@ export interface GameAction {
   role?: string | null;
   ability?: string | null;
   cost?: number[] | null;
+  /** `propose_trade`: the seat the offer goes to, and the gear on the two tables that would change hands. */
+  to?: number | null;
+  give?: number[] | null;
+  take?: number[] | null;
 }
 
 /** What a decision is about. Which keys are present depends on the decision's kind. */
@@ -261,6 +267,9 @@ export interface DecisionContext {
   count?: number;
   options?: CardEffect[][];
   tied?: number[];
+  /** `ANSWER_TRADE`: what the offering seat (`from`) gives and what it asks for. */
+  give?: CardRef[];
+  take?: CardRef[];
 }
 
 export interface Decision {

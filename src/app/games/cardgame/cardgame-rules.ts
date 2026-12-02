@@ -407,6 +407,16 @@ export function describeAction(
       const fighter = seatName(room, decision?.context.fighter ?? view.fight?.fighter);
       return action.accept ? $localize`Help ${fighter}:name:` : $localize`Refuse`;
     }
+    case 'answer_trade':
+      return action.accept ? $localize`Accept` : $localize`Decline`;
+    case 'propose_trade': {
+      const give = joinNames((action.give ?? []).map(name));
+      const take = joinNames((action.take ?? []).map(name));
+      const who = seatName(room, action.to);
+      if (!take) return $localize`Give ${give}:give: to ${who}:name:`;
+      if (!give) return $localize`Ask ${who}:name: for ${take}:take:`;
+      return $localize`Offer ${who}:name: ${give}:give: for ${take}:take:`;
+    }
     case 'play_card':
       return describePlayCard(action, telling);
     case 'use_ability':
@@ -536,6 +546,7 @@ export function primaryAction(decision: Decision | null): GameAction | null {
     ?? actions.find(action => action.type === 'choose' && action.option === 'roll')
     ?? actions.find(action => action.type === 'choose' && action.option === 'fight')
     ?? actions.find(action => action.type === 'double_down' && action.declare === false)
+    ?? actions.find(action => action.type === 'answer_trade' && action.accept === true)
     ?? null;
 }
 
@@ -553,7 +564,9 @@ function describeNeed(need: number): string {
 }
 
 /** The question the viewer is being asked, in plain words. */
-export function describeDecision(decision: Decision, view: GameView, cards: CardIndex, room: Room | null = null): string {
+export function describeDecision(
+  decision: Decision, view: GameView, cards: CardIndex, room: Room | null = null, events: readonly GameEvent[] = [],
+): string {
   const context = decision.context ?? {};
   const monster = context.monster ? cardName(cards, context.monster) : $localize`the monster`;
   switch (decision.kind) {
@@ -574,7 +587,7 @@ export function describeDecision(decision: Decision, view: GameView, cards: Card
     case 'END_TURN':
       return $localize`Phase 4: set your table, then end your turn`;
     case 'DOUBLE_DOWN':
-      return $localize`Before the fight: double down or fight as it is`;
+      return $localize`Double down? One more level if you win, one more lost if you fail to escape`;
     case 'FIGHT_ACTION': {
       const fighter = view.fight?.fighter;
       return view.you && fighter === view.you.seat
@@ -583,10 +596,29 @@ export function describeDecision(decision: Decision, view: GameView, cards: Card
     }
     case 'ANSWER_HELP':
       return $localize`${seatName(room, context.fighter)}:name: asks for your help for ${treasures(context.treasure ?? 0)}:treasure:`;
+    case 'ANSWER_TRADE': {
+      const who = seatName(room, context.from);
+      const give = joinNames((context.give ?? []).map(ref => cardName(cards, ref.def)));
+      const take = joinNames((context.take ?? []).map(ref => cardName(cards, ref.def)));
+      if (!take) return $localize`${who}:name: offers you ${give}:give: for nothing`;
+      if (!give) return $localize`${who}:name: asks for your ${take}:take: for nothing`;
+      return $localize`${who}:name: offers ${give}:give: for your ${take}:take:`;
+    }
     case 'RESPOND':
       if (context.to === 'run_away') return $localize`${seatName(room, context.runner)}:name: is about to roll to run away`;
       if (context.to === 'die') return $localize`${seatName(room, context.roller)}:name: rolled ${context.roll ?? 0}:roll:: change it or let it stand`;
-      return $localize`${cardName(cards, typeof context.to === 'string' ? context.to : null)}:card: is being played: answer it or let it happen`;
+    {
+      const played = cardName(cards, typeof context.to === 'string' ? context.to : null);
+      // The context names the card; who played it, and on whom, is in the event that came with the question.
+      const play = [...events].reverse().find(event => event.type === 'card_played' && event.card === context.card);
+      if (!play || typeof play.seat !== 'number') return $localize`${played}:card: is being played: answer it or let it happen`;
+      const by = seatName(room, play.seat);
+      const target = play['targetSeat'];
+      if (typeof target !== 'number') return $localize`${by}:name: plays ${played}:card:: answer it or let it happen`;
+      return target === view.you?.seat
+        ? $localize`${by}:name: plays ${played}:card: on you: answer it or let it happen`
+        : $localize`${by}:name: plays ${played}:card: on ${seatName(room, target)}:target:: answer it or let it happen`;
+    }
     case 'RUN_ORDER':
       return $localize`Choose which monster to run from first`;
     case 'RUN_AWAY': {
@@ -644,6 +676,14 @@ export function describeDecision(decision: Decision, view: GameView, cards: Card
     default:
       return $localize`Your move`;
   }
+}
+
+/** The pending decisions during which a trade may be offered, as long as nobody is fighting. */
+const TRADE_MOMENTS: readonly (string | null)[] = ['PREPARE', 'PHASE_THREE', 'END_TURN'];
+
+/** Whether a seated viewer may offer a trade right now: a quiet moment of somebody's turn, with no fight on. */
+export function canProposeTrade(view: GameView): boolean {
+  return view.you !== null && !view.result && !view.fight && TRADE_MOMENTS.includes(view.waitingKind);
 }
 
 /** The line shown to everyone who is not being asked. */
@@ -944,6 +984,21 @@ export function describeEvent(event: GameEvent, cards: CardIndex, room: Room | n
         : $localize`${who}:name: escapes from ${card}:monster:.`;
     case 'caught':
       return $localize`${card}:monster: catches ${who}:name:.`;
+    case 'trade_proposed':
+    case 'trade_done': {
+      const from = seatName(room, typeof event.from === 'number' ? event.from : null);
+      const to = seatName(room, typeof event.to === 'number' ? event.to : null);
+      const defs = (field: string) => joinNames(((event[field] as string[] | undefined) ?? []).map(def => cardName(cards, def)));
+      const give = defs('give') || $localize`nothing`;
+      const take = defs('take') || $localize`nothing`;
+      return event.type === 'trade_proposed'
+        ? $localize`${from}:from: offers ${to}:to: ${give}:give: for ${take}:take:.`
+        : $localize`${from}:from: and ${to}:to: trade: ${give}:give: for ${take}:take:.`;
+    }
+    case 'trade_declined':
+      return typeof event.to === 'number'
+        ? $localize`${seatName(room, event.to)}:name: turns the trade down.`
+        : $localize`The trade is turned down.`;
     case 'event_started':
       return $localize`${card}:card: begins.`;
     case 'event_ended':
