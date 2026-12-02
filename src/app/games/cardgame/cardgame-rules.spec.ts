@@ -589,6 +589,27 @@ describe('cardgame rules', () => {
       expect(ask([{type: 'card_played', seat: 1, card: 12, def: 'dramatic_pause'}])).toBe('Spoiler is being played: answer it or let it happen');
     });
 
+    it('reads who played the card from the context when the server gives it', () => {
+      const ask = (context: DecisionContext) => describeDecision(decision('RESPOND', [], {to: 'spoiler', card: 77, ...context}), view(), CARDS, ROOM, [
+        {type: 'card_played', seat: 2, card: 77, def: 'spoiler', targetSeat: 0},
+      ]);
+      expect(ask({by: 1, target: 3})).toBe('Bot 1 plays Spoiler on you: answer it or let it happen');
+      expect(ask({by: 1, target: 0})).toBe('Bot 1 plays Spoiler on olena: answer it or let it happen');
+      expect(ask({by: 1, target: null})).toBe('Bot 1 plays Spoiler: answer it or let it happen');
+      expect(ask({})).toBe('Bot 2 plays Spoiler on olena: answer it or let it happen');
+    });
+
+    it('names a way out that lies in the hand before a fight', () => {
+      const tame = view();
+      tame.you?.hand.push({card: 62, def: 'tame'});
+      const ask = (kind: DecisionKind, actions: GameAction[]) => describeDecision(decision(kind, actions, {monster: 'paper_cut'}), tame, CARDS, ROOM);
+      expect(ask('PASS_OR_FIGHT', [{type: 'play_card', card: 62}, {type: 'choose', option: 'fight'}]))
+        .toBe('Paper Cut is out: decide before the fight starts, or play Tame from your hand');
+      expect(ask('PAY_TOLL', [{type: 'pay_gold', cards: [30], forCard: 8}, {type: 'play_card', card: 62}, {type: 'choose', option: 'fight'}]))
+        .toBe('Paper Cut asks for a toll: pay it or fight, or play Tame from your hand');
+      expect(ask('PASS_OR_FIGHT', [{type: 'choose', option: 'fight'}])).toBe('Paper Cut is out: decide before the fight starts');
+    });
+
     it('allows a trade only in a quiet moment of a turn', () => {
       expect(canProposeTrade(view())).toBeTrue();
       expect(canProposeTrade(view({waitingKind: 'PHASE_THREE'}))).toBeTrue();

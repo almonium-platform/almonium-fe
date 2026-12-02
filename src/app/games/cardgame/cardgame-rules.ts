@@ -579,9 +579,15 @@ export function describeDecision(
     case 'OPEN_BOOK':
       return $localize`You opened ${cardName(cards, context.opened)}:card:: keep it or turn the page`;
     case 'PASS_OR_FIGHT':
-      return $localize`${monster}:monster: is out: decide before the fight starts`;
-    case 'PAY_TOLL':
-      return $localize`${monster}:monster: asks for a toll: pay it or fight`;
+    case 'PAY_TOLL': {
+      const question = decision.kind === 'PAY_TOLL'
+        ? $localize`${monster}:monster: asks for a toll: pay it or fight`
+        : $localize`${monster}:monster: is out: decide before the fight starts`;
+      // A way out that lies in the hand is easy to miss among the buttons, so the question names it.
+      const instances = visibleCards(view);
+      const held = decision.legalActions.find(action => action.type === 'play_card' && typeof action.card === 'number' && instances.has(action.card));
+      return held ? $localize`${question}:question:, or play ${cardName(cards, instances.get(held.card!))}:card: from your hand` : question;
+    }
     case 'PHASE_THREE':
       return $localize`Phase 3: look for trouble or draw a second book`;
     case 'END_TURN':
@@ -609,11 +615,12 @@ export function describeDecision(
       if (context.to === 'die') return $localize`${seatName(room, context.roller)}:name: rolled ${context.roll ?? 0}:roll:: change it or let it stand`;
     {
       const played = cardName(cards, typeof context.to === 'string' ? context.to : null);
-      // The context names the card; who played it, and on whom, is in the event that came with the question.
+      // The context says who played it and on whom; a server that does not is read from the event that came along.
       const play = [...events].reverse().find(event => event.type === 'card_played' && event.card === context.card);
-      if (!play || typeof play.seat !== 'number') return $localize`${played}:card: is being played: answer it or let it happen`;
-      const by = seatName(room, play.seat);
-      const target = play['targetSeat'];
+      const caster = context.by ?? play?.seat;
+      if (typeof caster !== 'number') return $localize`${played}:card: is being played: answer it or let it happen`;
+      const by = seatName(room, caster);
+      const target = context.by === null || context.by === undefined ? play?.['targetSeat'] : context.target;
       if (typeof target !== 'number') return $localize`${by}:name: plays ${played}:card:: answer it or let it happen`;
       return target === view.you?.seat
         ? $localize`${by}:name: plays ${played}:card: on you: answer it or let it happen`

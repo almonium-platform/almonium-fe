@@ -236,6 +236,12 @@ describe('CardgameTableComponent', () => {
     expect(element.querySelector('.trade')).toBeNull();
   });
 
+  it('offers a trade only to players with gear when the viewer has none to give', () => {
+    render(frame(PREPARE));
+    click('Propose a trade');
+    expect([...element.querySelectorAll('.trade-partner')].map(partner => partner.textContent)).toEqual(['olena']);
+  });
+
   it('sends a trade out of turn as an interrupt', () => {
     render(frame(null, {view: withGear({activeSeat: 0, waitingFor: 0})}));
     click('Propose a trade');

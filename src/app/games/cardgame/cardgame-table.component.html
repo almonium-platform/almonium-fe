@@ -262,7 +262,7 @@
         <section class="trade" id="cardgame-trade" aria-labelledby="cardgame-trade-title">
           <h3 i18n class="mini-label" id="cardgame-trade-title">Propose a trade</h3>
           <div class="trade-with" role="radiogroup" i18n-aria-label aria-label="Trade with">
-            @for (seat of opponents(); track seat.player.seat) {
+            @for (seat of tradePartners(); track seat.player.seat) {
               <button type="button" role="radio" class="trade-partner" [class.chosen]="tradePartner() === seat"
                       [attr.aria-checked]="tradePartner() === seat" (click)="chooseTradePartner(seat.player.seat)">{{ seat.name }}</button>
             }

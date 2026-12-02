@@ -231,8 +231,13 @@ export class CardgameTableComponent {
     const gear = this.view().players.some(player => player.gear.length > 0);
     return gear ? '' : $localize`Nobody has gear on the table to trade.`;
   });
+  /** Who a trade may be offered to: players with gear, or anyone once the viewer has gear to give away. */
+  protected readonly tradePartners = computed(() => {
+    const giver = (this.me()?.player.gear.length ?? 0) > 0;
+    return this.opponents().filter(seat => giver || seat.player.gear.length > 0);
+  });
   protected readonly tradePartner = computed(() => {
-    const others = this.opponents();
+    const others = this.tradePartners();
     return others.find(seat => seat.player.seat === this.tradeWith())
       ?? others.find(seat => seat.player.gear.length > 0)
       ?? others[0]

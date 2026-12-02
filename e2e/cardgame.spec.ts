@@ -113,7 +113,7 @@ const TABLES: {fixture: string; prompt: string | RegExp; primary: string | null;
   {fixture: 'run_order', prompt: 'Choose which monster to run from first', primary: null, buttons: ['Run from Unpronounceable Name first', 'Run from Nemesis first']},
   {fixture: 'choose_option', prompt: 'Choose one', primary: null, buttons: ['Go up a level', 'Draw 2 treasures']},
   {
-    fixture: 'before_fight', prompt: 'Space Bureaucrat is out: decide before the fight starts', primary: 'Fight Space Bureaucrat',
+    fixture: 'before_fight', prompt: 'Space Bureaucrat is out: decide before the fight starts, or play Tame from your hand', primary: 'Fight Space Bureaucrat',
     buttons: ['Fight Space Bureaucrat', 'Pay Space Bureaucrat’s toll of 500 gold with Fainting Couch', 'Try the Saucer of Milk'],
   },
   {
@@ -132,7 +132,8 @@ for (const viewport of VIEWPORTS) {
         await mockGame(page, {room: room('ACTIVE'), update});
         await page.goto(`/play/cardgame/${GAME}`);
         const ready = async () => {
-          await expect(page.locator('.action-bar .prompt')).toHaveText(screen.prompt);
+          // The reload into the dark theme starts the whole app again; on a busy machine that can pass five seconds.
+          await expect(page.locator('.action-bar .prompt')).toHaveText(screen.prompt, {timeout: 20_000});
           await expect(page.locator('app-cardgame-table .opponent')).toHaveCount(3);
           // Every drawing that is asked for has arrived before the picture is taken.
           for (const art of await page.locator('img.art').all()) await expect(art).toHaveJSProperty('complete', true);

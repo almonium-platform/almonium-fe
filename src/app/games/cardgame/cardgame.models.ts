@@ -256,6 +256,9 @@ export interface DecisionContext {
   /** In `RESPOND`, what is being answered (a def, `run_away` or `die`); in `CHOOSE_CARDS`, the seat that receives. */
   to?: string | number;
   card?: number;
+  /** `RESPOND` to a card: the seat that played it, and the seat it is aimed at when there is one. */
+  by?: number | null;
+  target?: number | null;
   runner?: number;
   roller?: number;
   roll?: number;
