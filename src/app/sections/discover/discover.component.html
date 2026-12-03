@@ -274,6 +274,24 @@
         }
       </header>
 
+      @if (senseRows.length && lookup.miss; as miss) {
+        <p class="correction quick-translation" role="status">
+          @if (miss.kind === 'NOT_WRITTEN') {
+            <span i18n>A quick translation: the dictionary has no entry for this word yet.</span>
+          } @else if (miss.kind === 'NAME') {
+            <span i18n>A quick translation: this is a name, and the dictionary holds none.</span>
+          } @else {
+            <span i18n>A quick translation: the dictionary does not know this word.</span>
+          }
+          @if (miss.suggestions.length) {
+            <span i18n>Did you mean</span>
+            @for (suggestion of miss.suggestions; track suggestion) {
+              <button type="button" class="correction-action" (click)="lookupWord(suggestion, '', lookup.language)">{{ suggestion }}</button>
+            }
+          }
+        </p>
+      }
+
       @if (senseRows.length) {
         <div class="senses" aria-label="Senses" i18n-aria-label>
           @for (group of senseGroups; track $index) {
@@ -442,6 +460,41 @@
           } @else if (lookup.scriptMismatch) {
             <strong i18n>“{{ lookup.entry }}” isn’t written in {{ languageName(lookup.language) }}.</strong>
             <span i18n>Check your keyboard layout or active language and try again.</span>
+          } @else if (lookup.miss; as miss) {
+            @switch (miss.kind) {
+              @case ('NOT_WRITTEN') {
+                <strong i18n>“{{ lookup.entry }}” has no entry yet.</strong>
+                @if (missBaseWord; as base) {
+                  <span i18n>It is a form of “{{ base }}”, a {{ languageName(lookup.language) }} word the dictionary hasn’t written yet.</span>
+                } @else {
+                  <span i18n>It is a {{ languageName(lookup.language) }} word the dictionary hasn’t written yet.</span>
+                }
+              }
+              @case ('NAME') {
+                <strong i18n>“{{ lookup.entry }}” is a name.</strong>
+                <span i18n>The dictionary holds words, not the names of people, places or brands.</span>
+              }
+              @case ('SHORTENED_OR_MISSPELLED') {
+                <strong i18n>“{{ lookup.entry }}” is an abbreviation or a misspelling.</strong>
+              }
+              @case ('FRAGMENT') {
+                <strong i18n>“{{ lookup.entry }}” is a letter, a sign or a piece of a word, not a word of its own.</strong>
+              }
+              @default {
+                <strong i18n>No {{ languageName(lookup.language) }} word “{{ lookup.entry }}” that we know of.</strong>
+                @if (!miss.suggestions.length) {
+                  <span i18n>Check the spelling, or the language you’re looking in.</span>
+                }
+              }
+            }
+            @if (miss.suggestions.length) {
+              <span class="did-you-mean">
+                <ng-container i18n>Did you mean</ng-container>
+                @for (suggestion of miss.suggestions; track suggestion) {
+                  <button type="button" class="correction-action" (click)="lookupWord(suggestion, '', lookup.language)">{{ suggestion }}</button>
+                }
+              </span>
+            }
           } @else {
             <strong i18n>No structured dictionary sense is available yet.</strong>
           }

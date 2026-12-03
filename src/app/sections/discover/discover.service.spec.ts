@@ -136,6 +136,20 @@ describe('DiscoverService', () => {
     expect(lookup.scriptMismatch).toBeTrue();
   });
 
+  it('reads why a word has no entry, with the entries spelled nearly like it', () => {
+    const lookup = parseDiscoverLookup({
+      entry: 'recieve', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: null, frequency: null, senses: [],
+      miss: {kind: 'SHORTENED_OR_MISSPELLED', word: null, suggestions: [{headword: 'receive', pos: 'VERB', zipf: 4.85}, {headword: 'relieve', pos: 'VERB'}]},
+    });
+    expect(lookup.miss).toEqual({kind: 'SHORTENED_OR_MISSPELLED', word: null, suggestions: ['receive', 'relieve']});
+  });
+
+  it('reads no miss from an older backend and a kind it has no words for as unknown', () => {
+    const base = {entry: 'x', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: null, frequency: null, senses: []};
+    expect(parseDiscoverLookup(base).miss).toBeNull();
+    expect(parseDiscoverLookup({...base, miss: {kind: 'SOMETHING_NEW', word: 'x'}}).miss).toEqual({kind: 'UNKNOWN', word: 'x', suggestions: []});
+  });
+
   it('rejects a clip status outside the contract', () => {
     expect(() => parseDiscoverLookup({
       entry: 'colour', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: 'lexicon', frequency: null, senses: [],

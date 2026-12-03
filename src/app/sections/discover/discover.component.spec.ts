@@ -23,7 +23,7 @@ describe('DiscoverComponent', () => {
     return {
       entry: 'colour', sourceContext: null, language: LanguageCode.EN, translationLanguage: LanguageCode.UK, provider: 'lexicon',
       frequency: null, pronunciations, homophones: [], lexemes: [],
-      requestedLanguage: null, availableLanguages: [], scriptMismatch: false,
+      requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null,
       senses: [
         {
           index: 1, key: null, headword: 'colour', partOfSpeech: 'noun', transcription: null, translations: ['колір'],
@@ -650,6 +650,14 @@ describe('DiscoverComponent', () => {
       expect(sheet.querySelector('.word-sheet')).not.toBeNull();
     });
 
+    it('shows "more or less" as the expression it is while it has no entry yet, and compares nothing', async () => {
+      const unwritten: DiscoverLookup = {...lookupOf([british]), senses: [], miss: {kind: 'NOT_WRITTEN', word: 'more or less', suggestions: []}};
+      const element = await render(unwritten, null, {text: 'more or less'});
+      expect(lookupSpy.calls.allArgs().map(args => args[0] as string)).toEqual(['more or less']);
+      expect(element.querySelector('app-word-comparison')).toBeNull();
+      expect(element.textContent).toContain('has no entry yet');
+    });
+
     it('offers the comparison beside a word the sheet says is mixed up with this one, on the word and on its sense', async () => {
       const lookup = lookupOf([british]);
       const relation = {type: 'confusable', lemma: 'collar', partOfSpeech: 'NOUN', senses: [1]};
@@ -720,6 +728,40 @@ describe('DiscoverComponent', () => {
       scriptMiss.scriptMismatch = true;
       element = await render(scriptMiss, 'en-GB', {text: 'їжак'});
       expect(element.querySelector('.empty-sense')?.textContent).toContain('isn’t written in French');
+    });
+
+    it('says what a word with no entry is, and names the word it is a form of', async () => {
+      const unwritten = lookupOf([]);
+      unwritten.entry = 'flâneries';
+      unwritten.language = LanguageCode.FR;
+      unwritten.senses = [];
+      unwritten.miss = {kind: 'NOT_WRITTEN', word: 'flânerie', suggestions: []};
+      let element = await render(unwritten, 'en-GB', {text: 'flâneries'});
+      expect(element.querySelector('.empty-sense')?.textContent).toContain('has no entry yet');
+      expect(element.querySelector('.empty-sense')?.textContent).toContain('a form of “flânerie”, a French word');
+
+      TestBed.resetTestingModule();
+      const name = lookupOf([]);
+      name.entry = 'Hamburg';
+      name.senses = [];
+      name.miss = {kind: 'NAME', word: null, suggestions: []};
+      element = await render(name, 'en-GB', {text: 'Hamburg'});
+      expect(element.querySelector('.empty-sense')?.textContent).toContain('is a name');
+      expect(element.querySelector('.did-you-mean')).toBeNull();
+    });
+
+    it('offers the entries spelled nearly like a word it does not know, and looks one up when it is chosen', async () => {
+      const misspelled = lookupOf([]);
+      misspelled.entry = 'recieve';
+      misspelled.senses = [];
+      misspelled.miss = {kind: 'SHORTENED_OR_MISSPELLED', word: null, suggestions: ['receive', 'relieve']};
+      const element = await render(misspelled, 'en-GB', {text: 'recieve'});
+      expect(element.querySelector('.empty-sense')?.textContent).toContain('an abbreviation or a misspelling');
+      const offered = Array.from(element.querySelectorAll<HTMLButtonElement>('.did-you-mean button'));
+      expect(offered.map(button => button.textContent?.trim())).toEqual(['receive', 'relieve']);
+      offered[0].click();
+      fixture.detectChanges();
+      expect(lookupSpy.calls.mostRecent().args[0]).toBe('receive');
     });
   });
 

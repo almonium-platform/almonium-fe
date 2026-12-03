@@ -32,7 +32,11 @@
       }
     </ol>
   } @else if (!loading && !error) {
-    <p i18n class="plate__empty">No dictionary sense yet.</p>
+    @switch (lookup?.miss?.kind) {
+      @case ('NOT_WRITTEN') { <p i18n class="plate__empty">No entry for this word yet.</p> }
+      @case ('NAME') { <p i18n class="plate__empty">A name: the dictionary holds none.</p> }
+      @default { <p i18n class="plate__empty">No dictionary sense yet.</p> }
+    }
   }
 
   @if (contextParts.length > 0) {

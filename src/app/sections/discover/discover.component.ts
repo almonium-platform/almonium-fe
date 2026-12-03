@@ -528,8 +528,8 @@ export class DiscoverComponent implements OnInit {
   }
 
   /**
-   * "big or large" is the two words compared, unless the lexicon holds the text as an expression of its own ("more
-   * or less") or does not hold both words; then it is looked up as written.
+   * "big or large" is the two words compared, unless the text is an expression of its own ("more or less"), with an
+   * entry or still waiting for one, or the lexicon does not hold both words; then it is looked up as written.
    */
   private lookUpOrCompare(text: string, words: [string, string]): void {
     const language = this.fieldLanguage;
@@ -546,7 +546,7 @@ export class DiscoverComponent implements OnInit {
           this.loading = false;
           this.showLookup(whole);
         };
-        if (whole.senses.length && whole.provider === 'lexicon') return show();
+        if ((whole.senses.length && whole.provider === 'lexicon') || whole.miss?.kind === 'NOT_WRITTEN') return show();
         forkJoin([this.discoverService.lookup(words[0], language, translation), this.discoverService.lookup(words[1], language, translation)])
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
@@ -628,6 +628,12 @@ export class DiscoverComponent implements OnInit {
   protected lookupInLanguage(language: LanguageCode): void {
     if (!this.lookup) return;
     this.lookupWord(this.lookup.entry, '', language);
+  }
+
+  /** The word a missing entry would be written under, when the reader's word is only a form of it. */
+  protected get missBaseWord(): string | null {
+    const word = this.lookup?.miss?.word;
+    return word && word.toLocaleLowerCase() !== this.lookup?.entry.toLocaleLowerCase() ? word : null;
   }
 
   protected isFluentLanguage(language: LanguageCode): boolean {

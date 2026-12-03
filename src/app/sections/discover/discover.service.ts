@@ -173,6 +173,22 @@ export interface DiscoverLookup {
   availableLanguages: LanguageCode[];
   /** True when the word is written in an alphabet the requested language does not use. */
   scriptMismatch: boolean;
+  /** Set when the dictionary has no entry for the word in the language asked for. */
+  miss: DiscoverMiss | null;
+}
+
+export const DISCOVER_MISS_KINDS = ['NOT_WRITTEN', 'NAME', 'SHORTENED_OR_MISSPELLED', 'FRAGMENT', 'UNKNOWN'] as const;
+export type DiscoverMissKind = typeof DISCOVER_MISS_KINDS[number];
+
+/**
+ * What a word with no entry is, as far as the backend can tell: a word (or a form of {@link word}) not written yet,
+ * a name, an abbreviation or misspelling, a piece of a word, or nothing it knows. {@link suggestions} are entries
+ * spelled nearly like it, the likeliest first; they are offered, never applied.
+ */
+export interface DiscoverMiss {
+  kind: DiscoverMissKind;
+  word: string | null;
+  suggestions: string[];
 }
 
 /** A headword offered while a word is being typed, with what the field shows beside it. */
@@ -375,6 +391,20 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     availableLanguages: parseOptionalArray(data['availableLanguages'], 'discoverLookup.availableLanguages')
       .map((language, index) => expectString(language, `discoverLookup.availableLanguages[${index}]`) as LanguageCode),
     scriptMismatch: data['scriptMismatch'] === true,
+    miss: parseMiss(data['miss']),
+  };
+}
+
+/** A kind this build has no words for reads as unknown, so a newer backend never breaks the sheet. */
+function parseMiss(value: unknown): DiscoverMiss | null {
+  if (value == null) return null;
+  const miss = expectRecord(value, 'discoverLookup.miss');
+  const kind = expectString(miss['kind'], 'discoverLookup.miss.kind');
+  return {
+    kind: (DISCOVER_MISS_KINDS as readonly string[]).includes(kind) ? kind as DiscoverMissKind : 'UNKNOWN',
+    word: expectNullableString(miss['word'], 'discoverLookup.miss.word'),
+    suggestions: parseOptionalArray(miss['suggestions'], 'discoverLookup.miss.suggestions').map((item, index) =>
+      expectString(expectRecord(item, `discoverLookup.miss.suggestions[${index}]`)['headword'], `discoverLookup.miss.suggestions[${index}].headword`)),
   };
 }
 
