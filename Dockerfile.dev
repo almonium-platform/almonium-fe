@@ -1,6 +1,9 @@
 # Local development container (ng serve with bind-mounted live reload).
 # Production and staging images continue to use ./Dockerfile (nginx).
-FROM node:20.19.0-bookworm-slim
+# Same Node as the CI build (node-version in
+# .github/workflows/reusable-build-and-deploy.yaml); move the two together.
+# Angular CLI 22 exits on anything older than 22.22.3 / 24.15.0.
+FROM node:24.22.3-bookworm-slim
 
 WORKDIR /app
 
