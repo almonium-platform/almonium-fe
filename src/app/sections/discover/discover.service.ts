@@ -175,6 +175,8 @@ export interface DiscoverLookup {
   scriptMismatch: boolean;
   /** Set when the dictionary has no entry for the word in the language asked for. */
   miss: DiscoverMiss | null;
+  /** Set beside a `NOT_WRITTEN` miss once the dictionary has been asked to write the entry. */
+  wanted: DiscoverWanted | null;
 }
 
 export const DISCOVER_MISS_KINDS = ['NOT_WRITTEN', 'NAME', 'SHORTENED_OR_MISSPELLED', 'FRAGMENT', 'UNKNOWN'] as const;
@@ -189,6 +191,34 @@ export interface DiscoverMiss {
   kind: DiscoverMissKind;
   word: string | null;
   suggestions: string[];
+}
+
+export const DISCOVER_WANTED_STATES = ['QUEUED', 'WRITING', 'WRITTEN', 'LATER', 'FAILED'] as const;
+export type DiscoverWantedState = typeof DISCOVER_WANTED_STATES[number];
+
+/**
+ * How far the entry of a word not written yet has come: waiting for the writer or being written (a minute or two),
+ * published a moment ago (look it up again), put off to a later day, or tried and not managed. {@link word} is the
+ * word the entry is written under, which a form of it was typed for.
+ */
+export interface DiscoverWanted {
+  word: string;
+  state: DiscoverWantedState;
+}
+
+/**
+ * How the entry stands when asked on its own, which costs no lookup: as {@link DiscoverWanted}, or `NOT_WANTED` with
+ * no word when the dictionary is not writing one.
+ */
+export interface DiscoverWantedNews {
+  word: string | null;
+  state: DiscoverWantedState | 'NOT_WANTED';
+}
+
+/** The entry is on its way: waiting for the writer, being written, or published a moment ago. */
+export function entryBeingWritten(lookup: DiscoverLookup | null): boolean {
+  const state = lookup?.miss?.kind === 'NOT_WRITTEN' ? lookup.wanted?.state : undefined;
+  return state === 'QUEUED' || state === 'WRITING' || state === 'WRITTEN';
 }
 
 /** A headword offered while a word is being typed, with what the field shows beside it. */
@@ -225,6 +255,15 @@ export class DiscoverService {
       map(parseDiscoverLookup),
       tap(() => this.analytics.trackFirst('first_lookup', {language})),
     );
+  }
+
+  /**
+   * How far the entry being written for a looked-up word has come. Unlike a lookup it asks for no translation and is
+   * not counted as a lookup of the reader's, so it is what the sheet asks while it waits.
+   */
+  wanted(entry: string, language: LanguageCode): Observable<DiscoverWantedNews> {
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/discover/wanted/${language}`, {params: new HttpParams().set('entry', entry)})
+      .pipe(map(parseDiscoverWanted));
   }
 
   /**
@@ -392,6 +431,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
       .map((language, index) => expectString(language, `discoverLookup.availableLanguages[${index}]`) as LanguageCode),
     scriptMismatch: data['scriptMismatch'] === true,
     miss: parseMiss(data['miss']),
+    wanted: parseWanted(data['wanted']),
   };
 }
 
@@ -405,6 +445,25 @@ function parseMiss(value: unknown): DiscoverMiss | null {
     word: expectNullableString(miss['word'], 'discoverLookup.miss.word'),
     suggestions: parseOptionalArray(miss['suggestions'], 'discoverLookup.miss.suggestions').map((item, index) =>
       expectString(expectRecord(item, `discoverLookup.miss.suggestions[${index}]`)['headword'], `discoverLookup.miss.suggestions[${index}].headword`)),
+  };
+}
+
+/** An older backend sends none, and a state this build has no words for reads as none, so the sheet says what it did before. */
+function parseWanted(value: unknown): DiscoverWanted | null {
+  if (value == null) return null;
+  const wanted = expectRecord(value, 'discoverLookup.wanted');
+  const state = expectString(wanted['state'], 'discoverLookup.wanted.state');
+  if (!(DISCOVER_WANTED_STATES as readonly string[]).includes(state)) return null;
+  return {word: expectString(wanted['word'], 'discoverLookup.wanted.word'), state: state as DiscoverWantedState};
+}
+
+/** A state this build has no words for reads as nothing being written, so the sheet stops waiting. */
+export function parseDiscoverWanted(value: unknown): DiscoverWantedNews {
+  const wanted = expectRecord(value, 'discoverWanted');
+  const state = expectString(wanted['state'], 'discoverWanted.state');
+  return {
+    word: wanted['word'] == null ? null : expectString(wanted['word'], 'discoverWanted.word'),
+    state: (DISCOVER_WANTED_STATES as readonly string[]).includes(state) ? state as DiscoverWantedState : 'NOT_WANTED',
   };
 }
 

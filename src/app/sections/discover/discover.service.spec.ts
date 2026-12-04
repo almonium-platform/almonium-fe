@@ -4,7 +4,7 @@ import {TestBed} from '@angular/core/testing';
 import {firstValueFrom} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
-import {DiscoverService, parseDiscoverLookup, NO_ENTRY} from './discover.service';
+import {DiscoverService, entryBeingWritten, parseDiscoverLookup, parseDiscoverWanted, NO_ENTRY} from './discover.service';
 
 describe('DiscoverService', () => {
   let service: DiscoverService;
@@ -148,6 +148,41 @@ describe('DiscoverService', () => {
     const base = {entry: 'x', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: null, frequency: null, senses: []};
     expect(parseDiscoverLookup(base).miss).toBeNull();
     expect(parseDiscoverLookup({...base, miss: {kind: 'SOMETHING_NEW', word: 'x'}}).miss).toEqual({kind: 'UNKNOWN', word: 'x', suggestions: []});
+  });
+
+  it('reads how far the entry of a word not written yet has come, and none from an older backend or for a state it has no words for', () => {
+    const base = {
+      entry: 'flâneries', sourceContext: null, language: 'FR', translationLanguage: 'EN', provider: null, frequency: null, senses: [],
+      miss: {kind: 'NOT_WRITTEN', word: 'flânerie', suggestions: []},
+    };
+    expect(parseDiscoverLookup({...base, wanted: {word: 'flânerie', state: 'QUEUED'}}).wanted).toEqual({word: 'flânerie', state: 'QUEUED'});
+    expect(parseDiscoverLookup(base).wanted).toBeNull();
+    expect(parseDiscoverLookup({...base, wanted: null}).wanted).toBeNull();
+    expect(parseDiscoverLookup({...base, wanted: {word: 'flânerie', state: 'SOMETHING_NEW'}}).wanted).toBeNull();
+    for (const state of ['QUEUED', 'WRITING', 'WRITTEN']) {
+      expect(entryBeingWritten(parseDiscoverLookup({...base, wanted: {word: 'flânerie', state}}))).withContext(state).toBeTrue();
+    }
+    for (const state of ['LATER', 'FAILED']) {
+      expect(entryBeingWritten(parseDiscoverLookup({...base, wanted: {word: 'flânerie', state}}))).withContext(state).toBeFalse();
+    }
+    expect(entryBeingWritten(parseDiscoverLookup(base))).toBeFalse();
+  });
+
+  it('asks how far an entry being written has come, without looking the word up', async () => {
+    const result = firstValueFrom(service.wanted('flâneries', LanguageCode.FR));
+    const request = http.expectOne(req => req.url === `${AppConstants.PUBLIC_URL}/discover/wanted/FR`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('entry')).toBe('flâneries');
+    request.flush({word: 'flânerie', state: 'WRITING'});
+    expect(await result).toEqual({word: 'flânerie', state: 'WRITING'});
+  });
+
+  it('reads an entry nobody is writing, and a state it has no words for as that', () => {
+    expect(parseDiscoverWanted({word: null, state: 'NOT_WANTED'})).toEqual({word: null, state: 'NOT_WANTED'});
+    expect(parseDiscoverWanted({state: 'NOT_WANTED'})).toEqual({word: null, state: 'NOT_WANTED'});
+    expect(parseDiscoverWanted({word: 'flânerie', state: 'SOMETHING_NEW'})).toEqual({word: 'flânerie', state: 'NOT_WANTED'});
+    expect(parseDiscoverWanted({word: 'flânerie', state: 'LATER'})).toEqual({word: 'flânerie', state: 'LATER'});
+    expect(() => parseDiscoverWanted({word: 'flânerie'})).toThrowError(/discoverWanted.state/);
   });
 
   it('rejects a clip status outside the contract', () => {

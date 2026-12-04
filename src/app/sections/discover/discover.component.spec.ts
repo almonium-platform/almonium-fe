@@ -1,6 +1,6 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router, convertToParamMap, provideRouter} from '@angular/router';
-import {BehaviorSubject, of} from 'rxjs';
+import {BehaviorSubject, Subject, of, throwError} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {CEFRLevel, DEFAULT_UI_PREFERENCES, Learner, UserInfo} from '../../models/userinfo.model';
@@ -8,8 +8,9 @@ import {CardDto} from '../../models/card.model';
 import {CardService} from '../../services/card.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
-import {DiscoverComponent} from './discover.component';
-import {DiscoverLookup, DiscoverPronunciation, DiscoverService, DiscoverSuggestion, NO_ENTRY} from './discover.service';
+import {DiscoverComponent, ENTRY_POLL_MS, ENTRY_WAIT_MS} from './discover.component';
+import {readRecents} from './discover-field';
+import {DiscoverLookup, DiscoverPronunciation, DiscoverService, DiscoverSuggestion, DiscoverWantedState, NO_ENTRY} from './discover.service';
 import {EntryReportService} from './report/entry-report.service';
 
 describe('DiscoverComponent', () => {
@@ -23,7 +24,7 @@ describe('DiscoverComponent', () => {
     return {
       entry: 'colour', sourceContext: null, language: LanguageCode.EN, translationLanguage: LanguageCode.UK, provider: 'lexicon',
       frequency: null, pronunciations, homophones: [], lexemes: [],
-      requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null,
+      requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null, wanted: null,
       senses: [
         {
           index: 1, key: null, headword: 'colour', partOfSpeech: 'noun', transcription: null, translations: ['колір'],
@@ -37,6 +38,7 @@ describe('DiscoverComponent', () => {
 
   let fixture: ComponentFixture<DiscoverComponent>;
   let lookupSpy: jasmine.Spy;
+  let wantedSpy: jasmine.Spy;
   let suggestSpy: jasmine.Spy;
   let explainSpy: jasmine.Spy;
   let createCardSpy: jasmine.Spy;
@@ -48,14 +50,16 @@ describe('DiscoverComponent', () => {
     {headword: 'Ausgang', partOfSpeech: 'NOUN', gender: 'Masc', gloss: null},
   ];
 
-  async function render(lookup: DiscoverLookup, variety: string | null, query: Record<string, string> = {text: 'colour'}): Promise<HTMLElement> {
-    lookupSpy = jasmine.createSpy('lookup').and.returnValue(of(lookup));
+  /** Every lookup answers `lookup`, or, when `then` is given, the first does and the ones after answer `then`. */
+  async function render(lookup: DiscoverLookup, variety: string | null, query: Record<string, string> = {text: 'colour'}, then = lookup): Promise<HTMLElement> {
+    lookupSpy = jasmine.createSpy('lookup').and.callFake(() => of(lookupSpy.calls.count() === 1 ? lookup : then));
+    wantedSpy = jasmine.createSpy('wanted').and.returnValue(of({word: null, state: 'NOT_WANTED'}));
     suggestSpy = jasmine.createSpy('suggest').and.returnValue(of(SUGGESTIONS));
     createCardSpy = jasmine.createSpy('createCard').and.returnValue(of({id: 'card-new'}));
     reportSpy = jasmine.createSpy('report').and.returnValue(of({id: 'report-1'}));
     explainSpy = jasmine.createSpy('explainDifference').and.callFake((_first: string, _second: string, _language: LanguageCode, generate: boolean) =>
       of({summary: generate ? 'Colour is the noun; paint is what you put on a wall.' : null, capped: false}));
-    const discoverService = {lookup: lookupSpy, suggest: suggestSpy, explainDifference: explainSpy};
+    const discoverService = {lookup: lookupSpy, wanted: wantedSpy, suggest: suggestSpy, explainDifference: explainSpy};
     const learners = variety === null ? [] : [new Learner('learner-1', LanguageCode.EN, CEFRLevel.B1, true, variety)];
     await TestBed.configureTestingModule({
       imports: [DiscoverComponent],
@@ -763,6 +767,206 @@ describe('DiscoverComponent', () => {
       fixture.detectChanges();
       expect(lookupSpy.calls.mostRecent().args[0]).toBe('receive');
     });
+  });
+
+  describe('an entry being written', () => {
+    function unwritten(state: DiscoverWantedState, suggestions: string[] = []): DiscoverLookup {
+      return {...lookupOf([]), entry: 'flâneries', language: LanguageCode.FR, senses: [],
+        miss: {kind: 'NOT_WRITTEN', word: 'flânerie', suggestions}, wanted: {word: 'flânerie', state}};
+    }
+
+    function written(): DiscoverLookup {
+      return {...lookupOf([british]), entry: 'flânerie', language: LanguageCode.FR};
+    }
+
+    /** `render` inside fakeAsync: the sheet is up and no timer has run yet. */
+    function renderNow(lookup: DiscoverLookup, then = lookup): HTMLElement {
+      void render(lookup, 'en-GB', {text: 'flâneries'}, then);
+      flushMicrotasks();
+      return fixture.nativeElement as HTMLElement;
+    }
+
+    function news(state: string) {
+      return of({word: 'flânerie', state});
+    }
+
+    const WAITING = 'We’re writing the entry for “flânerie” now.';
+    const headline = (element: HTMLElement) => element.querySelector('.empty-sense strong')?.textContent;
+    const panelText = (element: HTMLElement) => element.querySelector('.empty-sense')?.textContent;
+
+    it('says so in place of “no entry yet”, asks how far it is without a sign of asking, and shows the entry once it is published', fakeAsync(() => {
+      const element = renderNow(unwritten('QUEUED'));
+      const navigate = spyOn(TestBed.inject(Router), 'navigate');
+      const recents = readRecents(LanguageCode.FR);
+      const panel = element.querySelector<HTMLElement>('.empty-sense')!;
+      expect(panel.getAttribute('role')).toBe('status');
+      expect(headline(element)).toBe(WAITING);
+      expect(panelText(element)).toContain('It usually takes a minute or two. It will appear here by itself.');
+      expect(panelText(element)).not.toContain('has no entry yet');
+      expect(panel.querySelector('app-emblem')).not.toBeNull();
+      expect(wantedSpy).not.toHaveBeenCalled();
+
+      // Still being written: the light question is asked for the same word and language, never the lookup again.
+      wantedSpy.and.returnValue(news('WRITING'));
+      tick(ENTRY_POLL_MS);
+      fixture.detectChanges();
+      expect(wantedSpy.calls.allArgs()).toEqual([lookupSpy.calls.argsFor(0).slice(0, 2)]);
+      expect(lookupSpy).toHaveBeenCalledTimes(1);
+      expect(headline(element)).toBe(WAITING);
+
+      // Published: the word is looked up once more as it first was, with no loading line while the answer is awaited.
+      wantedSpy.and.returnValue(news('WRITTEN'));
+      const answer = new Subject<DiscoverLookup>();
+      lookupSpy.and.returnValue(answer);
+      tick(ENTRY_POLL_MS);
+      fixture.detectChanges();
+      expect(wantedSpy).toHaveBeenCalledTimes(2);
+      expect(lookupSpy.calls.allArgs()).toEqual([lookupSpy.calls.argsFor(0), lookupSpy.calls.argsFor(0)]);
+      expect(element.querySelector('.loading-card')).toBeNull();
+      expect(headline(element)).toBe(WAITING);
+      answer.next(written());
+      answer.complete();
+      fixture.detectChanges();
+      expect(element.querySelector('.empty-sense')).toBeNull();
+      expect(element.querySelectorAll('.word-sheet .sense').length).toBe(2);
+      expect(navigate).not.toHaveBeenCalled();
+      expect(readRecents(LanguageCode.FR)).toEqual(recents);
+
+      // With the entry shown, nothing is asked again.
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).toHaveBeenCalledTimes(2);
+      expect(lookupSpy).toHaveBeenCalledTimes(2);
+      fixture.destroy();
+    }));
+
+    it('tries again after an ask that failed, and after five minutes says to look again later', fakeAsync(() => {
+      const element = renderNow(unwritten('QUEUED'));
+      wantedSpy.and.returnValue(throwError(() => new Error('offline')));
+      tick(ENTRY_POLL_MS * 2);
+      fixture.detectChanges();
+      expect(wantedSpy).toHaveBeenCalledTimes(2);
+      expect(element.querySelector('.message.error')).toBeNull();
+      expect(headline(element)).toBe(WAITING);
+
+      tick(ENTRY_WAIT_MS);
+      fixture.detectChanges();
+      const asked = wantedSpy.calls.count();
+      expect(asked).toBe(ENTRY_WAIT_MS / ENTRY_POLL_MS - 1);
+      expect(headline(element)).toBe('“flâneries” has no entry yet.');
+      expect(panelText(element)).toContain('It is in line to be written; look it up again later.');
+      expect(element.querySelector('.empty-sense app-emblem')).toBeNull();
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).toHaveBeenCalledTimes(asked);
+      expect(lookupSpy).toHaveBeenCalledTimes(1);
+      fixture.destroy();
+    }));
+
+    it('stops waiting when the entry is put off to a later day, and when it could not be written or nothing is known of it', fakeAsync(() => {
+      let element = renderNow(unwritten('WRITING'));
+      wantedSpy.and.returnValue(news('LATER'));
+      tick(ENTRY_POLL_MS);
+      fixture.detectChanges();
+      expect(headline(element)).toBe('“flâneries” has no entry yet.');
+      expect(panelText(element)).toContain('It is in line to be written; look it up again later.');
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).toHaveBeenCalledTimes(1);
+      fixture.destroy();
+
+      for (const state of ['FAILED', 'NOT_WANTED']) {
+        TestBed.resetTestingModule();
+        element = renderNow(unwritten('QUEUED'));
+        wantedSpy.and.returnValue(news(state));
+        tick(ENTRY_POLL_MS);
+        fixture.detectChanges();
+        expect(panelText(element)).withContext(state).toContain('a form of “flânerie”, a French word the dictionary hasn’t written yet');
+        expect(panelText(element)).withContext(state).not.toContain('in line');
+        tick(ENTRY_POLL_MS * 3);
+        expect(wantedSpy).withContext(state).toHaveBeenCalledTimes(1);
+        expect(lookupSpy).withContext(state).toHaveBeenCalledTimes(1);
+        fixture.destroy();
+      }
+    }));
+
+    it('looks up at once, and only once, an entry published a moment ago', fakeAsync(() => {
+      let element = renderNow(unwritten('WRITTEN'), written());
+      expect(lookupSpy).toHaveBeenCalledTimes(2);
+      expect(element.querySelectorAll('.word-sheet .sense').length).toBe(2);
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).not.toHaveBeenCalled();
+      fixture.destroy();
+
+      // The second answer still has no entry: it is not asked a third time, and the sheet does not promise one.
+      TestBed.resetTestingModule();
+      element = renderNow(unwritten('WRITTEN'));
+      expect(lookupSpy).toHaveBeenCalledTimes(2);
+      expect(headline(element)).toBe('“flâneries” has no entry yet.');
+      expect(panelText(element)).toContain('It is in line to be written; look it up again later.');
+      tick(ENTRY_POLL_MS * 3);
+      expect(lookupSpy).toHaveBeenCalledTimes(2);
+      expect(wantedSpy).not.toHaveBeenCalled();
+      fixture.destroy();
+    }));
+
+    it('stops asking when another word is looked up, and when the page is left', fakeAsync(() => {
+      let element = renderNow(unwritten('QUEUED', ['flâner']));
+      wantedSpy.and.returnValue(news('QUEUED'));
+      // The other word is still loading while the old one's next ask would have been due.
+      const other = new Subject<DiscoverLookup>();
+      lookupSpy.and.returnValue(other);
+      element.querySelector<HTMLButtonElement>('.did-you-mean button')!.click();
+      expect(lookupSpy.calls.mostRecent().args[0]).toBe('flâner');
+      tick(ENTRY_POLL_MS * 3);
+      other.next(lookupOf([british]));
+      other.complete();
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).not.toHaveBeenCalled();
+      fixture.destroy();
+
+      TestBed.resetTestingModule();
+      element = renderNow(unwritten('WRITING'));
+      wantedSpy.and.returnValue(news('WRITING'));
+      tick(ENTRY_POLL_MS);
+      expect(wantedSpy).toHaveBeenCalledTimes(1);
+      fixture.destroy();
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).toHaveBeenCalledTimes(1);
+      expect(lookupSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('says an entry put off to a later day is in line, one that could not be written is as before, and waits for neither', fakeAsync(() => {
+      let element = renderNow(unwritten('LATER'));
+      expect(headline(element)).toBe('“flâneries” has no entry yet.');
+      expect(panelText(element)).toContain('It is in line to be written; look it up again later.');
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).not.toHaveBeenCalled();
+      fixture.destroy();
+
+      TestBed.resetTestingModule();
+      element = renderNow(unwritten('FAILED'));
+      expect(panelText(element)).toContain('a form of “flânerie”, a French word the dictionary hasn’t written yet');
+      expect(panelText(element)).not.toContain('in line');
+      tick(ENTRY_POLL_MS * 3);
+      expect(wantedSpy).not.toHaveBeenCalled();
+      expect(lookupSpy).toHaveBeenCalledTimes(1);
+      fixture.destroy();
+    }));
+
+    it('says it above a quick translation too', fakeAsync(() => {
+      const quick: DiscoverLookup = {...lookupOf([british]), provider: 'dictionary', miss: {kind: 'NOT_WRITTEN', word: 'colour', suggestions: []},
+        wanted: {word: 'colour', state: 'WRITING'}};
+      let note = renderNow(quick).querySelector<HTMLElement>('.quick-translation')!;
+      expect(note.getAttribute('role')).toBe('status');
+      expect(note.textContent).toContain('A quick translation for now: we’re writing the entry for “colour”.');
+      expect(note.textContent).toContain('It usually takes a minute or two. It will appear here by itself.');
+      expect(note.querySelector('app-emblem')).not.toBeNull();
+      fixture.destroy();
+
+      TestBed.resetTestingModule();
+      note = renderNow({...quick, wanted: {word: 'colour', state: 'LATER'}}).querySelector<HTMLElement>('.quick-translation')!;
+      expect(note.textContent).toContain('A quick translation: the dictionary has no entry for this word yet.');
+      expect(note.textContent).toContain('It is in line to be written; look it up again later.');
+      fixture.destroy();
+    }));
   });
 
   describe('language URL sync', () => {

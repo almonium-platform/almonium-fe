@@ -277,7 +277,13 @@
       @if (senseRows.length && lookup.miss; as miss) {
         <p class="correction quick-translation" role="status">
           @if (miss.kind === 'NOT_WRITTEN') {
-            <span i18n>A quick translation: the dictionary has no entry for this word yet.</span>
+            @if (writingWord; as word) {
+              <span><app-emblem class="unfold-mark" [looped]="true"></app-emblem><ng-container i18n>A quick translation for now: we’re writing the entry for “{{ word }}”.</ng-container></span>
+              <span i18n>It usually takes a minute or two. It will appear here by itself.</span>
+            } @else {
+              <span i18n>A quick translation: the dictionary has no entry for this word yet.</span>
+              @if (lookup.wanted?.state === 'LATER') { <span i18n>It is in line to be written; look it up again later.</span> }
+            }
           } @else if (miss.kind === 'NAME') {
             <span i18n>A quick translation: this is a name, and the dictionary holds none.</span>
           } @else {
@@ -447,7 +453,7 @@
           </div>
         }
       } @else {
-        <div class="empty-sense">
+        <div class="empty-sense" [attr.role]="lookup.wanted ? 'status' : null">
           @if (lookup.availableLanguages.length) {
             @let other = lookup.availableLanguages[0];
             @if (isFluentLanguage(other)) {
@@ -463,11 +469,18 @@
           } @else if (lookup.miss; as miss) {
             @switch (miss.kind) {
               @case ('NOT_WRITTEN') {
-                <strong i18n>“{{ lookup.entry }}” has no entry yet.</strong>
-                @if (missBaseWord; as base) {
-                  <span i18n>It is a form of “{{ base }}”, a {{ languageName(lookup.language) }} word the dictionary hasn’t written yet.</span>
+                @if (writingWord; as word) {
+                  <strong><app-emblem class="unfold-mark" [looped]="true"></app-emblem><ng-container i18n>We’re writing the entry for “{{ word }}” now.</ng-container></strong>
+                  <span i18n>It usually takes a minute or two. It will appear here by itself.</span>
                 } @else {
-                  <span i18n>It is a {{ languageName(lookup.language) }} word the dictionary hasn’t written yet.</span>
+                  <strong i18n>“{{ lookup.entry }}” has no entry yet.</strong>
+                  @if (lookup.wanted?.state === 'LATER') {
+                    <span i18n>It is in line to be written; look it up again later.</span>
+                  } @else if (missBaseWord; as base) {
+                    <span i18n>It is a form of “{{ base }}”, a {{ languageName(lookup.language) }} word the dictionary hasn’t written yet.</span>
+                  } @else {
+                    <span i18n>It is a {{ languageName(lookup.language) }} word the dictionary hasn’t written yet.</span>
+                  }
                 }
               }
               @case ('NAME') {

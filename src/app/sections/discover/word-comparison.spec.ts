@@ -10,7 +10,7 @@ describe('word comparison', () => {
     ({index: 1, lemma, partOfSpeech, kind: 'word', grammar: {}, spellings: [], forms: [], relations: [], ...more});
   const lookup = (entry: string, senses: DiscoverSense[], lexemes: DiscoverLexeme[], more: Partial<DiscoverLookup> = {}): DiscoverLookup => ({
     entry, sourceContext: null, language: LanguageCode.EN, translationLanguage: LanguageCode.UK, provider: 'lexicon', frequency: null,
-    pronunciations: [], homophones: [], senses, lexemes, requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null, ...more,
+    pronunciations: [], homophones: [], senses, lexemes, requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null, wanted: null, ...more,
   });
   const side = (of: DiscoverLookup, at = 0): ComparedSide => ({lookup: of, sense: of.senses[at], varietyName: tag => tag});
 

@@ -33,7 +33,10 @@
     </ol>
   } @else if (!loading && !error) {
     @switch (lookup?.miss?.kind) {
-      @case ('NOT_WRITTEN') { <p i18n class="plate__empty">No entry for this word yet.</p> }
+      @case ('NOT_WRITTEN') {
+        @if (beingWritten) { <p i18n class="plate__empty">We’re writing the entry for this word now. Look it up again in a minute or two.</p> }
+        @else { <p i18n class="plate__empty">No entry for this word yet.</p> }
+      }
       @case ('NAME') { <p i18n class="plate__empty">A name: the dictionary holds none.</p> }
       @default { <p i18n class="plate__empty">No dictionary sense yet.</p> }
     }

@@ -9,7 +9,7 @@ import {UserInfoService} from '../../../services/user-info.service';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
-import {DiscoverLookup, DiscoverSense, DiscoverService} from '../../discover/discover.service';
+import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
 
@@ -173,6 +173,11 @@ export class WordCardComponent implements OnChanges {
   /** Nothing to look up yet, nothing found, or nothing came back: the card has no sense to save. */
   protected get hasSense(): boolean {
     return this.senses.length > 0;
+  }
+
+  /** The dictionary is writing this word's entry now; the card says so, and Discover is where it arrives by itself. */
+  protected get beingWritten(): boolean {
+    return entryBeingWritten(this.lookup);
   }
 
   protected get saveLabel(): string {

@@ -1,7 +1,7 @@
 import {Component, DestroyRef, ElementRef, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
-import {Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, finalize, forkJoin, of, switchMap} from 'rxjs';
+import {EMPTY, Observable, Subject, Subscription, catchError, combineLatest, debounceTime, distinctUntilChanged, exhaustMap, finalize, first, forkJoin, map, of, switchMap, takeUntil, timer} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
@@ -12,7 +12,9 @@ import {TargetLanguageDropdownService} from '../../services/target-language-drop
 import {UserInfoService} from '../../services/user-info.service';
 import {getErrorMessage} from '../../shared/http-error';
 import {varietyRow} from '../../shared/language-varieties';
-import {DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion} from './discover.service';
+import {
+  DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, DiscoverWantedNews, entryBeingWritten,
+} from './discover.service';
 import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText} from './discover-breakdown.service';
 import {ComparedSound, WordComparisonComponent} from './comparison/word-comparison.component';
 import {
@@ -41,6 +43,10 @@ const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 
 
 /** A second click on a speaker while it plays replays at this rate (design 5a). */
 const SLOW_RATE = 0.6;
+
+/** An entry being written is asked for again this often, and for no longer than this: it usually takes a minute or two. */
+export const ENTRY_POLL_MS = 6_000;
+export const ENTRY_WAIT_MS = 5 * 60_000;
 
 @Component({
   selector: 'app-discover',
@@ -107,6 +113,8 @@ export class DiscoverComponent implements OnInit {
   protected slow = false;
   private playToken = 0;
   protected loading = false;
+  /** The asking again for an entry that is being written; unsubscribing stops it. */
+  private waiting: Subscription | null = null;
   protected errorMessage = '';
   protected audioError = '';
   private audio: HTMLAudioElement | null = null;
@@ -515,11 +523,15 @@ export class DiscoverComponent implements OnInit {
     this.context = context;
     this.loading = true;
     this.errorMessage = '';
-    this.discoverService.lookup(entry, language, this.translationLanguage(language), context || undefined)
+    this.stopWaiting();
+    const translation = this.translationLanguage(language);
+    const ask = () => this.discoverService.lookup(entry, language, translation, context || undefined);
+    ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
           this.showLookup(lookup);
+          this.waitForEntry(lookup, entry, language, ask);
           addRecent(lookup.language, lookup.entry);
           this.recents = readRecents(this.fieldLanguage);
         },
@@ -536,15 +548,18 @@ export class DiscoverComponent implements OnInit {
     const translation = this.translationLanguage(language);
     this.loading = true;
     this.errorMessage = '';
+    this.stopWaiting();
     const failed = (error: unknown) => {
       this.loading = false;
       this.errorMessage = getErrorMessage(error, $localize`This word sheet could not be loaded. Please try again.`);
     };
-    this.discoverService.lookup(text, language, translation).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const ask = () => this.discoverService.lookup(text, language, translation);
+    ask().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: whole => {
         const show = () => {
           this.loading = false;
           this.showLookup(whole);
+          this.waitForEntry(whole, text, language, ask);
         };
         if ((whole.senses.length && whole.provider === 'lexicon') || whole.miss?.kind === 'NOT_WRITTEN') return show();
         forkJoin([this.discoverService.lookup(words[0], language, translation), this.discoverService.lookup(words[1], language, translation)])
@@ -572,6 +587,7 @@ export class DiscoverComponent implements OnInit {
     this.loading = true;
     this.comparing = true;
     this.errorMessage = '';
+    this.stopWaiting();
     forkJoin([this.discoverService.lookup(words[0], language, translation), this.discoverService.lookup(words[1], language, translation)])
       .pipe(finalize(() => this.loading = this.comparing = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -634,6 +650,11 @@ export class DiscoverComponent implements OnInit {
   protected get missBaseWord(): string | null {
     const word = this.lookup?.miss?.word;
     return word && word.toLocaleLowerCase() !== this.lookup?.entry.toLocaleLowerCase() ? word : null;
+  }
+
+  /** The word whose entry is being written while the reader waits, which the sheet names; null when none is on its way. */
+  protected get writingWord(): string | null {
+    return entryBeingWritten(this.lookup) ? this.lookup?.wanted?.word ?? null : null;
   }
 
   protected isFluentLanguage(language: LanguageCode): boolean {
@@ -907,6 +928,41 @@ export class DiscoverComponent implements OnInit {
     if (this.signedIn) this.loadKept(lookup);
   }
 
+  /**
+   * While the entry is being written, asks every few seconds how far it has come: a light question, not the lookup,
+   * which would cost a translation and count as the reader looking the word up again. Nothing shows that it is asking:
+   * the loading line, the address and the recents stay as they are, and a failed ask is only tried again. Once the
+   * entry is published the word is looked up one more time and the answer shown; one published a moment ago is looked
+   * up at once. Put off to a later day, or not heard of in time, the sheet says to look again later; when it could not
+   * be written, what it said before any of this. Any other lookup, and leaving the page, stops it.
+   */
+  private waitForEntry(shown: DiscoverLookup, entry: string, language: LanguageCode, ask: () => Observable<DiscoverLookup>): void {
+    this.stopWaiting();
+    const word = shown.wanted?.word;
+    if (!word || !entryBeingWritten(shown)) return;
+    const news: Observable<DiscoverWantedNews['state']> = shown.wanted?.state === 'WRITTEN' ? of('WRITTEN') : timer(ENTRY_POLL_MS, ENTRY_POLL_MS).pipe(
+      takeUntil(timer(ENTRY_WAIT_MS)),
+      exhaustMap(() => this.discoverService.wanted(entry, language).pipe(catchError(() => EMPTY))),
+      map(wanted => wanted.state),
+      first(state => state !== 'QUEUED' && state !== 'WRITING', 'LATER'),
+    );
+    this.waiting = news.pipe(
+      switchMap(state => state === 'WRITTEN'
+        ? ask().pipe(catchError(() => of<'LATER'>('LATER')))
+        : of<'LATER' | 'FAILED'>(state === 'LATER' ? 'LATER' : 'FAILED')),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(end => {
+      if (typeof end === 'string') this.lookup = {...shown, wanted: {word, state: end}};
+      // The one lookup is the last: an answer that is still waiting is not waited for again.
+      else this.showLookup(entryBeingWritten(end) ? {...end, wanted: {word, state: 'LATER'}} : end);
+    });
+  }
+
+  private stopWaiting(): void {
+    this.waiting?.unsubscribe();
+    this.waiting = null;
+  }
+
   /** Marks the senses of this entry already kept, so Keep does not make a second card of one. */
   private loadKept(lookup: DiscoverLookup): void {
     this.cardService.getCardsInLanguage(lookup.language).pipe(catchError(() => of<CardDto[]>([])), takeUntilDestroyed(this.destroyRef))
@@ -958,6 +1014,7 @@ export class DiscoverComponent implements OnInit {
     this.errorMessage = '';
     this.correctedFrom = null;
     this.breakingDown = true;
+    this.stopWaiting();
     this.breakdownService.breakdown(text, asked)
       .pipe(finalize(() => this.breakingDown = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -979,6 +1036,7 @@ export class DiscoverComponent implements OnInit {
     this.breakdown = null;
     this.errorMessage = '';
     this.savingText = true;
+    this.stopWaiting();
     this.breakdownService.saveToReader(text)
       .pipe(finalize(() => this.savingText = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({

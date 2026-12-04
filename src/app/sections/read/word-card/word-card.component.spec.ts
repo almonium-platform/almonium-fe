@@ -14,7 +14,7 @@ describe('WordCardComponent', () => {
   const lookup: DiscoverLookup = {
     entry: 'Bank', sourceContext: null, language: LanguageCode.DE, translationLanguage: LanguageCode.EN, provider: 'lexicon',
     frequency: null, pronunciations: [], homophones: [], lexemes: [],
-    requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null,
+    requestedLanguage: null, availableLanguages: [], scriptMismatch: false, miss: null, wanted: null,
     senses: [
       {index: 1, key: 'key-1', headword: 'Bank', partOfSpeech: 'noun', transcription: null, translations: ['bench'], definition: null, cefr: null, examples: [], ...NO_ENTRY},
       {index: 2, key: 'key-2', headword: 'Bank', partOfSpeech: 'noun', transcription: null, translations: ['bank'], definition: null, cefr: null, examples: [], ...NO_ENTRY},
@@ -24,13 +24,13 @@ describe('WordCardComponent', () => {
   let fixture: ComponentFixture<WordCardComponent>;
   let reportSpy: jasmine.Spy;
 
-  function render(signedIn: boolean): HTMLElement {
+  function render(signedIn: boolean, shown: DiscoverLookup = lookup): HTMLElement {
     reportSpy = jasmine.createSpy('report').and.returnValue(of({id: 'report-1'}));
     TestBed.configureTestingModule({
       imports: [WordCardComponent],
       providers: [
         provideRouter([]),
-        {provide: DiscoverService, useValue: {lookup: () => of(lookup)}},
+        {provide: DiscoverService, useValue: {lookup: () => of(shown)}},
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: () => of({})}},
         {provide: LanguageNameService, useValue: {getLanguageName: () => 'German'}},
@@ -61,6 +61,14 @@ describe('WordCardComponent', () => {
       language: LanguageCode.DE, headword: 'Bank', senseKey: 'key-1', reason: 'WRONG_SENSE', comment: null,
       context: 'Er sitzt auf der Bank.', book: 'kafka-de',
     });
+  });
+
+  it('says when the entry of a word with none is being written now', () => {
+    const unwritten: DiscoverLookup = {...lookup, senses: [], miss: {kind: 'NOT_WRITTEN', word: 'Bank', suggestions: []}};
+    expect(render(true, unwritten).querySelector('.plate__empty')?.textContent).toBe('No entry for this word yet.');
+    TestBed.resetTestingModule();
+    const element = render(true, {...unwritten, wanted: {word: 'Bank', state: 'QUEUED'}});
+    expect(element.querySelector('.plate__empty')?.textContent).toBe('We’re writing the entry for this word now. Look it up again in a minute or two.');
   });
 
   it('offers no flag to a guest', () => {
