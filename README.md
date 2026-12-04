@@ -100,3 +100,25 @@ line it mirrors. Taiga textfields and switches, Font Awesome glyphs and the
 shipping fonts are stand-ins, so read spacing as indicative and wording as
 exact. The command also writes a gitignored `.artifact.html` twin, which is the
 same page without the document wrapper, for publishing.
+
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens its pull requests against
+`develop`, never `main`. Angular and Taiga UI each move as one pull request,
+majors included, because their packages only install at matching versions;
+other minor and patch bumps come grouped, and any other major gets its own.
+
+`.github/workflows/dependabot-triage.yaml` checks each of them on a GitHub
+runner with the checks the deploy pipeline runs before it builds: `npm ci`,
+lint, unit tests and a staging build. Claude Code then reviews the update and,
+when a check failed, tries a small fix (`ng update` migrations for an Angular
+major). It runs with no GitHub credentials and no web tools. The workflow
+re-runs the checks itself and pushes Claude's edits to the pull request branch
+only when they pass. GitHub Actions and Docker updates are reviewed, never
+edited. The Playwright smoke tests still run only in the deploy pipeline.
+
+The verdict is a label (`deps:safe`, `deps:ai-fixed`, `deps:needs-work`) and a
+comment updated on each run. Nothing merges automatically: merging to
+`develop` deploys staging and, by default, production. The job needs the
+Dependabot secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`, then
+`gh secret set CLAUDE_CODE_OAUTH_TOKEN --app dependabot`).
