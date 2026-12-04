@@ -25,6 +25,11 @@ updates:
           - "@taiga-ui/*"
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Jasmine 7 makes its globals read-only, and zone.js (0.16.3) still
+      # patches them, so every spec fails to load. Lift once zone.js supports it.
+      - dependency-name: "jasmine-core"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
