@@ -3,7 +3,7 @@
 # Same Node as the CI build (node-version in
 # .github/workflows/reusable-build-and-deploy.yaml); move the two together.
 # Angular CLI 22 exits on anything older than 22.22.3 / 24.15.0.
-FROM node:24.22.3-bookworm-slim
+FROM node:26.14.0-bookworm-slim
 
 WORKDIR /app
 
