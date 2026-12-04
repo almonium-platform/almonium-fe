@@ -30,6 +30,10 @@ updates:
       # patches them, so every spec fails to load. Lift once zone.js supports it.
       - dependency-name: "jasmine-core"
         update-types: ["version-update:semver-major"]
+      # Angular pins TypeScript to one minor line (22.x: >=6.0 <6.1), so only
+      # patch releases fit; TypeScript moves with Angular, through ng update.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /
