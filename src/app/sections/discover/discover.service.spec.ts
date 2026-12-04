@@ -168,11 +168,12 @@ describe('DiscoverService', () => {
     expect(entryBeingWritten(parseDiscoverLookup(base))).toBeFalse();
   });
 
-  it('asks how far an entry being written has come, without looking the word up', async () => {
-    const result = firstValueFrom(service.wanted('flâneries', LanguageCode.FR));
+  it('asks how far an entry being written has come, without looking the word up, and how long the answer may be held', async () => {
+    const result = firstValueFrom(service.wanted('flâneries', LanguageCode.FR, 20));
     const request = http.expectOne(req => req.url === `${AppConstants.PUBLIC_URL}/discover/wanted/FR`);
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('entry')).toBe('flâneries');
+    expect(request.request.params.get('wait')).toBe('20');
     request.flush({word: 'flânerie', state: 'WRITING'});
     expect(await result).toEqual({word: 'flânerie', state: 'WRITING'});
   });

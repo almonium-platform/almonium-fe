@@ -259,11 +259,13 @@ export class DiscoverService {
 
   /**
    * How far the entry being written for a looked-up word has come. Unlike a lookup it asks for no translation and is
-   * not counted as a lookup of the reader's, so it is what the sheet asks while it waits.
+   * not counted as a lookup of the reader's, so it is what the sheet asks while it waits. While the entry is still
+   * waiting or being written the server holds the answer for up to `holdSeconds` and gives it the moment that changes;
+   * a server that does not hold answers at once.
    */
-  wanted(entry: string, language: LanguageCode): Observable<DiscoverWantedNews> {
-    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/discover/wanted/${language}`, {params: new HttpParams().set('entry', entry)})
-      .pipe(map(parseDiscoverWanted));
+  wanted(entry: string, language: LanguageCode, holdSeconds: number): Observable<DiscoverWantedNews> {
+    const params = new HttpParams().set('entry', entry).set('wait', holdSeconds);
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/discover/wanted/${language}`, {params}).pipe(map(parseDiscoverWanted));
   }
 
   /**
