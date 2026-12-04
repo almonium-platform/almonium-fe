@@ -34,6 +34,12 @@ updates:
       # patch releases fit; TypeScript moves with Angular, through ng update.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # stream-chat-angular 8 needs stream-chat 10, a rewrite of the chat client;
+      # both move as one planned migration with the mobile app.
+      - dependency-name: "stream-chat"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "stream-chat-angular"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
