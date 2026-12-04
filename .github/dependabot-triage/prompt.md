@@ -1,5 +1,5 @@
 You are triaging one Dependabot pull request for the Almonium web client, an
-Angular application built with npm (Node 24). The checkout in the current
+Angular application built with npm (Node 26). The checkout in the current
 directory is the pull request's head. Nothing you do here is pushed by you: you
 have no GitHub credentials and no web tools. A later workflow step re-runs the
 checks on its own and pushes your edits only if they pass.
@@ -41,7 +41,7 @@ styling (Taiga UI, Tailwind), authentication (Firebase, `@angular/fire`), chat
 For a GitHub Actions or Docker update, the checks do not exercise the change.
 Read the workflows or Dockerfiles that use it and judge the release notes
 against how they are used here. `Dockerfile.dev` pins the Node version the
-local container and CI use (24.22.3); say plainly if an update moves it.
+local container and CI use (26.14.0); say plainly if an update moves it.
 
 ## What to write
 
