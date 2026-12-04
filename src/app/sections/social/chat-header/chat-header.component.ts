@@ -9,7 +9,7 @@ import {
   TypingIndicatorContext
 } from 'stream-chat-angular';
 import {fromEventPattern, Observable, of, Subscription} from "rxjs";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {AppConstants} from "../../../app.constants";
 import {AsyncPipe, DatePipe, NgClass, NgStyle} from "@angular/common";
 import {environment} from "../../../../environments/environment";
@@ -95,7 +95,7 @@ function topicOf(name: string): string {
     </p>
   `,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     NgStyle,
     RelativeTimePipe,
     AsyncPipe,

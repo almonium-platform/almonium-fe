@@ -2,7 +2,6 @@ import {TUI_VALIDATION_ERRORS} from "@taiga-ui/core/tokens";
 import {provideTaiga} from "@taiga-ui/core/utils";
 import {
   ApplicationConfig,
-  importProvidersFrom,
   isDevMode,
   inject,
   LOCALE_ID,
@@ -16,7 +15,7 @@ import {initializeApp, provideFirebaseApp} from '@angular/fire/app';
 import {provideAuth} from '@angular/fire/auth';
 import {getAuth} from 'firebase/auth';
 import {environment} from '../environments/environment';
-import {TranslateModule} from '@ngx-translate/core';
+import {provideTranslateService} from '@ngx-translate/core';
 import {EN_CODE} from './sections/social/i18n';
 import {provideMessaging} from '@angular/fire/messaging';
 import {getMessaging} from 'firebase/messaging';
@@ -45,7 +44,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({eventCoalescing: true}),
     // Dates and numbers follow the interface language settled in main.ts.
     {provide: LOCALE_ID, useFactory: () => currentUiLocale().angularLocale},
-    importProvidersFrom(TranslateModule.forRoot({defaultLanguage: EN_CODE})),
+    provideTranslateService({fallbackLang: EN_CODE}),
 
     provideRouter(routes, withInMemoryScrolling({anchorScrolling: 'enabled'})),
 

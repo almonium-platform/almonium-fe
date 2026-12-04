@@ -22,7 +22,7 @@ import {SharedLucideIconsModule} from "../../shared/shared-lucide-icons.module";
 import {DismissButtonComponent} from "../../shared/modals/elements/dismiss-button/dismiss-button.component";
 import {ActivatedRoute, Params, Router} from "@angular/router";
 import {UrlService} from "../../services/url.service";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 
 import {
   AvatarContext,
@@ -90,7 +90,7 @@ interface MessageHit {
     TuiSkeleton,
     NgTemplateOutlet,
     StreamChatModule,
-    TranslateModule,
+    TranslatePipe,
     StreamAutocompleteTextareaModule,
     ChatHeaderComponent,
     TuiDataList,

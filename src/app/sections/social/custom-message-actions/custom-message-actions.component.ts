@@ -23,7 +23,7 @@ import {
   StreamMessage
 } from "stream-chat-angular";
 import {AsyncPipe, NgTemplateOutlet} from "@angular/common";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 
 /**
  * The `MessageActionsBox` component displays a list of message actions (i.e edit), that can be opened or closed. You can find the [list of the supported actions](/chat/docs/sdk/angular/concepts/message-interactions/) in the message interaction guide.
@@ -36,7 +36,7 @@ import {TranslateModule} from "@ngx-translate/core";
     StreamChatModule,
     NgTemplateOutlet,
     AsyncPipe,
-    TranslateModule
+    TranslatePipe
   ]
 })
 export class MessageActionsBoxComponent
