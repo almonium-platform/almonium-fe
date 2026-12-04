@@ -12,7 +12,7 @@ Angular browser client for Almonium. The coordinated workspace also contains:
 ## Local development
 
 Start the dev server in Docker (registers the `almonium-fe` stack in Portainer
-alongside `almonium-be` and `almonium-book-processor`):
+alongside `almonium-be` and `almonium-studio`):
 
 ```bash
 docker compose -f docker-compose.local.yaml up -d --build
