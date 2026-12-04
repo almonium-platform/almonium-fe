@@ -62,4 +62,10 @@ repositories:
 - For a control that greys out on a condition, say in one line under it what the reader still has to do, and
   check it with `npm run harness` (see the README) rather than leaving a greyed button that explains nothing.
 - If a requested iteration cannot be completed or verified, explain the blocker instead of creating a misleading success commit.
+- Push when done. After a verified commit, push it to `develop` without asking
+  first: the owner wants finished work deployed, and a commit left local slows
+  everyone down. A push also carries any other unpushed commits on `develop`;
+  that is expected. If the remote moved, rebase onto it and push. Stop to ask
+  only when you know the push would ship something broken or half-done. Never
+  force-push a shared branch, and never merge into a `main` the pipeline owns.
 - Keep dependency upgrades reproducible by committing both `package.json` and `package-lock.json`.
