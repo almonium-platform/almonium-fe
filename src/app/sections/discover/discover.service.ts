@@ -203,6 +203,7 @@ export type DiscoverWantedState = typeof DISCOVER_WANTED_STATES[number];
  */
 export interface DiscoverWanted {
   word: string;
+  phase?: string;
   state: DiscoverWantedState;
 }
 
@@ -212,6 +213,7 @@ export interface DiscoverWanted {
  */
 export interface DiscoverWantedNews {
   word: string | null;
+  phase?: string;
   state: DiscoverWantedState | 'NOT_WANTED';
 }
 
@@ -263,8 +265,9 @@ export class DiscoverService {
    * waiting or being written the server holds the answer for up to `holdSeconds` and gives it the moment that changes;
    * a server that does not hold answers at once.
    */
-  wanted(entry: string, language: LanguageCode, holdSeconds: number): Observable<DiscoverWantedNews> {
-    const params = new HttpParams().set('entry', entry).set('wait', holdSeconds);
+  wanted(entry: string, language: LanguageCode, holdSeconds: number, after?: string): Observable<DiscoverWantedNews> {
+    let params = new HttpParams().set('entry', entry).set('wait', holdSeconds);
+    if (after) params = params.set('after', after);
     return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/discover/wanted/${language}`, {params}).pipe(map(parseDiscoverWanted));
   }
 
@@ -456,7 +459,11 @@ function parseWanted(value: unknown): DiscoverWanted | null {
   const wanted = expectRecord(value, 'discoverLookup.wanted');
   const state = expectString(wanted['state'], 'discoverLookup.wanted.state');
   if (!(DISCOVER_WANTED_STATES as readonly string[]).includes(state)) return null;
-  return {word: expectString(wanted['word'], 'discoverLookup.wanted.word'), state: state as DiscoverWantedState};
+  return {...phaseOf(wanted), word: expectString(wanted['word'], 'discoverLookup.wanted.word'), state: state as DiscoverWantedState};
+}
+
+function phaseOf(wanted: Record<string, unknown>): {phase?: string} {
+  return typeof wanted['phase'] === 'string' ? {phase: wanted['phase']} : {};
 }
 
 /** A state this build has no words for reads as nothing being written, so the sheet stops waiting. */
@@ -464,6 +471,7 @@ export function parseDiscoverWanted(value: unknown): DiscoverWantedNews {
   const wanted = expectRecord(value, 'discoverWanted');
   const state = expectString(wanted['state'], 'discoverWanted.state');
   return {
+    ...phaseOf(wanted),
     word: wanted['word'] == null ? null : expectString(wanted['word'], 'discoverWanted.word'),
     state: (DISCOVER_WANTED_STATES as readonly string[]).includes(state) ? state as DiscoverWantedState : 'NOT_WANTED',
   };

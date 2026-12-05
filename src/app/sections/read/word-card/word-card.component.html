@@ -34,12 +34,16 @@
   } @else if (!loading && !error) {
     @switch (lookup?.miss?.kind) {
       @case ('NOT_WRITTEN') {
-        @if (beingWritten) { <p i18n class="plate__empty">We’re writing the entry for this word now. Look it up again in a minute or two.</p> }
-        @else { <p i18n class="plate__empty">No entry for this word yet.</p> }
+        @if (beingWritten && !entryProgressLabel(lookup?.wanted?.phase)) { <p i18n class="plate__empty">We’re writing the entry for this word now. Look it up again in a minute or two.</p> }
+        @else if (!beingWritten) { <p i18n class="plate__empty">No entry for this word yet.</p> }
       }
       @case ('NAME') { <p i18n class="plate__empty">A name: the dictionary holds none.</p> }
       @default { <p i18n class="plate__empty">No dictionary sense yet.</p> }
     }
+  }
+
+  @if (beingWritten && entryProgressLabel(lookup?.wanted?.phase); as label) {
+    <p class="plate__empty" role="status">{{ label }}</p>
   }
 
   @if (contextParts.length > 0) {

@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject} from '@angular/core';
 import {Router} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {finalize} from 'rxjs';
+import {Subscription, finalize} from 'rxjs';
 import {LanguageCode} from '../../../models/language.enum';
 import {CardService} from '../../../services/card.service';
 import {LanguageNameService} from '../../../services/language-name.service';
@@ -10,6 +10,7 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
+import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
 
@@ -193,25 +194,45 @@ export class WordCardComponent implements OnChanges {
     return value?.trim() ? value : null;
   }
 
-  private load(): void {
+  protected readonly entryProgressLabel = entryProgressLabel;
+  private reading?: Subscription;
+  private following?: Subscription;
+
+  private load(refresh = false): void {
+    this.reading?.unsubscribe();
+    this.following?.unsubscribe();
     const entry = this.entry.trim();
     if (!entry) return;
-    this.loading = true;
+    this.loading = !refresh;
     this.error = '';
-    this.saved = false;
-    this.saveError = '';
-    this.lookup = null;
+    if (!refresh) {
+      this.saved = false;
+      this.saveError = '';
+      this.lookup = null;
+    }
     this.closeReport();
     this.cdr.markForCheck();
-    this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined)
+    this.reading = this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined)
       .pipe(finalize(() => {
         this.loading = false;
         this.cdr.markForCheck();
       }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
-          this.lookup = lookup;
-          if (this.autoSave && this.signedIn && this.hasSense) this.save();
+          this.lookup = refresh && entryBeingWritten(lookup) ? {...lookup, wanted: {...lookup.wanted!, state: 'LATER'}} : lookup;
+          if (!refresh && entryBeingWritten(lookup)) {
+            this.following = followEntry(this.discoverService, lookup, entry, this.language, wanted => {
+              this.lookup = {...lookup, wanted};
+              this.cdr.markForCheck();
+            }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(state => {
+              if (state === 'WRITTEN') this.load(true);
+              else {
+                this.lookup = {...lookup, wanted: {word: lookup.wanted!.word, state: state === 'LATER' ? 'LATER' : 'FAILED'}};
+                this.cdr.markForCheck();
+              }
+            });
+          }
+          if (this.autoSave && !this.saved && !this.saving && this.signedIn && this.hasSense) this.save();
         },
         error: error => this.error = getErrorMessage(error, $localize`This word could not be looked up. Try again.`),
       });

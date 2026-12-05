@@ -2,8 +2,8 @@ import {Component, DestroyRef, ElementRef, HostListener, LOCALE_ID, OnInit, View
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
-  EMPTY, Observable, Subject, Subscription, catchError, combineLatest, debounceTime, defer, distinctUntilChanged, expand, finalize, first, forkJoin, map, of,
-  switchMap, takeUntil, timer,
+  Observable, Subject, Subscription, catchError, combineLatest, debounceTime, distinctUntilChanged, finalize, forkJoin, map, of,
+  switchMap,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AppConstants} from '../../app.constants';
@@ -16,7 +16,7 @@ import {UserInfoService} from '../../services/user-info.service';
 import {getErrorMessage} from '../../shared/http-error';
 import {varietyRow} from '../../shared/language-varieties';
 import {
-  DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, DiscoverWantedNews, entryBeingWritten,
+  DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
 } from './discover.service';
 import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText} from './discover-breakdown.service';
 import {ComparedSound, WordComparisonComponent} from './comparison/word-comparison.component';
@@ -47,14 +47,8 @@ const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 
 /** A second click on a speaker while it plays replays at this rate (design 5a). */
 const SLOW_RATE = 0.6;
 
-/** How long the server is asked to hold the question of how far an entry being written has come before answering "still". */
-export const ENTRY_HOLD_SECONDS = 20;
-/** An entry is waited for no longer than this: it usually takes a minute or two. */
-export const ENTRY_WAIT_MS = 5 * 60_000;
-/** A "still" that came back sooner than this was not held (an older server, or one holding as many as it will): the next question waits this long. */
-export const ENTRY_UNHELD_PAUSE_MS = 2_000;
-/** After a question that failed, the next one waits this long. */
-export const ENTRY_FAILED_PAUSE_MS = 3_000;
+export {ENTRY_HOLD_SECONDS, ENTRY_WAIT_MS, ENTRY_UNHELD_PAUSE_MS, ENTRY_FAILED_PAUSE_MS} from './entry-progress';
+import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
@@ -950,22 +944,9 @@ export class DiscoverComponent implements OnInit {
     this.stopWaiting();
     const word = shown.wanted?.word;
     if (!word || !entryBeingWritten(shown)) return;
-    /** One question: what came back (null when it failed), and how long to pause before the next. */
-    const ask = (): Observable<{state: DiscoverWantedNews['state'] | null; pause: number}> => defer(() => {
-      const asked = Date.now();
-      return this.discoverService.wanted(entry, language, ENTRY_HOLD_SECONDS).pipe(
-        map(({state}) => ({state, pause: Date.now() - asked < ENTRY_UNHELD_PAUSE_MS ? ENTRY_UNHELD_PAUSE_MS : 0})),
-        catchError(() => of({state: null, pause: ENTRY_FAILED_PAUSE_MS})),
-      );
-    });
-    const still = (state: DiscoverWantedNews['state'] | null) => state === null || state === 'QUEUED' || state === 'WRITING';
-    const news: Observable<DiscoverWantedNews['state'] | null> = shown.wanted?.state === 'WRITTEN' ? of('WRITTEN') : ask().pipe(
-      expand(({state, pause}) => !still(state) ? EMPTY : pause ? timer(pause).pipe(switchMap(ask)) : ask()),
-      map(({state}) => state),
-      takeUntil(timer(ENTRY_WAIT_MS)),
-      first(state => !still(state), 'LATER'),
-    );
-    this.waiting = news.pipe(
+    this.waiting = followEntry(this.discoverService, shown, entry, language, update => {
+      this.lookup = {...shown, wanted: update};
+    }).pipe(
       switchMap(state => state === 'WRITTEN'
         ? lookUp().pipe(catchError(() => of<'LATER'>('LATER')))
         : of<'LATER' | 'FAILED'>(state === 'LATER' ? 'LATER' : 'FAILED')),
@@ -976,6 +957,8 @@ export class DiscoverComponent implements OnInit {
       else this.showLookup(entryBeingWritten(end) ? {...end, wanted: {word, state: 'LATER'}} : end);
     });
   }
+
+  protected readonly entryProgressLabel = entryProgressLabel;
 
   private stopWaiting(): void {
     this.waiting?.unsubscribe();

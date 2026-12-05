@@ -853,6 +853,15 @@ describe('DiscoverComponent', () => {
       fixture.destroy();
     }));
 
+    it('shows a live generation phase while retaining the lookup', fakeAsync(() => {
+      const element = renderNow(unwritten('QUEUED'));
+      wantedAsks[0].next({word: 'flânerie', state: 'WRITING', phase: 'GENERATING'});
+      fixture.detectChanges();
+      expect(headline(element)).toContain('Generating entry');
+      expect(lookupSpy).toHaveBeenCalledTimes(1);
+      fixture.destroy();
+    }));
+
     it('pauses before the next question when the server did not hold this one', fakeAsync(() => {
       const element = renderNow(unwritten('QUEUED'));
       answer('QUEUED');

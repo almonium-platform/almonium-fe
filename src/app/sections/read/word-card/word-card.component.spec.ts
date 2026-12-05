@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
-import {of} from 'rxjs';
+import {NEVER, of} from 'rxjs';
 import {LanguageCode} from '../../../models/language.enum';
 import {UserInfo} from '../../../models/userinfo.model';
 import {CardService} from '../../../services/card.service';
@@ -30,7 +30,7 @@ describe('WordCardComponent', () => {
       imports: [WordCardComponent],
       providers: [
         provideRouter([]),
-        {provide: DiscoverService, useValue: {lookup: () => of(shown)}},
+        {provide: DiscoverService, useValue: {lookup: () => of(shown), wanted: () => NEVER}},
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: () => of({})}},
         {provide: LanguageNameService, useValue: {getLanguageName: () => 'German'}},
