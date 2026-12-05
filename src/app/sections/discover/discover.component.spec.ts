@@ -47,9 +47,9 @@ describe('DiscoverComponent', () => {
   let reportSpy: jasmine.Spy;
   let savedCards: CardDto[] = [];
   const SUGGESTIONS: DiscoverSuggestion[] = [
-    {headword: 'Ausgabe', partOfSpeech: 'NOUN', gender: 'Fem', gloss: 'edition'},
-    {headword: 'ausgehen', partOfSpeech: 'VERB', gender: null, gloss: 'go out'},
-    {headword: 'Ausgang', partOfSpeech: 'NOUN', gender: 'Masc', gloss: null},
+    {availability: 'SERVED_BY_LEXICON', headword: 'Ausgabe', partOfSpeech: 'NOUN', gender: 'Fem', gloss: 'edition'},
+    {availability: 'SERVED_BY_LEXICON', headword: 'ausgehen', partOfSpeech: 'VERB', gender: null, gloss: 'go out'},
+    {availability: 'SERVED_BY_LEXICON', headword: 'Ausgang', partOfSpeech: 'NOUN', gender: 'Masc', gloss: null},
   ];
 
   /** Every lookup answers `lookup`, or, when `then` is given, the first does and the ones after answer `then`. */
@@ -520,6 +520,14 @@ describe('DiscoverComponent', () => {
       expect(german?.querySelector('.letters')?.textContent).toBe('ä ö ü ß');
     });
 
+    it('suggests after one Japanese character on a guest language link', async () => {
+      const {element, detect} = await renderEmpty({language: 'ja'});
+      type(element, '日');
+      await settle();
+      detect();
+      expect(suggestSpy).toHaveBeenCalledWith('日', LanguageCode.JA, LanguageCode.EN);
+    });
+
     it('clears the recent lookups of the field language', async () => {
       localStorage.setItem('discover.recents.DE', JSON.stringify(['der Anschlag', 'vorläufig']));
       localStorage.setItem('discover.recents.FR', JSON.stringify(['la pluie']));
@@ -565,6 +573,18 @@ describe('DiscoverComponent', () => {
       expect(lookupSpy).toHaveBeenCalledWith('Ausgabe', LanguageCode.DE, LanguageCode.EN, undefined);
       expect(field(element).value).toBe('Ausgabe');
       expect(element.querySelector('.suggestions')).toBeNull();
+    });
+
+    it('selects a long indexed expression without asking for a writer', async () => {
+      const {element, detect} = await renderEmpty({language: 'de'});
+      suggestSpy.and.returnValue(of([{headword: 'unter Dach und Fach', availability: 'INDEX_NOT_APPROVED',
+        partOfSpeech: null, gender: null, gloss: null}]));
+      type(element, 'unter Dach und F');
+      await settle();
+      detect();
+      press(element, 'ArrowDown');
+      press(element, 'Enter');
+      expect(lookupSpy).toHaveBeenCalledWith('unter Dach und Fach', LanguageCode.DE, LanguageCode.EN, undefined, false);
     });
 
     it('asks for nothing once the line holds a sentence', async () => {

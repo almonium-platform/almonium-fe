@@ -211,7 +211,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected get showSuggestions(): boolean {
-    return this.suggestions.length > 0 && this.tier === 'word';
+    return this.suggestions.length > 0;
   }
 
   /** Nothing below the line yet: the line sits lower on the page, as the page's only object. */
@@ -470,7 +470,11 @@ export class DiscoverComponent implements OnInit {
     this.searchText = suggestion.headword;
     this.context = '';
     this.chip = null;
-    this.submitSearch();
+    this.menuOpen = false;
+    this.closeSuggestions();
+    this.breakdown = null;
+    this.privateText = null;
+    this.lookupWord(suggestion.headword, '', this.fieldLanguage, suggestion);
     this.focusField();
     this.scheduleLayout();
   }
@@ -519,15 +523,17 @@ export class DiscoverComponent implements OnInit {
     return sentence.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu) ?? [];
   }
 
-  protected lookupWord(word: string, context = '', language = this.fieldLanguage): void {
-    const entry = word.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}'’-]+$/gu, '');
+  protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion): void {
+    const entry = suggestion?.headword ?? word.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}'’-]+$/gu, '');
     if (!entry) return;
     this.context = context;
     this.loading = true;
     this.errorMessage = '';
     this.stopWaiting();
     const translation = this.translationLanguage(language);
-    const ask = () => this.discoverService.lookup(entry, language, translation, context || undefined);
+    const ask = () => suggestion?.availability === 'INDEX_NOT_APPROVED'
+      ? this.discoverService.lookup(entry, language, translation, context || undefined, false)
+      : this.discoverService.lookup(entry, language, translation, context || undefined);
     ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -1095,7 +1101,8 @@ export class DiscoverComponent implements OnInit {
   /** Asks for rows while the line holds a word or short expression; anything longer asks for none. */
   private requestSuggestions(): void {
     const prefix = this.searchText.trim().replace(/\s+/g, ' ');
-    const wanted = prefix.length >= 2 && prefix.length <= 64 && !this.searchText.includes('\n') && this.tier === 'word';
+    const enoughText = prefix.length >= 2 || /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]$/u.test(prefix);
+    const wanted = enoughText && prefix.length <= 64 && !this.searchText.includes('\n') && !/[.!?…]$/.test(prefix) && this.tier !== 'compare';
     if (!wanted) this.suggestions = [];
     this.suggestionQueries.next(wanted
       ? {prefix, language: this.fieldLanguage, glossLanguage: this.translationLanguage(this.fieldLanguage)}

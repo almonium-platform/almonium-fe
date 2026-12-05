@@ -224,7 +224,10 @@ export function entryBeingWritten(lookup: DiscoverLookup | null): boolean {
 }
 
 /** A headword offered while a word is being typed, with what the field shows beside it. */
+const SUGGESTION_AVAILABILITY = ['SERVED_BY_LEXICON', 'APPROVED_UNWRITTEN', 'INDEX_NOT_APPROVED'] as const;
+
 export interface DiscoverSuggestion {
+  availability: typeof SUGGESTION_AVAILABILITY[number];
   headword: string;
   partOfSpeech: string | null;
   /** Fem, Masc or Neut where the language marks gender; null otherwise. */
@@ -247,9 +250,10 @@ export class DiscoverService {
   private readonly http = inject(HttpClient);
   private readonly analytics = inject(AnalyticsService);
 
-  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string): Observable<DiscoverLookup> {
+  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true): Observable<DiscoverLookup> {
     let params = new HttpParams().set('entry', entry);
     if (context) params = params.set('context', context);
+    if (!requestEntry) params = params.set('requestEntry', 'false');
     return this.http.get<unknown>(
       `${AppConstants.PUBLIC_URL}/discover/lookup/${language}/${translationLanguage}`,
       {params},
@@ -295,6 +299,8 @@ export function parseDiscoverSuggestions(value: unknown): DiscoverSuggestion[] {
   return expectArray(value, 'suggestions').map((item, index) => {
     const row = expectRecord(item, `suggestions[${index}]`);
     return {
+      availability: row['availability'] == null ? 'SERVED_BY_LEXICON'
+        : expectEnum(row['availability'], SUGGESTION_AVAILABILITY, `suggestions[${index}].availability`),
       headword: expectString(row['headword'], `suggestions[${index}].headword`),
       partOfSpeech: expectNullableString(row['pos'], `suggestions[${index}].pos`),
       gender: expectNullableString(row['gender'], `suggestions[${index}].gender`),

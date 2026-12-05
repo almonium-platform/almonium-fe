@@ -31,6 +31,20 @@ describe('DiscoverService', () => {
     expect((await result).senses[0].translations).toEqual(['edition']);
   });
 
+  it('reads availability from the suggestion endpoint for a three-letter language', async () => {
+    const result = firstValueFrom(service.suggest('sa', LanguageCode.FIL, LanguageCode.EN));
+    const request = http.expectOne(req => req.url.endsWith('/lexicon/fil/suggestions'));
+    request.flush([{headword: 'sa', availability: 'INDEX_NOT_APPROVED', pos: null, gender: null, gloss: null}]);
+    expect((await result)[0].availability).toBe('INDEX_NOT_APPROVED');
+  });
+
+  it('sends a read-only lookup when selecting an index-only suggestion', () => {
+    service.lookup('sa', LanguageCode.FIL, LanguageCode.EN, undefined, false).subscribe();
+    const request = http.expectOne(req => req.url.endsWith('/discover/lookup/FIL/EN'));
+    expect(request.request.params.get('requestEntry')).toBe('false');
+    request.flush({entry: 'sa', language: 'FIL', translationLanguage: 'EN', senses: []});
+  });
+
   it('reads the words said alike, and none when the backend sends no list', () => {
     const lookup = parseDiscoverLookup({
       entry: 'site', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: 'lexicon', frequency: null, senses: [],

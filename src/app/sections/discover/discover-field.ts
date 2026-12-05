@@ -14,8 +14,11 @@ const SENTENCE_LIMIT = 400;
 const WORD_LIMIT = 60;
 
 /** The languages a guest can pick in the field, in menu order. */
-export const GUEST_LANGUAGES: readonly LanguageCode[] = [
+const frequentGuestLanguages = [
   LanguageCode.DE, LanguageCode.FR, LanguageCode.ES, LanguageCode.IT, LanguageCode.PL, LanguageCode.PT, LanguageCode.EN,
+];
+export const GUEST_LANGUAGES: readonly LanguageCode[] = [
+  ...frequentGuestLanguages, ...Object.values(LanguageCode).filter(language => !frequentGuestLanguages.includes(language)),
 ];
 
 /**

@@ -61,7 +61,7 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .token { display: flex; align-items: center; gap: 6px; height: 34px; min-height: 0; padding: 0 11px 0 14px; border: 1px solid var(--control-border-color);
   border-radius: 999px; background: var(--card-color); color: var(--text-color); cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .token svg { color: var(--subhead-color); }
-.language-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: 300px; margin: 0; padding: 6px; list-style: none;
+.language-menu { max-height: min(55vh, 28rem); overflow-y: auto; position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: 300px; margin: 0; padding: 6px; list-style: none;
   border: 1px solid var(--hairline-color); border-radius: 16px; background: var(--overlay-color); box-shadow: 0 12px 32px var(--shadow-color); }
 .language-menu button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 0; padding: 9px 12px; border: 0; border-radius: 10px;
   background: transparent; color: var(--text-color); cursor: pointer; text-align: left; }
