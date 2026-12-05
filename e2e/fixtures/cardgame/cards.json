@@ -1,0 +1,4040 @@
+{
+  "version": "0.1",
+  "source": "Card sheet revision 22, 1 December 2026",
+  "roles": [
+    "critic",
+    "poet",
+    "librarian",
+    "editor",
+    "collector",
+    "agent",
+    "ghostwriter",
+    "bookseller"
+  ],
+  "genres": [
+    "fantasy",
+    "romance",
+    "thriller",
+    "scifi"
+  ],
+  "cards": [
+    {
+      "id": "paper_cut",
+      "name": "Paper Cut",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 1,
+      "genre": "thriller",
+      "treasure": 1,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "librarian",
+          "amount": 2
+        },
+        {
+          "id": "bonus_against",
+          "role": "bookseller",
+          "amount": 2
+        }
+      ],
+      "penalty_text": "Discard 1 card.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "redshirt",
+      "name": "Redshirt",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 1,
+      "genre": "scifi",
+      "treasure": 1,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "agent",
+          "amount": 2
+        }
+      ],
+      "penalty_text": "Nothing. He takes the hit for you.",
+      "penalty": []
+    },
+    {
+      "id": "silverfish",
+      "name": "Silverfish",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 2,
+      "genre": "fantasy",
+      "treasure": 1,
+      "levels_won": 1,
+      "trait_text": "Stowaway",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "collector",
+          "amount": 2
+        },
+        {
+          "id": "stowaway"
+        }
+      ],
+      "penalty_text": "It eats 1 card from your hand, chosen at random.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": 1,
+          "pick": "random"
+        }
+      ]
+    },
+    {
+      "id": "insta_love",
+      "name": "Insta-Love",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 2,
+      "genre": "romance",
+      "treasure": 1,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "critic",
+          "amount": 3
+        }
+      ],
+      "penalty_text": "Discard 2 cards.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": 2,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "secret_admirer",
+      "name": "Secret Admirer",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 3,
+      "genre": "romance",
+      "treasure": 1,
+      "levels_won": 1,
+      "trait_text": "Preys on the weak",
+      "abilities": [
+        {
+          "id": "preys_on_the_weak"
+        }
+      ],
+      "penalty_text": "Discard 1 card.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "map_on_page_one",
+      "name": "Map on Page One",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 3,
+      "genre": "fantasy",
+      "treasure": 1,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "poet",
+          "amount": 2
+        }
+      ],
+      "penalty_text": "You get lost: give 1 card of your choice to the player on your left.",
+      "penalty": [
+        {
+          "id": "give_card",
+          "count": 1,
+          "to": "left_player"
+        }
+      ]
+    },
+    {
+      "id": "endless_prologue",
+      "name": "Endless Prologue",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 4,
+      "genre": "fantasy",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "collector",
+          "amount": 3
+        },
+        {
+          "id": "spares",
+          "role": "editor",
+          "mode": "lets_pass"
+        }
+      ],
+      "penalty_text": "You nod off: lose 1 piece of gear of your choice.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "wedding_crasher",
+      "name": "Wedding Crasher",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 4,
+      "genre": "romance",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": "Stowaway",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "ghostwriter",
+          "amount": 3
+        },
+        {
+          "id": "stowaway"
+        }
+      ],
+      "penalty_text": "Lose your newest piece of gear.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "newest"
+        }
+      ]
+    },
+    {
+      "id": "doomed_mentor",
+      "name": "Doomed Mentor",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 5,
+      "genre": "fantasy",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": "Preys on the weak",
+      "abilities": [
+        {
+          "id": "preys_on_the_weak"
+        }
+      ],
+      "penalty_text": "Discard 1 card.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "technobabble",
+      "name": "Technobabble",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 5,
+      "genre": "scifi",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "poet",
+          "amount": 3
+        },
+        {
+          "id": "spares",
+          "role": "bookseller",
+          "mode": "lets_pass"
+        }
+      ],
+      "penalty_text": "Lose 1 piece of gear, chosen by the player on your left.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "left_player"
+        }
+      ]
+    },
+    {
+      "id": "seven_part_trilogy",
+      "name": "Seven-Part Trilogy",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 6,
+      "genre": "fantasy",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": "Sequel: it returns to the deck at +3, up to three times",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "editor",
+          "amount": 3
+        },
+        {
+          "id": "sequel",
+          "level_bonus": 3,
+          "max_returns": 3
+        }
+      ],
+      "penalty_text": "Lose 1 piece of gear.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "the_butler",
+      "name": "The Butler",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 6,
+      "genre": "thriller",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": "Exposes your hand during the fight",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "bookseller",
+          "amount": 3
+        },
+        {
+          "id": "expose_hand"
+        }
+      ],
+      "penalty_text": "Your hand stays face up until your next turn.",
+      "penalty": [
+        {
+          "id": "reveal_hand",
+          "until": "own_next_turn"
+        }
+      ]
+    },
+    {
+      "id": "red_herring",
+      "name": "Red Herring",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 7,
+      "genre": "thriller",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": "Stowaway",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "librarian",
+          "amount": 3
+        },
+        {
+          "id": "spares",
+          "role": "critic",
+          "mode": "lets_pass"
+        },
+        {
+          "id": "stowaway"
+        }
+      ],
+      "penalty_text": "Discard 2 cards at random.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": 2,
+          "pick": "random"
+        }
+      ]
+    },
+    {
+      "id": "cliffhanger",
+      "name": "Cliffhanger",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 7,
+      "genre": "thriller",
+      "treasure": 2,
+      "levels_won": 1,
+      "trait_text": "Parting shot: discard 1 card even if you escape",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "critic",
+          "amount": 3
+        },
+        {
+          "id": "parting_shot",
+          "effects": [
+            {
+              "id": "discard",
+              "count": 1,
+              "pick": "owner"
+            }
+          ]
+        }
+      ],
+      "penalty_text": "Lose 1 piece of gear.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "love_triangle",
+      "name": "Love Triangle",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 8,
+      "genre": "romance",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": "Hates company: +2 if you have a helper",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "editor",
+          "amount": 4
+        },
+        {
+          "id": "spares",
+          "role": "poet",
+          "mode": "lets_pass"
+        },
+        {
+          "id": "hates_company",
+          "amount": 2
+        }
+      ],
+      "penalty_text": "Lose a level.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "brooding_stranger",
+      "name": "Brooding Stranger",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 8,
+      "genre": "romance",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "critic",
+          "amount": 4
+        },
+        {
+          "id": "spares",
+          "role": "agent",
+          "mode": "will_not_chase"
+        }
+      ],
+      "penalty_text": "Lose your best piece of gear.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "best"
+        }
+      ]
+    },
+    {
+      "id": "first_contact",
+      "name": "First Contact",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 9,
+      "genre": "scifi",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": "Level only: nothing counts for you but your level",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "collector",
+          "amount": 4
+        },
+        {
+          "id": "level_only"
+        }
+      ],
+      "penalty_text": "Lose a level.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "ticking_clock",
+      "name": "Ticking Clock",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 9,
+      "genre": "thriller",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": "Dice penalty",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "librarian",
+          "amount": 4
+        },
+        {
+          "id": "dice_penalty"
+        }
+      ],
+      "penalty_text": "Roll a die and discard that many cards.",
+      "penalty": [
+        {
+          "id": "discard",
+          "count": "die",
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "glossary_of_invented_words",
+      "name": "Glossary of Invented Words",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 10,
+      "genre": "fantasy",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "editor",
+          "amount": 4
+        },
+        {
+          "id": "spares",
+          "role": "librarian",
+          "mode": "will_not_chase"
+        }
+      ],
+      "penalty_text": "Lose a level and discard 1 card.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        },
+        {
+          "id": "discard",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "obsessed_fan",
+      "name": "Obsessed Fan",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 10,
+      "genre": "thriller",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": "Hunts the leader",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "collector",
+          "amount": 4
+        },
+        {
+          "id": "bonus_against",
+          "role": "ghostwriter",
+          "amount": 4
+        },
+        {
+          "id": "hunts_the_leader"
+        }
+      ],
+      "penalty_text": "It takes a souvenir: lose a level and 1 piece of gear.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        },
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "clone",
+      "name": "Clone",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": null,
+      "level_rule": "fighter_total_power",
+      "genre": "scifi",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": "Evil Twin: its level equals your total power",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "agent",
+          "amount": 4
+        }
+      ],
+      "penalty_text": "Lose your role.",
+      "penalty": [
+        {
+          "id": "lose_role",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "the_big_misunderstanding",
+      "name": "The Big Misunderstanding",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 11,
+      "genre": "romance",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "No helper",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "ghostwriter",
+          "amount": 4
+        },
+        {
+          "id": "no_helper"
+        }
+      ],
+      "penalty_text": "Lose a level, and you may not ask for help in your next fight.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        },
+        {
+          "id": "status",
+          "name": "no_help",
+          "until": "own_next_fight_ends"
+        }
+      ]
+    },
+    {
+      "id": "time_paradox",
+      "name": "Time Paradox",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 11,
+      "genre": "scifi",
+      "treasure": 3,
+      "levels_won": 1,
+      "trait_text": "Grudge: +3 against anyone who ran from it",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "critic",
+          "amount": 4
+        },
+        {
+          "id": "bonus_against",
+          "role": "bookseller",
+          "amount": 4
+        },
+        {
+          "id": "grudge",
+          "amount": 3
+        }
+      ],
+      "penalty_text": "Lose a level. It then goes back on top of the book deck.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        },
+        {
+          "id": "monster_to_deck_top"
+        }
+      ]
+    },
+    {
+      "id": "unpronounceable_name",
+      "name": "Unpronounceable Name",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 12,
+      "genre": "fantasy",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": null,
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "poet",
+          "amount": 4
+        }
+      ],
+      "penalty_text": "Lose 2 levels.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "double_agent",
+      "name": "Double Agent",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 12,
+      "genre": "thriller",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Pays the helper: all treasure goes to your helper",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "agent",
+          "amount": 4
+        },
+        {
+          "id": "pays_the_helper"
+        }
+      ],
+      "penalty_text": "Give your best piece of gear to the player on your right.",
+      "penalty": [
+        {
+          "id": "give_gear",
+          "pick": "best",
+          "to": "right_player"
+        }
+      ]
+    },
+    {
+      "id": "jilted_ex",
+      "name": "Jilted Ex",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 13,
+      "genre": "romance",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Grudge: +3 against anyone who ran from it",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "poet",
+          "amount": 4
+        },
+        {
+          "id": "grudge",
+          "amount": 3
+        }
+      ],
+      "penalty_text": "Lose 2 levels.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "grey_goo",
+      "name": "Grey Goo",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 13,
+      "genre": "scifi",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "No gear: your gear counts for nothing",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "collector",
+          "amount": 4
+        },
+        {
+          "id": "no_gear"
+        }
+      ],
+      "penalty_text": "Lose 2 pieces of gear.",
+      "penalty": [
+        {
+          "id": "lose_gear",
+          "count": 2,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "chosen_one",
+      "name": "Chosen One",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 14,
+      "genre": "fantasy",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Shared glory: your helper gains a level too",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "bookseller",
+          "amount": 4
+        },
+        {
+          "id": "shared_glory"
+        }
+      ],
+      "penalty_text": "Lose your role.",
+      "penalty": [
+        {
+          "id": "lose_role",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "nemesis",
+      "name": "Nemesis",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 14,
+      "genre": "thriller",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Hunts the leader",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "agent",
+          "amount": 5
+        },
+        {
+          "id": "hunts_the_leader"
+        }
+      ],
+      "penalty_text": "Lose 2 levels.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "untested_prototype",
+      "name": "Untested Prototype",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": null,
+      "level_rule": "die_times_three",
+      "genre": "scifi",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Rough Draft: its level is a die roll times three",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "ghostwriter",
+          "amount": 4
+        }
+      ],
+      "penalty_text": "Lose a level and 1 piece of gear.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        },
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "locked_room",
+      "name": "Locked Room",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 15,
+      "genre": "thriller",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "No one-shots",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "librarian",
+          "amount": 5
+        },
+        {
+          "id": "no_one_shots"
+        }
+      ],
+      "penalty_text": "You are locked in: on your next turn you may not open a book.",
+      "penalty": [
+        {
+          "id": "status",
+          "name": "may_not_open_book",
+          "until": "own_next_turn_ends"
+        }
+      ]
+    },
+    {
+      "id": "star_crossed_lovers",
+      "name": "Star-Crossed Lovers",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 15,
+      "genre": "romance",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Hates company: +2 if you have a helper",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "librarian",
+          "amount": 5
+        },
+        {
+          "id": "hates_company",
+          "amount": 2
+        }
+      ],
+      "penalty_text": "Lose a level and your role.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        },
+        {
+          "id": "lose_role",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "space_bureaucrat",
+      "name": "Space Bureaucrat",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 16,
+      "genre": "scifi",
+      "treasure": 4,
+      "levels_won": 2,
+      "trait_text": "Toll: pay a bribe of 500 gold in items to pass without a fight",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "poet",
+          "amount": 5
+        },
+        {
+          "id": "toll",
+          "gold": 500
+        }
+      ],
+      "penalty_text": "Lose 2 levels and discard 2 cards.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 2
+        },
+        {
+          "id": "discard",
+          "count": 2,
+          "pick": "owner"
+        }
+      ]
+    },
+    {
+      "id": "dragon_on_the_cover",
+      "name": "Dragon on the Cover",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 16,
+      "genre": "fantasy",
+      "treasure": 4,
+      "levels_won": 1,
+      "trait_text": "Choice: the winner takes a second level or 2 extra treasures. The loser picks the penalty.",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "editor",
+          "amount": 5
+        },
+        {
+          "id": "spares",
+          "role": "collector",
+          "mode": "will_not_chase"
+        },
+        {
+          "id": "winner_choice",
+          "options": [
+            [
+              {
+                "id": "gain_levels",
+                "count": 1,
+                "max_level": 10
+              }
+            ],
+            [
+              {
+                "id": "draw_treasure",
+                "count": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "penalty_text": "Your choice: lose 2 levels, or lose 2 pieces of gear.",
+      "penalty": [
+        {
+          "id": "choose_one",
+          "chooser": "loser",
+          "options": [
+            [
+              {
+                "id": "lose_levels",
+                "count": 2
+              }
+            ],
+            [
+              {
+                "id": "lose_gear",
+                "count": 2,
+                "pick": "owner"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cold_case",
+      "name": "Cold Case",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 17,
+      "genre": "thriller",
+      "treasure": 4,
+      "levels_won": 2,
+      "trait_text": "Parting shot: discard 1 card even if you escape",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "editor",
+          "amount": 5
+        },
+        {
+          "id": "spares",
+          "role": "ghostwriter",
+          "mode": "will_not_chase"
+        },
+        {
+          "id": "parting_shot",
+          "effects": [
+            {
+              "id": "discard",
+              "count": 1,
+              "pick": "owner"
+            }
+          ]
+        }
+      ],
+      "penalty_text": "Lose 2 levels.",
+      "penalty": [
+        {
+          "id": "lose_levels",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "heartbreaker",
+      "name": "Heartbreaker",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 17,
+      "genre": "romance",
+      "treasure": 4,
+      "levels_won": 2,
+      "trait_text": "Dice penalty",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "bookseller",
+          "amount": 5
+        },
+        {
+          "id": "dice_penalty"
+        }
+      ],
+      "penalty_text": "Roll a die. 1 or 2: lose a level. 3 or 4: lose 2 levels. 5 or 6: fall to your checkpoint.",
+      "penalty": [
+        {
+          "id": "die_table",
+          "rows": [
+            {
+              "rolls": [
+                1,
+                2
+              ],
+              "effects": [
+                {
+                  "id": "lose_levels",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "rolls": [
+                3,
+                4
+              ],
+              "effects": [
+                {
+                  "id": "lose_levels",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "rolls": [
+                5,
+                6
+              ],
+              "effects": [
+                {
+                  "id": "fall_to_checkpoint"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dark_lord",
+      "name": "Dark Lord",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 18,
+      "genre": "fantasy",
+      "treasure": 5,
+      "levels_won": 2,
+      "trait_text": "Untameable",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "critic",
+          "amount": 5
+        },
+        {
+          "id": "untameable"
+        }
+      ],
+      "penalty_text": "Fall to your checkpoint.",
+      "penalty": [
+        {
+          "id": "fall_to_checkpoint"
+        }
+      ]
+    },
+    {
+      "id": "rogue_ai",
+      "name": "Rogue AI",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 18,
+      "genre": "scifi",
+      "treasure": 5,
+      "levels_won": 2,
+      "trait_text": "Untameable",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "collector",
+          "amount": 5
+        },
+        {
+          "id": "untameable"
+        }
+      ],
+      "penalty_text": "Drop to the lowest level at the table, but not below your checkpoint.",
+      "penalty": [
+        {
+          "id": "drop_to_lowest_level"
+        }
+      ]
+    },
+    {
+      "id": "happily_never_after",
+      "name": "Happily Never After",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 19,
+      "genre": "romance",
+      "treasure": 5,
+      "levels_won": 2,
+      "trait_text": "Untameable",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "ghostwriter",
+          "amount": 5
+        },
+        {
+          "id": "untameable"
+        }
+      ],
+      "penalty_text": "Fall to your checkpoint and lose your role.",
+      "penalty": [
+        {
+          "id": "fall_to_checkpoint"
+        },
+        {
+          "id": "lose_role",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "heat_death_of_the_universe",
+      "name": "Heat Death of the Universe",
+      "type": "monster",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "level": 20,
+      "genre": "scifi",
+      "treasure": 5,
+      "levels_won": 2,
+      "trait_text": "Untameable",
+      "abilities": [
+        {
+          "id": "bonus_against",
+          "role": "agent",
+          "amount": 5
+        },
+        {
+          "id": "untameable"
+        }
+      ],
+      "penalty_text": "Fall to your checkpoint and discard your hand.",
+      "penalty": [
+        {
+          "id": "fall_to_checkpoint"
+        },
+        {
+          "id": "discard_hand"
+        }
+      ]
+    },
+    {
+      "id": "spoiler",
+      "name": "Spoiler",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 2,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Lose a level.",
+      "effects": [
+        {
+          "id": "lose_levels",
+          "count": 1
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "bad_review",
+      "name": "Bad Review",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Lose a level. A Critic is immune.",
+      "effects": [
+        {
+          "id": "lose_levels",
+          "count": 1,
+          "immune_roles": [
+            "critic"
+          ]
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "coffee_stain",
+      "name": "Coffee Stain",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 2,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Lose 1 piece of gear of your choice.",
+      "effects": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "dog_eared_page",
+      "name": "Dog-Eared Page",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Lose your best piece of gear.",
+      "effects": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "best"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "checked_out_fantasy_or_scifi",
+      "name": "Checked Out (Fantasy or Sci-fi)",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "The caster takes 1 piece of your Fantasy or Sci-fi gear.",
+      "effects": [
+        {
+          "id": "steal_gear",
+          "count": 1,
+          "genres": [
+            "fantasy",
+            "scifi"
+          ]
+        }
+      ],
+      "opened_text": "Your gear of that kind goes to the lowest-level player.",
+      "on_open": {
+        "id": "script",
+        "name": "checked_out_opened"
+      }
+    },
+    {
+      "id": "checked_out_romance_or_thriller",
+      "name": "Checked Out (Romance or Thriller)",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "The caster takes 1 piece of your Romance or Thriller gear.",
+      "effects": [
+        {
+          "id": "steal_gear",
+          "count": 1,
+          "genres": [
+            "romance",
+            "thriller"
+          ]
+        }
+      ],
+      "opened_text": "Your gear of that kind goes to the lowest-level player.",
+      "on_open": {
+        "id": "script",
+        "name": "checked_out_opened"
+      }
+    },
+    {
+      "id": "writers_block",
+      "name": "Writer's Block",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 2,
+      "kind": "lingering",
+      "applies_to": "target",
+      "rules_text": "You get -5 in your next fight.",
+      "effects": [
+        {
+          "id": "status",
+          "name": "fight_modifier",
+          "amount": -5,
+          "until": "own_next_fight_ends"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "wet_floor",
+      "name": "Wet Floor",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "lingering",
+      "applies_to": "target",
+      "rules_text": "You get -2 on your next run-away roll.",
+      "effects": [
+        {
+          "id": "status",
+          "name": "run_away_modifier",
+          "amount": -2,
+          "until": "own_next_run_away_roll"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "tongue_tied",
+      "name": "Tongue-Tied",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "lingering",
+      "applies_to": "target",
+      "rules_text": "You may not play one-shots in your next fight.",
+      "effects": [
+        {
+          "id": "status",
+          "name": "no_one_shots",
+          "until": "own_next_fight_ends"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "out_of_character",
+      "name": "Out of Character",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Lose your role. If you hold two, you choose which.",
+      "effects": [
+        {
+          "id": "lose_role",
+          "count": 1
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "misfiled",
+      "name": "Misfiled",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Lose every role you hold.",
+      "effects": [
+        {
+          "id": "lose_role",
+          "count": "all"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "group_project",
+      "name": "Group Project",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 2,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "You must help the caster in this fight, for no reward. It cannot be used in a fight for the winning level.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "group_project"
+        }
+      ],
+      "opened_text": "You must help the next player who asks, for nothing.",
+      "on_open": {
+        "id": "script",
+        "name": "group_project_opened"
+      }
+    },
+    {
+      "id": "reprint",
+      "name": "Reprint",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "You must fight the first monster from the top of the book discard pile. It cannot be played on a player who is already in a fight.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "reprint"
+        }
+      ],
+      "opened_text": "You fight that monster.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "confiscated",
+      "name": "Confiscated",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Discard 2 cards of your choice.",
+      "effects": [
+        {
+          "id": "discard",
+          "count": 2,
+          "pick": "owner"
+        }
+      ],
+      "opened_text": "It hits you.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "banned",
+      "name": "Banned",
+      "type": "curse",
+      "deck": "book",
+      "set": "forbidden_words",
+      "copies": 1,
+      "kind": "instant",
+      "applies_to": "target",
+      "rules_text": "Go to the Restricted Section.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "go_to_restricted_section"
+        }
+      ],
+      "opened_text": "You go there.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "unreturned_book",
+      "name": "Unreturned Book",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 2,
+      "kind": "junk",
+      "applies_to": "target",
+      "rules_text": "It goes into your hand and takes up a slot. It does nothing else. To remove it, pay 300 gold on your own turn.",
+      "effects": [
+        {
+          "id": "junk",
+          "remove_cost_gold": 300
+        }
+      ],
+      "opened_text": "It goes into your hand.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "chain_letter",
+      "name": "Chain Letter",
+      "type": "curse",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "kind": "junk",
+      "applies_to": "target",
+      "rules_text": "It goes into your hand and takes up a slot. It cannot be discarded. When you win a fight, you pass it to any other player.",
+      "effects": [
+        {
+          "id": "junk"
+        },
+        {
+          "id": "script",
+          "name": "chain_letter"
+        }
+      ],
+      "opened_text": "It goes into your hand.",
+      "on_open": "hits_opener"
+    },
+    {
+      "id": "fire_drill",
+      "name": "Fire Drill",
+      "type": "curse",
+      "deck": "book",
+      "set": "table_wide",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "Everyone discards down to three cards.",
+      "effects": [
+        {
+          "id": "discard_down_to",
+          "count": 3
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory",
+      "type": "curse",
+      "deck": "book",
+      "set": "table_wide",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "Every player loses 1 piece of gear of their own choice.",
+      "effects": [
+        {
+          "id": "lose_gear",
+          "count": 1,
+          "pick": "owner"
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "overdue_notices",
+      "name": "Overdue Notices",
+      "type": "curse",
+      "deck": "book",
+      "set": "table_wide",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "Every player above level 5 loses a level.",
+      "effects": [
+        {
+          "id": "lose_levels",
+          "count": 1,
+          "condition": "level_above_5"
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "reshelving",
+      "name": "Reshelving",
+      "type": "curse",
+      "deck": "book",
+      "set": "table_wide",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "Every player passes 1 card of their choice to the player on their left, all at the same time.",
+      "effects": [
+        {
+          "id": "give_card",
+          "count": 1,
+          "to": "left_player",
+          "simultaneous": true
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "blackout",
+      "name": "Blackout",
+      "type": "curse",
+      "deck": "book",
+      "set": "table_wide",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "Until the caster's next turn, gear counts for nothing and only levels fight.",
+      "effects": [
+        {
+          "id": "table_rule",
+          "name": "level_only",
+          "until": "caster_next_turn"
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "recall",
+      "name": "Recall",
+      "type": "curse",
+      "deck": "book",
+      "set": "table_wide",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "Every boost on every piece of gear is discarded.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "discard_all_boosts"
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "epilogue",
+      "name": "Epilogue",
+      "type": "curse",
+      "deck": "book",
+      "set": "clock",
+      "copies": 1,
+      "kind": "table_wide",
+      "applies_to": "all_players",
+      "rules_text": "The winning level rises to 11 for everyone, and the caster loses a level. It cannot be played once a fight has begun.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "epilogue"
+        }
+      ],
+      "opened_text": "It takes effect at once.",
+      "on_open": "takes_effect"
+    },
+    {
+      "id": "enchanted_bookmark",
+      "name": "Enchanted Bookmark",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 100,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "map_that_actually_helps",
+      "name": "Map That Actually Helps",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 200,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "cloak_of_many_pockets",
+      "name": "Cloak of Many Pockets",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "dragonhide_binding",
+      "name": "Dragonhide Binding",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 3,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "staff_of_shushing",
+      "name": "Staff of Shushing",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": "librarian",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "collectors_glass_case",
+      "name": "Collector's Glass Case",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 5,
+      "slot": "gear",
+      "slots_used": 2,
+      "genre": "fantasy",
+      "only_for": "collector",
+      "gold": 600,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "throne_of_overdue_books",
+      "name": "Throne of Overdue Books",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 5,
+      "slot": "gear",
+      "slots_used": 2,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 800,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "dust_jacket",
+      "name": "Dust Jacket",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "trinket",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": "Curses you open from books do not affect you. It does not stop curses played by other players.",
+      "abilities": [
+        {
+          "id": "script",
+          "name": "dust_jacket"
+        }
+      ]
+    },
+    {
+      "id": "collectors_stamp",
+      "name": "Collector's Stamp",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "trinket",
+      "slots_used": 1,
+      "genre": "fantasy",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": "When you beat a Fantasy monster, draw one extra treasure.",
+      "abilities": [
+        {
+          "id": "extra_treasure",
+          "count": 1,
+          "condition": "beat_monster_of_genre",
+          "genre": "fantasy"
+        }
+      ]
+    },
+    {
+      "id": "scented_candle",
+      "name": "Scented Candle",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": null,
+      "gold": 100,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "box_of_chocolates",
+      "name": "Box of Chocolates",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": null,
+      "gold": 200,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "bundle_of_love_letters",
+      "name": "Bundle of Love Letters",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "rose_tinted_glasses",
+      "name": "Rose-Tinted Glasses",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 3,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": null,
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "quill_of_purple_prose",
+      "name": "Quill of Purple Prose",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": "poet",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "little_black_book",
+      "name": "Little Black Book",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": "agent",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "fainting_couch",
+      "name": "Fainting Couch",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 2,
+      "genre": "romance",
+      "only_for": null,
+      "gold": 600,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "saucer_of_milk",
+      "name": "Saucer of Milk",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "trinket",
+      "slots_used": 1,
+      "genre": "romance",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": "Once per turn, when you would fight a monster, roll a die. On 5 or 6 it goes to your hand instead. It does not work on an Untameable monster.",
+      "abilities": [
+        {
+          "id": "tame_monster",
+          "limit": "once_per_turn",
+          "needs_roll": [
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magnifying_glass",
+      "name": "Magnifying Glass",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 100,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "trench_coat",
+      "name": "Trench Coat",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 200,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "false_moustache",
+      "name": "False Moustache",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "poisoned_tea_set",
+      "name": "Poisoned Tea Set",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 3,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "lockpick_set",
+      "name": "Lockpick Set",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": "ghostwriter",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "poison_pen",
+      "name": "Poison Pen",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": "critic",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "wall_of_red_string",
+      "name": "Wall of Red String",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 5,
+      "slot": "gear",
+      "slots_used": 2,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 800,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "fire_exit_key",
+      "name": "Fire Exit Key",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "trinket",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": "Paid ability: escape any fight automatically at the cost of one level. Last use: discard it to cancel a curse, but not a Forbidden Word.",
+      "abilities": [
+        {
+          "id": "auto_escape",
+          "cost": "lose_1_level"
+        },
+        {
+          "id": "script",
+          "name": "fire_exit_key_cancel_curse"
+        }
+      ]
+    },
+    {
+      "id": "light_fingers",
+      "name": "Light Fingers",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "trinket",
+      "slots_used": 1,
+      "genre": "thriller",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": "Once per round, when another player draws treasure for a win, roll a die. 5 or 6: take one of those treasures. 1: you are caught and give the winner a piece of your gear.",
+      "abilities": [
+        {
+          "id": "script",
+          "name": "light_fingers"
+        }
+      ]
+    },
+    {
+      "id": "pocket_calculator",
+      "name": "Pocket Calculator",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": null,
+      "gold": 100,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "ray_gun",
+      "name": "Ray Gun",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": null,
+      "gold": 200,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "universal_translator",
+      "name": "Universal Translator",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 2,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "jetpack",
+      "name": "Jetpack",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 3,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": null,
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "price_gun",
+      "name": "Price Gun",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": "bookseller",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "autocorrect_module",
+      "name": "Autocorrect Module",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 4,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": "editor",
+      "gold": 400,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "time_machine_slightly_used",
+      "name": "Time Machine, Slightly Used",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 5,
+      "slot": "gear",
+      "slots_used": 2,
+      "genre": "scifi",
+      "only_for": null,
+      "gold": 800,
+      "rules_text": null,
+      "abilities": []
+    },
+    {
+      "id": "frequent_reader_card",
+      "name": "Frequent Reader Card",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 1,
+      "slot": "trinket",
+      "slots_used": 1,
+      "genre": "scifi",
+      "only_for": null,
+      "gold": 300,
+      "rules_text": "When you win a fight without a helper, draw one extra treasure.",
+      "abilities": [
+        {
+          "id": "extra_treasure",
+          "count": 1,
+          "condition": "won_without_helper"
+        }
+      ]
+    },
+    {
+      "id": "book_cart",
+      "name": "Book Cart",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "bonus": 0,
+      "slot": "none",
+      "slots_used": 0,
+      "genre": null,
+      "only_for": null,
+      "gold": 400,
+      "rules_text": "It gives you a fifth gear slot and takes no slot itself. If you lose it, you give up one piece of gear.",
+      "abilities": [
+        {
+          "id": "extra_gear_slot",
+          "count": 1
+        },
+        {
+          "id": "script",
+          "name": "book_cart_lost"
+        }
+      ]
+    },
+    {
+      "id": "library_loan",
+      "name": "Library Loan",
+      "type": "gear",
+      "deck": "treasure",
+      "set": "memory",
+      "copies": 1,
+      "bonus": 5,
+      "slot": "gear",
+      "slots_used": 1,
+      "genre": null,
+      "only_for": null,
+      "gold": 0,
+      "rules_text": "After three of your turns, return it or pay a level to keep it for three more. It cannot be sold. If it is stolen, the due date goes with it.",
+      "abilities": [
+        {
+          "id": "script",
+          "name": "library_loan"
+        }
+      ]
+    },
+    {
+      "id": "annotation",
+      "name": "Annotation",
+      "type": "boost",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "bonus": 2,
+      "gold": 200,
+      "attaches_to": "gear",
+      "rules_text": "Attach it to one piece of gear. One boost per piece, and it is lost with the gear.",
+      "abilities": []
+    },
+    {
+      "id": "gilded_edges",
+      "name": "Gilded Edges",
+      "type": "boost",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 3,
+      "gold": 300,
+      "attaches_to": "gear",
+      "rules_text": "Attach it to one piece of gear. It also adds 300 gold to that item's value. It is lost with the gear.",
+      "abilities": [
+        {
+          "id": "gear_gold_bonus",
+          "gold": 300
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "name": "Chain",
+      "type": "boost",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "bonus": 0,
+      "gold": 200,
+      "attaches_to": "gear",
+      "rules_text": "Attach it to one piece of gear. That gear cannot be stolen. It is lost with the gear.",
+      "abilities": [
+        {
+          "id": "unstealable"
+        }
+      ]
+    },
+    {
+      "id": "pocket_edition",
+      "name": "Pocket Edition",
+      "type": "boost",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "bonus": 0,
+      "gold": 200,
+      "attaches_to": "large_gear",
+      "rules_text": "Attach it to a large item. That item takes one slot instead of two. It is lost with the gear.",
+      "abilities": [
+        {
+          "id": "large_takes_one_slot"
+        }
+      ]
+    },
+    {
+      "id": "dramatic_pause",
+      "name": "Dramatic Pause",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 4,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Gives +2 to either side of any fight.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 2,
+          "side": "either"
+        }
+      ]
+    },
+    {
+      "id": "plot_armour",
+      "name": "Plot Armour",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 4,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Gives +3 to either side of any fight.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 3,
+          "side": "either"
+        }
+      ]
+    },
+    {
+      "id": "surprise_ending",
+      "name": "Surprise Ending",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Gives +5 to either side of any fight.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 5,
+          "side": "either"
+        }
+      ]
+    },
+    {
+      "id": "fan_fiction",
+      "name": "Fan Fiction",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Gives +2, or +4 if the monster's genre matches a piece of your gear.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 2,
+          "side": "either",
+          "amount_if": {
+            "condition": "monster_genre_matches_own_gear",
+            "amount": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "solo_reading",
+      "name": "Solo Reading",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Gives +4 to a fighter who has no helper.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 4,
+          "side": "fighter",
+          "condition": "fighter_has_no_helper"
+        }
+      ]
+    },
+    {
+      "id": "second_draft",
+      "name": "Second Draft",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Doubles the bonus of one other one-shot that you play in this fight.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "second_draft"
+        }
+      ]
+    },
+    {
+      "id": "annotated_edition",
+      "name": "Annotated Edition",
+      "type": "special",
+      "subtype": "enhancer",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "The monster gets +5 and gives 1 extra treasure.",
+      "effects": [
+        {
+          "id": "enhance_monster",
+          "level": 5,
+          "treasure": 1
+        }
+      ]
+    },
+    {
+      "id": "unabridged",
+      "name": "Unabridged",
+      "type": "special",
+      "subtype": "enhancer",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "The monster gets +10 and gives 2 extra treasures.",
+      "effects": [
+        {
+          "id": "enhance_monster",
+          "level": 10,
+          "treasure": 2
+        }
+      ]
+    },
+    {
+      "id": "abridged",
+      "name": "Abridged",
+      "type": "special",
+      "subtype": "enhancer",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "The monster gets -5 and gives 1 less treasure, but never fewer than 1.",
+      "effects": [
+        {
+          "id": "enhance_monster",
+          "level": -5,
+          "treasure": -1,
+          "min_treasure": 1
+        }
+      ]
+    },
+    {
+      "id": "cameo",
+      "name": "Cameo",
+      "type": "special",
+      "subtype": "special",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Add a monster from your hand to any fight.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "cameo"
+        }
+      ]
+    },
+    {
+      "id": "double_booking",
+      "name": "Double Booking",
+      "type": "special",
+      "subtype": "special",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "A copy of the monster joins the fight, with the same level and treasure.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "double_booking"
+        }
+      ]
+    },
+    {
+      "id": "stunt_double",
+      "name": "Stunt Double",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_own_fight",
+      "timing_text": "During your own fight",
+      "nullifiable": "yes",
+      "rules_text": "Your level and gear count twice in this fight. One-shots are not doubled.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "stunt_double"
+        }
+      ]
+    },
+    {
+      "id": "understudy",
+      "name": "Understudy",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "timing": "during_own_fight",
+      "timing_text": "During your own fight",
+      "nullifiable": "yes",
+      "rules_text": "Another player takes over your fight, with its reward or its penalty. It cannot be used in a fight for the winning level.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "understudy"
+        }
+      ]
+    },
+    {
+      "id": "emergency_exit",
+      "name": "Emergency Exit",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "before_own_run_away_roll",
+      "timing_text": "When you would roll to run away",
+      "nullifiable": "yes",
+      "rules_text": "You escape from every monster in the fight with no roll.",
+      "effects": [
+        {
+          "id": "auto_escape"
+        }
+      ]
+    },
+    {
+      "id": "dead_end",
+      "name": "Dead End",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "timing": "before_any_run_away_roll",
+      "timing_text": "When a player would roll to run away",
+      "nullifiable": "yes",
+      "rules_text": "One player's escape roll fails automatically.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "dead_end"
+        }
+      ]
+    },
+    {
+      "id": "poetic_licence",
+      "name": "Poetic Licence",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "after_any_die_roll",
+      "timing_text": "Right after any die roll",
+      "nullifiable": "yes",
+      "rules_text": "Set any die roll, yours or another player's, to the number you choose.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "poetic_licence"
+        }
+      ]
+    },
+    {
+      "id": "nullifier",
+      "name": "Nullifier",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 3,
+      "timing": "in_response_to_card",
+      "timing_text": "In response to that card",
+      "nullifiable": "no",
+      "rules_text": "Cancel one card that can be nullified, as it is played.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "nullifier"
+        }
+      ]
+    },
+    {
+      "id": "reflect",
+      "name": "Reflect",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "in_response_to_curse",
+      "timing_text": "In response to the curse",
+      "nullifiable": "yes",
+      "rules_text": "A curse aimed at you goes back to the player who cast it. It does not work on a Forbidden Word or a table-wide curse.",
+      "effects": [
+        {
+          "id": "redirect_curse",
+          "to": "caster"
+        }
+      ]
+    },
+    {
+      "id": "redirect",
+      "name": "Redirect",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 1,
+      "timing": "in_response_to_curse",
+      "timing_text": "In response to the curse",
+      "nullifiable": "yes",
+      "rules_text": "A curse aimed at you goes to another player of your choice. It does not work on a Forbidden Word or a table-wide curse.",
+      "effects": [
+        {
+          "id": "redirect_curse",
+          "to": "chosen_player"
+        }
+      ]
+    },
+    {
+      "id": "freeze",
+      "name": "Freeze",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 2,
+      "timing": "during_own_fight_after_first_round",
+      "timing_text": "During your own fight, after every other player has had one chance to act",
+      "nullifiable": "yes",
+      "rules_text": "Your fight is locked: nobody may add one-shots, monsters or help.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "freeze"
+        }
+      ]
+    },
+    {
+      "id": "return_to_sender",
+      "name": "Return to Sender",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 2,
+      "timing": "on_monster_added_to_own_fight",
+      "timing_text": "When a monster is added to your fight",
+      "nullifiable": "yes",
+      "rules_text": "A monster that another player added to your fight leaves it and waits in front of them. They fight it at the start of their next turn.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "return_to_sender"
+        }
+      ]
+    },
+    {
+      "id": "lost_the_plot",
+      "name": "Lost the Plot",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "after_helper_joins",
+      "timing_text": "After a helper joins a fight",
+      "nullifiable": "yes",
+      "rules_text": "A helper leaves the fight and takes back the cards they played in it.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "lost_the_plot"
+        }
+      ]
+    },
+    {
+      "id": "payback",
+      "name": "Payback",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "after_own_win",
+      "timing_text": "Right after you win a fight",
+      "nullifiable": "yes",
+      "rules_text": "Take one random hand card from each player who played a card on the monster's side, or one piece of gear from one of them.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "payback"
+        }
+      ]
+    },
+    {
+      "id": "betrayal",
+      "name": "Betrayal",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 2,
+      "timing": "after_win_with_helper_or_shared_win",
+      "timing_text": "Right after a fight won with a helper, or right after tied players agree to share the win",
+      "nullifiable": "yes",
+      "rules_text": "The deal is broken: you take all the treasure from the fight. You get the Traitor mark. On a shared win at the end of the game, you take the win alone.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "betrayal"
+        }
+      ]
+    },
+    {
+      "id": "protege",
+      "name": "Protege",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 1,
+      "timing": "after_helped_win",
+      "timing_text": "Right after a fight you helped win",
+      "nullifiable": "yes",
+      "rules_text": "Your level rises to one below the fighter's, but never above 8.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "protege"
+        }
+      ]
+    },
+    {
+      "id": "redaction",
+      "name": "Redaction",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 3,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Erase one line on a monster for this fight, or retarget a bonus to another role. It does not touch a boss's rule twist.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "redaction"
+        }
+      ]
+    },
+    {
+      "id": "bookmark",
+      "name": "Bookmark",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 3,
+      "timing": "on_open_monster",
+      "timing_text": "When you open a monster",
+      "nullifiable": "yes",
+      "rules_text": "Your fight is delayed by one turn. The monster waits face up with +2, and your turn ends.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "bookmark"
+        }
+      ]
+    },
+    {
+      "id": "open_book",
+      "name": "Open Book",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 2,
+      "timing": "before_second_draw",
+      "timing_text": "Before that player's second draw",
+      "nullifiable": "yes",
+      "rules_text": "One player's second draw this turn is opened face up, and a monster there must be fought.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "open_book"
+        }
+      ]
+    },
+    {
+      "id": "turn_the_page",
+      "name": "Turn the Page",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "on_open_book",
+      "timing_text": "When you open a book",
+      "nullifiable": "yes",
+      "rules_text": "Discard the book you just opened and open the next one, which you must accept. It does not work on a boss.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "turn_the_page"
+        }
+      ]
+    },
+    {
+      "id": "tame",
+      "name": "Tame",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "before_own_fight",
+      "timing_text": "When you would fight a monster",
+      "nullifiable": "yes",
+      "rules_text": "The monster you would fight goes to your hand instead. No level and no treasure. It does not work on an Untameable monster.",
+      "effects": [
+        {
+          "id": "tame_monster"
+        }
+      ]
+    },
+    {
+      "id": "pen_name",
+      "name": "Pen Name",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 3,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "For one fight you count as any other role you name, in place of your own.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "pen_name"
+        }
+      ]
+    },
+    {
+      "id": "over_the_shoulder",
+      "name": "Over the Shoulder",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 3,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "yes",
+      "rules_text": "Look at one player's whole hand. Only you see it.",
+      "effects": [
+        {
+          "id": "peek_hand",
+          "count": "all"
+        }
+      ]
+    },
+    {
+      "id": "censored",
+      "name": "Censored",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 2,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "yes",
+      "rules_text": "Name a category of card. Every player holding one discards it. If nobody does, you draw a card.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "censored"
+        }
+      ]
+    },
+    {
+      "id": "trading_places",
+      "name": "Trading Places",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 1,
+      "timing": "own_turn",
+      "timing_text": "On your own turn",
+      "nullifiable": "yes",
+      "rules_text": "Swap your whole hand with another player's.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "trading_places"
+        }
+      ]
+    },
+    {
+      "id": "fair_exchange",
+      "name": "Fair Exchange",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 2,
+      "timing": "own_turn_outside_fight",
+      "timing_text": "On your own turn, outside a fight",
+      "nullifiable": "yes",
+      "rules_text": "Swap one piece of your gear for one of another player's. You choose both.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "fair_exchange"
+        }
+      ]
+    },
+    {
+      "id": "lost_and_found",
+      "name": "Lost and Found",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "intrigue",
+      "copies": 2,
+      "timing": "on_gear_lost",
+      "timing_text": "When the gear is lost",
+      "nullifiable": "yes",
+      "rules_text": "Take a piece of gear that another player has just lost to a curse or a monster's penalty.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "lost_and_found"
+        }
+      ]
+    },
+    {
+      "id": "page_turner",
+      "name": "Page-Turner",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 4,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "yes",
+      "rules_text": "Go up a level, up to level 8.",
+      "effects": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 8
+        }
+      ]
+    },
+    {
+      "id": "mixed_reviews",
+      "name": "Mixed Reviews",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "yes",
+      "rules_text": "Choose one: go up a level, up to level 8, or make another player lose a level.",
+      "effects": [
+        {
+          "id": "choose_one",
+          "chooser": "player",
+          "options": [
+            [
+              {
+                "id": "gain_levels",
+                "count": 1,
+                "max_level": 8,
+                "target": "self"
+              }
+            ],
+            [
+              {
+                "id": "lose_levels",
+                "count": 1,
+                "target": "chosen_player"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "burn_after_reading",
+      "name": "Burn After Reading",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "tricks",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "yes",
+      "rules_text": "You lose a level and your target loses two. You must be above level 1.",
+      "effects": [
+        {
+          "id": "lose_levels",
+          "count": 1,
+          "target": "self",
+          "requires": "level_above_1"
+        },
+        {
+          "id": "lose_levels",
+          "count": 2,
+          "target": "chosen_player"
+        }
+      ]
+    },
+    {
+      "id": "uncatalogued_shelf",
+      "name": "Uncatalogued Shelf",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 1,
+      "timing": "own_turn",
+      "timing_text": "On your own turn",
+      "nullifiable": "no",
+      "rules_text": "Draw three more treasures.",
+      "effects": [
+        {
+          "id": "draw_treasure",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "double_life",
+      "name": "Double Life",
+      "type": "special",
+      "subtype": "attached",
+      "deck": "book",
+      "set": "core",
+      "copies": 2,
+      "timing": "own_turn",
+      "timing_text": "On your own turn",
+      "nullifiable": "no",
+      "rules_text": "You may hold two roles at once. If you lose one of them, this card goes too.",
+      "effects": [
+        {
+          "id": "hold_two_roles"
+        }
+      ]
+    },
+    {
+      "id": "special_permission",
+      "name": "Special Permission",
+      "type": "special",
+      "subtype": "attached",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "own_turn",
+      "timing_text": "On your own turn",
+      "nullifiable": "no",
+      "rules_text": "One piece of your gear ignores its role restriction. It is lost with that gear.",
+      "effects": [
+        {
+          "id": "ignore_role_restriction"
+        }
+      ]
+    },
+    {
+      "id": "fragment_whisper",
+      "name": "Fragment: Whisper",
+      "type": "special",
+      "subtype": "fragment",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "alone_only",
+      "rules_text": "Alone: gives +2 to either side of any fight. Two fragments together speak a Forbidden Word, and the target falls to their checkpoint. Three swap your level with the target's.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 2,
+          "side": "either"
+        }
+      ]
+    },
+    {
+      "id": "fragment_mutter",
+      "name": "Fragment: Mutter",
+      "type": "special",
+      "subtype": "fragment",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "alone_only",
+      "rules_text": "Alone: look at two random cards in one player's hand. With other fragments, as above.",
+      "effects": [
+        {
+          "id": "peek_hand",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fragment_hiss",
+      "name": "Fragment: Hiss",
+      "type": "special",
+      "subtype": "fragment",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "alone_only",
+      "rules_text": "Alone: gives +1 to one run-away roll. With other fragments, as above.",
+      "effects": [
+        {
+          "id": "run_away_bonus",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "fragment_murmur",
+      "name": "Fragment: Murmur",
+      "type": "special",
+      "subtype": "fragment",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "alone_only",
+      "rules_text": "Alone: draw a card. With other fragments, as above.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "draw_card"
+        }
+      ]
+    },
+    {
+      "id": "fragment_hush",
+      "name": "Fragment: Hush",
+      "type": "special",
+      "subtype": "fragment",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "alone_only",
+      "rules_text": "Alone: cancel one monster enhancer. With other fragments, as above.",
+      "effects": [
+        {
+          "id": "cancel_enhancer"
+        }
+      ]
+    },
+    {
+      "id": "fragment_growl",
+      "name": "Fragment: Growl",
+      "type": "special",
+      "subtype": "fragment",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 1,
+      "timing": "any_time",
+      "timing_text": "Any time",
+      "nullifiable": "alone_only",
+      "rules_text": "Alone: one player discards a card of their choice. With other fragments, as above.",
+      "effects": [
+        {
+          "id": "discard",
+          "count": 1,
+          "pick": "owner",
+          "target": "chosen_player"
+        }
+      ]
+    },
+    {
+      "id": "deus_ex_machina",
+      "name": "Deus ex Machina",
+      "type": "special",
+      "subtype": "special",
+      "deck": "treasure",
+      "set": "forbidden_words",
+      "copies": 2,
+      "timing": "on_other_checkpoint_fall",
+      "timing_text": "When another player would fall to their checkpoint",
+      "nullifiable": "no",
+      "rules_text": "A player who is about to fall to their checkpoint does not fall, and you gain a level, up to level 8. You can never play it for yourself.",
+      "effects": [
+        {
+          "id": "script",
+          "name": "deus_ex_machina"
+        }
+      ]
+    },
+    {
+      "id": "running_gag",
+      "name": "Running Gag",
+      "type": "special",
+      "subtype": "one_shot",
+      "deck": "treasure",
+      "set": "core",
+      "copies": 2,
+      "timing": "during_any_fight",
+      "timing_text": "During any fight",
+      "nullifiable": "yes",
+      "rules_text": "Gives +1 for each one-shot already played in this fight, by anyone.",
+      "effects": [
+        {
+          "id": "fight_bonus",
+          "amount": 1,
+          "side": "either",
+          "amount_per": "one_shot_already_played_in_fight"
+        }
+      ]
+    },
+    {
+      "id": "critic",
+      "name": "Critic",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "combat",
+      "own_gear": "poison_pen",
+      "passive_text": "Wins ties.",
+      "passive": [
+        {
+          "id": "wins_ties"
+        }
+      ],
+      "paid_text": "Discard up to three cards in your own fight for +1 each.",
+      "paid": [
+        {
+          "id": "discard_for_bonus",
+          "max": 3,
+          "amount_each": 1,
+          "applies_to": "own_fight"
+        }
+      ]
+    },
+    {
+      "id": "poet",
+      "name": "Poet",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "monsters",
+      "own_gear": "quill_of_purple_prose",
+      "passive_text": null,
+      "passive": [],
+      "paid_text": "Discard up to three cards for +1 each to run away. Discard your whole hand, at least three cards, to charm a monster: it leaves, and you take its treasure but no level.",
+      "paid": [
+        {
+          "id": "discard_for_bonus",
+          "max": 3,
+          "amount_each": 1,
+          "applies_to": "run_away_roll"
+        },
+        {
+          "id": "script",
+          "name": "poet_charm"
+        }
+      ]
+    },
+    {
+      "id": "librarian",
+      "name": "Librarian",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "information",
+      "own_gear": "staff_of_shushing",
+      "passive_text": "Looks at the top card of the book deck at the start of each of their turns.",
+      "passive": [
+        {
+          "id": "script",
+          "name": "librarian_peek_book_deck"
+        }
+      ],
+      "paid_text": "Discard one card to look at one player's hand.",
+      "paid": [
+        {
+          "id": "peek_hand",
+          "count": "all",
+          "cost": "discard_1_card"
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "name": "Editor",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "discard pile",
+      "own_gear": "autocorrect_module",
+      "passive_text": "May take the top card of a discard pile instead of drawing, then discards one card.",
+      "passive": [
+        {
+          "id": "script",
+          "name": "editor_take_from_discard"
+        }
+      ],
+      "paid_text": "Discard one card to cancel a monster enhancer.",
+      "paid": [
+        {
+          "id": "cancel_enhancer",
+          "cost": "discard_1_card"
+        }
+      ]
+    },
+    {
+      "id": "collector",
+      "name": "Collector",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "hand",
+      "own_gear": "collectors_glass_case",
+      "passive_text": "Holds seven cards, one more than the base six.",
+      "passive": [
+        {
+          "id": "hand_limit",
+          "count": 7
+        }
+      ],
+      "paid_text": null,
+      "paid": []
+    },
+    {
+      "id": "agent",
+      "name": "Agent",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "helping",
+      "own_gear": "little_black_book",
+      "passive_text": "Draws one extra treasure when helping to win a fight. May join a fight as a second helper.",
+      "passive": [
+        {
+          "id": "extra_treasure",
+          "count": 1,
+          "condition": "helped_win"
+        },
+        {
+          "id": "second_helper"
+        }
+      ],
+      "paid_text": null,
+      "paid": []
+    },
+    {
+      "id": "ghostwriter",
+      "name": "Ghostwriter",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "escape",
+      "own_gear": "lockpick_set",
+      "passive_text": "Gets +1 to run away.",
+      "passive": [
+        {
+          "id": "run_away_bonus",
+          "amount": 1
+        }
+      ],
+      "paid_text": "Discard a card to reroll a failed escape.",
+      "paid": [
+        {
+          "id": "script",
+          "name": "ghostwriter_reroll_escape"
+        }
+      ]
+    },
+    {
+      "id": "bookseller",
+      "name": "Bookseller",
+      "type": "role",
+      "deck": "book",
+      "set": "core",
+      "copies": 3,
+      "owns": "gear",
+      "own_gear": "price_gun",
+      "passive_text": "Sells one item per turn at double value.",
+      "passive": [
+        {
+          "id": "script",
+          "name": "bookseller_sell_double"
+        }
+      ],
+      "paid_text": "Discard one card: one piece of your gear ignores its role restriction for as long as you are the Bookseller. One item at a time.",
+      "paid": [
+        {
+          "id": "ignore_role_restriction",
+          "cost": "discard_1_card",
+          "limit": 1,
+          "lasts": "while_role_held"
+        }
+      ]
+    },
+    {
+      "id": "silence_please",
+      "name": "Silence, Please",
+      "type": "event",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "rules_text": "Nobody may play curses.",
+      "lasts": "until_opener_next_turn",
+      "effects": [
+        {
+          "id": "table_rule",
+          "name": "no_curses"
+        }
+      ]
+    },
+    {
+      "id": "closed_stacks",
+      "name": "Closed Stacks",
+      "type": "event",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "rules_text": "Nobody may play cards on the monster's side.",
+      "lasts": "until_opener_next_turn",
+      "effects": [
+        {
+          "id": "table_rule",
+          "name": "no_cards_on_monster_side"
+        }
+      ]
+    },
+    {
+      "id": "book_club",
+      "name": "Book Club",
+      "type": "event",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "rules_text": "Any number of players may help in a fight.",
+      "lasts": "until_opener_next_turn",
+      "effects": [
+        {
+          "id": "table_rule",
+          "name": "unlimited_helpers"
+        }
+      ]
+    },
+    {
+      "id": "reading_hour",
+      "name": "Reading Hour",
+      "type": "event",
+      "deck": "book",
+      "set": "core",
+      "copies": 1,
+      "rules_text": "Nobody may play one-shots.",
+      "lasts": "until_opener_next_turn",
+      "effects": [
+        {
+          "id": "table_rule",
+          "name": "no_one_shots"
+        }
+      ]
+    },
+    {
+      "id": "objective_beat_two_same_genre",
+      "name": "Beat two monsters of the same genre.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Beat two monsters of the same genre.",
+      "condition": "beat_two_same_genre",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_beat_level_14_plus",
+      "name": "Beat a monster of level 14 or higher.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Beat a monster of level 14 or higher.",
+      "condition": "beat_level_14_plus",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_beat_own_enemy",
+      "name": "Beat a monster that has a bonus against your role.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Beat a monster that has a bonus against your role.",
+      "condition": "beat_own_enemy",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_win_alone_vs_two",
+      "name": "Win a fight alone against two or more monsters.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Win a fight alone against two or more monsters.",
+      "condition": "win_alone_vs_two",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_win_despite_sabotage",
+      "name": "Win a fight in which at least one player played a card against you.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Win a fight in which at least one player played a card against you.",
+      "condition": "win_despite_sabotage",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_back_monster_twice",
+      "name": "Be on the monster's side in two fights that the monster wins.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Be on the monster's side in two fights that the monster wins.",
+      "condition": "back_monster_twice",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_help_win_three",
+      "name": "Help win three fights.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Help win three fights.",
+      "condition": "help_win_three",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_run_away_three",
+      "name": "Run away successfully three times.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Run away successfully three times.",
+      "condition": "run_away_three",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_fill_four_slots",
+      "name": "Fill all four gear slots at once.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Fill all four gear slots at once.",
+      "condition": "fill_four_slots",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_wear_three_same_genre",
+      "name": "Wear three pieces of gear of the same genre.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Wear three pieces of gear of the same genre.",
+      "condition": "wear_three_same_genre",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_take_gear",
+      "name": "Take a piece of gear from another player.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Take a piece of gear from another player.",
+      "condition": "take_gear",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_hold_two_roles",
+      "name": "Hold two roles at once.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "core",
+      "copies": 2,
+      "rules_text": "Hold two roles at once.",
+      "condition": "hold_two_roles",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_speak_forbidden_word",
+      "name": "Speak a Forbidden Word.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "forbidden_words",
+      "copies": 1,
+      "rules_text": "Speak a Forbidden Word.",
+      "condition": "speak_forbidden_word",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    },
+    {
+      "id": "objective_rescue_player",
+      "name": "Rescue another player.",
+      "type": "objective",
+      "deck": "objective",
+      "set": "forbidden_words",
+      "copies": 1,
+      "rules_text": "Rescue another player.",
+      "condition": "rescue_player",
+      "reward": [
+        {
+          "id": "gain_levels",
+          "count": 1,
+          "max_level": 9
+        }
+      ]
+    }
+  ]
+}

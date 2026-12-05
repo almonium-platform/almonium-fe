@@ -1,0 +1,52 @@
+<main class="cardgame-lobby">
+  <header class="page-head">
+    <p i18n class="eyebrow">Play · card game</p>
+    <h1 i18n>Forbidden Library</h1>
+    <p i18n class="subhead">Open a book, fight whatever escapes from it, and be the first to reach level ten.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="cardgame-new-title">
+    <h2 i18n id="cardgame-new-title">New table</h2>
+    <div class="seat-choice" role="radiogroup" aria-labelledby="cardgame-seats-label">
+      <span i18n class="choice-label" id="cardgame-seats-label">Seats</span>
+      @for (choice of seatChoices; track choice) {
+        <button type="button" role="radio" class="choice" [class.chosen]="seats() === choice" [attr.aria-checked]="seats() === choice"
+                (click)="seats.set(choice)">{{ choice }}</button>
+      }
+    </div>
+    <p i18n class="note">You take the first seat as host. Friends join by link, and bots can fill the rest.</p>
+    <button i18n type="button" class="primary-action" [disabled]="creating()" (click)="create()">Open a table</button>
+    @if (createFailed()) {
+      <p i18n class="error" role="alert">The table could not be opened. Try again in a moment.</p>
+    }
+  </section>
+
+  <section class="open-rooms" aria-labelledby="cardgame-rooms-title">
+    <h2 i18n class="section-label" id="cardgame-rooms-title">Your open tables</h2>
+    @if (rooms(); as rooms) {
+      @for (room of rooms; track room.id) {
+        <a class="room-row" [routerLink]="['/play/cardgame', room.id]">
+          <span class="room-copy">
+            <span class="room-names">{{ roomNames(room) }}</span>
+            <span class="room-line">{{ roomLine(room) }}</span>
+          </span>
+          <span i18n class="room-continue">Continue <span aria-hidden="true">→</span></span>
+        </a>
+      } @empty {
+        @if (roomsFailed()) {
+          <p i18n class="note" role="status">Your tables could not be loaded. You can still open a new one.</p>
+        } @else {
+          <p i18n class="note">No table is waiting for you.</p>
+        }
+      }
+    } @else {
+      <p i18n class="note" aria-live="polite">Looking for your tables…</p>
+    }
+  </section>
+
+  <section class="how" aria-labelledby="cardgame-how-title">
+    <h2 i18n class="section-label" id="cardgame-how-title">How it plays</h2>
+    <p i18n>Everyone starts at level one. On your turn you set your gear on the table, then open a book. A monster means a fight: your level and gear against its level, with the rest of the table free to help you or to back the monster. Win and you go up a level and draw treasure; lose and you roll to run away. A curse lands on you, and anything else goes into your hand. The first player to reach level ten wins. If the book deck runs out first, the round is played to its end and the highest level takes it.</p>
+    <a i18n class="text-action" routerLink="/play">Back to Play</a>
+  </section>
+</main>

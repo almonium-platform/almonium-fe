@@ -52,6 +52,7 @@
   --nested-color: #F9F6F5;
   --overlay-color: #fff;
   --hairline-color: #edebe8;
+  --ground-hairline-color: #e2d9de;
   --hairline-on-ground: #e6dfdb;
   --control-border-color: #d8cfd6;
   --secondary-control-border-color: var(--control-border-color);
@@ -333,7 +334,7 @@ tui-data-list button[tuiOption].context-button.negative {
   box-sizing: border-box;
   border-radius: 9999px;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 600;
   background-color: transparent;
   border: 1px solid var(--text-color);
   color: var(--text-color);
@@ -363,7 +364,7 @@ tui-data-list button[tuiOption].context-button.negative {
   box-sizing: border-box;
   border-radius: 25px;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 600;
   color: var(--text-color);
   background: none;
   text-decoration: underline;
@@ -424,7 +425,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border-radius: 4px;
   border: 1px solid var(--brand-margin);
   color: var(--brand-margin);
-  font-weight: 550;
+  font-weight: 600;
   font-size: 0.55rem;
   line-height: 1.5;
   text-transform: uppercase;
@@ -565,7 +566,7 @@ tui-data-list button[tuiOption].context-button.negative {
   display: block;
   margin: 0 0 0.5rem;
   color: var(--dark-raspberry);
-  font: 550 0.6875rem/1.2 var(--font-family-ui);
+  font: 600 0.6875rem/1.2 var(--font-family-ui);
   letter-spacing: 0.09375rem;
   text-transform: uppercase;
 }
@@ -1143,11 +1144,10 @@ tui-data-list button[tuiOption].context-button.negative {
   border-radius: 0.5rem;
   box-shadow: 0 2px 6px rgba(44, 37, 48, 0.18);
 }
-.scope-book-import .book-thumb--ink {
-  --cover-color: #3d3d3d;
-}
 .scope-book-import .book-thumb--ink ::ng-deep .typographic-cover {
-  background: #3d3d3d;
+  --cover-ink: #3d3d3d !important;
+}
+.scope-book-import .book-thumb--ink ::ng-deep .cover-name {
   font-family: var(--font-family-mono);
 }
 .scope-book-import .book-head__copy {
@@ -3621,6 +3621,12 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-discover .homophones a:focus-visible {
   text-decoration: underline;
 }
+.scope-discover .word-facts a.compare,
+.scope-discover .homophones a.compare,
+.scope-discover .said-with a.compare {
+  color: var(--brand-primary);
+  font: 600 13px var(--font-family);
+}
 .scope-discover .speaker:disabled {
   border-color: var(--hairline-color);
   background: var(--nested-color);
@@ -5163,6 +5169,267 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-ops-demand .ops-demand__preparing a {
   color: inherit;
 }
+.scope-cardgame-room :host {
+  display: block;
+  min-height: calc(100vh - var(--header-height));
+  background: var(--page-ground);
+  color: var(--text-color);
+}
+.scope-cardgame-room p,
+.scope-cardgame-room h1,
+.scope-cardgame-room h2,
+.scope-cardgame-room ul {
+  margin: 0;
+  padding: 0;
+}
+.scope-cardgame-room ul {
+  list-style: none;
+}
+.scope-cardgame-room .cardgame-room {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(calc(100% - 2rem), 44rem);
+  margin: 0 auto;
+  padding: 2.25rem 0 3.5rem;
+}
+.scope-cardgame-room .cardgame-room.at-table {
+  width: min(calc(100% - 2rem), 72rem);
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+}
+.scope-cardgame-room .eyebrow,
+.scope-cardgame-room .mini-label {
+  color: var(--dark-raspberry);
+  font-family: var(--font-family-mono);
+  font-size: 0.65625rem;
+  letter-spacing: 0.09375rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.scope-cardgame-room .mini-label {
+  color: var(--metadata-color);
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+.scope-cardgame-room .page-head,
+.scope-cardgame-room .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.scope-cardgame-room h1 {
+  font-family: var(--font-family-reading);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.scope-cardgame-room .subhead {
+  color: var(--subhead-color);
+  font-size: 0.9375rem;
+}
+.scope-cardgame-room .panel {
+  align-items: flex-start;
+  padding: 1.75rem 2rem;
+  border-radius: 1.5rem;
+  background: var(--card-color);
+  box-shadow: var(--box-shadow);
+}
+.scope-cardgame-room .panel .primary-action {
+  margin-top: 0.75rem;
+}
+.scope-cardgame-room .panel.quiet {
+  padding: 1.5rem 1.75rem;
+}
+.scope-cardgame-room .note {
+  color: var(--subhead-color);
+  font-size: 0.84375rem;
+  line-height: 1.5;
+}
+.scope-cardgame-room .error {
+  color: var(--danger-text-color);
+  font-size: 0.84375rem;
+}
+.scope-cardgame-room .seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.625rem;
+}
+.scope-cardgame-room .seat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1.1rem;
+  background: var(--card-color);
+  box-shadow: var(--box-shadow);
+}
+.scope-cardgame-room .seat.empty {
+  border: 1px dashed var(--control-border-color);
+  background: none;
+  box-shadow: none;
+  color: var(--metadata-color);
+}
+.scope-cardgame-room .seat-mark {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px dashed var(--control-border-color);
+  border-radius: 50%;
+  place-items: center;
+}
+.scope-cardgame-room .seat-empty {
+  font-size: 0.875rem;
+}
+.scope-cardgame-room .seat-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.scope-cardgame-room .username {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scope-cardgame-room .seat-facts {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--metadata-color);
+  font-size: 0.71875rem;
+}
+.scope-cardgame-room .lobby-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+.scope-cardgame-room .lobby-actions .note.under {
+  flex-basis: 100%;
+}
+.scope-cardgame-room .lobby-actions .error {
+  flex-basis: 100%;
+}
+.scope-cardgame-room .note.under {
+  font-size: 0.78125rem;
+}
+.scope-cardgame-room .invite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline-on-ground);
+}
+.scope-cardgame-room .invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+.scope-cardgame-room .invite-link {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--control-border-color);
+  border-radius: 999px;
+  background: var(--card-color);
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scope-cardgame-room .primary-action,
+.scope-cardgame-room .secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.scope-cardgame-room .primary-action {
+  border: 0;
+  background: var(--brand-primary);
+  color: var(--on-brand-color);
+  transition: transform 0.16s ease;
+}
+.scope-cardgame-room .primary-action:hover,
+.scope-cardgame-room .primary-action:focus-visible {
+  background: var(--brand-hover);
+  color: var(--on-brand-color);
+  transform: translateY(-1px);
+}
+.scope-cardgame-room .secondary-action {
+  padding: 0.55rem 1.15rem;
+  border: 1px solid var(--secondary-control-border-color);
+  background: var(--secondary-control-fill);
+  color: var(--brand-primary);
+}
+.scope-cardgame-room .secondary-action:hover,
+.scope-cardgame-room .secondary-action:focus-visible {
+  border-color: var(--brand-primary);
+  background: var(--state-hover);
+}
+.scope-cardgame-room .primary-action:disabled,
+.scope-cardgame-room .secondary-action:disabled {
+  border-color: transparent;
+  background: var(--disabled-fill-color);
+  color: var(--disabled-label-color);
+  cursor: default;
+  transform: none;
+}
+.scope-cardgame-room .text-action {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--brand-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scope-cardgame-room .text-action:hover,
+.scope-cardgame-room .text-action:focus-visible {
+  color: var(--brand-hover);
+}
+.scope-cardgame-room .text-action:disabled {
+  color: var(--disabled-label-color);
+  cursor: default;
+}
+@media (max-width: 40rem) {
+  .scope-cardgame-room .cardgame-room {
+    padding-top: 1.5rem;
+  }
+  .scope-cardgame-room .cardgame-room.at-table {
+    width: calc(100% - 1rem);
+  }
+  .scope-cardgame-room h1 {
+    font-size: 1.625rem;
+  }
+  .scope-cardgame-room .panel {
+    padding: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scope-cardgame-room .primary-action {
+    transition: none;
+  }
+  .scope-cardgame-room .primary-action:hover,
+  .scope-cardgame-room .primary-action:focus-visible {
+    transform: none;
+  }
+}
 </style>
 </head>
 <body>
@@ -5517,6 +5784,30 @@ tui-data-list button[tuiOption].context-button.negative {
           </div>
         </div>
         </div>
+      </div>
+  </section>
+  <section class="harness-card" id="cardgame-start">
+    <header>
+      <h2>/play/cardgame/:id — Start the game before every seat is taken</h2>
+      <p class="harness-source">cardgame-room.component.html (lobby actions, host)</p>
+      <p class="harness-rule">The host cannot start a table with an empty seat, so the line under the button says how many are left and the two ways to fill them.</p>
+      <label class="harness-toggle">
+        <input type="checkbox" data-card="cardgame-start" checked>
+        <code>emptySeats() > 0</code>
+      </label>
+    </header>
+    
+      <div class="scope-cardgame-room harness-frame">
+        <ul class="seats" style="margin-bottom:1.5rem">
+          <li class="seat"><div class="seat-name"><span class="username">olena</span><span class="seat-facts"><span>You</span><span>Host</span></span></div></li>
+          <li class="seat"><div class="seat-name"><span class="username">Bot 1</span><span class="seat-facts"><span>Bot</span></span></div><button type="button" class="text-action">Remove bot</button></li>
+          <li class="seat empty"><span class="seat-mark" aria-hidden="true">+</span><span class="seat-empty">Empty seat</span></li>
+        </ul>
+        <section class="lobby-actions">
+          <button type="button" class="primary-action" data-blocked>Start the game</button>
+          <button type="button" class="secondary-action">Add a bot</button>
+          <p class="note under" data-note>One seat is still empty. Invite a player or add a bot.</p>
+        </section>
       </div>
   </section>
   <section class="harness-card" id="email-save">

@@ -31,6 +31,7 @@ const SCOPES = {
   'discover': 'src/app/sections/discover/discover.component.less',
   'ops': 'src/app/ops/ops.component.less',
   'ops-demand': 'src/app/ops/demand/ops-demand.component.less',
+  'cardgame-room': 'src/app/games/cardgame/cardgame-room.component.less',
 };
 
 async function appCss() {
@@ -381,6 +382,26 @@ const CARDS = [
           </div>
         </div>
         </div>
+      </div>`,
+  },
+  {
+    id: 'cardgame-start',
+    title: '/play/cardgame/:id — Start the game before every seat is taken',
+    source: 'cardgame-room.component.html (lobby actions, host)',
+    rule: 'The host cannot start a table with an empty seat, so the line under the button says how many are left and the two ways to fill them.',
+    control: {label: 'emptySeats() > 0', type: 'checkbox', checked: true},
+    body: `
+      <div class="scope-cardgame-room harness-frame">
+        <ul class="seats" style="margin-bottom:1.5rem">
+          <li class="seat"><div class="seat-name"><span class="username">olena</span><span class="seat-facts"><span>You</span><span>Host</span></span></div></li>
+          <li class="seat"><div class="seat-name"><span class="username">Bot 1</span><span class="seat-facts"><span>Bot</span></span></div><button type="button" class="text-action">Remove bot</button></li>
+          <li class="seat empty"><span class="seat-mark" aria-hidden="true">+</span><span class="seat-empty">Empty seat</span></li>
+        </ul>
+        <section class="lobby-actions">
+          <button type="button" class="primary-action" data-blocked>Start the game</button>
+          <button type="button" class="secondary-action">Add a bot</button>
+          <p class="note under" data-note>One seat is still empty. Invite a player or add a bot.</p>
+        </section>
       </div>`,
   },
   {

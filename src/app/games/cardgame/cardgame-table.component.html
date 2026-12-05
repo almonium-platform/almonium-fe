@@ -1,0 +1,421 @@
+<section class="table" [class.busy]="busy()" aria-labelledby="cardgame-table-title">
+  <header class="table-head">
+    <h1 i18n class="eyebrow" id="cardgame-table-title">Forbidden Library</h1>
+    <span class="phase-line">{{ phaseLine() }}</span>
+    @if (view().finalRound) {
+      <span i18n class="final-round">Last round</span>
+    }
+    @if (!connected()) {
+      <span i18n class="offline" role="status">Connection lost. Reconnecting…</span>
+    }
+  </header>
+
+  @if (me()?.autopilot && !gameOver()) {
+    <div class="autopilot-banner" role="status">
+      <p i18n>A bot is playing your seat. You still see your cards, and you can take the seat back at any moment.</p>
+      <button i18n type="button" class="secondary-action" (click)="autopilot.emit({seat: me()!.player.seat, on: false})">I am back</button>
+    </div>
+  }
+
+  <ul class="opponents" i18n-aria-label aria-label="The other players">
+    @for (seat of opponents(); track seat.player.seat) {
+      <li class="opponent" [class.active]="seat.active" [class.awaited]="seat.waiting" [class.open]="openSeats().has(seat.player.seat)">
+        <div class="who">
+          <app-avatar [avatarUrl]="seat.who?.avatarUrl ?? null" [username]="seat.name" size="s" />
+          <div class="who-name">
+            <span class="username">{{ seat.name }}</span>
+            <span class="markers">
+              @if (seat.active) {
+                <span i18n class="marker turn">Their turn</span>
+              }
+              @if (seat.waiting) {
+                <span i18n class="marker awaited">Deciding</span>
+              }
+              @if (seat.inFight) {
+                <span class="marker">{{ seat.inFight }}</span>
+              }
+              @if (seat.autopilot) {
+                <span i18n class="marker">Bot playing</span>
+              }
+            </span>
+          </div>
+          <div class="level-block" i18n-title title="Level">
+            <span class="level-number">{{ seat.player.level }}</span>
+            <span i18n class="level-word">level</span>
+          </div>
+        </div>
+        <div class="track" aria-hidden="true">
+          @for (level of levels; track level) {
+            <span class="pip" [class.reached]="level <= seat.player.level"></span>
+          }
+        </div>
+        <div class="facts">
+          <span i18n class="fact"><span class="fact-figure">{{ seat.power }}</span> power</span>
+          <span class="fact hand-backs">
+            @for (back of seat.backs; track back) {
+              <span class="back" aria-hidden="true"></span>
+            }
+            <span i18n><span class="fact-figure">{{ seat.player.handCount }}</span> in hand</span>
+          </span>
+          @if (seat.player.completed.length) {
+            @if (seat.player.completed.length === 1) {
+              <span i18n class="fact"><span class="fact-figure">1</span> objective done</span>
+            } @else {
+              <span i18n class="fact"><span class="fact-figure">{{ seat.player.completed.length }}</span> objectives done</span>
+            }
+          }
+          @for (role of seat.player.roles; track role.card) {
+            <span class="chip role" [title]="rules(role.def)">{{ name(role.def) }}</span>
+          }
+          @if (seat.hasMore) {
+            <button type="button" class="text-action more-toggle" [attr.aria-expanded]="openSeats().has(seat.player.seat)" (click)="toggleSeat(seat.player.seat)">
+              @if (openSeats().has(seat.player.seat)) {
+                <ng-container i18n>Less</ng-container>
+              } @else {
+                <ng-container i18n>Gear and more</ng-container>
+              }
+            </button>
+          }
+        </div>
+        @if (seat.hasMore) {
+          <div class="chips more">
+            @for (gear of seat.player.gear; track gear.card) {
+              <span class="chip gear" [class.inactive]="!gear.active" [title]="gearTitle(gear)">{{ gearChip(gear) }}</span>
+            }
+            @for (curse of seat.player.attached; track curse.card) {
+              <span class="chip lingering" [title]="rules(curse.def)">{{ name(curse.def) }}</span>
+            }
+            @for (status of seat.statuses; track $index) {
+              <span class="chip status">{{ status }}</span>
+            }
+            @if (seat.hostMay) {
+              <button type="button" class="text-action seat-control" (click)="autopilot.emit({seat: seat.player.seat, on: !seat.autopilot})">
+                @if (seat.autopilot) {
+                  <ng-container i18n>Hand the seat back</ng-container>
+                } @else {
+                  <ng-container i18n>Let a bot play for {{ seat.name }}</ng-container>
+                }
+              </button>
+            }
+          </div>
+        }
+        @if (seat.player.hand; as shown) {
+          <div class="shown-hand">
+            <span i18n class="mini-label">Hand face up</span>
+            @for (card of shown; track card.card) {
+              <app-cardgame-card size="mini" [card]="defOf(card.def)" />
+            } @empty {
+              <span i18n class="fact">no cards</span>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+
+  <div class="centre">
+    <div class="piles">
+      <div class="pile">
+        <span class="pile-back" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Books</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().bookDeckCount }}</span> left</span>
+          @if (view().finalRound) {
+            <span i18n class="pile-note">Last round</span>
+          }
+        </span>
+      </div>
+      <button type="button" class="pile pile-button" (click)="openPile('book')" [disabled]="!view().bookDiscard.length"
+              i18n-aria-label aria-label="Look through the book discard">
+        <span class="pile-back" [class.face-up]="!!bookTop()" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Book discard</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().bookDiscard.length }}</span> cards</span>
+          @if (bookTop(); as top) {
+            <span class="pile-top">{{ top.name }}</span>
+          }
+        </span>
+      </button>
+      <div class="pile">
+        <span class="pile-back" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Treasure</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().treasureDeckCount }}</span> left</span>
+        </span>
+      </div>
+      <button type="button" class="pile pile-button" (click)="openPile('treasure')" [disabled]="!view().treasureDiscard.length"
+              i18n-aria-label aria-label="Look through the treasure discard">
+        <span class="pile-back" [class.face-up]="!!treasureTop()" aria-hidden="true"></span>
+        <span class="pile-copy">
+          <span i18n class="mini-label">Treasure discard</span>
+          <span i18n class="pile-count"><span class="fact-figure">{{ view().treasureDiscard.length }}</span> cards</span>
+          @if (treasureTop(); as top) {
+            <span class="pile-top">{{ top.name }}</span>
+          }
+        </span>
+      </button>
+    </div>
+
+    @if (topBook() || events().length) {
+      <div class="in-force">
+        @if (topBook(); as top) {
+          <div class="in-force-card">
+            <span i18n class="mini-label">Top book · only you see it</span>
+            <app-cardgame-card size="table" [card]="top" />
+          </div>
+        }
+        @for (event of events(); track event.ref.card) {
+          <div class="in-force-card">
+            <span i18n class="mini-label">In force · opened by {{ event.by }}</span>
+            <app-cardgame-card size="table" [card]="event.def" />
+          </div>
+        }
+      </div>
+    }
+
+    @if (fight(); as fight) {
+      <section class="fight" aria-labelledby="cardgame-fight-title">
+        <div class="fight-head">
+          <h2 i18n class="mini-label" id="cardgame-fight-title">The fight</h2>
+          @if (fight.doubleDown) {
+            <span i18n class="marker double">Doubled down</span>
+          }
+          @if (fight.toAct) {
+            <span class="to-act">{{ fight.toAct }}</span>
+          }
+        </div>
+        <div class="totals" [attr.aria-label]="fight.totalsLabel" role="img">
+          @for (key of [fight.totalsKey]; track key) {
+            <span class="totals-figures">
+              <span class="total">{{ fight.fighters }}</span>
+              <span i18n class="against">against</span>
+              <span class="total">{{ fight.monstersTotal }}</span>
+            </span>
+          }
+        </div>
+        <div class="fight-sides">
+          <div class="side">
+            <span i18n class="mini-label">Fighter</span>
+            <span class="side-name">{{ fight.fighter }}</span>
+            @for (helper of fight.helpers; track helper.name) {
+              <span i18n class="side-line">{{ helper.name }} helps {{ helper.deal }}</span>
+            }
+            @for (modifier of fight.fighterSide; track $index) {
+              <span class="side-line"><span class="fact-figure">{{ modifier.amount }}</span> {{ modifier.name }} · {{ modifier.by }}</span>
+            }
+          </div>
+          <div class="side monsters-side">
+            <span i18n class="mini-label">Monsters</span>
+            <div class="fight-monsters">
+              @for (entry of fight.monsters; track entry.monster.key) {
+                <app-cardgame-card size="hand" [card]="entry.def" [level]="entry.monster.level" [treasure]="entry.monster.treasure" [note]="entry.note" />
+              }
+            </div>
+            @for (modifier of fight.monsterSide; track $index) {
+              <span class="side-line"><span class="fact-figure">{{ modifier.amount }}</span> {{ modifier.name }} · {{ modifier.by }}</span>
+            }
+            @if (fight.backers) {
+              <span i18n class="side-line">Backed by {{ fight.backers }}</span>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+
+  @if (me(); as me) {
+    <section class="own" [class.active]="me.active" aria-labelledby="cardgame-own-title">
+      <div class="own-head">
+        <h2 i18n class="mini-label" id="cardgame-own-title">Your table</h2>
+        <div class="own-level">
+          <span class="level-number">{{ me.player.level }}</span>
+          <div class="track" role="img" [attr.aria-label]="me.levelLabel">
+            @for (level of levels; track level) {
+              <span class="pip" [class.reached]="level <= me.player.level"></span>
+            }
+          </div>
+        </div>
+        <span i18n class="fact"><span class="fact-figure">{{ me.power }}</span> power</span>
+        <span i18n class="fact"><span class="fact-figure">{{ hand().length }}</span> of {{ view().you?.handLimit }} in hand</span>
+        @if (me.inFight) {
+          <span class="marker">{{ me.inFight }}</span>
+        }
+        @for (status of me.statuses; track $index) {
+          <span class="chip status">{{ status }}</span>
+        }
+        @if (!gameOver() && view().phase !== 'SETUP') {
+          <span class="own-controls">
+            <button i18n type="button" class="text-action" [disabled]="!!tradeBlock() && !tradeOpen()" [attr.aria-expanded]="tradeOpen()"
+                    aria-controls="cardgame-trade" (click)="toggleTrade()">Propose a trade</button>
+            @if (!me.autopilot) {
+              <button i18n type="button" class="text-action" i18n-title title="A bot plays your seat until you come back"
+                      (click)="autopilot.emit({seat: me.player.seat, on: true})">Step away</button>
+            }
+          </span>
+          @if (tradeBlock() && !tradeOpen()) {
+            <p class="own-note">{{ tradeBlock() }}</p>
+          }
+        }
+      </div>
+
+      @if (tradeOpen()) {
+        <section class="trade" id="cardgame-trade" aria-labelledby="cardgame-trade-title">
+          <h3 i18n class="mini-label" id="cardgame-trade-title">Propose a trade</h3>
+          <div class="trade-with" role="radiogroup" i18n-aria-label aria-label="Trade with">
+            @for (seat of tradePartners(); track seat.player.seat) {
+              <button type="button" role="radio" class="trade-partner" [class.chosen]="tradePartner() === seat"
+                      [attr.aria-checked]="tradePartner() === seat" (click)="chooseTradePartner(seat.player.seat)">{{ seat.name }}</button>
+            }
+          </div>
+          <div class="trade-sides">
+            <fieldset>
+              <legend i18n>You give</legend>
+              @for (piece of me.player.gear; track piece.card) {
+                <label class="tick"><input type="checkbox" [checked]="giving().includes(piece.card)" (change)="tickGive(piece.card)" /> {{ gearChip(piece) }}</label>
+              } @empty {
+                <p i18n class="own-note">You have no gear on the table.</p>
+              }
+            </fieldset>
+            @if (tradePartner(); as partner) {
+              <fieldset>
+                <legend i18n>You ask {{ partner.name }} for</legend>
+                @for (piece of partner.player.gear; track piece.card) {
+                  <label class="tick"><input type="checkbox" [checked]="taking().includes(piece.card)" (change)="tickTake(piece.card)" /> {{ gearChip(piece) }}</label>
+                } @empty {
+                  <p i18n class="own-note">{{ partner.name }} has no gear on the table.</p>
+                }
+              </fieldset>
+            }
+          </div>
+          <div class="trade-foot">
+            <button i18n type="button" class="secondary-action" [disabled]="!tradeOffer() || busy()" (click)="offerTrade()">Offer</button>
+            <button i18n type="button" class="text-action" (click)="toggleTrade()">Cancel</button>
+            <p class="own-note" aria-live="polite">{{ tradeBlock() || tradeLine() }}</p>
+          </div>
+        </section>
+      }
+
+      @if (roles().length || gear().length || attached().length || objectives().length) {
+        <div class="own-table">
+          @for (slot of roles(); track slot.ref.card) {
+            <ng-container *ngTemplateOutlet="cardSlot; context: {$implicit: slot, size: 'table', note: '', dimmed: false, bonus: undefined}" />
+          }
+          @for (slot of gear(); track slot.ref.card) {
+            <ng-container *ngTemplateOutlet="cardSlot; context: {$implicit: slot, size: 'table', note: slot.note, dimmed: !slot.gear.active, bonus: slot.gear.bonus}" />
+          }
+          @for (slot of attached(); track slot.ref.card) {
+            <ng-container *ngTemplateOutlet="cardSlot; context: {$implicit: slot, size: 'table', note: '', dimmed: false, bonus: undefined}" />
+          }
+          @for (slot of objectives(); track slot.ref.card) {
+            <ng-container *ngTemplateOutlet="cardSlot; context: {$implicit: slot, size: 'table', note: '', dimmed: false, bonus: undefined}" />
+          }
+          @if (me.player.completed.length) {
+            <div class="done">
+              <span i18n class="mini-label">Objectives done</span>
+              @for (done of me.player.completed; track done.card) {
+                <app-cardgame-card size="mini" [card]="defOf(done.def)" />
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <div class="hand" role="group" i18n-aria-label aria-label="Your hand" (scroll)="onRowScroll($event)">
+        @for (slot of hand(); track slot.ref.card) {
+          <ng-container *ngTemplateOutlet="cardSlot; context: {$implicit: slot, size: 'hand', note: '', dimmed: false, bonus: undefined}" />
+        } @empty {
+          <p i18n class="empty-hand">Your hand is empty.</p>
+        }
+      </div>
+    </section>
+  } @else {
+    <p i18n class="spectator-note">You are watching this table. Hands and objectives stay hidden.</p>
+  }
+
+  <ng-template #cardSlot let-slot let-size="size" let-note="note" let-dimmed="dimmed" let-bonus="bonus">
+    @if (slot.actions.length) {
+      <button type="button" class="slot playable" [class.interrupt]="interrupting()" [attr.aria-label]="slot.label" [disabled]="busy()"
+              aria-haspopup="menu" (click)="openMenu(slot.name, slot.actions, $event.currentTarget)">
+        <app-cardgame-card [size]="size" [card]="slot.def" [note]="note" [dimmed]="dimmed" [bonus]="bonus" />
+      </button>
+    } @else {
+      <span class="slot">
+        <app-cardgame-card [size]="size" [card]="slot.def" [note]="note" [dimmed]="dimmed" [bonus]="bonus" />
+      </span>
+    }
+  </ng-template>
+
+  @if (!view().result) {
+    <div class="action-bar" [class.yours]="!!decision()">
+      <p class="prompt" role="status">{{ prompt() }}</p>
+      @if (buttons().length) {
+        <div class="bar-buttons">
+          @for (button of buttons(); track button.key) {
+            <button type="button" [class.primary-action]="button.primary" [class.secondary-action]="!button.primary" [disabled]="busy()"
+                    [attr.aria-haspopup]="button.actions.length > 1 ? 'menu' : null" (click)="press(button, $event)">{{ button.label }}</button>
+          }
+        </div>
+      }
+      @if (rejectionText()) {
+        <p class="rejection" role="alert">{{ rejectionText() }}</p>
+      }
+    </div>
+  }
+
+  <section class="log" aria-labelledby="cardgame-log-title">
+    <div class="log-head">
+      <h2 i18n class="mini-label" id="cardgame-log-title">What happened</h2>
+      <button type="button" class="text-action" [attr.aria-expanded]="logOpen()" aria-controls="cardgame-log-list" (click)="toggleLog()">
+        @if (logOpen()) {
+          <ng-container i18n>Hide the log</ng-container>
+        } @else {
+          <ng-container i18n>Show the log</ng-container>
+        }
+      </button>
+    </div>
+    <p class="latest" aria-live="polite" [class.tone-roll]="latestLine()?.tone === 'roll'" [class.tone-level]="latestLine()?.tone === 'level'" [class.tone-fight]="latestLine()?.tone === 'fight'">
+      @if (latestLine(); as latest) {
+        {{ latest.text }}
+      } @else {
+        <ng-container i18n>Nothing has happened yet.</ng-container>
+      }
+    </p>
+    <ol class="log-list" id="cardgame-log-list" [hidden]="!logOpen()">
+      @for (line of lines(); track line.id) {
+        <li [class.tone-roll]="line.tone === 'roll'" [class.tone-level]="line.tone === 'level'" [class.tone-fight]="line.tone === 'fight'">{{ line.text }}</li>
+      }
+    </ol>
+  </section>
+</section>
+
+@if (menu(); as menu) {
+  <div class="action-menu" role="menu" [attr.aria-label]="menu.title" [style.left.px]="menu.left" [style.top.px]="menu.top">
+    <p class="menu-title">{{ menu.title }}</p>
+    @for (item of menu.actions; track $index) {
+      <button type="button" role="menuitem" class="menu-item" [disabled]="busy()" (click)="send(item.action)">{{ item.label }}</button>
+    }
+    <button i18n type="button" role="menuitem" class="menu-item quiet" (click)="closeMenu(true)">Not now</button>
+  </div>
+}
+
+@if (pile(); as open) {
+  <button type="button" class="scrim" tabindex="-1" (click)="pile.set(null)" i18n-aria-label aria-label="Close"></button>
+  <div class="pile-dialog" role="dialog" aria-modal="true" aria-labelledby="cardgame-pile-title">
+    <div class="pile-dialog-head">
+      <h2 id="cardgame-pile-title">
+        @if (open === 'book') {
+          <ng-container i18n>Book discard</ng-container>
+        } @else {
+          <ng-container i18n>Treasure discard</ng-container>
+        }
+      </h2>
+      <button i18n type="button" class="secondary-action close" (click)="pile.set(null)">Close</button>
+    </div>
+    <p i18n class="pile-dialog-note">Latest first. Anyone may look through a discard pile.</p>
+    <div class="pile-dialog-cards">
+      @for (entry of pileCards(); track entry.ref.card) {
+        <app-cardgame-card size="hand" [card]="entry.def" />
+      }
+    </div>
+  </div>
+}
