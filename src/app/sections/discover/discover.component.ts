@@ -561,7 +561,7 @@ export class DiscoverComponent implements OnInit {
     this.stopWaiting();
     const translation = this.translationLanguage(language);
     const ask = () => resolved
-      ? this.discoverService.lookup(entry, language, translation, context || undefined, false)
+      ? this.discoverService.lookup(entry, language, translation, context || undefined, false, senseId, true)
       : this.discoverService.lookup(entry, language, translation, context || undefined);
     ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))

@@ -31,6 +31,15 @@ describe('DiscoverService', () => {
     expect((await result).senses[0].translations).toEqual(['edition']);
   });
 
+  it('waits for a contextual decision before parsing the sheet', async () => {
+    const result = firstValueFrom(service.lookup('down', LanguageCode.EN, LanguageCode.DE, 'They turned it down.'));
+    const lookup = () => http.expectOne(req => req.url.endsWith('/discover/lookup/EN/DE'));
+    lookup().flush({status: 'pending'}, {status: 202, statusText: 'Accepted'});
+    await new Promise(resolve => setTimeout(resolve, 2050));
+    lookup().flush({entry: 'turn down', language: 'EN', translationLanguage: 'DE', senses: []});
+    expect((await result).entry).toBe('turn down');
+  });
+
   it('posts an explicit authenticated generation request and reads its queue state', async () => {
     const result = firstValueFrom(service.requestEntry('look upon', LanguageCode.EN));
     const request = http.expectOne(`${AppConstants.API_URL}/lexicon/EN/requests`);

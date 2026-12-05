@@ -1,6 +1,6 @@
 import {Injectable, inject} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import {EMPTY, Observable, expand, filter, switchMap, take, timer} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
@@ -259,16 +259,21 @@ export class DiscoverService {
   private readonly http = inject(HttpClient);
   private readonly analytics = inject(AnalyticsService);
 
-  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string): Observable<DiscoverLookup> {
+  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false): Observable<DiscoverLookup> {
     let params = new HttpParams().set('entry', entry);
     if (context) params = params.set('context', context);
+    if (contextResolved) params = params.set('contextResolved', 'true');
     if (senseId) params = params.set('senseId', senseId);
     if (!requestEntry) params = params.set('requestEntry', 'false');
-    return this.http.get<unknown>(
+    const request = this.http.get<unknown>(
       `${AppConstants.PUBLIC_URL}/discover/lookup/${language}/${translationLanguage}`,
-      {params},
-    ).pipe(
-      map(parseDiscoverLookup),
+      {params, observe: 'response', withCredentials: true},
+    );
+    return request.pipe(
+      expand(response => response.status === 202 ? timer(2000).pipe(switchMap(() => request)) : EMPTY),
+      filter(response => response.status !== 202),
+      take(1),
+      map(response => parseDiscoverLookup(response.body)),
       tap(() => this.analytics.trackFirst('first_lookup', {language})),
     );
   }
