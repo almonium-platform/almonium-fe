@@ -49,6 +49,27 @@ import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters} from
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
 
+function wordAtPoint(x: number, y: number, target: Element, language: string) {
+  const caret = document.caretPositionFromPoint?.(x, y);
+  const legacy = caret ? null : document.caretRangeFromPoint?.(x, y);
+  const node = caret?.offsetNode ?? legacy?.startContainer;
+  const offset = caret?.offset ?? legacy?.startOffset;
+  if (!(node instanceof Text) || offset === undefined || !target.contains(node)) return;
+  const words = new Intl.Segmenter(language || undefined, {granularity: 'word'}).segment(node.data);
+  for (const index of [offset, offset - 1]) {
+    if (index < 0) continue;
+    const word = words.containing(index);
+    if (!word?.isWordLike) continue;
+    const range = document.createRange();
+    range.setStart(node, word.index);
+    range.setEnd(node, word.index + word.segment.length);
+    if (Array.from(range.getClientRects()).some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) {
+      return word.segment;
+    }
+  }
+  return undefined;
+}
+
 /** Below this width the contents list is a sheet over the text rather than a rail beside it. */
 const CONTENTS_RAIL_MIN_WIDTH = 1281;
 /** Below this width the mode picker and the companion menu are one sheet (L7). */
@@ -65,6 +86,8 @@ interface GlossNote {
 }
 
 interface WordCardRequest {
+  senseId?: string;
+  language?: LanguageCode;
   entry: string;
   context: string;
   highlight: string;
@@ -355,8 +378,11 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const query = this.route.snapshot.queryParamMap;
     const word = query.get('word')?.trim() ?? '';
     if (!word || word.length > 80) return;
+    const senseId = query.get('senseId');
     this.pendingWord = {
       entry: word,
+      senseId: senseId && isUuid(senseId) ? senseId : undefined,
+      language: Object.values(LanguageCode).find(language => language === query.get('wordLanguage')),
       context: (query.get('context') ?? '').slice(0, 500),
       highlight: '',
       autoSave: query.get('save') === '1' && this.signedIn,
@@ -706,7 +732,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   /** A row in the word list is one target: the rail turns into that word's card, never a page. */
   protected openWordFromList(word: ChapterWord): void {
     const context = wordExcerpt(word).map(part => part.text).join('');
-    this.showWordCard({entry: word.lemma, context, highlight: word.surface, autoSave: false}, true);
+    this.showWordCard({entry: word.lemma, senseId: word.senseId, context, highlight: word.surface, autoSave: false}, true);
   }
 
   protected onWordSaved(entry: string): void {
@@ -745,6 +771,16 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       return;
     }
     const content = this.readerContentRef?.nativeElement;
+    const marked = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sense-id]') : null;
+    if (!this.isParallelViewActive && !window.getSelection()?.toString().trim()) {
+      if (marked) this.openMarkedWord(marked);
+      else if (event instanceof MouseEvent && event.target instanceof HTMLElement &&
+        event.target.closest('p, h2, h3, li, blockquote') && !event.target.closest('a, button') && Intl.Segmenter) {
+        const word = wordAtPoint(event.clientX, event.clientY, event.target, this.cardLanguage);
+        if (word) this.openMarkedWord(event.target, word);
+      }
+      return;
+    }
     if (!this.isParallelViewActive || !content || window.getSelection()?.toString().trim()) return;
     const unit = this.readerDom.unitAt(content, event.target);
     const alreadySelected = unit.length > 0 && unit.every(element => element.classList.contains('is-aligned-current'));
@@ -829,6 +865,12 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected lookUpGloss(gloss: GlossNote): void {
     if (!gloss.headword) return;
     const paragraph = this.glossMark?.closest('p, li, blockquote, div')?.textContent?.trim().replace(/\s+/g, ' ') ?? gloss.quote;
+    const match = this.glossMark?.querySelector<HTMLElement>('[data-sense-id]');
+    if (match && match.textContent?.trim() === gloss.quote) {
+      this.closeGloss(false);
+      this.openMarkedWord(match);
+      return;
+    }
     const context = sentenceAround(paragraph, gloss.quote).slice(0, 500);
     this.closeGloss(false);
     this.showWordCard({entry: gloss.headword, context, highlight: gloss.headword, autoSave: false}, false);
@@ -863,6 +905,17 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.primaryColumnShare = primaryColumnShare(pages.map(page => page.html), this.targetLangCode ?? '', this.fluentLangCode ?? '');
   }
 
+  private openMarkedWord(mark: HTMLElement, text = mark.textContent?.trim()): void {
+    if (!text || text.length > 80) return;
+    const paragraph = mark.closest('.segment, p, h2, h3, li, blockquote')?.textContent ?? text;
+    const languageNode = mark.closest<HTMLElement>('[lang]');
+    const lang = languageNode && this.readerContentRef?.nativeElement.contains(languageNode)
+      ? languageNode.lang.toUpperCase() : undefined;
+    this.showWordCard({entry: text, context: sentenceAround(paragraph, text).slice(0, 500), highlight: text,
+      senseId: mark.dataset['senseId'], language: Object.values(LanguageCode).find(code => code === lang),
+      autoSave: false}, false);
+  }
+
   protected captureLookupSelection(): void {
     const selection = window.getSelection();
     const content = this.readerContentRef?.nativeElement;
@@ -871,6 +924,12 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     }
     const text = selection.toString().trim().replace(/\s+/g, ' ');
     if (!text || text.length > 80) return;
+    const range = selection.getRangeAt(0);
+    const mark = range.startContainer.parentElement?.closest<HTMLElement>('[data-sense-id]');
+    if (mark && mark.contains(range.endContainer) && mark.textContent?.trim() === text) {
+      this.openMarkedWord(mark);
+      return;
+    }
     const sourceElement = selection.anchorNode.parentElement?.closest('p, li, blockquote, div');
     const paragraph = sourceElement?.textContent?.trim().replace(/\s+/g, ' ') ?? text;
     const context = sentenceAround(paragraph, text).slice(0, 500);

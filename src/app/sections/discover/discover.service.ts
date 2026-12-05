@@ -259,9 +259,10 @@ export class DiscoverService {
   private readonly http = inject(HttpClient);
   private readonly analytics = inject(AnalyticsService);
 
-  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true): Observable<DiscoverLookup> {
+  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string): Observable<DiscoverLookup> {
     let params = new HttpParams().set('entry', entry);
     if (context) params = params.set('context', context);
+    if (senseId) params = params.set('senseId', senseId);
     if (!requestEntry) params = params.set('requestEntry', 'false');
     return this.http.get<unknown>(
       `${AppConstants.PUBLIC_URL}/discover/lookup/${language}/${translationLanguage}`,

@@ -24,7 +24,7 @@ describe('WordCardComponent', () => {
   let fixture: ComponentFixture<WordCardComponent>;
   let reportSpy: jasmine.Spy;
 
-  function render(signedIn: boolean, shown: DiscoverLookup = lookup): HTMLElement {
+  function render(signedIn: boolean, shown: DiscoverLookup = lookup, senseId?: string): HTMLElement {
     reportSpy = jasmine.createSpy('report').and.returnValue(of({id: 'report-1'}));
     TestBed.configureTestingModule({
       imports: [WordCardComponent],
@@ -39,6 +39,7 @@ describe('WordCardComponent', () => {
     });
     fixture = TestBed.createComponent(WordCardComponent);
     fixture.componentRef.setInput('entry', 'Bank');
+    fixture.componentRef.setInput('senseId', senseId);
     fixture.componentRef.setInput('context', 'Er sitzt auf der Bank.');
     fixture.componentRef.setInput('language', LanguageCode.DE);
     fixture.componentRef.setInput('translationLanguage', LanguageCode.EN);
@@ -54,6 +55,12 @@ describe('WordCardComponent', () => {
     ]});
     expect(element.textContent).toContain('at the end of a phrase');
     expect(element.textContent).not.toContain('other sense');
+  });
+
+  it('opens the matched occurrence first and keeps ordinary order for a retired sense', () => {
+    expect(render(false, lookup, 'key-2').querySelector('.plate__meaning')?.textContent).toBe('bank');
+    TestBed.resetTestingModule();
+    expect(render(false, lookup, 'retired').querySelector('.plate__meaning')?.textContent).toBe('bench');
   });
 
   it('flags a sense with its key, the sentence met and the book', () => {

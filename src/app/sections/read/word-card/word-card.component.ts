@@ -50,6 +50,7 @@ export interface WordCardSense {
 })
 export class WordCardComponent implements OnChanges {
   @Input({required: true}) entry = '';
+  @Input() senseId?: string;
   @Input() context = '';
   @Input({required: true}) language: LanguageCode = LanguageCode.EN;
   @Input({required: true}) translationLanguage: LanguageCode = LanguageCode.EN;
@@ -93,7 +94,7 @@ export class WordCardComponent implements OnChanges {
   protected readonly reportLabel = $localize`Report a problem`;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['entry'] || changes['language'] || changes['translationLanguage'] || changes['context']) {
+    if (changes['entry'] || changes['senseId'] || changes['language'] || changes['translationLanguage'] || changes['context']) {
       this.load();
     }
   }
@@ -218,13 +219,17 @@ export class WordCardComponent implements OnChanges {
     }
     this.closeReport();
     this.cdr.markForCheck();
-    this.reading = this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined)
+    this.reading = this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined, true, this.senseId)
       .pipe(finalize(() => {
         this.loading = false;
         this.cdr.markForCheck();
       }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
+          const matched = this.senseId && lookup.senses.find(sense => sense.key === this.senseId);
+          if (matched && matched !== lookup.senses[0]) {
+            lookup = {...lookup, senses: [matched, ...lookup.senses.filter(sense => sense !== matched)]};
+          }
           this.lookup = refresh && entryBeingWritten(lookup) ? {...lookup, wanted: {...lookup.wanted!, state: 'LATER'}} : lookup;
           if (!refresh && entryBeingWritten(lookup)) {
             this.following = followEntry(this.discoverService, lookup, entry, this.language, wanted => {
@@ -247,7 +252,7 @@ export class WordCardComponent implements OnChanges {
   /** The auth sheet returns to this exact word, and the save happens without a second tap. */
   protected askForAccount(fragment: 'sign-up' | 'sign-in' = 'sign-up'): void {
     const tree = this.router.parseUrl(this.router.url);
-    tree.queryParams = {...tree.queryParams, word: this.entry, context: this.context.slice(0, 300) || undefined, save: 1};
+    tree.queryParams = {...tree.queryParams, word: this.entry, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 300) || undefined, save: 1};
     this.returnPath.remember(this.router.serializeUrl(tree));
     void this.router.navigate(['/auth'], {fragment});
   }

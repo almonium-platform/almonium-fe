@@ -214,7 +214,13 @@ export class ReaderDomService {
     const text = document.createElement('span');
     text.className = 'companion-block__text';
     if (source.lang) text.lang = source.lang;
-    text.textContent = sentences.map(sentence => sentence.textContent?.replace(/\s+/g, ' ').trim() ?? '').filter(Boolean).join(' ');
+    for (const sentence of sentences) {
+      if (text.hasChildNodes()) text.append(' ');
+      for (const child of Array.from(sentence.childNodes)) text.append(child.cloneNode(true));
+    }
+    text.querySelectorAll('[id], [data-alignment], [role], [tabindex]').forEach(element => {
+      for (const name of ['id', 'data-alignment', 'role', 'tabindex']) element.removeAttribute(name);
+    });
     companion.appendChild(text);
     anchor.after(companion);
 

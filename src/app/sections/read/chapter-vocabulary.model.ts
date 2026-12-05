@@ -1,6 +1,7 @@
 import {expectArray, expectEnum, expectNumber, expectRecord, expectString, expectUuid} from '../../shared/runtime-validation';
 
 export interface ChapterWord {
+  senseId?: string;
   lemma: string;
   surface: string;
   context: string;
@@ -26,6 +27,7 @@ export function parseChapterVocabulary(value: unknown): ChapterVocabulary {
     words: status !== 'ready' ? [] : expectArray(data['words'], 'vocabulary.words').map(value => {
       const word = expectRecord(value, 'vocabulary.word');
       return {
+        ...(word['senseId'] ? {senseId: expectUuid(word['senseId'], 'word.senseId')} : {}),
         lemma: expectString(word['lemma'], 'word.lemma'),
         surface: expectString(word['surface'], 'word.surface'),
         context: expectString(word['context'], 'word.context'),
