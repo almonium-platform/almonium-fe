@@ -27,7 +27,7 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
           <span i18n class="unlock__label">Free to read in {{ country }} from 1 January {{ note.year }}.</span>
         }
         <span class="unlock__note">
-          @if (note.kind === 'live') { <ng-container i18n>On 1 January {{ note.year }}.</ng-container> }
+          @if (note.kind === 'live') { <ng-container i18n>On 1 January {{ note.year }}.</ng-container>&ngsp; }
           @if (freeIn.length > 0) { <ng-container i18n>It’s already free in {{ freeIn }}.</ng-container> }
         </span>
         <span class="unlock__actions">

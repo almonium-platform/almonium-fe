@@ -26,8 +26,8 @@ describe('UnlockCountdownComponent', () => {
     expect(host.textContent).toContain('Free to read in Germany in');
     const numbers = [...host.querySelectorAll('.unlock__number')].map(tile => tile.textContent);
     expect(numbers).toEqual(['39', '12', '0', '0']);
-    expect(host.textContent).toContain('On 1 January 2027.');
-    expect(host.textContent).toContain('It’s already free in United States, Canada and India.');
+    expect(host.querySelector('.unlock__note')?.textContent)
+      .toBe('On 1 January 2027. It’s already free in United States, Canada and India.');
     expect(host.querySelector('.want-button')?.textContent).toContain('Tell me on the day');
   });
 
