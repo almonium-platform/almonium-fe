@@ -914,12 +914,18 @@ describe('DiscoverComponent', () => {
       fixture.destroy();
     }));
 
-    it('shows complete draft senses and removes the preview when the entry is published', fakeAsync(() => {
+    it('streams the definition and example into the draft before replacing it with the published entry', fakeAsync(() => {
       const element = renderNow(unwritten('QUEUED'), written());
       wantedAsks[0].next({word: 'flânerie', state: 'WRITING', phase: 'GENERATING',
-        draft: {revision: 'claim.1', senses: [{definition: 'Une promenade.', example: 'Une flânerie en ville.'}]}});
+        draft: {revision: 'claim.1', senses: [{definition: 'Une pro', example: ''}]}});
       fixture.detectChanges();
       expect(wantedSpy).toHaveBeenCalledWith('flâneries', lookupSpy.calls.argsFor(0)[1], ENTRY_HOLD_SECONDS, 'GENERATING/claim.1');
+      expect(element.querySelector('app-entry-draft')?.textContent).toContain('Une pro');
+      expect(element.querySelector('app-entry-draft em')).toBeNull();
+
+      wantedAsks[1].next({word: 'flânerie', state: 'WRITING', phase: 'GENERATING',
+        draft: {revision: 'claim.2', senses: [{definition: 'Une promenade.', example: 'Une flânerie en ville.'}]}});
+      fixture.detectChanges();
       expect(element.querySelector('app-entry-draft')?.textContent).toContain('Une promenade.');
       expect(element.querySelector('app-entry-draft')?.textContent).toContain('Une flânerie en ville.');
 
