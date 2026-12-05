@@ -67,13 +67,14 @@ returned 404 because the endpoint was not yet deployed).
 - Do the same in Bing Webmaster Tools (it can import from Search Console); Bing
   also feeds DuckDuckGo and several AI assistants.
 
-### 2. Real "not found" for missing books (S)
+### 2. Real "not found" for missing books and chapters
 
-A missing book currently shows an alert on an empty page with HTTP 200, a
-"soft 404". Do what the certificate page does: navigate to `/404` with
-`skipLocationChange` on a 404 from `getPublicBook`, and have the not-found
-component add `<meta name="robots" content="noindex">`. A true 404 status needs
-SSR (step 5).
+On a direct visit to `/books/:slug` or `/books/:slug/:sequence`, nginx asks the
+product API whether the route exists. The API checks the published shelf and,
+for chapter URLs, the Studio's exact chapter sequences. An existing page serves
+Angular, a missing page serves `book-not-found.html` with HTTP 404, and a Studio
+lookup failure returns HTTP 503. Requests for book and chapter content still
+apply the reader's country restrictions.
 
 ### 3. Richer pages and markup (S–M)
 
@@ -119,7 +120,8 @@ not indexed*, or Bing/AI-crawler traffic matters.
 - *Data:* the public book, chapters and text endpoints need no cookies or CSRF;
   use `HttpClient` with `withFetch()` and let `TransferState` (default HTTP
   transfer cache) stop the browser from fetching them again.
-- *Status codes:* `RESPONSE_INIT` gives a real 404 for a missing book.
+- *Status codes:* Preserve the existing 404 for missing books and chapters with
+  `RESPONSE_INIT` when Angular handles the response.
 - *i18n:* runtime `$localize` must load the right locale per request on the
   server (see the i18n memory/README note).
 - *Deploy:* the container becomes a Node server (Angular's `server.mjs`), or
