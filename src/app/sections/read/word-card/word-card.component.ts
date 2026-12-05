@@ -130,7 +130,7 @@ export class WordCardComponent implements OnChanges {
     const all = this.lookup?.pronunciations ?? [];
     const matched = all.find(p => p.matchesContext);
     const readings = all.filter(p => matched ? p.senses.some(id => matched.senses.includes(id)) : p.senses.includes(this.firstSense?.index ?? 0));
-    return readings.some(p => p.context || p.matchesContext) ? readings : [];
+    return readings.some(p => Boolean(p.context) || p.matchesContext) ? readings : [];
   }
 
   protected get transcription(): string | null {

@@ -70,7 +70,7 @@ export class DiscoverComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly injector = inject(Injector);
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected focusedGroup: number | null = null;
 
   @ViewChild('field') private field?: ElementRef<HTMLTextAreaElement>;
