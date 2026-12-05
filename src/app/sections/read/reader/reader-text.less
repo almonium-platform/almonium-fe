@@ -14,7 +14,7 @@
   ::ng-deep {
     // A reader note's phrase (J12): quieter than a saved word and not a link. Dots at rest,
     // darker dots on hover, a solid underline and the tint while its note is open.
-    .almonium-gloss {
+    .almonium-gloss, .almonium-character {
       cursor: pointer;
       border-radius: 3px;
       box-decoration-break: clone;
@@ -26,6 +26,7 @@
       &:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 2px; }
       &.is-open { text-decoration-style: solid; text-decoration-color: var(--dark-raspberry); background: var(--parallel-tint); }
     }
+    .almonium-character { text-decoration-style: solid; text-decoration-thickness: 1px; }
     pre {
       white-space: pre-wrap;
       overflow-wrap: break-word;

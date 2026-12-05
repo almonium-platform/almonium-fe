@@ -137,7 +137,11 @@
                    (touchstart)="onGlossTouchStart($event)" (touchend)="onGlossTouchEnd($event)">
               <span class="gloss-note__handle" aria-hidden="true"></span>
               <div class="gloss-note__top">
-                <span class="gloss-note__label" i18n>Note</span>
+                @if (gloss.character) {
+                  <span class="gloss-note__label" i18n>Character</span>
+                } @else {
+                  <span class="gloss-note__label" i18n>Note</span>
+                }
                 <button type="button" class="gloss-note__close" aria-label="Close note" i18n-aria-label (click)="closeGloss(true)">×</button>
               </div>
               <strong class="gloss-note__quote">{{ gloss.quote }}</strong>

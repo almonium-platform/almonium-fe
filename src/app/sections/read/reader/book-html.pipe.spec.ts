@@ -27,4 +27,15 @@ describe('BookHtmlPipe', () => {
     expect(element.getAttribute('data-gloss-note')).toBe('A nest');
     expect(element.hasAttribute('onclick')).toBeFalse();
   });
+  it('keeps character card text attributes through the reader sanitizer', () => {
+    TestBed.configureTestingModule({});
+    const pipe = TestBed.runInInjectionContext(() => new BookHtmlPipe());
+    const html = TestBed.inject(DomSanitizer).sanitize(SecurityContext.HTML, pipe.transform(
+      '<span class="almonium-character" data-character-name="Victor" data-character-reminder="A &lt;friend&gt;" onclick="bad()">Victor</span>',
+    )) ?? '';
+    const mark = new DOMParser().parseFromString(html, 'text/html').querySelector('span')!;
+    expect(mark.dataset['characterName']).toBe('Victor');
+    expect(mark.dataset['characterReminder']).toBe('A <friend>');
+    expect(mark.hasAttribute('onclick')).toBeFalse();
+  });
 });

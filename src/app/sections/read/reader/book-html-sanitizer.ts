@@ -58,7 +58,7 @@ export function sanitizeBookHtml(value: string): string {
   return DOMPurify.sanitize(value, {
     ALLOWED_TAGS: [...BOOK_HTML_TAGS],
     ALLOWED_ATTR: [...BOOK_HTML_ATTRIBUTES],
-    ADD_ATTR: ['data-pair', 'data-side', 'data-alignment', 'data-ink', 'data-gloss-note', 'data-sense-id'],
+    ADD_ATTR: ['data-pair', 'data-side', 'data-alignment', 'data-ink', 'data-gloss-note', 'data-sense-id', 'data-character-name', 'data-character-reminder'],
     ALLOW_ARIA_ATTR: false,
     ALLOW_DATA_ATTR: false,
   });

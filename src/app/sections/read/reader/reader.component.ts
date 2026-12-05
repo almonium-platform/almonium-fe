@@ -83,6 +83,7 @@ interface GlossNote {
   quote: string;
   body: string;
   headword: string | null;
+  character: boolean;
 }
 
 interface WordCardRequest {
@@ -761,7 +762,20 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
    * opens the group's companion under the paragraph (L3). The same unit again, or plain text, clears.
    */
   protected onContentClick(event: Event): void {
-    const gloss = event.target instanceof Element ? event.target.closest<HTMLElement>('.almonium-gloss') : null;
+    const target = event.target instanceof Element ? event.target : null;
+    const character = target?.closest<HTMLElement>('.almonium-character');
+    if (character && !window.getSelection()?.toString().trim()) {
+      const name = character.dataset['characterName'];
+      const reminder = character.dataset['characterReminder'];
+      if (name && reminder) {
+        if (event instanceof KeyboardEvent) event.preventDefault();
+        event.stopPropagation();
+        if (character === this.glossMark) this.closeGloss(false);
+        else this.openGloss(character, reminder, name);
+        return;
+      }
+    }
+    const gloss = target?.closest<HTMLElement>('.almonium-gloss');
     const body = gloss?.getAttribute('data-gloss-note');
     if (gloss && body) {
       if (event instanceof KeyboardEvent) event.preventDefault();
@@ -795,7 +809,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected onGlossSpace(event: Event): void {
-    if (event.target instanceof Element && event.target.closest('.almonium-gloss')) {
+    if (event.target instanceof Element && event.target.closest('.almonium-gloss, .almonium-character')) {
       this.onContentClick(event);
     }
   }
@@ -805,13 +819,16 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
    * left edge, or above it when the note would pass the bottom of the view. On a phone it is a
    * short sheet (J13), and the text scrolls if the sheet would cover the phrase.
    */
-  private openGloss(mark: HTMLElement, body: string): void {
+  private openGloss(mark: HTMLElement, body: string, characterName?: string): void {
     this.closeGloss(false);
     const quote = mark.textContent?.trim().replace(/\s+/g, ' ') ?? '';
     this.glossMark = mark;
     mark.classList.add('is-open');
     mark.setAttribute('aria-expanded', 'true');
-    this.activeGloss = {quote, body, headword: glossHeadword(quote)};
+    this.activeGloss = {
+      quote: characterName ?? quote, body, headword: characterName ? null : glossHeadword(quote),
+      character: !!characterName,
+    };
     this.cdRef.detectChanges();
     this.placeGloss();
   }

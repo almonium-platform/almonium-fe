@@ -132,6 +132,35 @@ describe('ReaderComponent', () => {
     expect(component.wordCard?.entry).toBe('magistrate');
   });
 
+  it('opens an annotated name from a click or keyboard and leaves selected text to lookup', () => {
+    const html = '<section class="chapter"><h2 class="chapter-title" id="chapter-11">CHAPTER V.</h2>'
+      + '<p><span class="almonium-character" tabindex="0" data-character-name="Victor Frankenstein" '
+      + 'data-character-reminder="The stranger who tells Walton his story."><span data-sense-id="example">Victor</span></span> spoke.</p></section>';
+    const host = loadBook(html);
+    const mark = host.querySelector<HTMLElement>('.almonium-character')!;
+    const selected = window.getSelection()!;
+    selected.selectAllChildren(mark);
+    try {
+      mark.click();
+      fixture.detectChanges();
+      expect(host.querySelector('.gloss-note')).toBeNull();
+    } finally {
+      selected.removeAllRanges();
+    }
+    mark.querySelector<HTMLElement>('[data-sense-id]')!.click();
+    fixture.detectChanges();
+    const note = host.querySelector('.gloss-note')!;
+    expect(note.textContent).toContain('Character');
+    expect(note.textContent).toContain('Victor Frankenstein');
+    expect(note.textContent).toContain('The stranger who tells Walton his story.');
+    expect(note.querySelector('.gloss-note__look-up')).toBeNull();
+    const key = new KeyboardEvent('keydown', {key: 'Escape'});
+    window.dispatchEvent(key);
+    mark.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true}));
+    fixture.detectChanges();
+    expect(mark.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('shows the chapter the route names: a four-line header, its text, and the next chapter after it', () => {
     const host = loadBook();
     expect(host.querySelector('.chapter-head__book')?.textContent).toContain('Modern Flirtations');
