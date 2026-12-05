@@ -2,7 +2,7 @@ import {Component, DestroyRef, ElementRef, HostListener, LOCALE_ID, OnInit, View
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
-  Observable, Subject, Subscription, catchError, combineLatest, debounceTime, distinctUntilChanged, finalize, forkJoin, map, of,
+  Observable, Subject, Subscription, catchError, combineLatest, debounceTime, distinctUntilChanged, finalize, forkJoin, of,
   switchMap,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
