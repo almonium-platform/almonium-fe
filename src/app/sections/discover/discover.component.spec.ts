@@ -889,6 +889,20 @@ describe('DiscoverComponent', () => {
       fixture.destroy();
     }));
 
+    it('shows complete draft senses and removes the preview when the entry is published', fakeAsync(() => {
+      const element = renderNow(unwritten('QUEUED'), written());
+      wantedAsks[0].next({word: 'flânerie', state: 'WRITING', phase: 'GENERATING',
+        draft: {revision: 'claim.1', senses: [{definition: 'Une promenade.', example: 'Une flânerie en ville.'}]}});
+      fixture.detectChanges();
+      expect(wantedSpy).toHaveBeenCalledWith('flâneries', lookupSpy.calls.argsFor(0)[1], ENTRY_HOLD_SECONDS, 'GENERATING/claim.1');
+      expect(element.querySelector('app-entry-draft')?.textContent).toContain('Une promenade.');
+      expect(element.querySelector('app-entry-draft')?.textContent).toContain('Une flânerie en ville.');
+
+      answer('WRITTEN');
+      expect(element.querySelector('app-entry-draft .draft')).toBeNull();
+      fixture.destroy();
+    }));
+
     it('pauses before the next question when the server did not hold this one', fakeAsync(() => {
       const element = renderNow(unwritten('QUEUED'));
       answer('QUEUED');

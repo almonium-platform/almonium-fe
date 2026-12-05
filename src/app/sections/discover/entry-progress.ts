@@ -27,14 +27,15 @@ export function followEntry(service: DiscoverService, shown: DiscoverLookup, ent
                             update: (wanted: DiscoverWanted) => void): Observable<DiscoverWantedNews['state'] | null> {
   if (shown.wanted?.state === 'WRITTEN') return of('WRITTEN');
   const word = shown.wanted!.word;
-  let phase = shown.wanted?.phase;
+  let observation = observed(shown.wanted);
   const ask = () => defer(() => {
     const asked = Date.now();
-    const result = phase ? service.wanted(entry, language, ENTRY_HOLD_SECONDS, phase) : service.wanted(entry, language, ENTRY_HOLD_SECONDS);
+    const result = observation ? service.wanted(entry, language, ENTRY_HOLD_SECONDS, observation) : service.wanted(entry, language, ENTRY_HOLD_SECONDS);
     return result.pipe(
       map(status => {
-        const changed = !!status.phase && phase !== status.phase;
-        phase = status.phase;
+        const next = observed(status);
+        const changed = !!next && observation !== next;
+        observation = next;
         if (status.state === 'QUEUED' || status.state === 'WRITING') update({...status, word, state: status.state});
         return {state: status.state, pause: !changed && Date.now() - asked < ENTRY_UNHELD_PAUSE_MS ? ENTRY_UNHELD_PAUSE_MS : 0};
       }),
@@ -46,4 +47,8 @@ export function followEntry(service: DiscoverService, shown: DiscoverLookup, ent
     expand(({state, pause}) => !pending(state) ? EMPTY : pause ? timer(pause).pipe(switchMap(ask)) : ask()),
     map(({state}) => state), takeUntil(timer(ENTRY_WAIT_MS)), first(state => !pending(state), 'LATER'),
   );
+}
+
+function observed(wanted: DiscoverWantedNews | null): string | undefined {
+  return wanted?.draft ? `${wanted.phase ?? wanted.state}/${wanted.draft.revision}` : wanted?.phase;
 }

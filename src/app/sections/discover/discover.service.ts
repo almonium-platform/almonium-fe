@@ -205,7 +205,13 @@ export type DiscoverWantedState = typeof DISCOVER_WANTED_STATES[number];
 export interface DiscoverWanted {
   word: string;
   phase?: string;
+  draft?: DiscoverDraft;
   state: DiscoverWantedState;
+}
+
+export interface DiscoverDraft {
+  revision: string;
+  senses: {definition: string; example: string}[];
 }
 
 /**
@@ -215,6 +221,7 @@ export interface DiscoverWanted {
 export interface DiscoverWantedNews {
   word: string | null;
   phase?: string;
+  draft?: DiscoverDraft;
   state: DiscoverWantedState | 'NOT_WANTED';
 }
 
@@ -467,11 +474,26 @@ function parseWanted(value: unknown): DiscoverWanted | null {
   const wanted = expectRecord(value, 'discoverLookup.wanted');
   const state = expectString(wanted['state'], 'discoverLookup.wanted.state');
   if (!(DISCOVER_WANTED_STATES as readonly string[]).includes(state)) return null;
-  return {...phaseOf(wanted), word: expectString(wanted['word'], 'discoverLookup.wanted.word'), state: state as DiscoverWantedState};
+  return {...progressOf(wanted), word: expectString(wanted['word'], 'discoverLookup.wanted.word'), state: state as DiscoverWantedState};
 }
 
-function phaseOf(wanted: Record<string, unknown>): {phase?: string} {
-  return typeof wanted['phase'] === 'string' ? {phase: wanted['phase']} : {};
+function progressOf(wanted: Record<string, unknown>): Pick<DiscoverWanted, 'phase' | 'draft'> {
+  const phase = typeof wanted['phase'] === 'string' ? {phase: wanted['phase']} : {};
+  if (wanted['state'] !== 'WRITING' || wanted['draft'] == null) return phase;
+  const draft = expectRecord(wanted['draft'], 'discoverWanted.draft');
+  return {
+    ...phase,
+    draft: {
+      revision: expectString(draft['revision'], 'discoverWanted.draft.revision'),
+      senses: parseOptionalArray(draft['senses'], 'discoverWanted.draft.senses').map(value => {
+        const sense = expectRecord(value, 'discoverWanted.draft.sense');
+        return {
+          definition: expectString(sense['definition'], 'discoverWanted.draft.sense.definition'),
+          example: expectString(sense['example'], 'discoverWanted.draft.sense.example'),
+        };
+      }),
+    },
+  };
 }
 
 /** A state this build has no words for reads as nothing being written, so the sheet stops waiting. */
@@ -479,7 +501,7 @@ export function parseDiscoverWanted(value: unknown): DiscoverWantedNews {
   const wanted = expectRecord(value, 'discoverWanted');
   const state = expectString(wanted['state'], 'discoverWanted.state');
   return {
-    ...phaseOf(wanted),
+    ...progressOf(wanted),
     word: wanted['word'] == null ? null : expectString(wanted['word'], 'discoverWanted.word'),
     state: (DISCOVER_WANTED_STATES as readonly string[]).includes(state) ? state as DiscoverWantedState : 'NOT_WANTED',
   };

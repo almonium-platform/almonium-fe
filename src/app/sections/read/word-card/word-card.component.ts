@@ -12,6 +12,7 @@ import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
+import {EntryDraftComponent} from '../../discover/entry-draft.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
 
 /** The articles that carry gender in the languages the dictionary returns them for. */
@@ -42,7 +43,7 @@ export interface WordCardSense {
  */
 @Component({
   selector: 'app-word-card',
-  imports: [EmblemComponent, EntryReportComponent],
+  imports: [EmblemComponent, EntryReportComponent, EntryDraftComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

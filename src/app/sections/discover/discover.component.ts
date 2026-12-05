@@ -28,6 +28,7 @@ import {LexemeFacts, SenseFacts, languageName, lexemeFacts, partOfSpeechLabel, s
 import {SIGNATURE_LETTERS, ringFor} from './letter-ring';
 import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable, speakerKey} from './pronunciation-table';
 import {EntryReportComponent} from './report/entry-report.component';
+import {EntryDraftComponent} from './entry-draft.component';
 import {EntryReport} from './report/entry-report.service';
 import {SENSES_SHOWN, SenseGroup, SenseRow, cardFor, frequencyBand, frequencyBars, groupSenses, keptCard, hiddenCounts, leadsWithDefinition, toGroups} from './word-sheet';
 
@@ -52,7 +53,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
-  imports: [RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent],
+  imports: [RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],

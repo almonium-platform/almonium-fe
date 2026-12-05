@@ -53,6 +53,8 @@
     <p class="plate__empty" role="status">{{ label }}</p>
   }
 
+  <app-entry-draft [wanted]="lookup?.wanted" />
+
   @if (contextParts.length > 0) {
     <section class="plate__context">
       <span i18n class="plate__context-kicker">Where you met it</span>
