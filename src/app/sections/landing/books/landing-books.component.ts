@@ -1,61 +1,66 @@
-import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
+import {catchError, of} from 'rxjs';
+import {BookCoverComponent} from '../../read/book-cover/book-cover.component';
+import {CoverArtService} from '../../read/book-cover/cover-art.service';
+import {Book} from '../../read/book.model';
+import {ReadService} from '../../read/read.service';
 
-interface ShelfBook {
-  title: string;
-  author: string;
-  /** The plate's own ink: the cover is printed in it, and the title is set in it. */
-  ink: string;
-  initial?: string;
-  /** A photograph printed in the ink where there is one; otherwise the title's initial on a solid plate. */
-  cover?: {file: string; position: string; filter: string};
+const FEATURED_WORKS = [
+  'madame-bovary', 'die-verwandlung', 'shelley-frankenstein', 'effi-briest', 'dracula',
+  'le-avventure-di-pinocchio', 'pride-and-prejudice', 'buddenbrooks', 'les-trois-mousquetaires',
+  'marianela', 'dom-casmurro', 'candide-ou-loptimisme', 'seitseman-veljesta', 'hemsoborna',
+];
+const FEATURED_RANK = new Map(FEATURED_WORKS.map((slug, index) => [slug, index]));
+
+function editionRank(book: Book): number {
+  if (book.editionType === 'original') return 0;
+  return book.isTranslation ? 2 : 1;
 }
 
-const PRINT = 'grayscale(1) contrast(1.2)';
+function oneEditionPerWork(books: readonly Book[]): Book[] {
+  const works = new Map<string, Book>();
+  for (const book of books) {
+    const current = works.get(book.workSlug);
+    if (!current || editionRank(book) < editionRank(current)) {
+      works.set(book.workSlug, book);
+    }
+  }
+  return [...works.values()];
+}
 
-/**
- * The shelf the landing draws (Landing v3, #books): books that are in the public library, so a cover's search
- * finds the book it shows.
- */
-const SHELF: ShelfBook[] = [
-  {title: 'Madame Bovary', author: 'Gustave Flaubert', ink: '#5a1a74', cover: {file: 'bovary', position: '50% 45%', filter: PRINT}},
-  {title: 'Die Verwandlung', initial: 'V', author: 'Franz Kafka', ink: '#2c4a52'},
-  {title: 'Frankenstein', initial: 'F', author: 'Mary Shelley', ink: '#2c2530'},
-  {title: 'Effi Briest', initial: 'E', author: 'Theodor Fontane', ink: '#6b4a2b'},
-  {title: 'Dracula', initial: 'D', author: 'Bram Stoker', ink: '#7a2e2e'},
-  {title: 'Le avventure di Pinocchio', initial: 'A', author: 'Carlo Collodi', ink: '#8a5a2b'},
-  {title: 'Pride and Prejudice', author: 'Jane Austen', ink: '#872657', cover: {file: 'pride', position: '40% 20%', filter: PRINT}},
-  {title: 'Buddenbrooks', initial: 'B', author: 'Thomas Mann', ink: '#4a3d6b'},
-  {title: 'Les Trois Mousquetaires', initial: 'T', author: 'Alexandre Dumas', ink: '#2d4a6b'},
-  {title: 'Marianela', initial: 'M', author: 'Benito Pérez Galdós', ink: '#6b2e4a'},
-  {title: 'Dom Casmurro', initial: 'C', author: 'Machado de Assis', ink: '#3d5a3a'},
-  {title: 'Candide', initial: 'C', author: 'Voltaire', ink: '#5a3a52'},
-  {title: 'Seitsemän veljestä', initial: 'S', author: 'Aleksis Kivi', ink: '#3a4f5e'},
-  {title: 'Hemsöborna', initial: 'H', author: 'August Strindberg', ink: '#4f5a2e'},
-];
-
-/**
- * "Any public-domain book, or your own": a search over the shelf and a slow roll of its covers. A hit, a miss
- * and a cover all lead to the library with the search carried over, where reading and requesting really happen.
- */
 @Component({
   selector: 'app-landing-books',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BookCoverComponent, RouterLink],
   templateUrl: './landing-books.component.html',
   styleUrl: './landing-books.component.less',
 })
 export class LandingBooksComponent {
-  protected readonly shelf = SHELF;
+  private readonly coverArt = inject(CoverArtService);
+  protected readonly books = toSignal(inject(ReadService).getBooks().pipe(catchError(() => of(null))));
+
+  protected readonly shelf = computed(() =>
+    oneEditionPerWork(this.books() ?? [])
+      .map(book => ({
+        book,
+        hasCover: Boolean(this.coverArt.for(book.workSlug) ?? book.coverUrl),
+        rank: FEATURED_RANK.get(book.workSlug) ?? FEATURED_WORKS.length,
+      }))
+      .sort((a, b) => Number(b.hasCover) - Number(a.hasCover)
+        || a.rank - b.rank
+        || a.book.title.localeCompare(b.book.title))
+      .slice(0, FEATURED_WORKS.length)
+      .map(({book}) => book),
+  );
+
   protected readonly query = signal('');
   protected readonly term = computed(() => this.query().trim());
   protected readonly hits = computed(() => {
     const term = this.term().toLowerCase();
     if (!term) return [];
-    return SHELF.filter(book => `${book.title} ${book.author}`.toLowerCase().includes(term)).slice(0, 5);
+    const matches = (this.books() ?? []).filter(book => `${book.title} ${book.author}`.toLowerCase().includes(term));
+    return oneEditionPerWork(matches).slice(0, 5);
   });
-
-  protected coverUrl(book: ShelfBook): string | null {
-    return book.cover ? `url(/assets/img/landing/covers/${book.cover.file}.jpg)` : null;
-  }
 }

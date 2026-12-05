@@ -35,3 +35,35 @@ test('a work with cover art is printed in its ink, and one without keeps the typ
   await expect(plain.locator('.art-cover')).toHaveCount(0);
   await page.screenshot({path: testInfo.outputPath('cover-art.png'), animations: 'disabled'});
 });
+
+test('the landing showcases live illustrated works first and searches the whole public shelf', async ({page}) => {
+  const bovary = {...emma, workSlug: 'madame-bovary', editionSlug: 'madame-bovary-fr-original', title: 'Madame Bovary'};
+  const translated = {
+    ...frankenstein, editionSlug: 'frankenstein-de-translation', title: 'Frankenstein auf Deutsch', language: 'DE',
+    editionType: 'machine_translation', isTranslation: true,
+  };
+  const filler = Array.from({length: 14}, (_, i) => ({
+    ...emma, workSlug: `work-${i}`, editionSlug: `work-${i}-en-original`, title: `Book ${i}`,
+  }));
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/books')) await route.fulfill({json: [bovary, ...filler, translated, frankenstein, emma]});
+    else if (path.endsWith('/public/covers')) await route.fulfill({json: [{workSlug: 'frankenstein', focusX: 45, focusY: 20}]});
+    else if (path.endsWith('/public/covers/frankenstein/image')) await route.fulfill({contentType: 'image/png', body: pixel});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+
+  await page.goto('/');
+  const covers = page.locator('app-landing-books .roll-track .cover');
+  await expect(covers).toHaveCount(28);
+  await expect(covers.first()).toHaveAttribute('href', '/books/frankenstein-en-c1');
+  await expect(covers.first().locator('.art-cover__image')).toHaveCSS('background-position', '45% 20%');
+  await expect(covers.nth(1).locator('.typographic-cover')).toHaveCount(1);
+  await expect(covers.locator('.art-cover')).toHaveCount(2);
+
+  const search = page.getByRole('searchbox', {name: 'Search for a book or an author'});
+  await search.fill('Frankenstein auf Deutsch');
+  await expect(page.getByRole('link', {name: /Frankenstein auf Deutsch/})).toHaveAttribute('href', '/books/frankenstein-de-translation');
+  await search.fill('Emma');
+  await expect(page.getByRole('link', {name: /Emma Jane Austen/})).toHaveAttribute('href', '/books/emma-en-c1');
+});
