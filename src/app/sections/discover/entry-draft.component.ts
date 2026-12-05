@@ -7,7 +7,7 @@ import {DiscoverWanted} from './discover.service';
   template: `
     @if (wanted(); as status) {
       @if (status.state === 'WRITING' && status.draft?.senses?.length) {
-        <div class="draft">
+        <div class="draft" aria-live="off">
           <strong i18n>Draft preview</strong>
           @for (sense of status.draft!.senses; track $index) {
             <p>{{ sense.definition }}@if (sense.example) {<em>{{ sense.example }}</em>}</p>
