@@ -98,22 +98,25 @@
     <section class="sentence-card" aria-labelledby="sentence-title">
       <header class="card-head">
         <p i18n class="section-label" id="sentence-title">{breakdown.sentences.length, plural, =1 {Your sentence} other {Your text, sentence by sentence}}</p>
-        @if (breakdownIsPreview) {
-          <span i18n class="preview-tag" title="Sample data until the breakdown service is built" i18n-title>Preview</span>
-        }
       </header>
       @for (sentence of breakdown.sentences; track $index) {
         <div class="sentence">
           <p class="sentence-copy">
-            @for (token of tokens(sentence.text); track $index) {
-              <button type="button" [class.active]="lookup?.entry?.toLocaleLowerCase() === token.toLocaleLowerCase() && context === sentence.text"
-                      (click)="openToken(token, sentence.text)">{{ token }}</button>
+            @if (sentence.parts; as parts) {
+              @for (part of parts; track $index) {
+                @if (part.unit) {
+                  <button type="button" [title]="part.unit.headword" [class.active]="lookup?.entry === part.unit.headword && context === sentence.text"
+                          (click)="openPart(part, sentence.text)">{{ part.text }}</button>
+                } @else {<span>{{ part.text }}</span>}
+              }
+            } @else {
+              @for (token of tokens(sentence.text); track $index) {
+                <button type="button" (click)="openToken(token, sentence.text)">{{ token }}</button>
+              }
             }
           </p>
           @if (sentence.translation) {
             <p class="translation">{{ sentence.translation }}</p>
-          } @else if (breakdownIsPreview) {
-            <p i18n class="translation missing">No translation in this preview.</p>
           }
           @if (sentence.notes.length) {
             <ul class="notes">

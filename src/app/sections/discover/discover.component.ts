@@ -18,7 +18,7 @@ import {varietyRow} from '../../shared/language-varieties';
 import {
   DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
 } from './discover.service';
-import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText} from './discover-breakdown.service';
+import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText, SentencePart} from './discover-breakdown.service';
 import {ComparedSound, WordComparisonComponent} from './comparison/word-comparison.component';
 import {
   DiscoverTier, GUEST_CAP, GUEST_LANGUAGES, MEMBER_CAP, addRecent, alternativesOf, comparisonOf, forgetRecents, guessGuestLanguage, readRecents,
@@ -141,8 +141,7 @@ export class DiscoverComponent implements OnInit {
   protected chipY = 0;
   protected recents: string[] = [];
   protected breakdown: DiscoverBreakdown | null = null;
-  /** True when the breakdown came from the stand-in service rather than the backend. */
-  protected breakdownIsPreview = false;
+  private resolving?: Subscription;
   protected breakingDown = false;
   /** The language the field was set to before a breakdown found the text plainly in another. */
   protected correctedFrom: LanguageCode | null = null;
@@ -327,7 +326,6 @@ export class DiscoverComponent implements OnInit {
       this.sourceChapter = /^\d{1,4}$/.test(params.get('chapter') ?? '') ? params.get('chapter')! : '';
       if (this.context) {
         this.breakdown = {language: this.fieldLanguage, sentences: [{text: this.context, translation: null, notes: []}]};
-        this.breakdownIsPreview = false;
       }
       if (this.searchText) this.submitSearch();
       this.scheduleLayout();
@@ -466,6 +464,7 @@ export class DiscoverComponent implements OnInit {
 
   /** Puts the headword in the line and looks it up, as ↵ on its row does. */
   protected openSuggestion(suggestion: DiscoverSuggestion): void {
+    this.resolving?.unsubscribe();
     if (this.field) this.field.nativeElement.value = suggestion.headword;
     this.searchText = suggestion.headword;
     this.context = '';
@@ -490,6 +489,7 @@ export class DiscoverComponent implements OnInit {
   protected submitSearch(): void {
     const input = this.searchText.trim();
     if (!input) return;
+    this.resolving?.unsubscribe();
     this.chip = null;
     this.menuOpen = false;
     this.closeSuggestions();
@@ -519,11 +519,16 @@ export class DiscoverComponent implements OnInit {
     this.lookupWord(token, sentence, this.breakdown?.language ?? this.fieldLanguage);
   }
 
+  protected openPart(part: SentencePart, sentence: string): void {
+    if (part.unit) this.lookupWord(part.unit.headword || part.text, sentence, this.breakdown?.language ?? this.fieldLanguage,
+      undefined, part.unit.senseId, true);
+  }
+
   protected tokens(sentence: string): string[] {
     return sentence.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu) ?? [];
   }
 
-  protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion): void {
+  protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false): void {
     const entry = suggestion?.headword ?? word.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}'’-]+$/gu, '');
     if (!entry) return;
     this.context = context;
@@ -531,14 +536,14 @@ export class DiscoverComponent implements OnInit {
     this.errorMessage = '';
     this.stopWaiting();
     const translation = this.translationLanguage(language);
-    const ask = () => suggestion?.availability === 'INDEX_NOT_APPROVED'
+    const ask = () => resolved || suggestion?.availability === 'INDEX_NOT_APPROVED'
       ? this.discoverService.lookup(entry, language, translation, context || undefined, false)
       : this.discoverService.lookup(entry, language, translation, context || undefined);
     ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
-          this.showLookup(lookup);
+          this.showLookup(lookup, senseId);
           this.waitForEntry(lookup, entry, language, ask);
           addRecent(lookup.language, lookup.entry);
           this.recents = readRecents(this.fieldLanguage);
@@ -917,7 +922,7 @@ export class DiscoverComponent implements OnInit {
     }
   }
 
-  private showLookup(lookup: DiscoverLookup): void {
+  private showLookup(lookup: DiscoverLookup, senseId?: string): void {
     this.stopPlaying();
     this.playing = null;
     this.comparison = null;
@@ -927,8 +932,8 @@ export class DiscoverComponent implements OnInit {
     this.senseFacts = new Map(lookup.senses.map(sense => [sense.index, senseFacts(sense, lookup.language, varietyName, this.locale)]));
     this.lexemeFacts = new Map(lookup.lexemes.map(lexeme => [lexeme.index, lexemeFacts(lexeme, lookup.language, varietyName)]));
     this.setPronunciationRows();
-    this.selectedRow = 0;
-    this.expanded = false;
+    this.selectedRow = senseId ? Math.max(0, this.senseRows.findIndex(row => row.sense.key === senseId)) : 0;
+    this.expanded = this.selectedRow >= SENSES_SHOWN;
     this.senseGroups = this.visibleGroups();
     this.keptCards = new Map();
     this.keepError = '';
@@ -1023,12 +1028,12 @@ export class DiscoverComponent implements OnInit {
     this.correctedFrom = null;
     this.breakingDown = true;
     this.stopWaiting();
-    this.breakdownService.breakdown(text, asked)
+    this.breakdown = null;
+    this.resolving = this.breakdownService.breakdown(text, asked)
       .pipe(finalize(() => this.breakingDown = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: breakdown => {
           this.breakdown = breakdown;
-          this.breakdownIsPreview = true;
           if (breakdown.language !== asked) {
             this.correctedFrom = asked;
             this.followLanguage(breakdown.language);

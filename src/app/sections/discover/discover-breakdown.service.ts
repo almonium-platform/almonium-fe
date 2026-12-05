@@ -1,5 +1,7 @@
-import {Injectable} from '@angular/core';
-import {Observable, of} from 'rxjs';
+import {Injectable, inject} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {AppConstants} from '../../app.constants';
+import {EMPTY, Observable, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
 import {delay} from 'rxjs/operators';
 import {LanguageCode} from '../../models/language.enum';
 
@@ -14,6 +16,7 @@ export interface BreakdownNote {
 
 export interface BreakdownSentence {
   text: string;
+  parts?: SentencePart[];
   translation: string | null;
   notes: BreakdownNote[];
 }
@@ -29,17 +32,59 @@ export interface PrivateText {
   characters: number;
 }
 
-/**
- * MOCK. The backend has no breakdown, private-text or language-detection endpoint yet, so this stands in for
- * all three with canned sentences and a stop-word guess. Replace the method bodies with HTTP calls; the
- * component depends only on these shapes.
- */
+interface ResolvedUnit {
+  headword: string;
+  status: 'matched' | 'missing_entry' | 'missing_sense' | 'skip' | 'uncertain';
+  parts: [number, number][];
+  senseId?: string;
+}
+
+export interface SentencePart {
+  text: string;
+  unit?: ResolvedUnit;
+}
+
+interface Resolution {
+  status: 'pending' | 'completed' | 'failed';
+  sentences?: {text: string; units: ResolvedUnit[]}[];
+}
+
+/** Studio offsets count Unicode code points; JS substring offsets count UTF-16 units. */
+export function sentenceParts(text: string, units: ResolvedUnit[]): SentencePart[] {
+  const points = Array.from(text);
+  const spans = units.flatMap(unit => unit.parts.map(([start, end]) => ({start, end, unit})))
+    .sort((a, b) => a.start - b.start);
+  const result: SentencePart[] = [];
+  let cursor = 0;
+  for (const {start, end, unit} of spans) {
+    if (start > cursor) result.push({text: points.slice(cursor, start).join('')});
+    result.push({text: points.slice(start, end).join(''), unit});
+    cursor = end;
+  }
+  if (cursor < points.length) result.push({text: points.slice(cursor).join('')});
+  return result;
+}
+
 @Injectable({providedIn: 'root'})
 export class DiscoverBreakdownService {
+  private readonly http = inject(HttpClient);
+
   breakdown(text: string, language: LanguageCode): Observable<DiscoverBreakdown> {
     const read = detectLanguage(text) ?? language;
-    const sentences = splitSentences(text).map(sentence => FIXTURES[normalise(sentence)] ?? {text: sentence, translation: null, notes: []});
-    return of({language: read, sentences}).pipe(delay(450));
+    const request = defer(() => this.http.post<Resolution>(
+      `${AppConstants.PUBLIC_URL}/discover/resolve/${read}`, {text}));
+    return request.pipe(
+      expand(result => result.status === 'pending' ? timer(2000).pipe(switchMap(() => request)) : EMPTY),
+      filter(result => result.status !== 'pending'),
+      take(1),
+      map(result => {
+        if (result.status !== 'completed' || !result.sentences) throw new Error($localize`This text could not be broken down. Please try again.`);
+        return {language: read, sentences: result.sentences.map(({text, units}) => ({
+          ...(FIXTURES[normalise(text)] ?? {translation: null, notes: []}),
+          text, parts: sentenceParts(text, units),
+        }))};
+      }),
+    );
   }
 
   saveToReader(text: string): Observable<PrivateText> {

@@ -92,8 +92,8 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 button, a { min-height: 44px; }
 button:disabled { cursor: not-allowed; opacity: .58; }
 .sentence-card { margin-top: 1rem; padding: 1.4rem; border-radius: 20px; }
-.sentence-copy { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
-.sentence-copy button { min-height: 36px; padding: .25rem .35rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-color); cursor: pointer; font: 1.16rem/1.4 var(--font-family-reading); }
+.sentence-copy { white-space: pre-wrap; margin-bottom: .6rem; }
+.sentence-copy button { min-height: 36px; padding: .25rem 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-color); cursor: pointer; font: 1.16rem/1.4 var(--font-family-reading); }
 .sentence-copy button:hover, .sentence-copy button.active { border-bottom-color: var(--brand-margin); color: var(--brand-margin); }
 .sentence-card small { color: var(--metadata-color); }
 .loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 14px; background: var(--card-color); box-shadow: var(--box-shadow); }

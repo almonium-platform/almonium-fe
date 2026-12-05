@@ -26,7 +26,7 @@ export const GUEST_LANGUAGES: readonly LanguageCode[] = [
  * dictionary holds up to six words belong here too, once the lexicon can be asked whether it holds one.
  */
 function isExpression(text: string): boolean {
-  return text.split(/\s+/).length <= 3 && text.length <= WORD_LIMIT && !/[.!?…]$/.test(text);
+  return text.split(/\s+/).length <= 3 && text.length <= WORD_LIMIT && !/[.!?…。！？]$/.test(text);
 }
 
 /** Two expressions with "vs", "vs." or "versus" between them ask for the two side by side. */
