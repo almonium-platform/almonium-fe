@@ -127,6 +127,7 @@ export interface DiscoverLexeme {
 export type DiscoverClipStatus = 'verified' | 'unverified';
 
 export interface DiscoverPronunciation {
+  matchesContext?: boolean;
   context?: string | null;
   /** BCP-47 tag of the variety spoken, matching `LanguageVariety.tag`. */
   variety: string;
@@ -444,6 +445,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     pronunciations: parseOptionalArray(data['pronunciations'], 'discoverLookup.pronunciations').map((value, index) => {
       const pronunciation = expectRecord(value, `discoverLookup.pronunciations[${index}]`);
       return {
+        ...(pronunciation['matchesContext'] === true ? {matchesContext: true} : {}),
         variety: expectString(pronunciation['variety'], `discoverLookup.pronunciations[${index}].variety`),
         context: expectNullableString(pronunciation['context'], `discoverLookup.pronunciations[${index}].context`),
         ipa: expectNullableString(pronunciation['ipa'], `discoverLookup.pronunciations[${index}].ipa`),

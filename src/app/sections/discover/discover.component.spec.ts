@@ -1144,7 +1144,7 @@ describe('DiscoverComponent', () => {
       localFixture.detectChanges();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
-        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null},
+        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null, senseId: null},
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -1193,7 +1193,7 @@ describe('DiscoverComponent', () => {
       localFixture.detectChanges();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
-        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null},
+        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null, senseId: null},
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });

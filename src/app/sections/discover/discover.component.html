@@ -221,7 +221,7 @@
                           <span class="alternative">
                           @if (!(first && firstLine) && !pronunciation.context) { <span i18n class="or">or</span> }
                           <!-- Pointing at a reading lights the senses that take it; the speaker inside is the control. -->
-                          <span class="voice" [class.hovered]="columns && hoveredReading === pronunciation"
+                          <span class="voice" [class.context-match]="pronunciation.matchesContext" [attr.aria-current]="pronunciation.matchesContext || null" [class.hovered]="columns && hoveredReading === pronunciation"
                                 (mouseenter)="hoveredReading = pronunciation" (mouseleave)="hoveredReading = null"
                                 (focusin)="hoveredReading = pronunciation" (focusout)="hoveredReading = null">
                             @if (pronunciation.segments) {

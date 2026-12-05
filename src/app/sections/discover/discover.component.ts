@@ -336,7 +336,9 @@ export class DiscoverComponent implements OnInit {
         this.breakdown = {language: this.fieldLanguage, sentences: [{text: this.context, translation: null, notes: []}]};
       }
       const target = params.get('lexeme');
-      if (target && this.searchText) this.lookupWord(this.searchText, '', this.fieldLanguage, undefined, undefined, false, target);
+      const senseId = params.get('senseId');
+      if (senseId && this.context && this.searchText) this.lookupWord(this.searchText, this.context, this.fieldLanguage, undefined, senseId);
+      else if (target && this.searchText) this.lookupWord(this.searchText, '', this.fieldLanguage, undefined, undefined, false, target);
       else if (this.searchText) this.submitSearch();
       this.scheduleLayout();
     });
@@ -856,6 +858,8 @@ export class DiscoverComponent implements OnInit {
     const learner = this.pronunciationTable.rows[0];
     const column = Math.max(this.litColumnOf(this.selectedSense?.index), 0);
     const cell = learner?.cells.find(each => column >= each.column && column < each.column + each.span);
+    const contextual = learner?.cells.flatMap(c => c.lines.flat()).find(voice => voice.pronunciation.matchesContext);
+    if (contextual) return contextual.playable ? contextual.pronunciation : null;
     return cell?.lines[0]?.[0]?.pronunciation ?? null;
   }
 
@@ -866,7 +870,7 @@ export class DiscoverComponent implements OnInit {
   /** The headword in a pronunciation's variety: its recording first, synthesis without one. */
   protected listen(pronunciation: DiscoverPronunciation, slow = false): void {
     const word = this.selectedSense?.headword ?? this.lookup?.entry ?? '';
-    this.play(speakerKey(pronunciation), word, pronunciation.variety, pronunciation.clipUrl, slow);
+    this.play(speakerKey(pronunciation), pronunciation.matchesContext ? '' : word, pronunciation.variety, pronunciation.clipUrl, slow);
   }
 
   protected listenLabel(pronunciation: DiscoverPronunciation): string {
@@ -1160,6 +1164,7 @@ export class DiscoverComponent implements OnInit {
       queryParams['context'] = null;
       queryParams['sense'] = null;
       queryParams['lexeme'] = null;
+      queryParams['senseId'] = null;
     }
     this.routePathLanguage = pathLanguage ? target : null;
     this.routeQueryLanguage = pathLanguage ? null : target;

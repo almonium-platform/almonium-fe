@@ -9,7 +9,7 @@
 
   @let readings = conditionedReadings;
   @for (reading of readings; track $index) {
-    <div class="plate__line">
+    <div class="plate__line" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
       <span class="plate__ipa">{{ reading.ipa }}</span>
       <small>{{ reading.variety }} {{ reading.context }}</small>
     </div>

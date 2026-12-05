@@ -64,7 +64,7 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   }
   const readings = new Map(pronunciations.map(pronunciation => [pronunciation, {
     pronunciation, key: speakerKey(pronunciation),
-    playable: byVariety.get(pronunciation.variety)![0] === pronunciation || !!pronunciation.clipUrl,
+    playable: !!pronunciation.clipUrl || (!pronunciation.matchesContext && byVariety.get(pronunciation.variety)![0] === pronunciation),
   }]));
   const columns = senseColumns(pronunciations, senseRows, partOfSpeechLabel);
   const learner = byVariety.values().next().value ?? [];

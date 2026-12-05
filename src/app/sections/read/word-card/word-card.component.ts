@@ -127,8 +127,10 @@ export class WordCardComponent implements OnChanges {
   }
 
   protected get conditionedReadings() {
-    const readings = this.lookup?.pronunciations.filter(p => p.senses.includes(this.firstSense?.index ?? 0)) ?? [];
-    return readings.some(p => p.context) ? readings : [];
+    const all = this.lookup?.pronunciations ?? [];
+    const matched = all.find(p => p.matchesContext);
+    const readings = all.filter(p => matched ? p.senses.some(id => matched.senses.includes(id)) : p.senses.includes(this.firstSense?.index ?? 0));
+    return readings.some(p => p.context || p.matchesContext) ? readings : [];
   }
 
   protected get transcription(): string | null {
@@ -333,8 +335,8 @@ export class WordCardComponent implements OnChanges {
 
   /** The fold: many becoming one. It opens the full sheet, where the reader chooses senses and intents. */
   protected openInDiscover(): void {
-    void this.router.navigate(['/discover'], {
-      queryParams: {text: this.entry, context: this.context || undefined, book: this.bookSlug ?? undefined, bookTitle: this.source || undefined},
+    void this.router.navigate(['/discover', this.language.toLowerCase()], {
+      queryParams: {text: this.entry, ...(this.senseId ? {senseId: this.senseId} : {}), context: this.context || undefined, book: this.bookSlug ?? undefined, bookTitle: this.source || undefined},
     });
   }
 
