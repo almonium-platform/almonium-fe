@@ -337,7 +337,7 @@ export class DiscoverComponent implements OnInit {
       }
       const target = params.get('lexeme');
       const senseId = params.get('senseId');
-      if (senseId && this.context && this.searchText) this.lookupWord(this.searchText, this.context, this.fieldLanguage, undefined, senseId);
+      if (senseId && this.context && this.searchText) this.lookupWord(this.searchText, this.context, this.fieldLanguage, undefined, senseId, true);
       else if (target && this.searchText) this.lookupWord(this.searchText, '', this.fieldLanguage, undefined, undefined, false, target);
       else if (this.searchText) this.submitSearch();
       this.scheduleLayout();

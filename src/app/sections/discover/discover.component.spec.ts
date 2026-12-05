@@ -91,6 +91,11 @@ describe('DiscoverComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('forwards the confirmed reader sense when opening the full sheet', async () => {
+    await render(lookupOf([]), null, {language: 'FR', text: 'six', context: 'six heures', senseId: 'saved'});
+    expect(lookupSpy.calls.mostRecent().args.slice(3)).toEqual(['six heures', false, 'saved', true]);
+  });
+
   for (const target of ['second', 'retired']) {
     it('opens a family link for ' + target + ' with all meanings available', async () => {
       const lookup = lookupOf([]);
