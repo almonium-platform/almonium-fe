@@ -309,7 +309,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto(`/play/cardgame/${GAME}`);
       // On a phone the host's control sits with the seat's gear, one tap away.
       const more = page.locator('.opponent').first().locator('.more-toggle');
-      if (await more.isVisible()) await more.click();
+      if (viewport.name === 'mobile') await more.click();
       await expect(page.locator('.seat-control')).toHaveText(['Let a bot play for marta']);
       await page.getByRole('button', {name: 'Let a bot play for marta'}).click();
       await expect(page.locator('.opponent').first().locator('.markers')).toContainText('Bot playing');
@@ -372,7 +372,10 @@ for (const viewport of VIEWPORTS) {
 
     test('the lobby lists an open table', async ({page}) => {
       await mockGame(page, {rooms: [room('ACTIVE')]});
-      await page.goto('/play/cardgame');
+      await page.goto('/play');
+      await expect(page.getByRole('heading', {name: 'Forbidden Library'})).toBeVisible();
+      await page.getByRole('link', {name: 'Open a table'}).click();
+      await expect(page).toHaveURL(/\/play\/cardgame$/);
       const ready = () => expect(page.locator('.room-row')).toHaveCount(1);
       await ready();
       await expect(page.getByRole('heading', {level: 1})).toHaveText('Forbidden Library');
