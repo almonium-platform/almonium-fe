@@ -91,6 +91,13 @@ describe('DiscoverComponent', () => {
     return Array.from(element.querySelectorAll<HTMLElement>('.pronunciations .accent'));
   }
 
+  it('shows each condition beside the reading it qualifies', async () => {
+    const conditions = ['alone or at the end of a phrase', 'before a vowel sound'];
+    const element = await render(lookupOf(conditions.map(context => ({...british, context}))), null);
+    const voices = Array.from(element.querySelectorAll('.pronunciations .voice'));
+    expect(voices.map(voice => voice.querySelector('.reading-context')?.textContent)).toEqual(conditions);
+  });
+
   describe('words said alike', () => {
     it('link to their own sheets, saying where and for which meanings they hold when not everywhere', async () => {
       const lookup = lookupOf([british, american]);

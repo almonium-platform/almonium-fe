@@ -131,6 +131,9 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .pronunciations .voice-line { display: flex; align-items: center; gap: 9px 14px; white-space: nowrap; }
 .pronunciations .alternative { display: flex; align-items: center; gap: 9px 14px; }
 .pronunciations .voice { display: flex; align-items: center; gap: 9px; border-radius: 10px; }
+.pronunciations .voice:has(.reading-context) { flex-wrap: wrap; }
+.pronunciations .reading-context { order: 1; flex-basis: 100%; white-space: normal; color: var(--subhead-color); }
+.pronunciations .voice-line:has(.reading-context) { flex-wrap: wrap; }
 .pronunciations .voice.hovered { outline: 1.5px solid var(--brand-primary); outline-offset: 4px; }
 .other-accents { display: none; }
 .pending { margin: -4px 0 0; color: var(--metadata-color); font-size: 12.5px; }

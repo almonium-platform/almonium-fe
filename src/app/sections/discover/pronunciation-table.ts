@@ -84,7 +84,7 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {
-  return `pronunciation:${pronunciation.variety}:${pronunciation.ipa ?? ''}`;
+  return `pronunciation:${pronunciation.variety}:${pronunciation.ipa ?? ''}${pronunciation.context ? ':' + pronunciation.context : ''}`;
 }
 
 /** The senses grouped by the readings they take; none when every sense takes the same ones. */

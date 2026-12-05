@@ -47,6 +47,15 @@ describe('WordCardComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('shows the conditions on the readings of the displayed headword sense', () => {
+    const reading = {variety: 'fr-FR', ipa: '/sis/', clipUrl: null, clipStatus: null, segments: null, senses: [1]};
+    const element = render(false, {...lookup, pronunciations: [
+      {...reading, context: 'at the end of a phrase'}, {...reading, context: 'other sense', senses: [2]},
+    ]});
+    expect(element.textContent).toContain('at the end of a phrase');
+    expect(element.textContent).not.toContain('other sense');
+  });
+
   it('flags a sense with its key, the sentence met and the book', () => {
     const element = render(true);
     const flags = element.querySelectorAll<HTMLButtonElement>('.plate__senses .plate__flag');

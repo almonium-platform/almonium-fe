@@ -124,6 +124,11 @@ export class WordCardComponent implements OnChanges {
     return first.toLowerCase() in ARTICLE_GENDERS ? first : null;
   }
 
+  protected get conditionedReadings() {
+    const readings = this.lookup?.pronunciations.filter(p => p.senses.includes(this.firstSense?.index ?? 0)) ?? [];
+    return readings.some(p => p.context) ? readings : [];
+  }
+
   protected get transcription(): string | null {
     const value = this.firstSense?.transcription;
     if (!value) return null;

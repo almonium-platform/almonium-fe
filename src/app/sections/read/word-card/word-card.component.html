@@ -7,8 +7,15 @@
 
   <h2 class="plate__word">{{ headword }}</h2>
 
+  @let readings = conditionedReadings;
+  @for (reading of readings; track $index) {
+    <div class="plate__line">
+      <span class="plate__ipa">{{ reading.ipa }}</span>
+      <small>{{ reading.variety }} {{ reading.context }}</small>
+    </div>
+  }
   <div class="plate__line">
-    @if (transcription) { <span class="plate__ipa">{{ transcription }}</span> }
+    @if (!readings.length && transcription) { <span class="plate__ipa">{{ transcription }}</span> }
     @if (partOfSpeech) { <span class="plate__pos">{{ partOfSpeech }}</span> }
     @if (article) { <span class="plate__article">{{ article }}</span> }
     @if (loading) { <span i18n class="plate__loading">Looking it up…</span> }

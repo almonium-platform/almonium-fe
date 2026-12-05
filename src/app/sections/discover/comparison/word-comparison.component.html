@@ -46,6 +46,7 @@
           <div class="sound merged">
             <span i18n class="said-same">Said the same</span>
             <span class="transcription">{{ sound.pronunciation.ipa }}</span>
+            @if (sound.pronunciation.context) { <small>{{ sound.pronunciation.context }}</small> }
             <button type="button" class="speaker" [class.on]="playing() === sound.play.key" [disabled]="!sound.playable"
                     [attr.title]="sound.playable ? null : noRecordingTitle" [attr.aria-label]="listenLabel(columns()[0])"
                     (click)="listen.emit(sound.play)">
@@ -58,6 +59,7 @@
             <div class="sound" [style.grid-column]="side + 1">
               @if (column.sound; as sound) {
                 @if (sound.pronunciation.ipa) { <span class="transcription">{{ sound.pronunciation.ipa }}</span> }
+                @if (sound.pronunciation.context) { <small>{{ sound.pronunciation.context }}</small> }
                 <button type="button" class="speaker" [class.on]="playing() === sound.play.key" [disabled]="!sound.playable"
                         [attr.title]="sound.playable ? null : noRecordingTitle" [attr.aria-label]="listenLabel(column)"
                         (click)="listen.emit(sound.play)">

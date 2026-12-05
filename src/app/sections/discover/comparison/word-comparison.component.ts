@@ -188,7 +188,7 @@ export class WordComparisonComponent {
   /** Two words transcribed alike in one accent are said the same: one row and one speaker for both (design 1c). */
   protected readonly saidTheSame = computed(() => {
     const [a, b] = this.columns().map(column => column.sound?.pronunciation ?? null);
-    return !!a?.ipa && a.ipa === b?.ipa && a.variety.toLowerCase() === b.variety.toLowerCase();
+    return !!a?.ipa && a.ipa === b?.ipa && a.context === b.context && a.variety.toLowerCase() === b.variety.toLowerCase();
   });
   /** The first meaning of each word, as the two rows of a pair with nothing to compare. */
   protected readonly apart = computed(() => this.lookups().map((lookup, at) => {
