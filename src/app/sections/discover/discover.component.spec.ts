@@ -53,7 +53,7 @@ describe('DiscoverComponent', () => {
   ];
 
   /** Every lookup answers `lookup`, or, when `then` is given, the first does and the ones after answer `then`. */
-  async function render(lookup: DiscoverLookup, variety: string | null, query: Record<string, string> = {text: 'colour'}, then = lookup): Promise<HTMLElement> {
+  async function render(lookup: DiscoverLookup, variety: string | null, query: Record<string, string> = {text: 'colour'}, then = lookup, premium = false): Promise<HTMLElement> {
     lookupSpy = jasmine.createSpy('lookup').and.callFake(() => of(lookupSpy.calls.count() === 1 ? lookup : then));
     wantedAsks = [];
     wantedSpy = jasmine.createSpy('wanted').and.callFake(() => {
@@ -66,7 +66,7 @@ describe('DiscoverComponent', () => {
     reportSpy = jasmine.createSpy('report').and.returnValue(of({id: 'report-1'}));
     explainSpy = jasmine.createSpy('explainDifference').and.callFake((_first: string, _second: string, _language: LanguageCode, generate: boolean) =>
       of({summary: generate ? 'Colour is the noun; paint is what you put on a wall.' : null, capped: false}));
-    const discoverService = {lookup: lookupSpy, wanted: wantedSpy, suggest: suggestSpy, explainDifference: explainSpy};
+    const discoverService = {recognizes: jasmine.createSpy('recognizes').and.returnValue(of(false)), requestEntry: jasmine.createSpy('requestEntry').and.returnValue(of({word: 'look upon', state: 'QUEUED'})), lookup: lookupSpy, wanted: wantedSpy, suggest: suggestSpy, explainDifference: explainSpy};
     const learners = variety === null ? [] : [new Learner('learner-1', LanguageCode.EN, CEFRLevel.B1, true, variety)];
     await TestBed.configureTestingModule({
       imports: [DiscoverComponent],
@@ -77,7 +77,7 @@ describe('DiscoverComponent', () => {
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: createCardSpy, deleteCard: jasmine.createSpy('deleteCard'), getCardsInLanguage: () => of(savedCards)}},
         {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: of(LanguageCode.EN), setCurrentLanguage: () => undefined}},
-        {provide: UserInfoService, useValue: {currentUserInfo: variety === null ? null : {learners, fluentLangs: [LanguageCode.UK], activeTargetLangs: [LanguageCode.EN], uiPreferences: DEFAULT_UI_PREFERENCES} as unknown as UserInfo}},
+        {provide: UserInfoService, useValue: {currentUserInfo: variety === null ? null : {premium, learners, fluentLangs: [LanguageCode.UK], activeTargetLangs: [LanguageCode.EN], uiPreferences: DEFAULT_UI_PREFERENCES} as unknown as UserInfo}},
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(DiscoverComponent);
@@ -96,6 +96,18 @@ describe('DiscoverComponent', () => {
     const element = await render(lookupOf(conditions.map(context => ({...british, context}))), null);
     const voices = Array.from(element.querySelectorAll('.pronunciations .voice'));
     expect(voices.map(voice => voice.querySelector('.reading-context')?.textContent)).toEqual(conditions);
+  });
+
+  it('offers a Premium request only after an eligible lookup and waits after the click', async () => {
+    const result: DiscoverLookup = {...lookupOf([]), entry: 'look upon', provider: null, senses: [],
+      miss: {kind: 'NOT_WRITTEN', word: 'look upon', suggestions: [], generation: 'ON_DEMAND'}};
+    const element = await render(result, 'en-GB', {text: 'look upon'}, result, true);
+    const request = TestBed.inject(DiscoverService).requestEntry;
+    expect(request).not.toHaveBeenCalled();
+    Array.from(element.querySelectorAll('button')).find(button => button.textContent.trim() === 'Generate dictionary entry')!.click();
+    fixture.detectChanges();
+    expect(request).toHaveBeenCalledOnceWith('look upon', LanguageCode.EN);
+    expect(wantedSpy).toHaveBeenCalled();
   });
 
   describe('words said alike', () => {
@@ -582,6 +594,17 @@ describe('DiscoverComponent', () => {
       expect(element.querySelector('.suggestions')).toBeNull();
     });
 
+    it('looks up a typed four-word indexed expression before trying passage resolution', async () => {
+      const {element, detect} = await renderEmpty({language: 'de'});
+      const service = TestBed.inject(DiscoverService);
+      (service.recognizes as jasmine.Spy).and.returnValue(of(true));
+      type(element, 'unter Dach und Fach');
+      press(element, 'Enter');
+      detect();
+      expect(service.recognizes).toHaveBeenCalledWith('unter Dach und Fach', LanguageCode.DE);
+      expect(lookupSpy).toHaveBeenCalledWith('unter Dach und Fach', LanguageCode.DE, LanguageCode.EN, undefined);
+    });
+
     it('selects a long indexed expression without asking for a writer', async () => {
       const {element, detect} = await renderEmpty({language: 'de'});
       suggestSpy.and.returnValue(of([{headword: 'unter Dach und Fach', availability: 'INDEX_NOT_APPROVED',
@@ -591,7 +614,7 @@ describe('DiscoverComponent', () => {
       detect();
       press(element, 'ArrowDown');
       press(element, 'Enter');
-      expect(lookupSpy).toHaveBeenCalledWith('unter Dach und Fach', LanguageCode.DE, LanguageCode.EN, undefined, false);
+      expect(lookupSpy).toHaveBeenCalledWith('unter Dach und Fach', LanguageCode.DE, LanguageCode.EN, undefined);
     });
 
     it('asks for nothing once the line holds a sentence', async () => {

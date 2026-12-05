@@ -521,6 +521,9 @@
       @if (lookup.sourceContext) {
         <blockquote><span i18n class="section-label">Where you met it</span>{{ lookup.sourceContext }}</blockquote>
       }
+      @if (canRequestEntry) {
+        <button type="button" class="correction-action" (click)="requestEntry()" i18n>Generate dictionary entry</button>
+      }
       <app-entry-draft [wanted]="lookup.wanted" />
     </article>
   }

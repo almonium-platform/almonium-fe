@@ -184,6 +184,8 @@ export class DiscoverComponent implements OnInit {
 
   /** What ↵ will do, said before it is pressed. */
   protected get actionLabel(): string {
+    const spelling = this.searchText.trim().replace(/\s+/g, ' ').normalize().toLowerCase();
+    if (this.suggestions.some(row => row.headword.normalize().toLowerCase() === spelling)) return $localize`Look up`;
     switch (this.tier) {
       case 'word': return $localize`Look up`;
       case 'compare': return $localize`Compare`;
@@ -494,6 +496,27 @@ export class DiscoverComponent implements OnInit {
     this.chip = null;
     this.menuOpen = false;
     this.closeSuggestions();
+    const tier = tierOf(input, this.cap);
+    const language = this.fieldLanguage;
+    if (input.length <= 200 && (tier === 'sentence' || tier === 'compare' || alternativesOf(input))) {
+      this.resolving = this.discoverService.recognizes(input, language).pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: recognized => {
+            if (this.searchText.trim() !== input || language !== this.fieldLanguage) return;
+            if (recognized) {
+              this.breakdown = null;
+              this.privateText = null;
+              this.lookupWord(input.replace(/\s+/g, ' '), this.context, language);
+            } else this.submitByTier(input);
+          },
+          error: error => this.errorMessage = getErrorMessage(error, $localize`Could not check this expression. Please try again.`),
+        });
+      return;
+    }
+    this.submitByTier(input);
+  }
+
+  private submitByTier(input: string): void {
     switch (tierOf(input, this.cap)) {
       case 'word':
         if (!this.context) this.breakdown = null;
@@ -530,14 +553,14 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false): void {
-    const entry = suggestion?.headword ?? word.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}'’-]+$/gu, '');
+    const entry = suggestion?.headword ?? word.trim();
     if (!entry) return;
     this.context = context;
     this.loading = true;
     this.errorMessage = '';
     this.stopWaiting();
     const translation = this.translationLanguage(language);
-    const ask = () => resolved || suggestion?.availability === 'INDEX_NOT_APPROVED'
+    const ask = () => resolved
       ? this.discoverService.lookup(entry, language, translation, context || undefined, false)
       : this.discoverService.lookup(entry, language, translation, context || undefined);
     ask()
@@ -971,6 +994,33 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected readonly entryProgressLabel = entryProgressLabel;
+
+  protected get canRequestEntry(): boolean {
+    return !!this.userInfoService.currentUserInfo?.premium && !this.lookup?.wanted && this.lookup?.miss?.generation === 'ON_DEMAND';
+  }
+
+  protected requestEntry(): void {
+    const shown = this.lookup;
+    if (!shown || !this.canRequestEntry || this.loading) return;
+    this.loading = true;
+    this.errorMessage = '';
+    this.discoverService.requestEntry(shown.entry, shown.language).pipe(
+      finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: status => {
+        if (this.lookup !== shown) return;
+        if (status.state === 'NOT_WANTED' || !status.word) {
+          this.errorMessage = $localize`This entry is unavailable for generation.`;
+          return;
+        }
+        const updated = {...shown, wanted: {...status, state: status.state, word: status.word}};
+        this.lookup = updated;
+        this.waitForEntry(updated, shown.entry, shown.language, () =>
+          this.discoverService.lookup(shown.entry, shown.language, shown.translationLanguage, shown.sourceContext ?? undefined, false));
+      },
+      error: error => this.errorMessage = getErrorMessage(error, $localize`Could not request this entry. Please try again.`),
+    });
+  }
 
   private stopWaiting(): void {
     this.waiting?.unsubscribe();

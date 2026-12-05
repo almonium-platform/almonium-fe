@@ -31,6 +31,16 @@ describe('DiscoverService', () => {
     expect((await result).senses[0].translations).toEqual(['edition']);
   });
 
+  it('posts an explicit authenticated generation request and reads its queue state', async () => {
+    const result = firstValueFrom(service.requestEntry('look upon', LanguageCode.EN));
+    const request = http.expectOne(`${AppConstants.API_URL}/lexicon/EN/requests`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBeTrue();
+    expect(request.request.body).toEqual({entry: 'look upon'});
+    request.flush({state: 'QUEUED', word: 'look upon'});
+    expect((await result).state).toBe('QUEUED');
+  });
+
   it('reads availability from the suggestion endpoint for a three-letter language', async () => {
     const result = firstValueFrom(service.suggest('sa', LanguageCode.FIL, LanguageCode.EN));
     const request = http.expectOne(req => req.url.endsWith('/lexicon/fil/suggestions'));

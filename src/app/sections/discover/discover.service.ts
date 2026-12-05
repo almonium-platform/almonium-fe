@@ -189,6 +189,7 @@ export type DiscoverMissKind = typeof DISCOVER_MISS_KINDS[number];
  * spelled nearly like it, the likeliest first; they are offered, never applied.
  */
 export interface DiscoverMiss {
+  generation?: 'APPROVED' | 'ON_DEMAND';
   kind: DiscoverMissKind;
   word: string | null;
   suggestions: string[];
@@ -269,6 +270,15 @@ export class DiscoverService {
       map(parseDiscoverLookup),
       tap(() => this.analytics.trackFirst('first_lookup', {language})),
     );
+  }
+
+  recognizes(text: string, language: LanguageCode): Observable<boolean> {
+    return this.http.get<boolean>(`${AppConstants.PUBLIC_URL}/lexicon/${language.toLowerCase()}/recognized`, {params: {text}});
+  }
+
+  requestEntry(entry: string, language: LanguageCode): Observable<DiscoverWantedNews> {
+    return this.http.post<unknown>(`${AppConstants.API_URL}/lexicon/${language}/requests`, {entry}, {withCredentials: true})
+      .pipe(map(parseDiscoverWanted));
   }
 
   /**
@@ -461,6 +471,7 @@ function parseMiss(value: unknown): DiscoverMiss | null {
   const miss = expectRecord(value, 'discoverLookup.miss');
   const kind = expectString(miss['kind'], 'discoverLookup.miss.kind');
   return {
+    ...(miss['generation'] === 'ON_DEMAND' || miss['generation'] === 'APPROVED' ? {generation: miss['generation']} : {}),
     kind: (DISCOVER_MISS_KINDS as readonly string[]).includes(kind) ? kind as DiscoverMissKind : 'UNKNOWN',
     word: expectNullableString(miss['word'], 'discoverLookup.miss.word'),
     suggestions: parseOptionalArray(miss['suggestions'], 'discoverLookup.miss.suggestions').map((item, index) =>
