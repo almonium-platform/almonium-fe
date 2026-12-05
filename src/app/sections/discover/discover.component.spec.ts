@@ -91,6 +91,20 @@ describe('DiscoverComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  for (const target of ['second', 'retired']) {
+    it('opens a family link for ' + target + ' with all meanings available', async () => {
+      const lookup = lookupOf([]);
+      lookup.lexemes = ['first', 'second'].map((id, i) => ({
+        id, index: i + 1, lemma: 'colour', partOfSpeech: 'NOUN', kind: 'word',
+        grammar: {}, spellings: [], forms: [], relations: [],
+      }));
+      lookup.senses = lookup.senses.map((s, i) => ({...s, lexeme: i + 1, partOfSpeech: 'NOUN'}));
+      const element = await render(lookup, null, {text: 'colour', lexeme: target});
+      expect(element.querySelectorAll('.group').length).toBe(2);
+      expect(element.querySelector('.linked-group')).toBe(target === 'second' ? element.querySelectorAll('.group')[1] : null);
+    });
+  }
+
   function pronunciationRows(element: HTMLElement): HTMLElement[] {
     return Array.from(element.querySelectorAll<HTMLElement>('.pronunciations .accent'));
   }
@@ -1130,7 +1144,7 @@ describe('DiscoverComponent', () => {
       localFixture.detectChanges();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
-        queryParams: {language: null, text: null, context: null, sense: null},
+        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null},
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -1179,7 +1193,7 @@ describe('DiscoverComponent', () => {
       localFixture.detectChanges();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
-        queryParams: {language: null, text: null, context: null, sense: null},
+        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null},
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });

@@ -270,7 +270,7 @@ export interface LexemeFacts {
   spellings: {text: string; where: string}[];
   forms: {form: string; reading: string | null; label: string; senses: number[]}[];
   /** `compare` marks the first mention of a word this one is mixed up with: the sheet offers the two side by side there. */
-  relations: {label: string; lemma: string; partOfSpeech: string | null; senses: number[]; compare: boolean}[];
+  relations: {targetLexemeId?: string; label: string; lemma: string; partOfSpeech: string | null; senses: number[]; compare: boolean}[];
 }
 
 export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer): LexemeFacts {
@@ -283,6 +283,7 @@ export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyNam
     })),
     forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading, label: formLabel(form, varietyName), senses: form.senses})),
     relations: lexeme.relations.map((relation, at) => ({
+      ...(relation.targetLexemeId ? {targetLexemeId: relation.targetLexemeId} : {}),
       label: relationLabel(relation), lemma: relation.lemma, partOfSpeech: relation.partOfSpeech, senses: relation.senses,
       compare: relation.type === 'confusable'
         && lexeme.relations.findIndex(each => each.type === 'confusable' && each.lemma === relation.lemma) === at,

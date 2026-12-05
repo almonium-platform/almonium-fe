@@ -99,6 +99,7 @@ export interface DiscoverForm {
 }
 
 export interface DiscoverRelation {
+  targetLexemeId?: string;
   /** derived_from, diminutive_of, confusable and the lexicon's other kinds. */
   type: string;
   lemma: string;
@@ -108,6 +109,7 @@ export interface DiscoverRelation {
 
 /** One word behind the sheet's senses: a lemma in one part of speech, with what holds for all its senses. */
 export interface DiscoverLexeme {
+  id?: string;
   index: number;
   lemma: string;
   partOfSpeech: string;
@@ -398,6 +400,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
       const path = `discoverLookup.lexemes[${index}]`;
       const lexeme = expectRecord(value, path);
       return {
+        ...(lexeme['id'] ? {id: expectString(lexeme['id'], path + '.id')} : {}),
         index: expectNumber(lexeme['index'], `${path}.index`),
         lemma: expectString(lexeme['lemma'], `${path}.lemma`),
         partOfSpeech: expectString(lexeme['partOfSpeech'], `${path}.partOfSpeech`),
@@ -428,6 +431,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
         relations: parseOptionalArray(lexeme['relations'], `${path}.relations`).map((value, at) => {
           const relation = expectRecord(value, `${path}.relations[${at}]`);
           return {
+            ...(relation['targetLexemeId'] ? {targetLexemeId: expectString(relation['targetLexemeId'], path + '.targetLexemeId')} : {}),
             type: expectString(relation['type'], `${path}.relations[${at}].type`),
             lemma: expectString(relation['lemma'], `${path}.relations[${at}].lemma`),
             partOfSpeech: relation['partOfSpeech'] == null ? null : expectString(relation['partOfSpeech'], `${path}.relations[${at}].partOfSpeech`),

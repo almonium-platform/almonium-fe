@@ -1,4 +1,4 @@
-import {Component, DestroyRef, ElementRef, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
+import {Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
@@ -68,6 +68,10 @@ export class DiscoverComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
+
+  private readonly injector = inject(Injector);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  protected focusedGroup: number | null = null;
 
   @ViewChild('field') private field?: ElementRef<HTMLTextAreaElement>;
   @ViewChild('mark') private mark?: ElementRef<HTMLSpanElement>;
@@ -143,6 +147,7 @@ export class DiscoverComponent implements OnInit {
   protected recents: string[] = [];
   protected breakdown: DiscoverBreakdown | null = null;
   private resolving?: Subscription;
+  private wordLookup?: Subscription;
   protected breakingDown = false;
   /** The language the field was set to before a breakdown found the text plainly in another. */
   protected correctedFrom: LanguageCode | null = null;
@@ -330,7 +335,9 @@ export class DiscoverComponent implements OnInit {
       if (this.context) {
         this.breakdown = {language: this.fieldLanguage, sentences: [{text: this.context, translation: null, notes: []}]};
       }
-      if (this.searchText) this.submitSearch();
+      const target = params.get('lexeme');
+      if (target && this.searchText) this.lookupWord(this.searchText, '', this.fieldLanguage, undefined, undefined, false, target);
+      else if (this.searchText) this.submitSearch();
       this.scheduleLayout();
     });
   }
@@ -552,9 +559,10 @@ export class DiscoverComponent implements OnInit {
     return sentence.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu) ?? [];
   }
 
-  protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false): void {
+  protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false, targetLexemeId?: string): void {
     const entry = suggestion?.headword ?? word.trim();
     if (!entry) return;
+    this.wordLookup?.unsubscribe();
     this.context = context;
     this.loading = true;
     this.errorMessage = '';
@@ -563,11 +571,11 @@ export class DiscoverComponent implements OnInit {
     const ask = () => resolved
       ? this.discoverService.lookup(entry, language, translation, context || undefined, false, senseId, true)
       : this.discoverService.lookup(entry, language, translation, context || undefined);
-    ask()
+    this.wordLookup = ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
-          this.showLookup(lookup, senseId);
+          this.showLookup(lookup, senseId, targetLexemeId);
           this.waitForEntry(lookup, entry, language, ask);
           addRecent(lookup.language, lookup.entry);
           this.recents = readRecents(this.fieldLanguage);
@@ -946,7 +954,7 @@ export class DiscoverComponent implements OnInit {
     }
   }
 
-  private showLookup(lookup: DiscoverLookup, senseId?: string): void {
+  private showLookup(lookup: DiscoverLookup, senseId?: string, targetLexemeId?: string): void {
     this.stopPlaying();
     this.playing = null;
     this.comparison = null;
@@ -956,8 +964,13 @@ export class DiscoverComponent implements OnInit {
     this.senseFacts = new Map(lookup.senses.map(sense => [sense.index, senseFacts(sense, lookup.language, varietyName, this.locale)]));
     this.lexemeFacts = new Map(lookup.lexemes.map(lexeme => [lexeme.index, lexemeFacts(lexeme, lookup.language, varietyName)]));
     this.setPronunciationRows();
-    this.selectedRow = senseId ? Math.max(0, this.senseRows.findIndex(row => row.sense.key === senseId)) : 0;
-    this.expanded = this.selectedRow >= SENSES_SHOWN;
+    this.focusedGroup = targetLexemeId ? lookup.lexemes.find(word => word.id === targetLexemeId)?.index ?? null : null;
+    this.selectedRow = Math.max(0, this.senseRows.findIndex(row =>
+      senseId ? row.sense.key === senseId : this.focusedGroup !== null && row.sense.lexeme === this.focusedGroup));
+    this.expanded = this.focusedGroup !== null || this.selectedRow >= SENSES_SHOWN;
+    if (this.focusedGroup !== null) {
+      afterNextRender(() => this.host.nativeElement.querySelector('.linked-group')?.scrollIntoView({block: 'start'}), {injector: this.injector});
+    }
     this.senseGroups = this.visibleGroups();
     this.keptCards = new Map();
     this.keepError = '';
@@ -1146,6 +1159,7 @@ export class DiscoverComponent implements OnInit {
       queryParams['text'] = null;
       queryParams['context'] = null;
       queryParams['sense'] = null;
+      queryParams['lexeme'] = null;
     }
     this.routePathLanguage = pathLanguage ? target : null;
     this.routeQueryLanguage = pathLanguage ? null : target;
