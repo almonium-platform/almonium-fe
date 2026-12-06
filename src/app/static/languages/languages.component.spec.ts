@@ -21,8 +21,25 @@ describe('language capabilities', () => {
     }
   });
 
-  it('does not call any voice live while word audio is not playable in the app', () => {
-    expect(LANGUAGE_CAPABILITIES.filter(row => row.voice.status === 'live').map(row => row.code)).toEqual([]);
+  it('keeps the trial engine distinct from published audio clips', () => {
+    const english = LANGUAGE_CAPABILITIES.find(row => row.code === LanguageCode.EN)!;
+    expect(english.voice.status).toBe('ready');
+    expect(english.recordedAudio).toBeTrue();
+  });
+
+  it('distinguishes an indexed language, existing entries and a writer', () => {
+    const russian = LANGUAGE_CAPABILITIES.find(row => row.code === LanguageCode.RU)!;
+    expect(russian.suggestions).toBeGreaterThan(0);
+    expect(russian.headwords).toBeGreaterThan(0);
+    expect(russian.premiumRequests).toBeFalse();
+    expect(LANGUAGE_CAPABILITIES.filter(row => row.premiumRequests).length).toBe(6);
+    const trials = LANGUAGE_CAPABILITIES.filter(row => row.trialWriter);
+    expect(trials.map(row => row.code).sort()).toEqual([LanguageCode.JA, LanguageCode.KO, LanguageCode.NL, LanguageCode.PL, LanguageCode.ZH]);
+    expect(trials.every(row => !row.premiumRequests)).toBeTrue();
+    expect(LANGUAGE_CAPABILITIES.filter(row => row.bookLanguage).length).toBe(35);
+    for (const row of LANGUAGE_CAPABILITIES) {
+      expect(row.withOwnSense).withContext(row.code).toBeLessThanOrEqual(row.suggestions);
+    }
   });
 });
 
@@ -44,8 +61,19 @@ describe('LanguagesComponent', () => {
     expect(rowNames()[0]).toContain('Chinese');
   });
 
+  it('finds a language by code and explains an empty result', () => {
+    const search = page.querySelector<HTMLInputElement>('input[type=search]')!;
+    for (const query of [' PT ', 'no such language']) {
+      search.value = query;
+      search.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      if (query.trim() === 'PT') expect(rowNames().some(name => name.includes('Portuguese'))).toBeTrue();
+      else expect(page.querySelector('tbody')?.textContent).toContain('No languages match');
+    }
+  });
+
   it('sorts by name when asked', () => {
-    const byName = Array.from(page.querySelectorAll<HTMLButtonElement>('.sort button'))[1];
+    const byName = Array.from(page.querySelectorAll<HTMLButtonElement>('.sort button')).find(button => button.textContent.trim() === 'Name')!;
     byName.click();
     fixture.detectChanges();
     const names = rowNames();
@@ -65,6 +93,9 @@ describe('LanguagesComponent', () => {
 
   it('names the engine and says what it was heard to do', () => {
     const german = Array.from(page.querySelectorAll('tbody tr')).find(row => row.querySelector('th')?.textContent?.includes('German'))!;
+    expect(german.textContent).toContain('Live');
+    Array.from(page.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent.trim() === 'Speech and reading')!.click();
+    fixture.detectChanges();
     expect(german.textContent).toContain('Google Chirp 3 HD');
     expect(german.textContent).toContain('Sounds and stress');
   });

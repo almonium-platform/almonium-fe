@@ -1,3 +1,4 @@
+import {DISCOVER_INVENTORY} from './discover-inventory';
 import {LanguageCode} from '../../models/language.enum';
 
 /**
@@ -58,7 +59,14 @@ export interface LanguageCapability {
   /** How common a word is, with its source. */
   frequency: CapabilityStatus;
   /** A stored dictionary entry with senses and a level per sense. */
-  entries: CapabilityStatus;
+  headwords: number;
+  suggestions: number;
+  withOwnSense: number;
+  bookLanguage: boolean;
+  indexedFormLookup: boolean;
+  premiumRequests: boolean;
+  trialWriter: boolean;
+  recordedAudio: boolean;
 }
 
 type Speakers = readonly [millions: number, ethnologue?: true];
@@ -174,14 +182,18 @@ const FREQUENCY_PLANNED: readonly LanguageCode[] = [
   LanguageCode.SV, LanguageCode.TR, LanguageCode.UK, LanguageCode.ZH,
 ];
 
-/** The first languages to get stored dictionary entries with senses and levels. */
-const ENTRIES_PLANNED: readonly LanguageCode[] = [
-  LanguageCode.DE, LanguageCode.EN, LanguageCode.FR, LanguageCode.ES, LanguageCode.IT,
-];
+// Studio's book registry also defines the languages supported by passage resolution.
+const BOOK_LANGUAGES = new Set('BG CA CS DA DE EL EN ES ET FI FR GA HR HU IS IT JA KO LT LV MK MT NL NO PL PT RO RU SK SL SR SV TR UK ZH'.split(' '));
+// Language snapshots currently loaded in the dictionary service’s spelling table.
+const SPELLING_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
+const WRITER_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
+const TRIAL_WRITERS = new Set(['JA', 'KO', 'NL', 'PL', 'ZH']);
+const RECORDED_AUDIO = new Set(['DE', 'EN', 'ES', 'FR']);
 
 function capabilityOf(code: LanguageCode): LanguageCapability {
   const [nativeSpeakersMillions, ethnologue] = SPEAKERS[code];
   const pronunciation = PRONUNCIATION[code];
+  const [suggestions, withOwnSense, headwords] = DISCOVER_INVENTORY[code] ?? [0, 0, 0];
   return {
     code,
     nativeSpeakersMillions,
@@ -190,7 +202,12 @@ function capabilityOf(code: LanguageCode): LanguageCapability {
     ipaMatch: pronunciation ? pronunciation[1] : 'untested',
     wordForms: code === LanguageCode.EN ? 'live' : WORD_FORMS.includes(code) ? 'ready' : 'none',
     frequency: FREQUENCY_LIVE.includes(code) ? 'live' : FREQUENCY_PLANNED.includes(code) ? 'planned' : 'none',
-    entries: ENTRIES_PLANNED.includes(code) ? 'planned' : 'none',
+    headwords, suggestions, withOwnSense,
+    bookLanguage: BOOK_LANGUAGES.has(code),
+    indexedFormLookup: SPELLING_LANGUAGES.has(code),
+    premiumRequests: WRITER_LANGUAGES.has(code),
+    trialWriter: TRIAL_WRITERS.has(code),
+    recordedAudio: RECORDED_AUDIO.has(code),
   };
 }
 
@@ -199,4 +216,4 @@ export const LANGUAGE_CAPABILITIES: readonly LanguageCapability[] =
   (Object.values(LanguageCode) as LanguageCode[]).map(capabilityOf);
 
 /** The date the table last changed, not the deploy date: bump it with the data. */
-export const LANGUAGE_CAPABILITIES_UPDATED = new Date(2026, 9, 2);
+export const LANGUAGE_CAPABILITIES_UPDATED = new Date(2026, 11, 6);

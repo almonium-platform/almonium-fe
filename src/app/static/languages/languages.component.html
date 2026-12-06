@@ -3,25 +3,26 @@
     <header class="languages-head">
       <span i18n class="eyebrow">Languages</span>
       <h1 i18n>What Almonium can do, language by language</h1>
-      <p i18n class="lede">You can keep words and review them in any of {{ total }} languages. The deeper tools arrive one language at a time, and this table says exactly where each one stands. Nothing here is rounded up.</p>
+      <p i18n class="lede">You can keep words and review them in any of {{ total }} languages. Use the table to check dictionary, reading and pronunciation coverage.</p>
       <span i18n class="updated">Last updated {{ updated | date:'longDate' }}</span>
     </header>
 
-    <section class="legend" aria-labelledby="legend-title">
-      <h2 i18n id="legend-title">How to read it</h2>
-      <dl>
-        <div><dt class="status live" i18n>Live</dt><dd i18n>You can use it in the app today.</dd></div>
-        <div><dt class="status ready" i18n>Tested</dt><dd i18n>Built or verified by test, not switched on in the app yet.</dd></div>
-        <div><dt class="status planned" i18n>Planned</dt><dd i18n>Intended, not started.</dd></div>
-        <div><dt class="status none">—</dt><dd i18n>Not available, or nobody has tested it.</dd></div>
-      </dl>
-    </section>
-
     <section class="summary" aria-label="Summary" i18n-aria-label>
-      <p i18n><strong>{{ withVoice }}</strong> of {{ total }} languages have a voice picked. In <strong>{{ followingIpa }}</strong> of them the voice was heard to say the pronunciation as written in IPA, instead of guessing from the spelling.</p>
+      <p i18n>Discover suggests spellings in <strong>{{ indexed }}</strong> languages. You can read dictionary entries in <strong>{{ written }}</strong> and request eligible missing entries with Premium in <strong>{{ writable }}</strong>. Writers are prepared for trials in <strong>{{ prepared }}</strong> more languages. Studio accepts books and supports passage lookup in <strong>{{ bookLanguages }}</strong>.</p>
+      @if (!dictionaryView()) {
+        <p i18n><strong>{{ withVoice }}</strong> of {{ total }} languages have a voice picked. In <strong>{{ followingIpa }}</strong> of them the voice was heard to say the pronunciation as written in IPA, instead of guessing from the spelling.</p>
+      }
     </section>
 
     <div class="controls">
+      <label class="language-search">
+        <span i18n>Find a language</span>
+        <input type="search" [value]="query()" (input)="query.set($any($event.target).value)">
+      </label>
+      <div class="sort" role="group" aria-label="Capabilities" i18n-aria-label>
+        <button type="button" [class.current]="dictionaryView()" [attr.aria-pressed]="dictionaryView()" (click)="dictionaryView.set(true)" i18n>Discover</button>
+        <button type="button" [class.current]="!dictionaryView()" [attr.aria-pressed]="!dictionaryView()" (click)="dictionaryView.set(false)" i18n>Speech and reading</button>
+      </div>
       <div class="sort" role="group" aria-label="Sort the table" i18n-aria-label>
         <span i18n class="controls-label">Sort by</span>
         <button type="button" i18n [class.current]="sortKey() === 'speakers'" [attr.aria-pressed]="sortKey() === 'speakers'" (click)="sortBy('speakers')">Native speakers</button>
@@ -39,11 +40,20 @@
           <tr>
             <th i18n scope="col">Language</th>
             <th i18n scope="col" class="numeric">Native speakers</th>
-            <th i18n scope="col">Voice</th>
-            <th i18n scope="col">Audio follows the IPA</th>
-            <th i18n scope="col">Word forms</th>
-            <th i18n scope="col">Frequency</th>
-            <th i18n scope="col">Dictionary entries</th>
+            @if (dictionaryView()) {
+              <th i18n scope="col" class="numeric">Suggestions</th>
+              <th i18n scope="col" class="numeric">Wiktionary headwords</th>
+              <th i18n scope="col" class="numeric">Almonium headwords</th>
+              <th i18n scope="col">Indexed form lookup</th>
+              <th i18n scope="col">Entry generation</th>
+              <th i18n scope="col">Passage lookup</th>
+            } @else {
+              <th i18n scope="col">Tested voice</th>
+              <th i18n scope="col">Recorded audio</th>
+              <th i18n scope="col">Audio follows the IPA</th>
+              <th i18n scope="col">Word forms</th>
+              <th i18n scope="col">Frequency</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -51,23 +61,48 @@
             <tr>
               <th scope="row">{{ row.name }} <span class="code">{{ row.code }}</span></th>
               <td class="numeric">{{ row.speakers }}@if (!row.speakersFromEthnologue && row.nativeSpeakersMillions > 0) {<span class="approx" aria-hidden="true">*</span>}</td>
-              <td>
-                @if (row.voice.engine) {
-                  <span class="engine">{{ row.voice.engine }}</span>
-                  <span class="status" [class]="row.voice.status">{{ statusLabels[row.voice.status] }}</span>
-                } @else {
-                  <span class="status none">—</span>
-                }
-              </td>
-              <td><span class="ipa" [class]="row.ipaMatch">{{ ipaLabels[row.ipaMatch] }}</span></td>
-              <td><span class="status" [class]="row.wordForms">{{ statusLabels[row.wordForms] }}</span></td>
-              <td><span class="status" [class]="row.frequency">{{ statusLabels[row.frequency] }}</span></td>
-              <td><span class="status" [class]="row.entries">{{ statusLabels[row.entries] }}</span></td>
+              @if (dictionaryView()) {
+                <td class="numeric">{{ row.suggestions | number }}</td>
+                <td class="numeric">{{ row.withOwnSense | number }}</td>
+                <td class="numeric">{{ row.headwords | number }}</td>
+                <td>{{ row.indexedFormLookup ? statusLabels.live : '—' }}</td>
+                <td>
+                  @if (row.premiumRequests) { <span class="status live" i18n>Premium</span> }
+                  @else if (row.trialWriter) { <span i18n>Trial prepared</span> }
+                  @else { — }
+                </td>
+                <td>{{ row.bookLanguage ? statusLabels.live : '—' }}</td>
+              } @else {
+                <td>
+                  @if (row.voice.engine) {
+                    <span class="engine">{{ row.voice.engine }}</span>
+                    <span class="status" [class]="row.voice.status">{{ statusLabels[row.voice.status] }}</span>
+                  } @else {
+                    <span class="status none">—</span>
+                  }
+                </td>
+                <td>{{ row.recordedAudio ? statusLabels.live : '—' }}</td>
+                <td><span class="ipa" [class]="row.ipaMatch">{{ ipaLabels[row.ipaMatch] }}</span></td>
+                <td><span class="status" [class]="row.wordForms">{{ statusLabels[row.wordForms] }}</span></td>
+                <td><span class="status" [class]="row.frequency">{{ statusLabels[row.frequency] }}</span></td>
+              }
             </tr>
+          } @empty {
+            <tr><td [attr.colspan]="dictionaryView() ? 8 : 7" i18n>No languages match your search and filters.</td></tr>
           }
         </tbody>
       </table>
     </div>
+
+    <section class="legend" aria-labelledby="legend-title">
+      <h2 i18n id="legend-title">How to read it</h2>
+      <dl>
+        <div><dt class="status live" i18n>Live</dt><dd i18n>You can use it in the app today.</dd></div>
+        <div><dt class="status ready" i18n>Tested</dt><dd i18n>Built or verified by test, not switched on in the app yet.</dd></div>
+        <div><dt class="status planned" i18n>Planned</dt><dd i18n>Intended, not started.</dd></div>
+        <div><dt class="status none">—</dt><dd i18n>Not available, or nobody has tested it.</dd></div>
+      </dl>
+    </section>
 
     <section class="notes">
       <h2 i18n>What the columns mean</h2>
@@ -77,8 +112,28 @@
           <dd i18n>People who speak the language as a first language, rounded. Figures without an asterisk are Ethnologue’s 2026 counts. Figures with one are our own rough estimates, there to give a sense of scale and nothing more.</dd>
         </div>
         <div>
-          <dt i18n>Voice</dt>
-          <dd i18n>The speech engine picked for a word’s audio. We name it because you are entitled to know whose voice you will hear. Word audio is not switched on in the app yet, so every voice here is tested, not live.</dd>
+          <dt i18n>Suggestions and headword evidence</dt>
+          <dd i18n>Suggestions count distinct spellings in Discover’s index. “Wiktionary headwords” counts suggestions with an independent meaning or contraction in the Wiktionary snapshot. It excludes spellings recorded only as forms, such as <em>went</em> under <em>go</em>. Spelling lists include work by <a href="https://en.wiktionary.org/wiki/Wiktionary:Copyrights">Wiktionary contributors</a>, extracted by <a href="https://kaikki.org/dictionary/rawdata.html">Kaikki</a> and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</dd>
+        </div>
+        <div>
+          <dt i18n>Almonium headwords</dt>
+          <dd i18n>Distinct headwords with a written entry. One headword can have several meanings and parts of speech. Counts reflect the date above.</dd>
+        </div>
+        <div>
+          <dt i18n>Indexed form lookup</dt>
+          <dd i18n>When an entry is missing, Discover can use its published spelling index to point a known inflection to its headword. The evidence count also includes languages measured offline.</dd>
+        </div>
+        <div>
+          <dt i18n>Entry generation</dt>
+          <dd i18n>Approved headwords can enter the writing queue on first lookup. Premium members can also request an eligible missing headword recognized by the dictionary. “Trial prepared” means Studio has a writer configuration and example headwords for evaluation. Premium requests open only when the writer is live.</dd>
+        </div>
+        <div>
+          <dt i18n>Passage lookup</dt>
+          <dd i18n>Discover can use the surrounding passage to identify the word or expression you meant. Studio accepts books in these languages.</dd>
+        </div>
+        <div>
+          <dt i18n>Tested voice and recorded audio</dt>
+          <dd i18n>The tested voice is the engine used in pronunciation trials. Recorded audio means at least one dictionary pronunciation has a verified clip. Where a clip is missing, playback can use a voice on your device.</dd>
         </div>
         <div>
           <dt i18n>Audio follows the IPA</dt>
@@ -91,10 +146,6 @@
         <div>
           <dt i18n>Frequency</dt>
           <dd i18n>How common a word is, with the corpus it was counted in.</dd>
-        </div>
-        <div>
-          <dt i18n>Dictionary entries</dt>
-          <dd i18n>A stored entry with every sense of a word and a level for each one. This is the work in progress the rest of the table waits on.</dd>
         </div>
       </dl>
       <p i18n class="method">How the pronunciation column was tested: each voice was sent a made-up word whose IPA spelled a different word than its text. A voice that says the IPA’s word follows the IPA; a voice that says the text does not. The stress was then moved from syllable to syllable and listened to. An engine accepting the request counted for nothing; only what was heard did.</p>
