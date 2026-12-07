@@ -1,4 +1,6 @@
 # Production only: nginx answers staging with "Disallow: /" instead (docs/SEO.md).
+# Sign-in and account pages are not blocked here: nginx sends them "X-Robots-Tag: noindex", which Google can only
+# read if it may fetch them.
 User-agent: *
 Disallow: /home
 Disallow: /onboarding
@@ -10,12 +12,6 @@ Disallow: /membership
 Disallow: /settings
 Disallow: /ops
 Disallow: /play/
-Disallow: /auth
-Disallow: /login
-Disallow: /reset-password
-Disallow: /logout
-Disallow: /change-email
-Disallow: /verify-email
 Disallow: /payment/
 Disallow: /users/
 Disallow: /c/

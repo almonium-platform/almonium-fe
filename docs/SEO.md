@@ -91,6 +91,13 @@ path without it, query kept, so each page has one address
 slash back to a folder and the two would loop; a new top-level folder in
 `public/` joins that list.
 
+Sign-in and account pages (`/auth`, `/login`, `/reset-password`, `/logout`,
+`/change-email`, `/verify-email`) answer `X-Robots-Tag: noindex` on production
+and are no longer in `robots.txt` (7 December 2026). A robots.txt block only
+stops crawling: Google indexed `/auth` from links without reading it
+("Indexed, though blocked by robots.txt"). It has to fetch a page to see its
+noindex, so a page that must leave search is unblocked, not blocked.
+
 ### 3. Richer pages and markup (S–M)
 
 - Landing (`/`) and catalogue (`/read`) through `PageSeoService.describe`, so
