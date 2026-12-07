@@ -88,6 +88,7 @@ export interface DiscoverSpelling {
 }
 
 export interface DiscoverForm {
+  ipa?: Record<string, string>;
   form: string;
   /** Universal Dependencies features: {Number: "Plur"}, {Tense: "Past", VerbForm: "Part"}. */
   features: Record<string, string>;
@@ -419,6 +420,8 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
           const form = expectRecord(value, `${path}.forms[${at}]`);
           const features = form['features'] == null ? {} : expectRecord(form['features'], `${path}.forms[${at}].features`);
           return {
+            ...(form['ipa'] ? {ipa: Object.fromEntries(Object.entries(expectRecord(form['ipa'], path + '.ipa'))
+              .map(([tag, sound]) => [tag, expectString(sound, path + '.ipa.' + tag)]))} : {}),
             form: expectString(form['form'], `${path}.forms[${at}].form`),
             // A person may come as a number (3); every feature is read as its text.
             features: Object.fromEntries(Object.entries(features).map(([name, feature]) => [name, String(feature)])),

@@ -253,7 +253,9 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer): string
   } else if (verbForms.includes('Inf')) words.push($localize`infinitive`);
   else if (verbForms.includes('Ger')) words.push($localize`gerund`);
   const where = form.varieties.map(varietyName);
-  return [words.join(' '), ...where, form.note].filter(Boolean).join(', ');
+  const sounds = Object.entries(form.ipa ?? {});
+  const readings = sounds.map(([tag, ipa]) => sounds.length === 1 ? ipa : varietyName(tag) + ' ' + ipa);
+  return [...readings, words.join(' '), ...where, form.note].filter(Boolean).join(', ');
 }
 
 /** A relation as the sheet says it, before the word it points at: "from", "diminutive of". */

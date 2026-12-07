@@ -49,6 +49,7 @@ describe('entry shape', () => {
     expect(formLabel(form({Tense: 'Past', VerbForm: 'Fin,Part'}), varietyName)).toBe('past and past participle');
     expect(formLabel(form({Tense: 'Past', VerbForm: 'Part'}, {varieties: ['en-US'], note: 'in the passive'}), varietyName))
       .toBe('past participle, American, in the passive');
+    expect(formLabel(form({Number: 'Plur'}, {ipa: {'fr-FR': '/ˈø/'}}), varietyName)).toBe('/ˈø/, plural');
     expect(formLabel(form({}), varietyName)).toBe('');
   });
 
