@@ -20,7 +20,7 @@ interface SenseView extends ShowcaseSense {
 
 /**
  * The landing's dictionary section (Landing v3, #dictionary): one word shown the way a translator answers it
- * and the way an Almonium entry does, for two words in each of seven languages. The entries are fixed
+ * and the way an Almonium entry does, for two words in each of six languages. The entries are fixed
  * showcase data, not lookups; the field under them is the real one and opens Discover.
  */
 @Component({

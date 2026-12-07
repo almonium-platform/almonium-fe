@@ -68,3 +68,16 @@ test('serves the about page to a signed-out visitor, from the bar and the footer
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({path: testInfo.outputPath('about-mobile.png'), fullPage: true, animations: 'disabled'});
 });
+
+test('shows six dictionary example languages on the landing page', async ({page}) => {
+  await page.goto('/');
+
+  const picker = page.getByRole('group', {name: 'Language of the example'});
+  await expect(picker.getByRole('button')).toHaveText(['English', 'German', 'French', 'Spanish', 'Italian', 'Portuguese']);
+  await picker.getByRole('button', {name: 'Portuguese'}).click();
+  await expect(page.getByRole('group', {name: 'Example word'}).getByRole('button', {name: 'rapariga'})).toBeVisible();
+
+  const bookLanguages = page.locator('#languages .language-notes article').first();
+  await expect(bookLanguages).toContainText('Ukrainian');
+  await expect(bookLanguages).not.toContainText('Russian');
+});
