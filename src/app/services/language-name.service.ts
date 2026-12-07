@@ -5,12 +5,22 @@ import {iso6393} from 'iso-639-3';
 import {Language} from "../models/language.model";
 import {LanguageCode} from "../models/language.enum";
 
+const macrolanguageSuffix = /\s+\(macrolanguage\)$/i;
+const isoNames = new Map(iso6393.map(language => [language.iso6393, language.name]));
+// ISO 639-3 additions missing from the installed registry.
+isoNames.set('luh', 'Leizhou Chinese');
+isoNames.set('rsk', 'Ruthenian');
+
+export function isoLanguageName(code: string): string | undefined {
+  const key = code.toLowerCase();
+  const name = key.length === 2 ? iso6391.getName(key) : isoNames.get(key);
+  return name ? name.replace(macrolanguageSuffix, '') : undefined;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class LanguageNameService {
-  private readonly macrolanguageSuffix = /\s+\(macrolanguage\)$/i;
-
   /**
    * Converts a language code (e.g., 'EN') into its full language name (e.g., 'English').
    *
@@ -25,25 +35,7 @@ export class LanguageNameService {
     if (!code) {
       return '';
     }
-    let name: string | undefined;
-
-    // First, try iso-639-1 (for two-letter codes)
-    if (code.length === 2) {
-      name = iso6391.getName(code.toLowerCase());
-    }
-
-    // If not found or code is longer, try iso-639-3 (for three-letter codes)
-    if (!name && code.length === 3) {
-      const language = iso6393.find((lang) => lang.iso6393 === code.toLowerCase());
-      name = language ? language.name : undefined;
-    }
-
-    // Return the name if found, otherwise return the code in uppercase as a fallback
-    return this.toDisplayName(name ?? code.toUpperCase());
-  }
-
-  private toDisplayName(name: string): string {
-    return name.replace(this.macrolanguageSuffix, '');
+    return isoLanguageName(code) ?? code.toUpperCase();
   }
 
   getLanguageNames(codes: readonly (string | null | undefined)[]): string[] {
@@ -77,7 +69,7 @@ export class LanguageNameService {
    */
   getLanguageCode(name: string): LanguageCode | null {
     let code: string | null = null;
-    const lookupName = name.replace(this.macrolanguageSuffix, '').trim();
+    const lookupName = name.replace(macrolanguageSuffix, '').trim();
 
     // First, try to find a 2-letter code using iso6391
     const code2 = iso6391.getCode(lookupName);
@@ -86,7 +78,7 @@ export class LanguageNameService {
     } else {
       // If not found, try to find a 3-letter code using iso6393
       const language = iso6393.find((lang) =>
-        this.toDisplayName(lang.name).toLowerCase() === lookupName.toLowerCase());
+        lang.name.replace(macrolanguageSuffix, '').toLowerCase() === lookupName.toLowerCase());
       if (language) {
         code = language.iso6393.toUpperCase();
       }

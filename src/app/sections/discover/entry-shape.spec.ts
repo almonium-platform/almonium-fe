@@ -1,11 +1,26 @@
 import {DiscoverForm, DiscoverLexeme, NO_ENTRY} from './discover.service';
-import {formLabel, grammarMarks, lexemeFacts, senseMarks} from './entry-shape';
+import {GUEST_LANGUAGES} from './discover-field';
+import {formLabel, languageName, grammarMarks, lexemeFacts, senseMarks} from './entry-shape';
 
 describe('entry shape', () => {
   const varieties: Record<string, string> = {'en-GB': 'British', 'en-US': 'American', 'de-AT': 'Austrian'};
   const varietyName = (tag: string) => varieties[tag] ?? tag;
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
+
+  it('names every Discover option even when the browser has no localized label', () => {
+    spyOn(Intl.DisplayNames.prototype, 'of').and.returnValue(undefined);
+    for (const code of GUEST_LANGUAGES) {
+      expect(languageName(code, 'en')).withContext(code).not.toBe(code);
+    }
+    expect(languageName('GPE', 'en')).toBe('Ghanaian Pidgin English');
+    expect(languageName('luh', 'en')).toBe('Leizhou Chinese');
+    expect(languageName('rsk', 'en')).toBe('Ruthenian');
+  });
+
+  it('prefers the localized language name when available', () => {
+    expect(languageName('DE', 'fr')).toBe('Allemand');
+  });
 
   it('says where a sense is used first, then how, then its field', () => {
     const labels = {...NO_ENTRY.labels, formality: 'informal', attitude: ['humorous'], domain: 'computing', figurative: true};

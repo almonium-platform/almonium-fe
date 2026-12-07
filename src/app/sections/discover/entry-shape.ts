@@ -1,3 +1,4 @@
+import {isoLanguageName} from '../../services/language-name.service';
 import {DiscoverForm, DiscoverGrammar, DiscoverLabels, DiscoverLexeme, DiscoverRegion, DiscoverRelation, DiscoverSense} from './discover.service';
 
 /**
@@ -140,14 +141,15 @@ export function partOfSpeechLabel(partOfSpeech: string | null): string {
   return PARTS_OF_SPEECH[partOfSpeech.toUpperCase()] ?? partOfSpeech.toLowerCase();
 }
 
-/** A language's name in the given locale, capitalised as a menu label; the code only if the browser has no name for it. */
+/** A language's name in the given locale, capitalised as a menu label; an ISO reference name when the browser lacks a translation. */
 export function languageName(language: string, locale: string): string {
   try {
-    const name = new Intl.DisplayNames([locale, 'en'], {type: 'language'}).of(language.toLowerCase()) ?? language;
-    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+    const name = new Intl.DisplayNames([locale, 'en'], {type: 'language', fallback: 'none'}).of(language.toLowerCase());
+    if (name) return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
   } catch {
-    return language;
+    // Some browsers lack display names or reject the requested locale.
   }
+  return isoLanguageName(language) ?? language;
 }
 
 function named(table: Record<string, string>, key: string): string {
