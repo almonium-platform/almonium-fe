@@ -2,7 +2,7 @@ import {Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, On
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
-  Observable, Subject, Subscription, catchError, combineLatest, debounceTime, distinctUntilChanged, finalize, forkJoin, of,
+  Observable, Subject, Subscription, catchError, combineLatest, timer, distinctUntilChanged, finalize, forkJoin, of,
   switchMap,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -79,6 +79,25 @@ export class DiscoverComponent implements OnInit {
   @ViewChild('recentRow') private recentRow?: ElementRef<HTMLElement>;
 
   protected searchText = '';
+
+  private get command(): RegExpMatchArray | null {
+    return this.searchText.match(/^\/([a-z]{1,3})(?:\s+|$)/i);
+  }
+
+  private get commandLanguage(): LanguageCode | undefined {
+    const code = this.command?.[1].toUpperCase();
+    return code && Object.hasOwn(LanguageCode, code) ? code as LanguageCode : undefined;
+  }
+
+  protected get queryText(): string {
+    const prefix = this.command;
+    return prefix ? this.searchText.slice(prefix[0].length) : this.searchText;
+  }
+
+  protected get unknownLanguage(): string | null {
+    const prefix = this.command;
+    return prefix && !this.commandLanguage && (prefix[1].length >= 2 || prefix[0].trimEnd() !== prefix[0]) ? prefix[1] : null;
+  }
   /** The sentence a looked-up word came from; kept with the word when it is kept. */
   protected context = '';
   protected lookup: DiscoverLookup | null = null;
@@ -176,6 +195,10 @@ export class DiscoverComponent implements OnInit {
 
   /** Members listen in the navbar's language; guests in the one at the start of the line. */
   protected get fieldLanguage(): LanguageCode {
+    return this.commandLanguage ?? this.defaultFieldLanguage;
+  }
+
+  private get defaultFieldLanguage(): LanguageCode {
     return this.signedIn ? this.currentLanguage : this.guestLanguage;
   }
 
@@ -184,12 +207,12 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected get tier(): DiscoverTier {
-    return tierOf(this.searchText, this.cap);
+    return tierOf(this.queryText, this.cap);
   }
 
   /** What ↵ will do, said before it is pressed. */
   protected get actionLabel(): string {
-    const spelling = this.searchText.trim().replace(/\s+/g, ' ').normalize().toLowerCase();
+    const spelling = this.queryText.trim().replace(/\s+/g, ' ').normalize().toLowerCase();
     if (this.suggestions.some(row => row.headword.normalize().toLowerCase() === spelling)) return $localize`Look up`;
     switch (this.tier) {
       case 'word': return $localize`Look up`;
@@ -206,11 +229,11 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected get showCount(): boolean {
-    return this.searchText.length >= this.cap * 0.8;
+    return this.queryText.length >= this.cap * 0.8;
   }
 
   protected get count(): string {
-    return `${this.searchText.length.toLocaleString(this.locale)} / ${this.cap.toLocaleString(this.locale)}`;
+    return `${this.queryText.length.toLocaleString(this.locale)} / ${this.cap.toLocaleString(this.locale)}`;
   }
 
   protected get showRecents(): boolean {
@@ -285,10 +308,10 @@ export class DiscoverComponent implements OnInit {
       this.stopPlaying();
     });
     this.suggestionQueries.pipe(
-      debounceTime(120),
       distinctUntilChanged((a, b) => a?.prefix === b?.prefix && a?.language === b?.language && a?.glossLanguage === b?.glossLanguage),
       switchMap(query => query
-        ? this.discoverService.suggest(query.prefix, query.language, query.glossLanguage).pipe(catchError(() => of([])))
+        ? timer(120).pipe(
+          switchMap(() => this.discoverService.suggest(query.prefix, query.language, query.glossLanguage)), catchError(() => of([])))
         : of([])),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(suggestions => {
@@ -306,7 +329,7 @@ export class DiscoverComponent implements OnInit {
         this.syncLanguageUrl(next);
       }
       this.currentLanguage = this.sourceLanguage ?? this.preferredLanguage;
-      this.recents = readRecents(this.fieldLanguage);
+      this.recents = readRecents(this.defaultFieldLanguage);
       this.chip = null;
       this.requestSuggestions();
     });
@@ -326,7 +349,7 @@ export class DiscoverComponent implements OnInit {
       }
       this.currentLanguage = this.sourceLanguage ?? this.preferredLanguage;
       this.guestLanguage = guessGuestLanguage(this.sourceLanguage, typeof navigator === 'undefined' ? [] : navigator.languages ?? []);
-      this.recents = readRecents(this.fieldLanguage);
+      this.recents = readRecents(this.defaultFieldLanguage);
       const book = params.get('book') ?? '';
       this.sourceBook = /^[a-zA-Z0-9_-]{1,200}$/.test(book) ? book : '';
       this.sourceBookTitle = (params.get('bookTitle') ?? this.sourceBook).slice(0, 200);
@@ -337,8 +360,8 @@ export class DiscoverComponent implements OnInit {
       }
       const target = params.get('lexeme');
       const senseId = params.get('senseId');
-      if (senseId && this.context && this.searchText) this.lookupWord(this.searchText, this.context, this.fieldLanguage, undefined, senseId, true);
-      else if (target && this.searchText) this.lookupWord(this.searchText, '', this.fieldLanguage, undefined, undefined, false, target);
+      if (senseId && this.context && this.queryText && !this.unknownLanguage) this.lookupWord(this.queryText, this.context, this.fieldLanguage, undefined, senseId, true);
+      else if (target && this.queryText && !this.unknownLanguage) this.lookupWord(this.queryText, '', this.fieldLanguage, undefined, undefined, false, target);
       else if (this.searchText) this.submitSearch();
       this.scheduleLayout();
     });
@@ -377,7 +400,9 @@ export class DiscoverComponent implements OnInit {
       const ring = ringFor(this.fieldLanguage, value[caret - 1]);
       if (ring) this.chip = {position: caret - 1, ring, index: 0};
     }
+    const previousLanguage = this.fieldLanguage;
     this.searchText = value;
+    if (previousLanguage !== this.fieldLanguage) this.closeSuggestions();
     this.context = '';
     this.comparisonSense = null;
     this.requestSuggestions();
@@ -444,6 +469,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected pickGuestLanguage(language: LanguageCode): void {
+    this.searchText = this.queryText;
     this.setGuestLanguage(language);
     this.menuOpen = false;
     this.focusField();
@@ -477,8 +503,8 @@ export class DiscoverComponent implements OnInit {
   /** Puts the headword in the line and looks it up, as ↵ on its row does. */
   protected openSuggestion(suggestion: DiscoverSuggestion): void {
     this.resolving?.unsubscribe();
-    if (this.field) this.field.nativeElement.value = suggestion.headword;
-    this.searchText = suggestion.headword;
+    this.searchText = (this.command?.[0] ?? '') + suggestion.headword;
+    if (this.field) this.field.nativeElement.value = this.searchText;
     this.context = '';
     this.chip = null;
     this.menuOpen = false;
@@ -499,8 +525,8 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected submitSearch(): void {
-    const input = this.searchText.trim();
-    if (!input) return;
+    const input = this.queryText.trim();
+    if (!input || this.unknownLanguage) return;
     this.resolving?.unsubscribe();
     this.chip = null;
     this.menuOpen = false;
@@ -511,7 +537,7 @@ export class DiscoverComponent implements OnInit {
       this.resolving = this.discoverService.recognizes(input, language).pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: recognized => {
-            if (this.searchText.trim() !== input || language !== this.fieldLanguage) return;
+            if (this.queryText.trim() !== input || language !== this.fieldLanguage) return;
             if (recognized) {
               this.breakdown = null;
               this.privateText = null;
@@ -580,7 +606,7 @@ export class DiscoverComponent implements OnInit {
           this.showLookup(lookup, senseId, targetLexemeId);
           this.waitForEntry(lookup, entry, language, ask);
           addRecent(lookup.language, lookup.entry);
-          this.recents = readRecents(this.fieldLanguage);
+          this.recents = readRecents(this.defaultFieldLanguage);
         },
         error: error => this.errorMessage = getErrorMessage(error, $localize`This word sheet could not be loaded. Please try again.`),
       });
@@ -653,7 +679,7 @@ export class DiscoverComponent implements OnInit {
     this.comparison = pair;
     if (pair.every(lookup => lookup.senses.length)) {
       addRecent(pair[0].language, `${pair[0].entry} vs ${pair[1].entry}`);
-      this.recents = readRecents(this.fieldLanguage);
+      this.recents = readRecents(this.defaultFieldLanguage);
     }
   }
 
@@ -682,9 +708,10 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected switchFieldLanguage(language: LanguageCode): void {
+    this.searchText = this.queryText;
     this.sourceLanguage = null;
     this.followLanguage(language);
-    this.recents = readRecents(this.fieldLanguage);
+    this.recents = readRecents(this.defaultFieldLanguage);
     this.closeSuggestions();
   }
 
@@ -1104,7 +1131,11 @@ export class DiscoverComponent implements OnInit {
           this.breakdown = breakdown;
           if (breakdown.language !== asked) {
             this.correctedFrom = asked;
-            this.followLanguage(breakdown.language);
+            if (this.commandLanguage) {
+              if (this.fieldLanguage === asked && this.queryText.trim() === text) {
+                this.searchText = `/${breakdown.language.toLowerCase()} ${text}`;
+              }
+            } else this.followLanguage(breakdown.language);
           }
         },
         error: error => this.errorMessage = getErrorMessage(error, $localize`This text could not be broken down. Please try again.`),
@@ -1175,9 +1206,9 @@ export class DiscoverComponent implements OnInit {
 
   /** Asks for rows while the line holds a word or short expression; anything longer asks for none. */
   private requestSuggestions(): void {
-    const prefix = this.searchText.trim().replace(/\s+/g, ' ');
+    const prefix = this.queryText.trim().replace(/\s+/g, ' ');
     const enoughText = prefix.length >= 2 || /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]$/u.test(prefix);
-    const wanted = enoughText && prefix.length <= 64 && !this.searchText.includes('\n') && !/[.!?…]$/.test(prefix) && this.tier !== 'compare';
+    const wanted = !this.unknownLanguage && enoughText && prefix.length <= 64 && !this.queryText.includes('\n') && !/[.!?…]$/.test(prefix) && this.tier !== 'compare';
     if (!wanted) this.suggestions = [];
     this.suggestionQueries.next(wanted
       ? {prefix, language: this.fieldLanguage, glossLanguage: this.translationLanguage(this.fieldLanguage)}

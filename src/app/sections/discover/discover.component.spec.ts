@@ -561,6 +561,44 @@ describe('DiscoverComponent', () => {
       expect(german?.querySelector('.letters')?.textContent).toBe('ä ö ü ß');
     });
 
+    it('sends only the query in the commanded language and restores the field default when removed', async () => {
+      const {element, detect} = await renderEmpty({language: 'de'});
+      type(element, '/EN shoe');
+      await settle();
+      detect();
+      expect(suggestSpy).toHaveBeenCalledWith('shoe', LanguageCode.EN, LanguageCode.UK);
+      press(element, 'Enter');
+      expect(lookupSpy).toHaveBeenCalledWith('shoe', LanguageCode.EN, LanguageCode.UK, undefined);
+      type(element, 'Schuh');
+      press(element, 'Enter');
+      expect(lookupSpy).toHaveBeenCalledWith('Schuh', LanguageCode.DE, LanguageCode.EN, undefined);
+    });
+
+    it('keeps a three-letter language override when opening a suggestion', async () => {
+      const {element, detect} = await renderEmpty({language: 'de'});
+      type(element, '/fil  sal');
+      suggestSpy.and.returnValue(of([{headword: 'salamat', availability: 'INDEX_NOT_APPROVED'}]));
+      await settle();
+      detect();
+      press(element, 'ArrowDown');
+      press(element, 'Enter');
+      expect(lookupSpy).toHaveBeenCalledWith('salamat', LanguageCode.FIL, LanguageCode.EN, undefined);
+      expect(field(element).value).toBe('/fil  salamat');
+    });
+
+    it('keeps empty commands and unsupported codes out of lookup and suggestions', async () => {
+      const {element, detect} = await renderEmpty({language: 'de'});
+      type(element, '/en ');
+      press(element, 'Enter');
+      type(element, '/eh shoe');
+      await settle();
+      detect();
+      press(element, 'Enter');
+      expect(element.textContent).toContain('Unknown language code /eh');
+      expect(suggestSpy).not.toHaveBeenCalled();
+      expect(lookupSpy).not.toHaveBeenCalled();
+    });
+
     it('suggests after one Japanese character on a guest language link', async () => {
       const {element, detect} = await renderEmpty({language: 'ja'});
       type(element, '日');

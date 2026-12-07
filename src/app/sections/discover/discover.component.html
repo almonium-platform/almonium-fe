@@ -11,15 +11,15 @@
         <div class="language-token">
           <button type="button" class="token" aria-haspopup="listbox" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()"
                   aria-label="Language of the text" i18n-aria-label>
-            {{ languageName(guestLanguage) }}
+            {{ languageName(fieldLanguage) }}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                  stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
           </button>
           @if (menuOpen) {
             <ul class="language-menu" role="listbox" aria-label="Language of the text" i18n-aria-label>
               @for (language of guestLanguages; track language) {
-                <li role="option" [attr.aria-selected]="language === guestLanguage">
-                  <button type="button" [class.current]="language === guestLanguage" (click)="pickGuestLanguage(language)">
+                <li role="option" [attr.aria-selected]="language === fieldLanguage">
+                  <button type="button" [class.current]="language === fieldLanguage" (click)="pickGuestLanguage(language)">
                     <span class="name">{{ languageName(language) }}</span>
                     <span class="native">{{ nativeName(language) }}</span>
                     <span class="letters">{{ letters(language) }}</span>
@@ -50,12 +50,15 @@
           </div>
         }
       </div>
-      @if (searchText.trim()) {
+      @if (queryText.trim() && !unknownLanguage) {
         <button type="button" class="run" [disabled]="loading || breakingDown || savingText" (click)="submitSearch()">
           {{ actionLabel }}<kbd aria-hidden="true">↵</kbd>
         </button>
       }
     </div>
+    @if (unknownLanguage) {
+      <p role="status" i18n>Unknown language code /{{ unknownLanguage }}. Use a supported code such as /en.</p>
+    }
     <div class="under">
       @if (showSuggestions) {
         <div class="suggestions">
@@ -69,7 +72,7 @@
               </li>
             }
           </ul>
-          <p i18n class="as-typed">Or press ↵ to look up “{{ searchText.trim() }}” as written · ↑↓ to choose</p>
+          <p i18n class="as-typed">Or press ↵ to look up “{{ queryText.trim() }}” as written · ↑↓ to choose</p>
         </div>
       }
       @if (showRecents) {
@@ -81,7 +84,7 @@
         <button i18n type="button" class="clear-recents" (click)="clearRecents()">Clear</button>
       }
       @if (showCount) {
-        <span class="count" [class.over]="searchText.length > cap">{{ count }}</span>
+        <span class="count" [class.over]="queryText.length > cap">{{ count }}</span>
       }
     </div>
   </div>
