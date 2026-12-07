@@ -52,7 +52,7 @@
                   aria-label="Search learning languages" i18n-aria-label
                   [(ngModel)]="languageSearch"
                   (ngModelChange)="onLanguageSearchChange()">
-                <kbd>{{ shortcutModifier + 'L' }}</kbd>
+                <kbd>{{ languageMenuKey }}</kbd>
               </label>
 
               @if (!languageSearch) {
@@ -90,7 +90,7 @@
                     <span class="language-level">{{ level }}</span>
                   }
                   @if (shortcutNumber(lang); as number) {
-                    <kbd class="language-number-shortcut">{{ shortcutModifier }}{{ number }}</kbd>
+                    <kbd class="language-number-shortcut">{{ number }}</kbd>
                   }
                 </button>
               } @empty {
@@ -107,8 +107,8 @@
             }
 
             <p class="language-shortcut-hint">
-              <span i18n>{{ shortcutModifier }}L opens</span>
-              <span i18n>{{ shortcutModifier }}1–9 switches</span>
+              <span i18n>L opens</span>
+              <span i18n>1–9 switches</span>
             </p>
           </div>
         }

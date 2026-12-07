@@ -18,16 +18,11 @@ interface StoredAppPreferences {
  * the favicon, and flips it on the Ctrl/Cmd+/ shortcut. Settings and the root component share it so a toggle
  * made anywhere shows up in the theme control at once.
  */
-/** The L key on any layout: by the character it types, or by its physical position. */
-export function isLetterL(event: KeyboardEvent): boolean {
-  return event.key.toLowerCase() === 'l' || event.code === 'KeyL';
-}
-
 @Injectable({providedIn: 'root'})
 export class AppearanceService {
   static readonly PREFERENCES_KEY = 'app_preferences';
   /**
-   * The toggle chord, in the same spelling as the navbar's language shortcut. No Shift: on machines where
+   * The toggle chord. No Shift: on machines where
    * Ctrl+Shift switches the keyboard layout, a Ctrl+Shift chord never reaches the page.
    */
   static readonly SHORTCUT_LABEL = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)

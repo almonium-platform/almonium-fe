@@ -10,7 +10,6 @@ import {NgClickOutsideDirective} from 'ng-click-outside2';
 import {UserInfoService} from "../../../services/user-info.service";
 import {BehaviorSubject, finalize, forkJoin, interval, map, Observable, Subject, takeUntil} from "rxjs";
 import {TargetLanguageDropdownService} from "../../../services/target-language-dropdown.service";
-import {isLetterL} from "../../../services/appearance.service";
 import {AvatarComponent} from "../../avatar/avatar.component";
 import {PopupTemplateStateService} from "../../modals/popup-template/popup-template-state.service";
 import {ManageAvatarComponent} from "../../../sections/settings/profile/avatar/manage-avatar/manage-avatar.component";
@@ -185,13 +184,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
   protected readonly notLoggedIn = $localize`Not logged in`;
 
   /** The digit that reaches this language, or null past the ninth. */
+  /** The key that opens the language menu, shown on the menu's search field. Not translated: it names a key. */
+  protected readonly languageMenuKey = 'L';
+
   protected shortcutNumber(language: LanguageCode): number | null {
     const index = this.targetLanguages.indexOf(language);
     return index >= 0 && index < 9 ? index + 1 : null;
-  }
-
-  protected get shortcutModifier(): string {
-    return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl+';
   }
 
   get navbarItems() {
@@ -331,24 +329,27 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   // LANGUAGE DROPDOWN
+  /**
+   * L opens and closes the language menu; while it is open, 1-9 picks a language by its fixed place in the list.
+   * Plain keys rather than Ctrl/Cmd chords: Ctrl+L focuses the browser's address bar and Ctrl+1-9 switches tabs.
+   * Ignored while typing, so the letter still reaches any text field.
+   */
   @HostListener('window:keydown', ['$event'])
   handleKeyboardShortcut(event: KeyboardEvent): void {
     if (!this.hasLanguageChoices || this.isEditableTarget(event.target)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
 
-    const modifierPressed = event.metaKey || event.ctrlKey;
-    if (modifierPressed && !event.shiftKey && isLetterL(event)) {
+    if (isLetterL(event)) {
       event.preventDefault();
-      this.openLanguageDropdown();
+      this.toggleLanguageDropdown();
       return;
     }
 
-    // A digit names a fixed position in the learning-language list, so the same key always reaches the same
-    // language no matter which one is current or what the menu is showing.
-    if (modifierPressed && /^[1-9]$/.test(event.key)) {
+    if (this.isLanguageDropdownOpen && /^[1-9]$/.test(event.key)) {
       const language = this.targetLanguages[Number(event.key) - 1];
       if (language) {
         event.preventDefault();
-        if (language !== this.currentLanguage) this.changeLanguage(language);
+        this.changeLanguage(language);
       }
     }
   }
@@ -839,4 +840,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
       return false;
     }
   }
+}
+
+/** The L key on any layout: by the character it types, or by its physical position. */
+function isLetterL(event: KeyboardEvent): boolean {
+  return event.key.toLowerCase() === 'l' || event.code === 'KeyL';
 }
