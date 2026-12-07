@@ -84,6 +84,13 @@ Before, it was a 200 that Search Console counts as a soft 404. A new top-level
 route must be added to that map, or its direct visits answer 404. Other hosts
 sharing the file (famsub) keep the old behaviour.
 
+A path ending in a slash (`/books/x/`, `/pricing/`) answers **301** to the same
+path without it, query kept, so each page has one address
+(`$almonium_slash_redirect`, Almonium hosts only). The bundle's folders
+(`assets`, `chat`, `email`, `icons`, `media`) are left out, since nginx adds the
+slash back to a folder and the two would loop; a new top-level folder in
+`public/` joins that list.
+
 ### 3. Richer pages and markup (S–M)
 
 - Landing (`/`) and catalogue (`/read`) through `PageSeoService.describe`, so
