@@ -76,6 +76,14 @@ Angular, a missing page serves `book-not-found.html` with HTTP 404, and a Studio
 lookup failure returns HTTP 503. Requests for book and chapter content still
 apply the reader's country restrictions.
 
+Every other path is checked against the app's own pages (7 December 2026).
+On `almonium.com` and staging, nginx's `$almonium_app_page` map lists the
+top-level routes of `src/app/app.routes.ts`; a path outside it (`/nonsense`,
+`/pricing/x`) is answered **404** with the app, which shows its not-found page.
+Before, it was a 200 that Search Console counts as a soft 404. A new top-level
+route must be added to that map, or its direct visits answer 404. Other hosts
+sharing the file (famsub) keep the old behaviour.
+
 ### 3. Richer pages and markup (S–M)
 
 - Landing (`/`) and catalogue (`/read`) through `PageSeoService.describe`, so

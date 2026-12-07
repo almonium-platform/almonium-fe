@@ -5,6 +5,8 @@ import {adminGuard} from "./authentication/auth/guard/admin.guard";
 import {readerEntryGuard} from "./sections/read/reader/reader-entry.guard";
 import {certificatePageMatcher} from "./sections/read/certificate/certificate-page.matcher";
 
+// A new top-level path also goes into `$almonium_app_page` in nginx.conf (and almonium-infra's spa.conf),
+// or a direct visit to it is answered 404 (docs/SEO.md).
 export const routes: Routes = [
   {path: '', loadComponent: () => import('./sections/landing/landing.component').then(m => m.LandingComponent)},
   {
