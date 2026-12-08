@@ -18,11 +18,11 @@ const policy = {
   languages: learners.map(learner => ({language: learner.language, cefrLevel: learner.selfReportedLevel, wordsKept: 40, lastReadOn: null, active: learner.active, recommended: false})),
 };
 
-async function routeSignedIn(page: Page, setupStep: string, onLearnerPatch: (body: Record<string, unknown>) => void = () => undefined) {
+async function routeSignedIn(page: Page, currentUser: ReturnType<typeof user>, onLearnerPatch: (body: Record<string, unknown>) => void = () => undefined) {
   await page.addInitScript(() => localStorage.setItem('current_language', JSON.stringify('EN')));
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith('/users/me')) await route.fulfill({json: user(setupStep)});
+    if (path.endsWith('/users/me')) await route.fulfill({json: currentUser});
     else if (path.endsWith('/public/csrf/token')) await route.fulfill({body: 'token'});
     else if (path.endsWith('/info/languages/supported')) await route.fulfill({json: ['EN', 'DE', 'IT', 'FR', 'ES']});
     else if (path.endsWith('/learners/active-language-policy')) await route.fulfill({json: policy});
@@ -38,7 +38,7 @@ async function routeSignedIn(page: Page, setupStep: string, onLearnerPatch: (bod
 }
 
 test('the level step asks which English and which German, with the default chosen, and nothing for Italian', async ({page}, testInfo) => {
-  await routeSignedIn(page, 'LEVEL');
+  await routeSignedIn(page, user('LEVEL'));
   await page.goto('/onboarding');
 
   const questions = page.locator('.level-question');
@@ -65,7 +65,7 @@ test('the level step asks which English and which German, with the default chose
 
 test('settings shows the variety beside the level, frozen with a set-aside language, and saves a change on its own', async ({page}, testInfo) => {
   const patches: Record<string, unknown>[] = [];
-  await routeSignedIn(page, 'COMPLETED', body => patches.push(body));
+  await routeSignedIn(page, user('COMPLETED'), body => patches.push(body));
   await page.goto('/settings/lang');
 
   const rows = page.locator('.learner-record');
@@ -88,4 +88,27 @@ test('settings shows the variety beside the level, frozen with a set-aside langu
   await expect(rows.nth(1).locator('.variety-trigger')).toHaveText('Austria');
   await expect(rows.nth(1).locator('.level-trigger:not(.variety-trigger)')).toHaveText('B1');
   expect(patches).toEqual([{variety: 'de-AT'}]);
+});
+
+test('settings dropdowns stay above the sense preference card', async ({page}) => {
+  await routeSignedIn(page, {
+    ...user('COMPLETED'),
+    learners: [{...learners[1], variety: 'de-AT'}],
+  });
+  await page.goto('/settings/lang');
+
+  const variety = page.getByRole('button', {name: /Variety for German/});
+  await variety.click();
+  const helper = page.locator('.variety-helper');
+  await helper.scrollIntoViewIfNeeded();
+  await expect(helper).toBeVisible();
+  const helperReceivesPointer = await helper.evaluate(element => {
+    const {x, y, width, height} = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(helperReceivesPointer).toBe(true);
+  await page.getByRole('option', {name: /Austria/}).press('Escape');
+
+  await page.locator('.level-trigger').filter({hasText: 'B1'}).click();
+  await page.getByRole('option', {name: /^C2/}).click({trial: true});
 });

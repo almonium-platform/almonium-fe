@@ -66,6 +66,10 @@ button { font: inherit; }
 .known-card.editing .settings-action { grid-row: 2; grid-column: 2; align-self: start; margin-top: calc((3.5rem - 2rem) / 2); }
 
 .learning-card { padding: 1.125rem 1.25rem 1rem; }
+
+// Cards are separate stacking contexts. Raise the card with the open dropdown above its siblings.
+.learning-card:has(.level-list) { z-index: 2; }
+
 .learner-list { margin-top: .875rem; }
 
 .learner-record + .learner-record,
