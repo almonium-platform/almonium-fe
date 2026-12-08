@@ -134,8 +134,12 @@
               @if (row.gapBefore) { <li class="contents__gap" aria-hidden="true">⋯</li> }
               <li>
                 <a class="contents__row" [class.contents__row--continue]="row.isContinue" [routerLink]="chapterLink(row.chapter)">
-                  <span class="contents__number">{{ row.chapter.sequence }}</span>
-                  <span class="contents__title">{{ chapterTitle(row.chapter) }}</span>
+                  @if (chapterTitle(row.chapter.title); as title) {
+                    <span class="contents__number">{{ row.ordinal }}</span>
+                    <span class="contents__title">{{ title }}</span>
+                  } @else {
+                    <span class="contents__title">{{ chapterNumberLabel(row.ordinal) }}</span>
+                  }
                   @if (row.chapter.descriptions[0]; as description) {
                     <span class="contents__description">{{ description }}</span>
                   } @else {

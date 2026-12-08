@@ -10,6 +10,7 @@ import {UserInfoService} from '../../../services/user-info.service';
 import {AppHttpError} from '../../../shared/app-http-error';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
+import {BookChapter} from '../book-chapter.model';
 import {Book} from '../book.model';
 import {ReadService} from '../read.service';
 import {BookComponent} from './book.component';
@@ -22,7 +23,7 @@ describe('BookComponent', () => {
     hasParallelTranslation: false, hasTranslation: false, languageVariants: [], favorite: false,
   };
 
-  function setup(getPublicBook: () => Observable<Book>) {
+  function setup(getPublicBook: () => Observable<Book>, chapters: BookChapter[] = []) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
     TestBed.configureTestingModule({
@@ -30,7 +31,7 @@ describe('BookComponent', () => {
       providers: [
         provideRouter([]),
         {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug}))}},
-        {provide: ReadService, useValue: {getPublicBook, getPublicChapters: () => of([])}},
+        {provide: ReadService, useValue: {getPublicBook, getPublicChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
         {provide: PageSeoService, useValue: {describe: () => undefined, clear: () => undefined}},
@@ -64,5 +65,15 @@ describe('BookComponent', () => {
     expect(link.textContent).toContain('Report a problem with this book’s rights');
     link.click();
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'rights-report');
+  });
+
+  it('labels untitled chapters by reading order and keeps supplied titles', () => {
+    const {host} = setup(() => of(book), [
+      {id: 'named', sequence: 3, title: 'A Change of Plans', analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: ['A second description.']},
+      {id: 'untitled', sequence: 0, title: '', analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: ['The opening description.']},
+    ]);
+    const titles = Array.from(host.querySelectorAll('.contents__title'), title => title.textContent?.trim());
+    expect(titles).toEqual(['Chapter 1', 'A Change of Plans']);
+    expect(host.querySelector('.contents__description')?.textContent).toContain('The opening description.');
   });
 });

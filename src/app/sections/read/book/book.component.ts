@@ -33,6 +33,7 @@ const CONTENTS_PREVIEW_ROWS = 8;
 /** A contents row (J1): the chapter, and whether it is the one the reader left off in. */
 interface ContentsRow {
   chapter: BookChapter;
+  ordinal: number;
   isContinue: boolean;
   /** Rows skipped between this one and the previous, when the Continue row is pinned past the preview. */
   gapBefore: boolean;
@@ -244,8 +245,10 @@ export class BookComponent implements OnInit, OnDestroy {
     });
   }
 
-  protected chapterTitle(chapter: BookChapter): string {
-    return displayChapterTitle(chapter.title);
+  protected readonly chapterTitle = displayChapterTitle;
+
+  protected chapterNumberLabel(ordinal: number): string {
+    return $localize`Chapter ${ordinal}:number:`;
   }
 
   protected get levelRange(): string | null {
@@ -262,7 +265,12 @@ export class BookComponent implements OnInit, OnDestroy {
   /** The first rows, and the Continue row pinned into view when it lies past them. */
   protected get contentsRows(): ContentsRow[] {
     const continueAt = this.continueSequence;
-    const rows = this.chapters.map(chapter => ({chapter, isContinue: chapter.sequence === continueAt, gapBefore: false}));
+    const rows = this.chapters.map((chapter, index) => ({
+      chapter,
+      ordinal: index + 1,
+      isContinue: chapter.sequence === continueAt,
+      gapBefore: false,
+    }));
     if (this.contentsExpanded || rows.length <= CONTENTS_PREVIEW_ROWS) return rows;
     const preview = rows.slice(0, CONTENTS_PREVIEW_ROWS);
     const pinned = rows.slice(CONTENTS_PREVIEW_ROWS).find(row => row.isContinue);
