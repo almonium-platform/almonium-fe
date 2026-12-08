@@ -20,9 +20,9 @@ button { font: inherit; }
 
 .profile-card,
 .plan-card { box-sizing: border-box; box-shadow: var(--box-shadow); }
-.profile-card { min-width: 0; padding: 1.75rem 1.875rem; border-radius: 28px; }
+.profile-card { min-width: 0; padding: 1.75rem 1.875rem; border-radius: var(--card-radius); }
 .sidebar { display: flex; min-width: 0; flex-direction: column; gap: .875rem; }
-.plan-card { display: flex; flex-direction: column; gap: .875rem; padding: 1.375rem 1.5rem; border-radius: 24px; }
+.plan-card { display: flex; flex-direction: column; gap: .875rem; padding: 1.375rem 1.5rem; border-radius: var(--card-radius); }
 
 .identity-row { display: flex; align-items: flex-start; gap: 1.125rem; margin-top: 1rem; }
 .avatar-edit { position: relative; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
@@ -181,7 +181,7 @@ button { font: inherit; }
 .record-action:hover { color: var(--on-brand-color); opacity: .9; }
 .record-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: var(--subhead-color); font-size: .78rem; }
 .record-foot a { margin-left: auto; color: var(--dark-raspberry); font-weight: 500; white-space: nowrap; }
-.also-card { display: flex; flex-direction: column; gap: .6rem; padding: 1.25rem 1.4rem; border-radius: 20px; box-sizing: border-box; box-shadow: var(--box-shadow); }
+.also-card { display: flex; flex-direction: column; gap: .6rem; padding: 1.25rem 1.4rem; border-radius: var(--card-radius); box-sizing: border-box; box-shadow: var(--box-shadow); }
 .also-row { display: flex; align-items: center; gap: .55rem; padding: .3rem 0; color: var(--text-color); border-radius: .5rem; }
 .also-row:hover { color: var(--text-color); background: var(--state-hover); }
 .also-chevron { color: var(--metadata-color); font-size: .9rem; }

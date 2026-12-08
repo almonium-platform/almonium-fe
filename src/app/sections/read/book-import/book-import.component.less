@@ -14,7 +14,7 @@
   width: min(100%, 52rem);
   padding: clamp(1.5rem, 4vw, 3.25rem);
   border: 1px solid var(--border-color);
-  border-radius: 2rem;
+  border-radius: var(--card-radius);
   background: var(--card-color);
   box-shadow: var(--box-shadow);
 }
@@ -27,9 +27,9 @@
 
 // The import's own book page (G10): the G6 header, the private pill, the owner row, and the
 // parallel-text block that says why there is no chip row here.
-.book-card { display: flex; flex-direction: column; gap: 1.2rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+.book-card { display: flex; flex-direction: column; gap: 1.2rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
 .book-head { display: flex; align-items: flex-start; gap: 1rem; }
-.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: .5rem; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
+.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: var(--card-radius); box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
 .book-thumb--ink ::ng-deep .typographic-cover { --cover-ink: #3d3d3d !important; }
 .book-thumb--ink ::ng-deep .cover-name { font-family: var(--font-family-mono); }
 .book-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .25rem; }
@@ -71,7 +71,7 @@
 .settled-row__copy small { color: var(--subhead-color); font-size: .76rem; }
 
 // The details form, opened in place.
-.details-card { padding: 1.15rem 1.25rem; border: 1px solid var(--border-color); border-radius: 1.1rem; background: var(--nested-color); }
+.details-card { padding: 1.15rem 1.25rem; border: 1px solid var(--border-color); border-radius: var(--card-radius); background: var(--nested-color); }
 .details-card h2 { margin: 0; color: var(--text-color); font-size: 1.1rem; }
 .details-card form { margin-top: .9rem; }
 .details-card input, .details-card textarea, .details-card select { background: var(--card-color); }
@@ -80,7 +80,7 @@
 .provenance { color: var(--metadata-color); font-size: .76rem; font-weight: 400; }
 
 // The upload form (unchanged shape).
-.quota-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding: 1rem 1.15rem; border: 1px solid var(--border-color); border-radius: 1rem; background: var(--nested-color);
+.quota-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding: 1rem 1.15rem; border: 1px solid var(--border-color); border-radius: var(--card-radius); background: var(--nested-color);
   div { display: grid; gap: .15rem; }
   strong { color: var(--text-color); }
   span:last-child { color: var(--subhead-color); font-size: .82rem; }

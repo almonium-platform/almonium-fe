@@ -4,7 +4,7 @@
 // The header is the page furniture: one label, one title, the counter and the import button in the
 // height of a single row, with the filter bar sitting inside the same block. No hero, no counter: the private cap
 // is a shelf count, said on the Yours label.
-.read-header { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.35rem 1.5rem 1.15rem; border-radius: 1.25rem; background: var(--nested-color); }
+.read-header { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.35rem 1.5rem 1.15rem; border-radius: var(--card-radius); background: var(--nested-color); }
 .read-header__row { display: flex; align-items: flex-end; gap: 1rem; }
 .read-header__title { display: flex; flex-direction: column; gap: .15rem; }
 .read-header h1 { margin: 0; font-size: 1.65rem; font-weight: 600; line-height: 1.15; }
@@ -101,7 +101,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .book-row__title small { color: var(--subhead-color); font-size: 13px; }
 .book-row__level { font-size: 13px; }
 .book-row__none { color: var(--metadata-color); }
-.private-cover { justify-content: space-between; height: 12.2rem; padding: .7rem .75rem; border-radius: .45rem; background: var(--book-color); color: #fff; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
+.private-cover { justify-content: space-between; height: 12.2rem; padding: .7rem .75rem; border-radius: var(--card-radius); background: var(--book-color); color: #fff; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
 .private-cover .spine-title, .private-cover .spine-author { writing-mode: initial; transform: none; white-space: normal; }
 .private-cover .spine-title { font-size: .9rem; line-height: 1.25; }
 .private-cover .spine-status { position: static; margin-top: .4rem; border-radius: 3px; }

@@ -1,7 +1,7 @@
 // The Wanted page (W3): one white card in the book page's grammar, four sections in a fixed order, and list rows
 // with one action each. Order and state only; the only progress is four stages, never a percentage.
 .wanted-container { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
-.wanted-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+.wanted-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .wanted-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .wanted-header__title { display: flex; flex-direction: column; gap: .1875rem; }
@@ -22,7 +22,7 @@
 .wanted-meta { overflow: hidden; margin: 0; color: var(--metadata-color); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
 
 // Being prepared: the small green label above the title, and the reader's own want, muted, on the right.
-.prepared { display: flex; flex-direction: column; gap: .625rem; padding: .875rem 1rem; border-radius: 1rem; background: var(--page-ground); }
+.prepared { display: flex; flex-direction: column; gap: .625rem; padding: .875rem 1rem; border-radius: var(--card-radius); background: var(--page-ground); }
 .prepared__head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .prepared__copy { display: flex; min-width: 0; flex-direction: column; gap: .0625rem; color: inherit; text-decoration: none; }
 .prepared__label { color: var(--success-color); font-size: .6875rem; font-weight: 500; }

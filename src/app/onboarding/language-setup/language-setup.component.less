@@ -9,7 +9,7 @@
 .step-description { margin: .35rem 0 1.25rem; }
 
 .language-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-bottom: 1rem; }
-.language-card { display: flex; flex-direction: column; min-height: 8rem; padding: .9rem; text-align: left; background: var(--nested-color); border: 1px solid var(--hairline-color); border-radius: 1.1rem; color: var(--text-color); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.language-card { display: flex; flex-direction: column; min-height: 8rem; padding: .9rem; text-align: left; background: var(--nested-color); border: 1px solid var(--hairline-color); border-radius: var(--card-radius); color: var(--text-color); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
 .language-card:hover:not(:disabled) { border-color: var(--brand-margin); }
 .language-card.selected { border: 2px solid var(--brand-margin); background: var(--state-selected); padding: calc(.9rem - 1px); }
 .language-card:disabled { cursor: not-allowed; color: var(--disabled-label-color); background: var(--disabled-fill-color); }

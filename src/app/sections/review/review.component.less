@@ -6,7 +6,7 @@
 .overview-copy h1, .prompt-card h1, .feedback-card h1, .complete-card h1, .dessert-card h2 { font-family: var(--font-family-reading); font-weight: 600; letter-spacing: -.025em; }
 .overview-copy h1 { max-width: 680px; margin: 0 0 16px; font-size: clamp(42px, 6vw, 72px); line-height: 1.03; }
 .overview-copy > p:not(.eyebrow) { max-width: 620px; margin: 0 0 30px; color: var(--subhead-color); font-size: 18px; line-height: 1.65; }
-.paper-card { border: 1px solid var(--hairline-color); border-radius: 24px; background: var(--card-color); box-shadow: var(--overlay-shadow); }
+.paper-card { border: 1px solid var(--hairline-color); border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--overlay-shadow); }
 .intent-card { padding: 28px; }
 .intent-row { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 22px 0; border-bottom: 1px solid var(--hairline-color); }
 .intent-row:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -66,7 +66,7 @@ blockquote { margin: 24px 0; padding: 14px 18px; border-left: 2px solid var(--br
 .record-grid div { display: grid; gap: 5px; padding: 18px; border-radius: 14px; background: var(--nested-color); }
 .record-grid strong { color: var(--brand-primary); font: 600 30px var(--font-family-reading); }
 .record-grid span { color: var(--metadata-color); font-size: 12px; line-height: 1.35; }
-.dessert-card { padding: clamp(28px, 5vw, 48px); border-radius: 24px; color: #f9f6f5; background: linear-gradient(135deg, #2c2530, #5a1a74); }
+.dessert-card { padding: clamp(28px, 5vw, 48px); border-radius: var(--card-radius); color: #f9f6f5; background: linear-gradient(135deg, #2c2530, #5a1a74); }
 .dessert-card .eyebrow { color: #d9b9d2; }
 .dessert-card h2 { margin: 0 0 24px; font-size: 30px; }
 .dessert-card > p:not(.eyebrow) { font: 17px/1.7 var(--font-family-reading); }
@@ -75,7 +75,7 @@ blockquote { margin: 24px 0; padding: 14px 18px; border-left: 2px solid var(--br
   .overview-shell { grid-template-columns: 1fr; }
   .overview-copy { padding: 20px 2px; }
   .session-header { grid-template-columns: 56px 1fr 48px; gap: 10px; }
-  .prompt-card, .feedback-card { border-radius: 18px; }
+  .prompt-card, .feedback-card { border-radius: var(--card-radius); }
   .prompt-meta { align-items: flex-start; flex-direction: column; }
   .prompt-card form { grid-template-columns: 1fr; }
   .prompt-card form .primary-button { width: 100%; }

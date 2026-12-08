@@ -38,7 +38,7 @@ h1 { font-size: clamp(2rem, 3vw, 2.35rem); }
   gap: 1.9rem;
   margin-top: 1.4rem;
   padding: 1.75rem 1.9rem;
-  border-radius: 1.6rem;
+  border-radius: var(--card-radius);
 }
 
 .crossword-mark {
@@ -86,7 +86,7 @@ a { text-decoration: none; }
 
 .game-group { margin-top: 1.35rem; }
 .section-label { padding-left: .15rem; }
-.game-row { display: grid; grid-template-columns: 13rem minmax(0, 1fr) minmax(12rem, auto); align-items: center; gap: 1.4rem; padding: 1.15rem 1.35rem; border-radius: 1.1rem; }
+.game-row { display: grid; grid-template-columns: 13rem minmax(0, 1fr) minmax(12rem, auto); align-items: center; gap: 1.4rem; padding: 1.15rem 1.35rem; border-radius: var(--card-radius); }
 .game-row + .game-row { margin-top: .55rem; }
 .game-name h3 { font-size: 1.2rem; }
 .game-name p { margin-top: .3rem; color: var(--brand-primary); font-family: var(--font-family-mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; }

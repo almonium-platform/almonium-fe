@@ -1,10 +1,10 @@
 // The book header (G6): a small cover, the title in the reading face, one meta line, a few neutral
 // pills, then the parallel-text row. The whole record fits in one card.
 .book-page { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
-.book-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+.book-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .book-head { display: flex; align-items: flex-start; gap: 1rem; }
-.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: .5rem; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
+.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: var(--card-radius); box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
 .book-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .25rem; }
 .book-title { margin: 0; font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
 // A translation names the original once, quietly, under its own title.
