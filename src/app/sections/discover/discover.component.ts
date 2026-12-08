@@ -80,8 +80,8 @@ export class DiscoverComponent implements OnInit {
 
   protected searchText = '';
 
-  private get command(): RegExpMatchArray | null {
-    return this.searchText.match(/^\/([a-z]{1,3})(?:\s+|$)/i);
+  private get command(): RegExpExecArray | null {
+    return /^\/([a-z]{1,3})(?:\s+|$)/i.exec(this.searchText);
   }
 
   private get commandLanguage(): LanguageCode | undefined {
