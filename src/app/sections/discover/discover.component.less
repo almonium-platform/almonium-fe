@@ -28,18 +28,18 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .chip button { min-height: 0; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--subhead-color); cursor: pointer;
   font: 400 18px/1 var(--font-family-reading); }
 .chip button.applied { background: var(--brand-primary); color: var(--on-brand-color); }
-.chip .arrow { padding: 0 6px 0 4px; color: var(--metadata-color); font: 500 10.5px/1 var(--font-family-mono); }
+.chip .arrow { padding: 0 6px 0 4px; color: var(--metadata-color); font: 500 10.5px/1 var(--font-family-ui); }
 .run { display: flex; flex: none; align-items: center; gap: 9px; min-height: 0; margin-bottom: 14px; padding: 8px 10px 8px 14px; border: 0;
   border-radius: 999px; background: transparent; color: var(--brand-primary); cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .run:hover, .run:active { background: var(--chat-selected-color); }
-.run kbd { padding: 2px 6px; border: 1px solid var(--control-border-color); border-radius: 6px; color: var(--brand-margin); font: 500 11px/1.2 var(--font-family-mono); }
+.run kbd { padding: 2px 6px; border: 1px solid var(--control-border-color); border-radius: 6px; color: var(--brand-margin); font: 500 11px/1.2 var(--font-family-ui); }
 .under { display: flex; align-items: baseline; gap: 24px; min-height: 24px; margin-top: 18px; }
 .recents { display: flex; gap: 24px; min-width: 0; overflow: hidden; }
 .recents button { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--subhead-color); cursor: pointer;
   font: 17px/1.4 var(--font-family-reading); white-space: nowrap; }
 .recents button:hover, .recents button:focus-visible { color: var(--brand-primary); }
 .clear-recents { flex: none; min-height: 0; margin-left: auto; padding: 0; border: 0; background: transparent; color: var(--metadata-color);
-  cursor: pointer; font: 11px var(--font-family-mono); }
+  cursor: pointer; font: 11px var(--font-family-ui); }
 .clear-recents:hover, .clear-recents:focus-visible { color: var(--brand-primary); }
 // While a word is typed (design 1a): rows from the lexicon, most frequent first, then a line on what ↵ does.
 .suggestions { flex: 1; min-width: 0; margin-top: -8px; }
@@ -50,8 +50,8 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .suggestions .headword { flex: 0 0 auto; min-width: 190px; font: 600 18px/1.3 var(--font-family-reading); color: var(--text-color); }
 .suggestions li.active .headword { color: var(--brand-primary); }
 .suggestions .gloss { min-width: 0; overflow: hidden; color: var(--subhead-color); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.as-typed { margin: 10px 12px 0; color: var(--metadata-color); font: 11px/1.5 var(--font-family-mono); }
-.count { margin-left: auto; color: var(--metadata-color); font: 11px var(--font-family-mono); }
+.as-typed { margin: 10px 12px 0; color: var(--metadata-color); font: 11px/1.5 var(--font-family-ui); }
+.count { margin-left: auto; color: var(--metadata-color); font: 11px var(--font-family-ui); }
 .count.over { color: var(--brand-margin); }
 
 // The guest's language: a pill aligned with the first line of text, and a menu that names each language's letters.
@@ -77,13 +77,13 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .correction-action:hover, .correction-action:focus-visible { text-decoration: underline; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .preview-tag { padding: 2px 8px; border: 1px dashed var(--control-border-color); border-radius: 6px; color: var(--metadata-color);
-  font: 500 .68rem/1.5 var(--font-family-mono); text-transform: uppercase; letter-spacing: .06em; cursor: help; }
+  font: 500 .68rem/1.5 var(--font-family-ui); text-transform: uppercase; letter-spacing: .06em; cursor: help; }
 .sentence + .sentence { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hairline-color); }
 .translation { margin-bottom: .6rem; color: var(--subhead-color); font-size: .95rem; line-height: 1.55; }
 .translation.missing { color: var(--metadata-color); font-style: italic; }
 .notes { display: flex; flex-direction: column; gap: .45rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
 .notes li { display: grid; grid-template-columns: 90px 170px minmax(0, 1fr); gap: .75rem; align-items: baseline; font-size: .86rem; line-height: 1.5; }
-.notes .kind { color: var(--brand-margin); font: 600 .68rem/1.5 var(--font-family-mono); text-transform: uppercase; letter-spacing: .05em; }
+.notes .kind { color: var(--brand-margin); font: 600 .68rem/1.5 var(--font-family-ui); text-transform: uppercase; letter-spacing: .05em; }
 .notes .span { font-family: var(--font-family-reading); font-weight: 600; }
 .notes .detail { color: var(--subhead-color); }
 .private-text h2 { margin-bottom: .4rem; font: 600 1.5rem/1.3 var(--font-family-reading); }
@@ -114,7 +114,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .frequency .bars span:nth-child(4), .frequency .bars span:nth-child(5) { height: 16px; }
 .frequency .bars span.on { background: var(--brand-primary); }
 .frequency .band { color: var(--subhead-color); font-size: 13px; white-space: nowrap; }
-.transcription { margin: 0; color: var(--subhead-color); font: 15px var(--font-family-mono); }
+.transcription { margin: 0; color: var(--subhead-color); font: 15px var(--font-family-ui); }
 // Accents are rows, meanings are columns (design 7a): the labels in one column so every transcription starts at the
 // same x, the sounds that differ tinted. A one-column word has no header row and reads as the stacked rows of 5c.
 // Cells are placed by row and column in the template, so the band lighting a column can sit under them.
@@ -124,7 +124,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .pronunciations .band { align-self: stretch; border-radius: 12px; background: var(--chat-selected-color); }
 .pronunciations .column-head { padding: 6px 14px 4px; color: var(--brand-margin); font: italic 600 15px var(--font-family-reading); }
 .pronunciations .column-head.in-cell { display: none; padding: 0 0 4px; }
-.pronunciations .numbers { margin-left: 3px; color: var(--metadata-color); font: normal 400 11px var(--font-family-mono); }
+.pronunciations .numbers { margin-left: 3px; color: var(--metadata-color); font: normal 400 11px var(--font-family-ui); }
 .pronunciations .cell { display: flex; flex-direction: column; gap: 6px; }
 .pronunciations.by-meaning .cell { padding: 6px 14px; }
 .pronunciations.by-meaning .variety { padding-right: 9px; }
@@ -154,7 +154,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .speaker.small { width: 24px; height: 24px; border-color: var(--hairline-color); color: var(--metadata-color); }
 .speaker:hover { border-color: var(--brand-primary); }
 .speaker.on { border-color: var(--brand-primary); background: var(--brand-primary); color: var(--on-brand-color); }
-.slow { color: var(--brand-primary); font: 11px var(--font-family-mono); }
+.slow { color: var(--brand-primary); font: 11px var(--font-family-ui); }
 .unverified { color: var(--metadata-color); font-size: .68rem; cursor: help; text-decoration: underline dotted; }
 .senses { display: flex; flex-direction: column; gap: 4px; }
 .group { display: flex; flex-direction: column; gap: 2px; }
@@ -181,7 +181,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .sense .body { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; }
 .lead-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
 .lead { font: 500 18px/1.4 var(--font-family-reading); text-wrap: pretty; }
-.cefr { padding: 2px 6px; border-radius: 5px; background: var(--chat-selected-color); color: var(--brand-primary); font: 10.5px var(--font-family-mono); }
+.cefr { padding: 2px 6px; border-radius: 5px; background: var(--chat-selected-color); color: var(--brand-primary); font: 10.5px var(--font-family-ui); }
 .sub { color: var(--subhead-color); font-size: 14.5px; line-height: 1.5; }
 .sub.note { font-size: 13.5px; }
 .marks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 12.5px; }
@@ -191,7 +191,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 // The constructions and the company of a sense: a quiet label, then each on the reading face.
 .said-with { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 14px; line-height: 1.5; }
 .said-with .label { color: var(--metadata-color); font-size: 12.5px; }
-.said-with .frame { padding: 1px 7px; border-radius: 6px; background: var(--nested-color); font: 13px var(--font-family-mono); }
+.said-with .frame { padding: 1px 7px; border-radius: 6px; background: var(--nested-color); font: 13px var(--font-family-ui); }
 .sense.selected .said-with .frame, .sense.lit .said-with .frame, .sense:hover .said-with .frame { background: var(--card-color); }
 .said-with .collocation { font: 14.5px var(--font-family-reading); }
 .said-with .collocation + .collocation::before { content: "·"; margin-right: 10px; color: var(--metadata-color); }

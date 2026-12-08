@@ -36,7 +36,7 @@ box-shadow: var(--box-shadow);
 | Disabled | `--disabled-fill-color` `--disabled-label-color` |
 | Depth | `--box-shadow` `--overlay-shadow` `--shadow-color` `--scrim` |
 | Gradients | `--premium-gradient` `--avatar-gradient` |
-| Type | `--font-family-ui` `--font-family-reading` `--font-family-mono` |
+| Type | `--font-family-ui` `--font-family-reading` |
 | Geometry | `--card-radius` `--header-height` |
 
 Chat and avatar surfaces have their own families (`--chat-*`, `--avatar-*`) —
@@ -56,9 +56,8 @@ its own. Leave it alone.
 ## Type
 
 `--font-family-ui` (IBM Plex Sans) is body and UI. `--font-family-reading`
-(Literata, a serif) is headings and long-form reading. `--font-family-mono` is
-IBM Plex Mono. Weights available: Literata 400/400-italic/500/600/700, Plex Sans
-400/500/600, Plex Mono 400. Asking for a weight outside that list gets a
+(Literata, a serif) is headings and long-form reading. Weights available: Literata 400/400-italic/500/600/700, Plex Sans
+400/500/600. Asking for a weight outside that list gets a
 synthesised face.
 
 ## Where the truth lives

@@ -84,14 +84,14 @@ import {SharedExample, SharedWord} from '../shared-link.model';
 
     .part-of-speech {
       color: var(--metadata-color);
-      font: .6875rem/1 var(--font-family-mono);
+      font: .6875rem/1 var(--font-family-ui);
     }
 
     .hairline { height: 1px; background: var(--hairline-color); }
 
     .senses { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .875rem; }
     .sense { display: flex; gap: .875rem; align-items: baseline; }
-    .sense-number { flex: 0 0 .875rem; color: var(--metadata-color); font: .6875rem/1 var(--font-family-mono); }
+    .sense-number { flex: 0 0 .875rem; color: var(--metadata-color); font: .6875rem/1 var(--font-family-ui); }
     .sense-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .375rem; }
 
     .meaning { color: var(--text-color); font-size: .9375rem; line-height: 1.5; }
@@ -110,7 +110,7 @@ import {SharedExample, SharedWord} from '../shared-link.model';
       border-radius: .4375rem;
       background: var(--language-badge-fill, #5c5580);
       color: #F1EAEF;
-      font: 500 .6875rem/1 var(--font-family-mono);
+      font: 500 .6875rem/1 var(--font-family-ui);
       letter-spacing: .3px;
     }
 

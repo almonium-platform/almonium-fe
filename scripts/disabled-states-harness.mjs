@@ -608,16 +608,16 @@ const CHROME_CSS = `
   .harness-lede code { background: #e9e4e7; border-radius: .25rem; padding: .05rem .3rem; font-size: .85em; }
   .harness-card { margin-top: 2.5rem; padding: 1.25rem 1.25rem 1.5rem; background: #fff; border: 1px solid #e6e0e4; border-radius: 1rem; }
   .harness-card h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
-  .harness-source { margin: .2rem 0 0; color: #a99aa8; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .72rem; }
+  .harness-source { margin: .2rem 0 0; color: #a99aa8; font-family: var(--font-family-ui); font-size: .72rem; }
   .harness-rule { margin: .45rem 0 .75rem; color: #5f5560; font-size: .85rem; }
   .harness-toggle { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1.25rem; padding: .35rem .7rem; background: #f4f1ef; border: 1px solid #e6e0e4; border-radius: 999px; cursor: pointer; font-size: .8rem; }
-  .harness-toggle code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .75rem; }
+  .harness-toggle code { font-family: var(--font-family-ui); font-size: .75rem; }
   .harness-toggle select { font: inherit; }
   .harness-frame { padding: 1.25rem; background: var(--page-ground, #F9F6F5); border-radius: .75rem; }
   .harness-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.5rem; align-items: start; }
   .harness-split.harness-stack { grid-template-columns: 1fr; gap: 2rem; }
   .harness-caption { margin: 0 0 .6rem; color: #5f5560; font-size: .78rem; }
-  .harness-caption code { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .harness-caption code { font-family: var(--font-family-ui); }
   /* Stand-ins for the Taiga controls, sized to the real ones so the alignment case still means something. */
   .harness-chip { display: inline-flex; align-items: center; height: 1.75rem; padding: 0 .75rem; border: 1px solid var(--hairline-color); border-radius: 999px; font-size: .8rem; }
   .harness-chip.selected { background: color-mix(in srgb, #C66AA0 18%, var(--card-color)); color: color-mix(in srgb, #C66AA0 72%, var(--text-color)); border-color: color-mix(in srgb, #C66AA0 45%, var(--hairline-color)); }

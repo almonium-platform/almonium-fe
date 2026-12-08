@@ -14,16 +14,16 @@
   .harness-lede code { background: #e9e4e7; border-radius: .25rem; padding: .05rem .3rem; font-size: .85em; }
   .harness-card { margin-top: 2.5rem; padding: 1.25rem 1.25rem 1.5rem; background: #fff; border: 1px solid #e6e0e4; border-radius: 1rem; }
   .harness-card h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
-  .harness-source { margin: .2rem 0 0; color: #a99aa8; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .72rem; }
+  .harness-source { margin: .2rem 0 0; color: #a99aa8; font-family: var(--font-family-ui); font-size: .72rem; }
   .harness-rule { margin: .45rem 0 .75rem; color: #5f5560; font-size: .85rem; }
   .harness-toggle { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1.25rem; padding: .35rem .7rem; background: #f4f1ef; border: 1px solid #e6e0e4; border-radius: 999px; cursor: pointer; font-size: .8rem; }
-  .harness-toggle code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .75rem; }
+  .harness-toggle code { font-family: var(--font-family-ui); font-size: .75rem; }
   .harness-toggle select { font: inherit; }
   .harness-frame { padding: 1.25rem; background: var(--page-ground, #F9F6F5); border-radius: .75rem; }
   .harness-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 1.5rem; align-items: start; }
   .harness-split.harness-stack { grid-template-columns: 1fr; gap: 2rem; }
   .harness-caption { margin: 0 0 .6rem; color: #5f5560; font-size: .78rem; }
-  .harness-caption code { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .harness-caption code { font-family: var(--font-family-ui); }
   /* Stand-ins for the Taiga controls, sized to the real ones so the alignment case still means something. */
   .harness-chip { display: inline-flex; align-items: center; height: 1.75rem; padding: 0 .75rem; border: 1px solid var(--hairline-color); border-radius: 999px; font-size: .8rem; }
   .harness-chip.selected { background: color-mix(in srgb, #C66AA0 18%, var(--card-color)); color: color-mix(in srgb, #C66AA0 72%, var(--text-color)); border-color: color-mix(in srgb, #C66AA0 45%, var(--hairline-color)); }
@@ -153,7 +153,6 @@
   --avatar-gradient: linear-gradient(135deg, var(--brand-premium), var(--brand-primary));
   --font-family-reading: 'Literata', serif;
   --font-family-ui: 'IBM Plex Sans', sans-serif;
-  --font-family-mono: 'IBM Plex Mono', monospace;
   --font-family: var(--font-family-ui);
   --card-radius: 1.375rem;
   --box-shadow: 0 1px 3px 0 rgba(44, 37, 48, 0.1), 0 1px 2px -1px rgba(44, 37, 48, 0.1);
@@ -694,7 +693,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border-radius: 0.35rem;
   padding: 0.1rem 0.35rem;
   color: var(--brand-margin);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.7rem;
   font-weight: 600;
 }
@@ -886,7 +885,7 @@ tui-data-list button[tuiOption].context-button.negative {
   background: var(--nested-color);
   color: var(--subhead-color);
   cursor: pointer;
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.7rem;
 }
 .scope-language-setup .cefr-pills button:hover {
@@ -1148,7 +1147,7 @@ tui-data-list button[tuiOption].context-button.negative {
   --cover-ink: #3d3d3d !important;
 }
 .scope-book-import .book-thumb--ink ::ng-deep .cover-name {
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
 }
 .scope-book-import .book-head__copy {
   display: flex;
@@ -1166,7 +1165,7 @@ tui-data-list button[tuiOption].context-button.negative {
   overflow-wrap: anywhere;
 }
 .scope-book-import .book-title--mono {
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 1.1rem;
   font-weight: 500;
 }
@@ -1994,7 +1993,7 @@ tui-data-list button[tuiOption].context-button.negative {
   align-self: flex-end;
   margin-top: -6px;
   color: var(--muted);
-  font: 12px var(--font-family-mono);
+  font: 12px var(--font-family-ui);
 }
 .scope-landing-feedback .send-row {
   display: flex;
@@ -2579,7 +2578,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border: 1px solid var(--control-border-color);
   border-radius: 0.3125rem;
   color: var(--metadata-color);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.625rem;
   white-space: nowrap;
 }
@@ -2605,7 +2604,7 @@ tui-data-list button[tuiOption].context-button.negative {
   background: var(--card-color);
   color: var(--text-color);
   cursor: pointer;
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -2698,7 +2697,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-lang-settings .level-option code {
   flex: 0 0 1.375rem;
   color: var(--metadata-color);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -2779,7 +2778,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-lang-settings .colour-title,
 .scope-lang-settings .colour-names {
   color: var(--metadata-color);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.625rem;
 }
 .scope-lang-settings .colour-title {
@@ -2878,7 +2877,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-lang-settings .allowance-count {
   margin-left: auto;
   color: var(--metadata-color);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.6875rem;
 }
 .scope-lang-settings .language-copy {
@@ -3096,7 +3095,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-discover .chip .arrow {
   padding: 0 6px 0 4px;
   color: var(--metadata-color);
-  font: 500 10.5px/1 var(--font-family-mono);
+  font: 500 10.5px/1 var(--font-family-ui);
 }
 .scope-discover .run {
   display: flex;
@@ -3124,7 +3123,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border: 1px solid var(--control-border-color);
   border-radius: 6px;
   color: var(--brand-margin);
-  font: 500 11px/1.2 var(--font-family-mono);
+  font: 500 11px/1.2 var(--font-family-ui);
 }
 .scope-discover .under {
   display: flex;
@@ -3162,7 +3161,7 @@ tui-data-list button[tuiOption].context-button.negative {
   background: transparent;
   color: var(--metadata-color);
   cursor: pointer;
-  font: 11px var(--font-family-mono);
+  font: 11px var(--font-family-ui);
 }
 .scope-discover .clear-recents:hover,
 .scope-discover .clear-recents:focus-visible {
@@ -3219,12 +3218,12 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-discover .as-typed {
   margin: 10px 12px 0;
   color: var(--metadata-color);
-  font: 11px/1.5 var(--font-family-mono);
+  font: 11px/1.5 var(--font-family-ui);
 }
 .scope-discover .count {
   margin-left: auto;
   color: var(--metadata-color);
-  font: 11px var(--font-family-mono);
+  font: 11px var(--font-family-ui);
 }
 .scope-discover .count.over {
   color: var(--brand-margin);
@@ -3342,7 +3341,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border: 1px dashed var(--control-border-color);
   border-radius: 6px;
   color: var(--metadata-color);
-  font: 500 0.68rem/1.5 var(--font-family-mono);
+  font: 500 0.68rem/1.5 var(--font-family-ui);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   cursor: help;
@@ -3380,7 +3379,7 @@ tui-data-list button[tuiOption].context-button.negative {
 }
 .scope-discover .notes .kind {
   color: var(--brand-margin);
-  font: 600 0.68rem/1.5 var(--font-family-mono);
+  font: 600 0.68rem/1.5 var(--font-family-ui);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -3525,7 +3524,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-discover .transcription {
   margin: 0;
   color: var(--subhead-color);
-  font: 15px var(--font-family-mono);
+  font: 15px var(--font-family-ui);
 }
 .scope-discover .pronunciations {
   display: grid;
@@ -3558,7 +3557,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-discover .pronunciations .numbers {
   margin-left: 3px;
   color: var(--metadata-color);
-  font: normal 400 11px var(--font-family-mono);
+  font: normal 400 11px var(--font-family-ui);
 }
 .scope-discover .pronunciations .cell {
   display: flex;
@@ -3683,7 +3682,7 @@ tui-data-list button[tuiOption].context-button.negative {
 }
 .scope-discover .slow {
   color: var(--brand-primary);
-  font: 11px var(--font-family-mono);
+  font: 11px var(--font-family-ui);
 }
 .scope-discover .unverified {
   color: var(--metadata-color);
@@ -3823,7 +3822,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border-radius: 5px;
   background: var(--chat-selected-color);
   color: var(--brand-primary);
-  font: 10.5px var(--font-family-mono);
+  font: 10.5px var(--font-family-ui);
 }
 .scope-discover .sub {
   color: var(--subhead-color);
@@ -3871,7 +3870,7 @@ tui-data-list button[tuiOption].context-button.negative {
   padding: 1px 7px;
   border-radius: 6px;
   background: var(--nested-color);
-  font: 13px var(--font-family-mono);
+  font: 13px var(--font-family-ui);
 }
 .scope-discover .sense.selected .said-with .frame,
 .scope-discover .sense.lit .said-with .frame,
@@ -4295,7 +4294,7 @@ tui-data-list button[tuiOption].context-button.negative {
   padding: 0.1rem 0.35rem;
   border-radius: 0.3rem;
   background: var(--ops-soft);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.74rem;
   font-weight: 400;
 }
@@ -4558,7 +4557,7 @@ tui-data-list button[tuiOption].context-button.negative {
   margin: 0;
   padding: 0;
   color: var(--ops-muted);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.72rem;
   line-height: 1.7;
   list-style: none;
@@ -4816,7 +4815,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-ops .ops-books__path {
   margin: 0 0 0.25rem;
   color: var(--ops-muted);
-  font: 0.7rem/1.4 var(--font-family-mono);
+  font: 0.7rem/1.4 var(--font-family-ui);
   letter-spacing: 0.025rem;
 }
 .scope-ops .ops-books__title {
@@ -4868,7 +4867,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border: 1px solid var(--ops-border);
   border-radius: 0.45rem;
   color: var(--ops-muted);
-  font: 500 0.72rem/1.2 var(--font-family-mono);
+  font: 500 0.72rem/1.2 var(--font-family-ui);
 }
 .scope-ops .ops-books__chip--ink {
   border-color: var(--brand-ink);
@@ -4908,7 +4907,7 @@ tui-data-list button[tuiOption].context-button.negative {
   padding: 0 0 0.45rem;
   border-bottom: 1.5px solid var(--brand-ink);
   color: #872657;
-  font: 500 0.62rem/1.3 var(--font-family-mono);
+  font: 500 0.62rem/1.3 var(--font-family-ui);
   letter-spacing: 0.05rem;
   text-transform: uppercase;
 }
@@ -4920,7 +4919,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-ops .ops-queue__row code,
 .scope-ops .ops-queue__job code,
 .scope-ops .ops-queue__stamp {
-  font: 0.74rem/1.4 var(--font-family-mono);
+  font: 0.74rem/1.4 var(--font-family-ui);
   color: var(--ops-ink);
 }
 .scope-ops .ops-queue__row small,
@@ -5009,7 +5008,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border: 1px solid var(--control-border-color);
   border-radius: 0.4rem;
   color: var(--ops-muted);
-  font: 0.72rem/1.3 var(--font-family-mono);
+  font: 0.72rem/1.3 var(--font-family-ui);
 }
 .scope-ops .ops-queue__phase--on {
   border-color: var(--success-color);
@@ -5023,7 +5022,7 @@ tui-data-list button[tuiOption].context-button.negative {
 }
 .scope-ops .ops-queue__arrow {
   color: var(--ops-muted);
-  font: 0.72rem/1 var(--font-family-mono);
+  font: 0.72rem/1 var(--font-family-ui);
 }
 .scope-ops .ops-queue__job-foot {
   display: flex;
@@ -5111,7 +5110,7 @@ tui-data-list button[tuiOption].context-button.negative {
   margin-bottom: 0.35rem;
   padding: 0;
   color: var(--ops-muted);
-  font: 500 0.62rem/1.3 var(--font-family-mono);
+  font: 500 0.62rem/1.3 var(--font-family-ui);
   letter-spacing: 0.05rem;
   text-transform: uppercase;
 }
@@ -5146,7 +5145,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-ops-demand .ops-demand__status {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  font: 500 0.66rem/1.3 var(--font-family-mono);
+  font: 500 0.66rem/1.3 var(--font-family-ui);
   white-space: nowrap;
 }
 .scope-ops-demand .ops-demand__status--free {
@@ -5201,7 +5200,7 @@ tui-data-list button[tuiOption].context-button.negative {
 .scope-cardgame-room .eyebrow,
 .scope-cardgame-room .mini-label {
   color: var(--dark-raspberry);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.65625rem;
   letter-spacing: 0.09375rem;
   line-height: 1.3;
@@ -5338,7 +5337,7 @@ tui-data-list button[tuiOption].context-button.negative {
   border: 1px solid var(--control-border-color);
   border-radius: 999px;
   background: var(--card-color);
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-ui);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
