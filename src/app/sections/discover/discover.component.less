@@ -91,17 +91,17 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .sentence-card, .word-sheet { background: var(--card-color); box-shadow: var(--box-shadow); }
 button, a { min-height: 44px; }
 button:disabled { cursor: not-allowed; opacity: .58; }
-.sentence-card { margin-top: 1rem; padding: 1.4rem; border-radius: var(--card-radius); }
+.sentence-card { margin-top: 1rem; padding: 1.4rem; border-radius: 20px; }
 .sentence-copy { white-space: pre-wrap; margin-bottom: .6rem; }
 .sentence-copy button { min-height: 36px; padding: .25rem 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-color); cursor: pointer; font: 1.16rem/1.4 var(--font-family-reading); }
 .sentence-copy button:hover, .sentence-copy button.active { border-bottom-color: var(--brand-margin); color: var(--brand-margin); }
 .sentence-card small { color: var(--metadata-color); }
-.loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
+.loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 14px; background: var(--card-color); box-shadow: var(--box-shadow); }
 .unfold-mark { width: 1.2em; height: 1.2em; margin-right: .55rem; vertical-align: -.25em; }
 .error { background: var(--danger-bg-color); color: var(--danger-text-color); }
 // The word sheet (design 5a): a headline with its frequency mark, a speaker per pronunciation, then plain rows
 // grouped by part of speech, three at first; Keep sits on the selected row.
-.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: var(--card-radius); }
+.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: 28px; }
 .entry-header { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
 .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .headline h2 { margin: 0; font: 600 56px/1 var(--font-family-reading); overflow-wrap: anywhere; }
@@ -173,7 +173,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .word-facts .of { color: var(--metadata-color); font-size: 12.5px; }
 .word-facts a, .said-with a { min-height: 0; color: var(--brand-primary); font: 14.5px var(--font-family-reading); text-decoration: none; }
 .word-facts a:hover, .word-facts a:focus-visible, .said-with a:hover, .said-with a:focus-visible { text-decoration: underline; }
-.sense { display: flex; align-items: flex-start; gap: 16px; padding: 14px 16px; border-radius: var(--card-radius); cursor: pointer; }
+.sense { display: flex; align-items: flex-start; gap: 16px; padding: 14px 16px; border-radius: 16px; cursor: pointer; }
 .sense:hover { background: var(--nested-color); }
 .sense.selected, .sense.lit { background: var(--chat-selected-color); }
 .sense .number { flex: 0 0 28px; padding-top: 2px; color: var(--metadata-color); font: 600 17px var(--font-family-reading); text-align: right; }
@@ -231,7 +231,7 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var
   .notes li { grid-template-columns: 1fr; gap: .1rem; }
   .suggestions .headword { min-width: 0; }
   .suggestions button { flex-direction: column; gap: 2px; }
-  .word-sheet { padding: 24px 8px 12px; border-radius: var(--card-radius); }
+  .word-sheet { padding: 24px 8px 12px; border-radius: 20px; }
   .entry-header { padding: 0 10px; }
   .headline h2 { font-size: 40px; }
   .sense { gap: 10px; padding: 12px 10px; }

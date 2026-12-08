@@ -12,7 +12,7 @@
   margin: 0 auto;
   gap: 1.5rem;
   padding: 2rem;
-  border-radius: var(--card-radius);
+  border-radius: 28px;
   background: var(--card-color);
   box-shadow: var(--box-shadow);
 }
@@ -28,7 +28,7 @@ h1 {
 
 .checkout-columns { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
 
-.summary { display: grid; gap: .75rem; padding: 1.25rem; border-radius: var(--card-radius); background: var(--nested-color); }
+.summary { display: grid; gap: .75rem; padding: 1.25rem; border-radius: 22px; background: var(--nested-color); }
 .summary dl { display: grid; gap: .55rem; margin: 0; }
 .summary dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 dt { color: var(--subhead-color); font-size: .82rem; }
@@ -46,6 +46,6 @@ dd { margin: 0; color: var(--brand-ink); font-size: .86rem; font-weight: 600; te
 
 @media (max-width: 720px) {
   .checkout-page { padding: 1.25rem .5rem 2rem; }
-  .checkout-shell { padding: 1.25rem; border-radius: var(--card-radius); }
+  .checkout-shell { padding: 1.25rem; border-radius: 22px; }
   .checkout-columns { grid-template-columns: minmax(0, 1fr); }
 }

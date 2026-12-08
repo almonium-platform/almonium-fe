@@ -4,11 +4,11 @@
 :host-context(html[data-theme='dark']) { --amber-ink: #e2b98a; --amber-ground: rgba(138, 90, 42, .28); }
 
 .work-page { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
-.work-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.375rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
+.work-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.375rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .work-head { display: flex; align-items: flex-start; gap: 1.125rem; }
 // A blank plate where a cover would be for a book we cannot offer; a dashed spine for one we will hold.
-.work-cover { flex: 0 0 4.75rem; width: 4.75rem; height: 6.625rem; border: 1px solid var(--control-border-color); border-radius: var(--card-radius); background: var(--page-ground); }
+.work-cover { flex: 0 0 4.75rem; width: 4.75rem; height: 6.625rem; border: 1px solid var(--control-border-color); border-radius: .5rem; background: var(--page-ground); }
 .work-cover--dashed { border: 1.5px dashed var(--control-border-color); background: transparent; }
 .work-cover--solid { border: 0; background: var(--brand-margin); }
 .work-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: .3125rem; }
@@ -20,7 +20,7 @@
 .work-chip--neutral { background: var(--nested-color); color: var(--subhead-color); }
 
 // The grey block stands where Start reading would, first thing under the header.
-.work-block { display: flex; flex-direction: column; gap: .625rem; padding: 1.25rem 1.375rem; border-radius: var(--card-radius); background: var(--page-ground); }
+.work-block { display: flex; flex-direction: column; gap: .625rem; padding: 1.25rem 1.375rem; border-radius: 1.25rem; background: var(--page-ground); }
 .work-block h2 { margin: 0; color: var(--text-color); font: 600 1.25rem/1.25 var(--font-family-reading); }
 .work-block p { margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
 .work-block .work-block__sentence { color: var(--text-color); font: 500 1.0625rem/1.4 var(--font-family-reading); }

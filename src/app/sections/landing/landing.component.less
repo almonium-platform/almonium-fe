@@ -22,7 +22,7 @@ h1 { max-width: 24ch; font-size: clamp(46px, 6vw, 66px); font-weight: 600; line-
 .phone-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: -8px; color: var(--copy); font-size: 14px; }
 .store-chip { border: 1px solid #d8cfd6; border-radius: 999px; padding: 7px 16px; color: var(--ink); font-size: 13.5px; font-weight: 600; }
 .store-chip:hover { border-color: var(--ink); }
-.reader-demo { position: relative; margin-top: 50px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--card-radius); background: #fff; box-shadow: 0 22px 55px rgba(44, 37, 48, .13); }
+.reader-demo { position: relative; margin-top: 50px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 22px 55px rgba(44, 37, 48, .13); }
 .demo-bar { display: flex; height: 48px; align-items: center; gap: 7px; padding: 0 18px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .demo-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d8cfd6; }
 .demo-bar span { margin-left: 13px; color: var(--ink); font-family: var(--font-family-reading); font-weight: 600; }
@@ -43,7 +43,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .section-heading p { margin: 13px 0 0; color: var(--copy); font-size: 16px; line-height: 1.65; }
 .review-section { background: #2c2530; color: #f9f6f5; }
 .ladder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 27px; }
-.ladder-grid article { display: flex; flex-direction: column; gap: 14px; border-radius: var(--card-radius); padding: 26px 28px; background: #fff; box-shadow: 0 1px 3px rgba(44, 37, 48, .1); }
+.ladder-grid article { display: flex; flex-direction: column; gap: 14px; border-radius: 20px; padding: 26px 28px; background: #fff; box-shadow: 0 1px 3px rgba(44, 37, 48, .1); }
 .ladder-top { display: flex; align-items: center; gap: 10px; }
 .level { border-radius: 999px; padding: 4px 10px; background: var(--berry); color: #fff; font: 500 11px var(--font-family-mono); letter-spacing: .09em; }
 .level-original { background: var(--ink); color: var(--ground); }
@@ -92,7 +92,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .review-heading, .confusion-card, .pair > * { flex: 1; min-width: min(340px, 100%); }
 .review-heading h2 { font-size: clamp(31px, 4vw, 38px); font-weight: 600; line-height: 1.15; text-wrap: pretty; }
 .review-heading p { margin: 15px 0 0; color: rgba(249, 246, 245, .78); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
-.confusion-card { display: flex; flex-direction: column; gap: 14px; border-radius: var(--card-radius); padding: 26px 28px; background: var(--ground); color: var(--ink); }
+.confusion-card { display: flex; flex-direction: column; gap: 14px; border-radius: 20px; padding: 26px 28px; background: var(--ground); color: var(--ink); }
 .confusion-card h3 { font-size: 23px; font-weight: 600; }
 .answer { border: 1px solid #d8cfd6; border-radius: 12px; padding: 13px 16px; color: var(--copy); font-size: 15px; }
 .feedback { display: flex; flex-direction: column; gap: 8px; border-radius: 14px; padding: 18px 20px; background: #fff; }
@@ -117,8 +117,8 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .soft-pill { align-self: flex-start; border-radius: 999px; padding: 4px 10px; background: #f4eef6; color: var(--plum); font-size: 12px; font-weight: 500; }
 
 .together-layout { display: flex; flex-direction: column; gap: 40px; }
-.friend-stage { border-radius: var(--card-radius); padding: 24px; background: var(--ground); }
-.friend-card { display: flex; flex-direction: column; gap: 16px; border-radius: var(--card-radius); padding: 24px 28px 22px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1); }
+.friend-stage { border-radius: 24px; padding: 24px; background: var(--ground); }
+.friend-card { display: flex; flex-direction: column; gap: 16px; border-radius: 20px; padding: 24px 28px 22px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1); }
 .friend-card p { margin: 0; }
 .friend-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .friend-game { color: var(--berry); font-size: 13px; font-weight: 600; }
@@ -129,7 +129,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .friend-next { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 2px; color: var(--muted); font-size: 13px; }
 .friend-again { color: var(--plum); font-size: 13.5px; font-weight: 600; }
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-.game { display: flex; flex-direction: column; gap: 14px; border-radius: var(--card-radius); padding: 16px 16px 20px; background: var(--ground); color: var(--ink); }
+.game { display: flex; flex-direction: column; gap: 14px; border-radius: 20px; padding: 16px 16px 20px; background: var(--ground); color: var(--ink); }
 .game:hover { color: var(--ink); }
 .game-art { display: flex; height: 168px; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; padding: 14px 18px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
 .game-text { display: flex; flex-direction: column; gap: 5px; padding: 0 6px; color: var(--copy); font-size: 14.5px; line-height: 1.6; text-wrap: pretty; }
@@ -156,14 +156,14 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .packs-line b { color: var(--ink); font-weight: 600; }
 
 .language-notes { display: flex; flex: 1.2; flex-direction: column; gap: 12px; }
-.language-notes article { display: flex; flex-direction: column; gap: 6px; border-radius: var(--card-radius); padding: 20px 22px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.language-notes article { display: flex; flex-direction: column; gap: 6px; border-radius: 20px; padding: 20px 22px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
 .language-notes strong { font-size: 15px; font-weight: 600; }
 .language-notes p { margin: 0; color: var(--copy); font-size: 14px; line-height: 1.6; }
 .language-notes .language-note-tint { border: 1px solid #e2d3ea; background: #f4eef6; box-shadow: none; }
 .language-note-tint strong { color: var(--plum); }
 
 /* The fluency trainer is drawn, not live: it is on the roadmap, and the pill above its heading says so. */
-.trainer { display: flex; flex-direction: column; gap: 18px; border-radius: var(--card-radius); padding: 28px 30px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+.trainer { display: flex; flex-direction: column; gap: 18px; border-radius: 20px; padding: 28px 30px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
 .trainer-input { margin: 0; border: 1px solid #d8cfd6; border-radius: 14px; padding: 16px 18px; color: var(--ink); font: 18px/1.7 var(--font-family-reading); }
 .trainer mark { border-bottom: 1.5px solid var(--berry); border-radius: 4px 4px 0 0; padding: 1px 3px; background: rgba(135, 38, 87, .1); color: inherit; }
 .variety-mark { border-bottom: 1.5px dotted #6c7fa8; }
