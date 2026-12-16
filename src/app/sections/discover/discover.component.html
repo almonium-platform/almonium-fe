@@ -132,6 +132,15 @@
           }
         </div>
       }
+      @if (lookup && !loading && wordTarget && context) {
+        @if (lookup.resolutionStatus === 'matched') {
+          <small i18n>Contextual meaning shown first</small>
+        } @else if (lookup.resolutionStatus === 'unmatched') {
+          <small i18n>No exact meaning found in this context.</small>
+        } @else if (canResolve) {
+          <button type="button" class="resolve-context" i18n (click)="resolveSelectedWord(wordTarget)">Find meaning of “{{ wordTarget.entry }}”</button>
+        }
+      }
       @if (canResolve && !loading) {
         @if (breakdown.unresolvedText; as text) {
           <button type="button" class="resolve-context" i18n (click)="breakDown(text, true)">Find meanings in context</button>

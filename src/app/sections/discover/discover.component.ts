@@ -100,6 +100,7 @@ export class DiscoverComponent implements OnInit {
   }
   /** The sentence a looked-up word came from; kept with the word when it is kept. */
   protected context = '';
+  protected wordTarget?: {entry: string; language: LanguageCode};
   protected lookup: DiscoverLookup | null = null;
   /** The two sheets of "affect vs effect", shown as one table in place of a sheet. */
   protected comparison: [DiscoverLookup, DiscoverLookup] | null = null;
@@ -588,11 +589,27 @@ export class DiscoverComponent implements OnInit {
     return sentence.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);
   }
 
+  protected resolveSelectedWord(target: {entry: string; language: LanguageCode}): void {
+    this.wordLookup?.unsubscribe();
+    this.stopWaiting();
+    this.loading = true;
+    this.errorMessage = '';
+    this.wordLookup = this.discoverService.resolveWord(target.entry, target.language,
+      this.translationLanguage(target.language), this.context)
+      .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: lookup => this.showLookup(lookup),
+        error: error => this.errorMessage = getErrorMessage(error, $localize`Could not find the meaning in context. Try again.`),
+      });
+  }
+
   protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false, targetLexemeId?: string): void {
     const entry = suggestion?.headword ?? word.trim();
     if (!entry) return;
     this.wordLookup?.unsubscribe();
     this.context = context;
+    this.wordTarget = !resolved && context && context.trim().toLowerCase() !== entry.toLowerCase()
+      ? {entry, language} : undefined;
     this.loading = true;
     this.errorMessage = '';
     this.stopWaiting();
@@ -1116,7 +1133,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected get canResolve(): boolean {
-    return !!this.userInfoService.currentUserInfo?.premium && !this.lookup?.resolutionStatus;
+    return !!this.userInfoService.currentUserInfo?.premium;
   }
 
   protected breakDown(text: string, generate = false): void {

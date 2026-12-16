@@ -1,11 +1,25 @@
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {provideHttpClient} from '@angular/common/http';
+import {HttpClient, provideHttpClient} from '@angular/common/http';
 import {TestBed, fakeAsync, tick} from '@angular/core/testing';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
-import {DiscoverBreakdown, DiscoverBreakdownService} from './discover-breakdown.service';
+import {resolveContext, DiscoverBreakdown, DiscoverBreakdownService} from './discover-breakdown.service';
 
 describe('DiscoverBreakdownService', () => {
+  it('keeps the selected component across premium polls', fakeAsync(() => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    resolveContext(TestBed.inject(HttpClient), LanguageCode.EN, 'Turn it down.', 'down').subscribe();
+    for (const status of ['pending', 'completed']) {
+      const req = http.expectOne(`${AppConstants.API_URL}/discover/resolve/EN`);
+      expect(req.request.body).toEqual({text: 'Turn it down.', entry: 'down'});
+      expect(req.request.withCredentials).toBeTrue();
+      req.flush({status});
+      tick(2000);
+    }
+    http.verify();
+  }));
+
   it('opens an uncached sentence without starting a paid job', () => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);
