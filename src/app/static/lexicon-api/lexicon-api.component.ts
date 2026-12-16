@@ -1,8 +1,12 @@
-import {ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, computed, inject, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
 import {AppConstants} from '../../app.constants';
 import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
+import {logger} from '../../shared/logger';
 import {PageSeoService} from '../../shared/seo/page-seo.service';
+import {isoLanguageName} from '../../services/language-name.service';
 
 const CONTACT = 'api@almonium.com';
 
@@ -57,6 +61,53 @@ interface ComparisonRow {
   cells: [string, string, string, string, string];
 }
 
+/** One language's answer from `/public/lexicon/coverage`. */
+interface EntryCount {
+  language: string;
+  entries: number;
+}
+
+interface CoverageRow {
+  code: string;
+  language: string;
+  entries: string;
+  /** Percent of the largest language. */
+  share: number;
+}
+
+/** A language with fewer entries than this is in early coverage and gets no bar. */
+const EARLY_BELOW = 1000;
+
+function languageName(code: string): string {
+  switch (code) {
+    case 'EN': return $localize`English`;
+    case 'FR': return $localize`French`;
+    case 'ES': return $localize`Spanish`;
+    case 'DE': return $localize`German`;
+    case 'PT': return $localize`Portuguese`;
+    case 'IT': return $localize`Italian`;
+    case 'UK': return $localize`Ukrainian`;
+    case 'RU': return $localize`Russian`;
+    case 'JA': return $localize`Japanese`;
+    default: return isoLanguageName(code) ?? code;
+  }
+}
+
+/** 24,812 as `24.8k`: cut and not rounded, so the page never claims more than there is. */
+function thousands(entries: number): string {
+  return `${(Math.floor(entries / 100) / 10).toFixed(1)}k`;
+}
+
+function coverageRows(counts: EntryCount[]): CoverageRow[] {
+  const drawn = counts.filter(count => count.entries >= EARLY_BELOW).sort((a, b) => b.entries - a.entries);
+  return drawn.map(({language, entries}) => ({
+    code: language,
+    language: languageName(language),
+    entries: thousands(entries),
+    share: 100 * entries / drawn[0].entries,
+  }));
+}
+
 /**
  * The Lexicon API page (design: "Lexicon API"): what the dictionary is as a product for other builders, one
  * response, how it compares, what is covered and what it costs. Access is by email while it is in early access,
@@ -71,6 +122,8 @@ interface ComparisonRow {
 })
 export class LexiconApiComponent implements OnInit, OnDestroy {
   private readonly seo = inject(PageSeoService);
+  private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly contact = CONTACT;
   protected readonly contactHref = `mailto:${CONTACT}`;
@@ -139,15 +192,13 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
     ]},
   ];
 
-  /** Entries published per language, as the page was drawn. The bar is the share of the largest. */
-  protected readonly coverage = [
-    {language: $localize`English`, entries: '~24.8k', share: 100},
-    {language: $localize`French`, entries: '~6.2k', share: 25},
-    {language: $localize`Spanish`, entries: '~5.7k', share: 23},
-    {language: $localize`German`, entries: '~5.6k', share: 22.6},
-    {language: $localize`Portuguese`, entries: '~5.2k', share: 21},
-    {language: $localize`Italian`, entries: '~2.9k', share: 11.7},
-  ];
+  /** Entries published per language, counted by the dictionary. Empty until it answers, and the section with it. */
+  protected readonly coverage = signal<CoverageRow[]>([]);
+  /** The languages with a first few entries, or none yet, and so no bar. */
+  protected readonly early = computed(() => {
+    const drawn = new Set(this.coverage().map(row => row.code));
+    return ['UK', 'RU', 'JA'].filter(code => !drawn.has(code)).map(code => ({code, name: languageName(code)}));
+  });
 
   protected readonly tiers = [
     {name: $localize`Sandbox`, price: $localize`Free`, period: false, volume: ''},
@@ -158,6 +209,12 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
   ];
 
   ngOnInit(): void {
+    this.http.get<EntryCount[]>(`${AppConstants.PUBLIC_URL}/lexicon/coverage`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: counts => this.coverage.set(coverageRows(counts)),
+        error: error => logger.warn('Lexicon coverage is unavailable', error),
+      });
     this.seo.describe({
       title: $localize`Lexicon API · Almonium`,
       description: $localize`A learner’s dictionary for European languages, served as JSON: one schema for every language, CEFR per sense, regions, patterns and IPA per variety, under a plain commercial licence.`,

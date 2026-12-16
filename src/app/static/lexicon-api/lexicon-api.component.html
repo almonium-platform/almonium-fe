@@ -58,18 +58,22 @@
     </div>
   </section>
 
-  <section class="container split coverage">
-    <div class="shape">
-      <h2 i18n>Coverage today</h2>
-      <p i18n class="lede">Entries published per language. Ukrainian, Russian and Japanese are in early coverage.</p>
-    </div>
-    <div class="bars">
-      @for (row of coverage; track row.language) {
-        <div class="bar-row"><span>{{ row.language }}</span><div class="bar"><i [style.width.%]="row.share"></i></div><span class="count">{{ row.entries }}</span></div>
-      }
-      <div class="early"><small i18n>Early</small><span i18n>Ukrainian</span><span i18n>Russian</span><span i18n>Japanese</span></div>
-    </div>
-  </section>
+  @if (coverage().length) {
+    <section class="container split coverage">
+      <div class="shape">
+        <h2 i18n>Coverage today</h2>
+        <p i18n class="lede">Entries published per language, counted from the live dictionary.</p>
+      </div>
+      <div class="bars">
+        @for (row of coverage(); track row.code) {
+          <div class="bar-row"><span>{{ row.language }}</span><div class="bar"><i [style.width.%]="row.share"></i></div><span class="count">{{ row.entries }}</span></div>
+        }
+        @if (early().length) {
+          <div class="early"><small i18n>Early</small>@for (language of early(); track language.code) {<span>{{ language.name }}</span>}</div>
+        }
+      </div>
+    </section>
+  }
 
   <section class="band" id="pricing">
     <div class="container pricing">
