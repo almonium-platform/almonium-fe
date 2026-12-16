@@ -5,6 +5,7 @@ import {map, tap} from 'rxjs/operators';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {expectArray, expectBoolean, expectEnum, expectNullableString, expectNumber, expectRecord, expectString} from '../../shared/runtime-validation';
+import {resolveContext} from './discover-breakdown.service';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
 
 export interface DiscoverFrequency {
@@ -159,6 +160,7 @@ export interface DiscoverHomophone {
 }
 
 export interface DiscoverLookup {
+  resolutionStatus?: 'matched' | 'unmatched';
   entry: string;
   sourceContext: string | null;
   language: LanguageCode;
@@ -282,6 +284,12 @@ export class DiscoverService {
     );
   }
 
+  resolveWord(entry: string, language: LanguageCode, translation: LanguageCode, context: string): Observable<DiscoverLookup> {
+    return resolveContext(this.http, language, context, entry).pipe(
+      switchMap(() => this.lookup(entry, language, translation, context, false)),
+    );
+  }
+
   recognizes(text: string, language: LanguageCode): Observable<boolean> {
     return this.http.get<boolean>(`${AppConstants.PUBLIC_URL}/lexicon/${language.toLowerCase()}/recognized`, {params: {text}});
   }
@@ -342,6 +350,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
   const frequencyData = data['frequency'] == null ? null : expectRecord(data['frequency'], 'discoverLookup.frequency');
   return {
     entry: expectString(data['entry'], 'discoverLookup.entry'),
+    ...(data['resolutionStatus'] === 'matched' || data['resolutionStatus'] === 'unmatched' ? {resolutionStatus: data['resolutionStatus']} : {}),
     sourceContext: data['sourceContext'] == null ? null : expectString(data['sourceContext'], 'discoverLookup.sourceContext'),
     language: expectString(data['language'], 'discoverLookup.language') as LanguageCode,
     translationLanguage: expectString(data['translationLanguage'], 'discoverLookup.translationLanguage') as LanguageCode,

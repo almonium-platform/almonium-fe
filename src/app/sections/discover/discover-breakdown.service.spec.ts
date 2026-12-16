@@ -6,12 +6,23 @@ import {LanguageCode} from '../../models/language.enum';
 import {DiscoverBreakdown, DiscoverBreakdownService} from './discover-breakdown.service';
 
 describe('DiscoverBreakdownService', () => {
+  it('opens an uncached sentence without starting a paid job', () => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    let result: DiscoverBreakdown | undefined;
+    TestBed.inject(DiscoverBreakdownService).breakdown('Read it.', LanguageCode.EN).subscribe(value => result = value);
+    http.expectOne(`${AppConstants.PUBLIC_URL}/discover/resolve/EN`).flush({status: 'unresolved'});
+    expect(result?.unresolvedText).toBe('Read it.');
+    expect(result?.sentences[0].text).toBe('Read it.');
+    http.verify();
+  });
+
   it('polls the same passage and keeps separated components and Unicode offsets', fakeAsync(() => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);
     let result: DiscoverBreakdown | undefined;
-    TestBed.inject(DiscoverBreakdownService).breakdown('🙂 Turn it down.', LanguageCode.EN).subscribe(value => result = value);
-    const url = `${AppConstants.PUBLIC_URL}/discover/resolve/EN`;
+    TestBed.inject(DiscoverBreakdownService).breakdown('🙂 Turn it down.', LanguageCode.EN, true).subscribe(value => result = value);
+    const url = `${AppConstants.API_URL}/discover/resolve/EN`;
     const first = http.expectOne(url);
     expect(first.request.body).toEqual({text: '🙂 Turn it down.'});
     first.flush({status: 'pending'}, {status: 202, statusText: 'Accepted'});

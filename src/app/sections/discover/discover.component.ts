@@ -584,7 +584,8 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected tokens(sentence: string): string[] {
-    return sentence.match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*/gu) ?? [];
+    // Capturing groups keep whitespace and punctuation between tappable words.
+    return sentence.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);
   }
 
   protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false, targetLexemeId?: string): void {
@@ -1114,7 +1115,13 @@ export class DiscoverComponent implements OnInit {
     return true;
   }
 
-  private breakDown(text: string): void {
+  protected get canResolve(): boolean {
+    return !!this.userInfoService.currentUserInfo?.premium && !this.lookup?.resolutionStatus;
+  }
+
+  protected breakDown(text: string, generate = false): void {
+    this.wordLookup?.unsubscribe();
+    this.resolving?.unsubscribe();
     const asked = this.fieldLanguage;
     this.lookup = null;
     this.comparison = null;
@@ -1123,8 +1130,8 @@ export class DiscoverComponent implements OnInit {
     this.correctedFrom = null;
     this.breakingDown = true;
     this.stopWaiting();
-    this.breakdown = null;
-    this.resolving = this.breakdownService.breakdown(text, asked)
+    if (!generate) this.breakdown = null;
+    this.resolving = this.breakdownService.breakdown(text, asked, generate)
       .pipe(finalize(() => this.breakingDown = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: breakdown => {

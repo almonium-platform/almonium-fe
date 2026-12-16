@@ -114,7 +114,9 @@
               }
             } @else {
               @for (token of tokens(sentence.text); track $index) {
-                <button type="button" (click)="openToken(token, sentence.text)">{{ token }}</button>
+                @if ($odd) {
+                  <button type="button" (click)="openToken(token, sentence.text)">{{ token }}</button>
+                } @else {<span>{{ token }}</span>}
               }
             }
           </p>
@@ -129,6 +131,13 @@
             </ul>
           }
         </div>
+      }
+      @if (canResolve && !loading) {
+        @if (breakdown.unresolvedText; as text) {
+          <button type="button" class="resolve-context" i18n (click)="breakDown(text, true)">Find meanings in context</button>
+        } @else if (context && !breakdown.sentences[0]?.parts && context.length <= 2000) {
+          <button type="button" class="resolve-context" i18n (click)="breakDown(context, true)">Find meanings in context</button>
+        }
       }
       <small i18n>Tap a word to open its sheet. Its sentence is kept with it as context.</small>
     </section>

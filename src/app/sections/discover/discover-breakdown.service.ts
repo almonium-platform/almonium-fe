@@ -1,7 +1,7 @@
 import {Injectable, inject} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {AppConstants} from '../../app.constants';
-import {EMPTY, Observable, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
+import {EMPTY, Observable, catchError, timeout, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
 import {delay} from 'rxjs/operators';
 import {LanguageCode} from '../../models/language.enum';
 
@@ -22,6 +22,7 @@ export interface BreakdownSentence {
 }
 
 export interface DiscoverBreakdown {
+  unresolvedText?: string;
   /** The language the text was read in; differs from the one asked for when the text was plainly another. */
   language: LanguageCode;
   sentences: BreakdownSentence[];
@@ -45,7 +46,7 @@ export interface SentencePart {
 }
 
 interface Resolution {
-  status: 'pending' | 'completed' | 'failed';
+  status: 'pending' | 'completed' | 'failed' | 'unresolved';
   sentences?: {text: string; units: ResolvedUnit[]}[];
 }
 
@@ -65,19 +66,37 @@ export function sentenceParts(text: string, units: ResolvedUnit[]): SentencePart
   return result;
 }
 
+export function resolveContext(http: HttpClient, language: LanguageCode, text: string, entry?: string): Observable<Resolution> {
+  const request = defer(() => http.post<Resolution>(
+    `${AppConstants.API_URL}/discover/resolve/${language}`, entry ? {text, entry} : {text}, {withCredentials: true}));
+  return request.pipe(
+    expand(result => result.status === 'pending' ? timer(2000).pipe(switchMap(() => request)) : EMPTY),
+    filter(result => result.status !== 'pending'),
+    take(1),
+    timeout(120000),
+    map(result => {
+      if (result.status !== 'completed') throw new Error($localize`Could not find the meaning in context. Try again.`);
+      return result;
+    }),
+  );
+}
+
 @Injectable({providedIn: 'root'})
 export class DiscoverBreakdownService {
   private readonly http = inject(HttpClient);
 
-  breakdown(text: string, language: LanguageCode): Observable<DiscoverBreakdown> {
+  breakdown(text: string, language: LanguageCode, generate = false): Observable<DiscoverBreakdown> {
     const read = detectLanguage(text) ?? language;
-    const request = defer(() => this.http.post<Resolution>(
-      `${AppConstants.PUBLIC_URL}/discover/resolve/${read}`, {text}));
+    const request = generate ? resolveContext(this.http, read, text) :
+      this.http.post<Resolution>(`${AppConstants.PUBLIC_URL}/discover/resolve/${read}`, {text})
+        .pipe(catchError(() => of<Resolution>({status: 'unresolved'})));
     return request.pipe(
-      expand(result => result.status === 'pending' ? timer(2000).pipe(switchMap(() => request)) : EMPTY),
-      filter(result => result.status !== 'pending'),
-      take(1),
       map(result => {
+        if (result.status === 'unresolved') {
+          return {language: read, unresolvedText: text, sentences: splitSentences(text).map(sentence => ({
+            text: sentence, translation: null, notes: [],
+          }))};
+        }
         if (result.status !== 'completed' || !result.sentences) throw new Error($localize`This text could not be broken down. Please try again.`);
         return {language: read, sentences: result.sentences.map(({text, units}) => ({
           ...(FIXTURES[normalise(text)] ?? {translation: null, notes: []}),

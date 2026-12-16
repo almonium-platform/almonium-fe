@@ -24,17 +24,17 @@ describe('WordCardComponent', () => {
   let fixture: ComponentFixture<WordCardComponent>;
   let reportSpy: jasmine.Spy;
 
-  function render(signedIn: boolean, shown: DiscoverLookup = lookup, senseId?: string): HTMLElement {
+  function render(signedIn: boolean, shown: DiscoverLookup = lookup, senseId?: string, premium = false): HTMLElement {
     reportSpy = jasmine.createSpy('report').and.returnValue(of({id: 'report-1'}));
     TestBed.configureTestingModule({
       imports: [WordCardComponent],
       providers: [
         provideRouter([]),
-        {provide: DiscoverService, useValue: {lookup: () => of(shown), wanted: () => NEVER}},
+        {provide: DiscoverService, useValue: {lookup: () => of(shown), resolveWord: () => of({...shown, resolutionStatus: 'matched'}), wanted: () => NEVER}},
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: () => of({})}},
         {provide: LanguageNameService, useValue: {getLanguageName: () => 'German'}},
-        {provide: UserInfoService, useValue: {currentUserInfo: signedIn ? {} as UserInfo : null}},
+        {provide: UserInfoService, useValue: {currentUserInfo: signedIn ? {premium} as UserInfo : null}},
       ],
     });
     fixture = TestBed.createComponent(WordCardComponent);
@@ -47,6 +47,22 @@ describe('WordCardComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('offers fresh resolution only on an unresolved Premium word card', () => {
+    const view = render(true, lookup, undefined, true);
+    const action = view.querySelector<HTMLButtonElement>('.plate__context button')!;
+    expect(action.textContent).toContain('Find meaning in context');
+    action.click();
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Contextual meaning shown first');
+    expect(view.querySelector('.plate__context button')).toBeNull();
+  });
+
+  it('shows shared matches to guests without a generation action', () => {
+    const view = render(false, {...lookup, resolutionStatus: 'matched'});
+    expect(view.textContent).toContain('Contextual meaning shown first');
+    expect(view.querySelector('.plate__context button')).toBeNull();
+  });
 
   it('shows the conditions on the readings of the displayed headword sense', () => {
     const reading = {variety: 'fr-FR', ipa: '/sis/', clipUrl: null, clipStatus: null, segments: null, senses: [1]};

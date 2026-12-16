@@ -59,6 +59,13 @@
     <section class="plate__context">
       <span i18n class="plate__context-kicker">Where you met it</span>
       <blockquote>„@for (part of contextParts; track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}“</blockquote>
+      @if (lookup?.resolutionStatus === 'matched') {
+        <span class="plate__source" i18n>Contextual meaning shown first</span>
+      } @else if (lookup?.resolutionStatus === 'unmatched') {
+        <span class="plate__source" i18n>No exact meaning found in this context.</span>
+      } @else if (!loading && canResolve) {
+        <button type="button" class="plate__link" i18n (click)="resolveMeaning()">Find meaning in context</button>
+      }
       @if (source) { <span class="plate__source">{{ source }}</span> }
     </section>
   }

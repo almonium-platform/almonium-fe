@@ -207,21 +207,33 @@ export class WordCardComponent implements OnChanges {
   private reading?: Subscription;
   private following?: Subscription;
 
-  private load(refresh = false): void {
+  protected get canResolve(): boolean {
+    return !!this.userInfoService.currentUserInfo?.premium && !this.senseId && !this.lookup?.resolutionStatus
+      && !!this.context.trim() && this.context.trim().toLowerCase() !== this.entry.trim().toLowerCase();
+  }
+
+  protected resolveMeaning(): void {
+    this.load(false, true);
+  }
+
+  private load(refresh = false, resolve = false): void {
     this.reading?.unsubscribe();
     this.following?.unsubscribe();
     const entry = this.entry.trim();
     if (!entry) return;
     this.loading = !refresh;
     this.error = '';
-    if (!refresh) {
+    if (!refresh && !resolve) {
       this.saved = false;
       this.saveError = '';
       this.lookup = null;
     }
     this.closeReport();
     this.cdr.markForCheck();
-    this.reading = this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined, true, this.senseId)
+    const request = resolve
+      ? this.discoverService.resolveWord(entry, this.language, this.translationLanguage, this.context)
+      : this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined, true, this.senseId);
+    this.reading = request
       .pipe(finalize(() => {
         this.loading = false;
         this.cdr.markForCheck();
