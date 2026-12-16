@@ -87,7 +87,6 @@ function languageName(code: string): string {
     case 'PT': return $localize`Portuguese`;
     case 'IT': return $localize`Italian`;
     case 'UK': return $localize`Ukrainian`;
-    case 'RU': return $localize`Russian`;
     case 'JA': return $localize`Japanese`;
     default: return isoLanguageName(code) ?? code;
   }
@@ -149,7 +148,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       $localize`One-off prototypes & rare/niche terms`,
     ]},
     {label: $localize`Languages`, cells: [
-      $localize`Core learner languages (English, German, French, Spanish, Italian, Portuguese, Russian, Japanese — expanding), one uniform schema`,
+      $localize`Core learner languages (English, German, French, Spanish, Italian, Portuguese, Japanese — expanding), one uniform schema`,
       $localize`Strong in English; other major languages fragmented or unavailable via API`,
       $localize`Broad (~50 languages), drawn from multiple underlying dictionary series`,
       $localize`100+ languages, uneven depth by edition`,
@@ -170,7 +169,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       $localize`Unverified IPA/gender/inflections; no stable sense IDs`,
     ]},
     {label: $localize`Headword breadth`, cells: [
-      $localize`Frequency-first core (~30k–40k/lang) — built for learners, not archival/Scrabble`,
+      $localize`Frequency-first core (18k–79k entries/lang) — built for learners, not archival/Scrabble`,
       $localize`High (100k–200k+ in flagship English sets)`,
       $localize`High across major languages`,
       $localize`Highest (500k+ incl. rare & archaic)`,
@@ -197,7 +196,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
   /** The languages with a first few entries, or none yet, and so no bar. */
   protected readonly early = computed(() => {
     const drawn = new Set(this.coverage().map(row => row.code));
-    return ['UK', 'RU', 'JA'].filter(code => !drawn.has(code)).map(code => ({code, name: languageName(code)}));
+    return ['UK', 'JA'].filter(code => !drawn.has(code)).map(code => ({code, name: languageName(code)}));
   });
 
   protected readonly tiers = [

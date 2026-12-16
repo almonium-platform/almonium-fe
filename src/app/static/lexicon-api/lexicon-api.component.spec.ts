@@ -33,7 +33,7 @@ describe('LexiconApiComponent coverage', () => {
 
     expect(texts('.bar-row > span:first-child')).toEqual(['English', 'Italian']);
     expect(texts('.count')).toEqual(['25.7k', '3.3k']);
-    expect(texts('.early span')).toEqual(['Ukrainian', 'Russian', 'Japanese']);
+    expect(texts('.early span')).toEqual(['Ukrainian', 'Japanese']);
   });
 
   it('moves a language from early to the bars when it has grown', () => {
@@ -41,7 +41,7 @@ describe('LexiconApiComponent coverage', () => {
     fixture.detectChanges();
 
     expect(texts('.count')).toEqual(['25.7k', '1.0k']);
-    expect(texts('.early span')).toEqual(['Ukrainian', 'Russian']);
+    expect(texts('.early span')).toEqual(['Ukrainian']);
   });
 
   it('leaves the section out when the counts do not come', () => {
