@@ -89,6 +89,8 @@ export const routes: Routes = [
   // A shared or indexed link names the language the field listens in (/discover/de).
   {path: 'discover/:language', loadComponent: () => import('./sections/discover/discover.component').then(m => m.DiscoverComponent)},
   {path: 'read', loadComponent: () => import('./sections/read/read.component').then(m => m.ReadComponent)},
+  {path: 'summaries', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
+  {path: 'summaries/:workSlug', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
   // The public certificate (K1): /read/@{username}/{editionSlug}, indexable, 404 while the reader keeps it off.
   {matcher: certificatePageMatcher, loadComponent: () => import('./sections/read/certificate/certificate-page.component').then(m => m.CertificatePageComponent)},
   // The page a copyrighted catalogue work opens (W15): public and indexable, with the refusal where Start reading would be.

@@ -42,6 +42,19 @@ backend and processor (the local backend was down; the service is unit-tested an
 the nginx proxy was tested in a container against production's API, which
 returned 404 because the endpoint was not yet deployed).
 
+## Book summaries
+
+The public footer links to `/summaries`. Each reviewed English original with
+`hasSummary` links to `/summaries/{workSlug}`. This is one client-rendered
+page for both the short plot and all chapter recaps, with an Article about the
+Book, a canonical URL and direct links to the original chapter sequences.
+The API adds the index and eligible summaries to the existing sitemap. Nginx
+checks `/public/summary-pages/{workSlug}` before serving the app shell.
+The summaries API applies the same country restrictions as the reader.
+
+After deployment inspect a summary in Search Console, including the rendered
+recaps and links. Check the original book page still shows no spoilers.
+
 ## Checklist after deploy
 
 1. `curl -s https://staging.almonium.com/robots.txt` shows `Disallow: /`, and

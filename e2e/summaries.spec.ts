@@ -1,0 +1,48 @@
+import {expect, test} from '@playwright/test';
+
+const book = {
+  workSlug: 'a-carol', editionSlug: 'a-carol-en-original', title: 'A Christmas Carol',
+  author: 'Charles Dickens', year: 1843, coverUrl: null,
+};
+
+test('a guest goes from the summaries list to an exact chapter past the front matter', async ({page}) => {
+  await page.route('**/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/summaries')) return route.fulfill({json: [book]});
+    if (path.endsWith('/public/summaries/a-carol')) return route.fulfill({json: {
+      book, nutshell: 'Scrooge changes his mind.', chapters: [
+        {sequence: 3, heading: 'Stave 1', recap: 'Marley visits.'},
+        {sequence: 4, heading: 'Stave 2', recap: 'Scrooge sees his school.'},
+      ],
+    }});
+    return route.fulfill({status: 401, json: {}});
+  });
+  await page.goto('/summaries');
+  await page.getByRole('link', {name: /A Christmas Carol/}).click();
+  await expect(page).toHaveTitle('A Christmas Carol summary by chapter | Almonium');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/summaries\/a-carol$/);
+  await expect(page.getByText('Scrooge changes his mind.')).toBeVisible();
+  await page.getByRole('combobox').selectOption('4');
+  await expect(page.getByRole('heading', {name: 'Stave 2'})).toBeFocused();
+  await expect(page.getByRole('link', {name: 'Read Stave 2'})).toHaveAttribute('href', '/books/a-carol-en-original/4');
+  await page.getByRole('link', {name: /View book/}).click();
+  await expect(page).toHaveURL(/\/books\/a-carol-en-original$/);
+});
+
+test('a country block shows the same explanation as the book page', async ({page}) => {
+  await page.route('**/v1/**', route => route.fulfill({
+    status: route.request().url().includes('/public/summaries/') ? 451 : 401, json: {},
+  }));
+  await page.goto('/summaries/a-carol');
+  await expect(page.getByRole('heading', {name: /available in your country/})).toBeVisible();
+  await expect(page.locator('article')).toHaveCount(0);
+});
+
+test('a removed summary has no stale chapter links', async ({page}) => {
+  await page.route('**/v1/**', route => route.fulfill({
+    status: route.request().url().includes('/public/summaries/') ? 404 : 401, json: {},
+  }));
+  await page.goto('/summaries/withdrawn');
+  await expect(page.getByRole('heading', {name: 'Summary unavailable'})).toBeVisible();
+  await expect(page.locator('.chapter')).toHaveCount(0);
+});

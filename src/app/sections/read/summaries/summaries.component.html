@@ -1,0 +1,67 @@
+@if (page(); as state) {
+  @switch (state.kind) {
+    @case ('loading') { <p class="message" role="status" i18n>Loading…</p> }
+    @case ('error') {
+      @if (state.blocked) { <app-unavailable-in-country /> }
+      @else {
+        <div class="message">
+          @if (state.missing) { <h1 i18n>Summary unavailable</h1> }
+          @else { <h1 i18n>We couldn’t load the summaries</h1> }
+          <a routerLink="/read" i18n>Back to the shelf</a>
+        </div>
+      }
+    }
+    @case ('index') {
+      <section class="paper">
+        <a class="back" routerLink="/read" i18n>← Library</a>
+        <h1 i18n>Book summaries</h1>
+        <p class="intro" i18n>Catch up on the plot or go straight to a chapter in the original.</p>
+        @for (book of state.books; track book.workSlug) {
+          <a class="row" [routerLink]="['/summaries', book.workSlug]">
+            <span class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></span>
+            <span><strong>{{ book.title }}</strong>{{ book.author }} · {{ book.year }}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        } @empty { <p i18n>No summaries are available here yet.</p> }
+      </section>
+    }
+    @case ('detail') {
+      @let book = state.book;
+      <article class="paper" lang="en">
+        <a class="back" routerLink="/summaries" i18n>← Book summaries</a>
+        <header>
+          <div>
+            <h1>{{ book.title }} <span i18n>summary</span></h1>
+            <p class="byline">{{ book.author }} · {{ book.year }}</p>
+            <a class="original" [routerLink]="['/books', book.editionSlug]" i18n>View book →</a>
+          </div>
+          <div class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></div>
+        </header>
+        <div class="short">
+          <h2 i18n>In a nutshell</h2>
+          <span class="spoilers" i18n>Includes spoilers</span>
+          <p>{{ state.nutshell }}</p>
+        </div>
+        <div class="contents">
+          <h2 i18n>Chapter by chapter</h2>
+          <select #picker (change)="jump(list, picker)" i18n-aria-label aria-label="Jump to chapter">
+            <option value="" i18n>Jump to chapter</option>
+            @for (chapter of state.chapters; track chapter.sequence) {
+              <option [value]="chapter.sequence">{{ chapter.heading }}</option>
+            }
+          </select>
+        </div>
+        <div #list>
+          @for (chapter of state.chapters; track chapter.sequence) {
+            <section class="chapter">
+              <h3 tabindex="-1">{{ chapter.heading }}</h3>
+              <p>{{ chapter.recap }}</p>
+              <a [routerLink]="['/books', book.editionSlug, chapter.sequence]" [attr.aria-label]="'Read ' + chapter.heading" i18n>Read in the original →</a>
+            </section>
+          }
+        </div>
+        <a routerLink="/summaries" i18n>All book summaries →</a>
+      </article>
+    }
+  }
+}

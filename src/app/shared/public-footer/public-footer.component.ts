@@ -24,6 +24,7 @@ import {APP_STORE_URL, PLAY_STORE_URL} from '../store-links';
           </div>
           <nav aria-label="Footer navigation" i18n-aria-label>
             <a i18n routerLink="/read">Books</a>
+            <a i18n routerLink="/summaries">Book summaries</a>
             <a i18n routerLink="/pricing">Pricing</a>
             <a i18n routerLink="/languages">Languages</a>
             <a i18n routerLink="/lexicon-api">Lexicon API</a>
