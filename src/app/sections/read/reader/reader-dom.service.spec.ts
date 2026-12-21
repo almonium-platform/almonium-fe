@@ -87,7 +87,7 @@ describe('ReaderDomService', () => {
     `;
     const group = content.querySelector('[data-alignment]')!;
     expect(service.unitAt(content, group).map(element => element.textContent)).toEqual(['One.', 'Uno.']);
-    expect(service.unitAt(content, group.nextSibling as unknown as EventTarget)).toEqual([]);
+    expect(service.unitAt(content, group.nextSibling)).toEqual([]);
     // The grouped run itself is what a click between its sentences hits.
     expect(service.unitAt(content, content.querySelector('.segment[data-pair="0"]'))).toEqual([]);
     const plain = service.unitAt(content, content.querySelector('.segment[data-pair="1"]'));

@@ -312,7 +312,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
   // --- Details ---
 
   protected get detailsJustSaved(): boolean {
-    return this.bookImport !== null && this.detailsSavedFor === this.bookImport.id;
+    return this.detailsSavedFor === this.bookImport?.id;
   }
 
   protected openPaywall(): void {
