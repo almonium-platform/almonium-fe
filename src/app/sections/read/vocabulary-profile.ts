@@ -19,35 +19,41 @@ export interface VocabularyProfile {
 export interface VocabularyRow<T> {
   edition: T;
   words: number;
+  /** The text asks for more words than `words`, which is then the most the comparison says. */
+  beyond: boolean;
   width: number;
 }
 
-export interface VocabularyComparison<T> {
-  /** The share of the text the figures stand for. */
-  percent: 95 | 98;
-  /** The edition that asks for the most words first. */
-  rows: VocabularyRow<T>[];
-}
-
-/** Past this a figure stops meaning anything to a learner, and the group is told at 95% instead. */
-const LARGEST_USEFUL_FIGURE = 30_000;
+/**
+ * The share of the text every figure stands for: enough to follow a story and tap the words that are left. One share
+ * for every book, so two figures can always be compared.
+ */
+export const KNOWN_PERCENT = 95;
 
 /**
- * The counted editions side by side, all at one share: 98%, where reading is comfortable, unless one of them asks for
- * more words there than anybody would set out to learn. Null when nothing useful can be said.
+ * Past this the word lists are too thin to tell one figure from another (an old spelling is enough to double it), so a
+ * text that asks for more is told as "30,000+".
  */
-export function compareVocabulary<T extends {vocabulary?: VocabularyProfile}>(editions: readonly T[]): VocabularyComparison<T> | null {
-  const counted = editions.filter(edition => edition.vocabulary);
+const LARGEST_FIGURE = 30_000;
+
+/** The languages people learn here. A text in any other one is read as a translation, and nobody needs its words. */
+const LEARNED_LANGUAGES: ReadonlySet<string> = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
+
+/** The counted editions of one language side by side, the one that asks for the most words first. Null when none is. */
+export function compareVocabulary<T extends {language: string; vocabulary?: VocabularyProfile}>(editions: readonly T[]): VocabularyRow<T>[] | null {
+  const counted = editions
+    .filter(edition => edition.vocabulary && LEARNED_LANGUAGES.has(edition.language))
+    // no figure at all means too many of its words are on no list, which is more than any figure
+    .map(edition => ({edition, figure: edition.vocabulary!.wordsFor95 ?? Number.MAX_SAFE_INTEGER}))
+    .sort((a, b) => b.figure - a.figure);
   if (counted.length === 0) return null;
-  for (const percent of [98, 95] as const) {
-    const figures = counted.map(edition => percent === 98 ? edition.vocabulary!.wordsFor98 : edition.vocabulary!.wordsFor95);
-    if (figures.some(figure => figure === null || figure > LARGEST_USEFUL_FIGURE)) continue;
-    const words = figures.map(figure => roundWords(figure!));
-    const most = Math.max(...words);
-    const rows = counted.map((edition, index) => ({edition, words: words[index], width: Math.round(words[index] / most * 100)}));
-    return {percent, rows: rows.sort((a, b) => b.words - a.words)};
-  }
-  return null;
+  const told = (figure: number) => roundWords(Math.min(figure, LARGEST_FIGURE));
+  return counted.map(({edition, figure}) => ({
+    edition,
+    words: told(figure),
+    beyond: figure > LARGEST_FIGURE,
+    width: Math.round(told(figure) / told(counted[0].figure) * 100),
+  }));
 }
 
 /** An estimate says so: to the hundred, never to the word. */

@@ -22,7 +22,7 @@ import {BookChapter, chapterLevelRange, displayChapterTitle} from '../book-chapt
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
 import {levelRank} from '../work-tile';
-import {compareVocabulary, roundWords, VocabularyComparison} from '../vocabulary-profile';
+import {compareVocabulary, KNOWN_PERCENT, roundWords, VocabularyRow} from '../vocabulary-profile';
 import {CoverArtService} from '../book-cover/cover-art.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -340,8 +340,10 @@ export class BookComponent implements OnInit, OnDestroy {
     return [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' · ');
   }
 
+  protected readonly knownPercent = KNOWN_PERCENT;
+
   /** How many words each edition in this language asks for; the reason an adapted one exists, in figures. */
-  protected get vocabulary(): VocabularyComparison<BookLanguageVariant & {label: string}> | null {
+  protected get vocabulary(): VocabularyRow<BookLanguageVariant & {label: string}>[] | null {
     const book = this.book;
     if (!book?.vocabulary) return null;
     return compareVocabulary(this.sameLanguageEditions.map(edition => ({...edition, label: this.editionLabel(edition)})));

@@ -68,19 +68,19 @@ describe('BookComponent', () => {
   });
 
   it('compares the words each edition in this language needs, and no other language', () => {
-    const counted = (wordsFor98: number, sentenceWords: number) => ({words: 161106, names: 4912, headwords: 6532, sentenceWords, wordsFor95: 3000, wordsFor98, coverage: []});
+    const counted = (wordsFor95: number, sentenceWords: number) => ({words: 161106, names: 4912, headwords: 6532, sentenceWords, wordsFor95, wordsFor98: null, coverage: []});
     const {host} = setup(() => of({
-      ...book, vocabulary: counted(17291, 17.8),
+      ...book, vocabulary: counted(41000, 17.8),
       languageVariants: [
-        {id: 'b1', editionSlug: 'dracula-b1', language: LanguageCode.EN, editionType: 'adaptation', cefrLevel: 'B1', vocabulary: counted(6183, 10)},
-        {id: book.id, editionSlug: book.editionSlug, language: LanguageCode.EN, editionType: 'original', cefrLevel: 'C1', vocabulary: counted(17291, 17.8)},
+        {id: 'b1', editionSlug: 'dracula-b1', language: LanguageCode.EN, editionType: 'adaptation', cefrLevel: 'B1', vocabulary: counted(3097, 10)},
+        {id: book.id, editionSlug: book.editionSlug, language: LanguageCode.EN, editionType: 'original', cefrLevel: 'C1', vocabulary: counted(41000, 17.8)},
         {id: 'de', editionSlug: 'dracula-de', language: LanguageCode.DE, editionType: 'machine_translation', cefrLevel: 'C1', vocabulary: counted(29000, 14)},
       ],
     }));
     const rows = Array.from(host.querySelectorAll('.vocabulary__row'), row => Array.from(row.querySelectorAll('span'), cell => cell.textContent?.trim()).filter(Boolean));
-    expect(rows).toEqual([['Original · C1', '17,300'], ['Adapted · B1', '6,200']]);
+    expect(rows).toEqual([['Original · C1', '30,000+'], ['Adapted · B1', '3,100']]);
     expect(host.querySelector('.vocabulary__row--current')?.textContent).toContain('Original');
-    expect(host.textContent).toContain('you know 98% of the text, not counting names');
+    expect(host.textContent).toContain('you know 95% of the text, not counting names');
     expect(host.textContent).toContain('161,100 words · 6,500 different ones · about 18 words a sentence');
   });
 
