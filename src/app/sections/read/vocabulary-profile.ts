@@ -25,6 +25,7 @@ export interface VocabularyRow<T> {
 export interface VocabularyComparison<T> {
   /** The share of the text the figures stand for. */
   percent: 95 | 98;
+  /** The edition that asks for the most words first. */
   rows: VocabularyRow<T>[];
 }
 
@@ -43,7 +44,8 @@ export function compareVocabulary<T extends {vocabulary?: VocabularyProfile}>(ed
     if (figures.some(figure => figure === null || figure > LARGEST_USEFUL_FIGURE)) continue;
     const words = figures.map(figure => roundWords(figure!));
     const most = Math.max(...words);
-    return {percent, rows: counted.map((edition, index) => ({edition, words: words[index], width: Math.round(words[index] / most * 100)}))};
+    const rows = counted.map((edition, index) => ({edition, words: words[index], width: Math.round(words[index] / most * 100)}));
+    return {percent, rows: rows.sort((a, b) => b.words - a.words)};
   }
   return null;
 }

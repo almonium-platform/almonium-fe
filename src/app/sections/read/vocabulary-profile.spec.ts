@@ -5,7 +5,7 @@ describe('vocabulary profile', () => {
     ({words: 160000, names: 4800, headwords: 6500, sentenceWords: 17.8, wordsFor95, wordsFor98, coverage: []});
 
   it('puts the editions side by side at 98%, to the hundred', () => {
-    const comparison = compareVocabulary([{slug: 'original', vocabulary: profile(6183, 17291)}, {slug: 'b1', vocabulary: profile(3097, 6183)}])!;
+    const comparison = compareVocabulary([{slug: 'b1', vocabulary: profile(3097, 6183)}, {slug: 'original', vocabulary: profile(6183, 17291)}])!;
     expect(comparison.percent).toBe(98);
     expect(comparison.rows.map(row => [row.edition.slug, row.words, row.width])).toEqual([['original', 17300, 100], ['b1', 6200, 36]]);
   });
