@@ -20,7 +20,11 @@
     "lucide-angular": {
       "@angular/core": "$@angular/core",
       "@angular/common": "$@angular/common"
-    }
+    },
+    "@taiga-ui/cdk": {
+      "parse5": "8.1.1"
+    },
+    "minimatch@10": "11.0.21"
   },
   "private": true,
   "packageManager": "npm@10.8.2",
