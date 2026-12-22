@@ -54,6 +54,18 @@ describe('entry shape', () => {
     expect(grammarMarks({gender: 'Masc', by_variety: {'de-AT': {gender: 'Neut'}}}, 'DE', varietyName)).toEqual(['der', 'Austrian: das']);
   });
 
+  it('names the article an Italian word takes where its first sound does not say', () => {
+    // l'hotel, il whisky, lo swing, l'haiku or lo haiku; la webcam, la hall, la hostess or l'hostess
+    expect(grammarMarks({gender: 'Masc', initial: 'Vowel'}, 'IT', varietyName)).toEqual(['masculine', 'takes l’']);
+    expect(grammarMarks({gender: 'Masc', initial: 'Cons'}, 'IT', varietyName)).toEqual(['masculine', 'takes il']);
+    expect(grammarMarks({initial: 'Impure'}, 'IT', varietyName)).toEqual(['takes lo']);
+    expect(grammarMarks({gender: 'Com', initial: 'Both'}, 'IT', varietyName).slice(-1)).toEqual(['takes l’ or lo']);
+    expect(grammarMarks({gender: 'Fem', initial: 'Cons'}, 'IT', varietyName)).toEqual(['feminine', 'takes la']);
+    expect(grammarMarks({gender: 'Fem', initial: 'Impure'}, 'IT', varietyName)).toEqual(['feminine', 'takes la, not l’']);
+    expect(grammarMarks({gender: 'Fem', initial: 'Both'}, 'IT', varietyName)).toEqual(['feminine', 'takes l’ or la']);
+    expect(grammarMarks({initial: 'Impure'}, 'FR', varietyName)).toEqual([]);
+  });
+
   it('says "usually" for a value that holds for most uses, and names the auxiliary in the language\'s own word', () => {
     expect(grammarMarks({position: 'Attr', mainly: ['position']}, 'EN', varietyName)).toEqual(['usually before a noun']);
     expect(grammarMarks({position: 'Attr'}, 'EN', varietyName)).toEqual(['only before a noun']);
