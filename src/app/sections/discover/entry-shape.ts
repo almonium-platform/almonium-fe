@@ -69,9 +69,10 @@ const FLAGS: Record<string, [string, string]> = {
 
 /**
  * How the word before treats the start of this one, where its first sound does not say: le ouistiti beside l'oiseau,
- * le héros, le onze. Vowel is what a learner expects and says nothing.
+ * le héros, le onze.
  */
 const INITIAL: Record<string, string> = {
+  Vowel: $localize`elision and liaison allowed`,
   Cons: $localize`no elision or liaison before it`,
   Both: $localize`elision and liaison optional`,
 };
@@ -85,14 +86,14 @@ const AUXILIARIES: Record<string, {have: string; be: string}> = {
 const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 'das'};
 
 const FEATURES: Record<string, Record<string, string>> = {
-  Number: {Sing: $localize`singular`, Plur: $localize`plural`, Dual: $localize`dual`},
+  Number: {Sing: $localize`singular`, Plur: $localize`plural`, Dual: $localize`dual`, Count: $localize`after numbers`},
   Case: {
     Nom: $localize`nominative`, Gen: $localize`genitive`, Dat: $localize`dative`, Acc: $localize`accusative`,
-    Ins: $localize`instrumental`, Loc: $localize`locative`, Voc: $localize`vocative`,
+    Ins: $localize`instrumental`, Loc: $localize`locative`, Par: $localize`partitive`, Voc: $localize`vocative`,
   },
   Gender: {Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`},
   Degree: {Cmp: $localize`comparative`, Sup: $localize`superlative`},
-  Mood: {Sub: $localize`subjunctive`, Imp: $localize`imperative`, Cnd: $localize`conditional`},
+  Mood: {Ind: $localize`indicative`, Sub: $localize`subjunctive`, Imp: $localize`imperative`, Cnd: $localize`conditional`},
   Tense: {Past: $localize`past`, Pres: $localize`present`, Fut: $localize`future`, Imp: $localize`imperfect`, Pqp: $localize`pluperfect`},
   Person: {1: $localize`1st person`, 2: $localize`2nd person`, 3: $localize`3rd person`},
   Polite: {Infm: $localize`informal`, Form: $localize`polite`, Elev: $localize`honorific`, Humb: $localize`humble`},
@@ -231,6 +232,8 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
     const word = grammar[key] ? yes : no;
     if (word) marks.push(word);
   }
+  const counter = text(grammar['classifier']);
+  if (counter) marks.push($localize`counter ${counter}:counter:`);
   const initial = INITIAL[text(grammar['initial']) ?? ''];
   if (initial) marks.push(initial);
   const prefix = text(grammar['separable_prefix']);
@@ -252,10 +255,11 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
 }
 
 /** What a form is: "plural", "past participle", "3rd person singular present"; empty when its features say nothing. */
-export function formLabel(form: DiscoverForm, varietyName: VarietyNamer): string {
+export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, language = ''): string {
   const {features} = form;
   const words = FEATURE_ORDER.filter(name => features[name])
-    .map(name => features[name].split(',').map(value => named(FEATURES[name], value)).join(' / '));
+    .map(name => features[name].split(',').map(value =>
+      language === 'RU' && name === 'Case' && value === 'Loc' ? $localize`second locative` : named(FEATURES[name], value)).join(' / '));
   const verbForms = (features['VerbForm'] ?? '').split(',');
   if (verbForms.includes('Part')) {
     const participle = features['Tense'] === 'Past' ? $localize`past participle` : features['Tense'] === 'Pres' ? $localize`present participle` : $localize`participle`;
@@ -296,9 +300,9 @@ export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyNam
     note: text(lexeme.grammar['note']),
     spellings: lexeme.spellings.map(spelling => ({
       text: spelling.text,
-      where: [scriptName(spelling.script), ...spelling.varieties.map(varietyName), ...(spelling.preReform ? [$localize`before the spelling reform`] : [])].filter(Boolean).join(', '),
+      where: [scriptName(spelling.script, spelling.text), ...spelling.varieties.map(varietyName), ...(spelling.preReform ? [$localize`before the spelling reform`] : [])].filter(Boolean).join(', '),
     })),
-    forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading && writtenForm(form.form, form.reading, form.notation), label: formLabel(form, varietyName), senses: form.senses})),
+    forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading && writtenForm(form.form, form.reading, form.notation), label: formLabel(form, varietyName, language), senses: form.senses})),
     relations: lexeme.relations.map((relation, at) => ({
       ...(relation.why && {why: relation.why}),
       ...(relation.targetLexemeId ? {targetLexemeId: relation.targetLexemeId} : {}),

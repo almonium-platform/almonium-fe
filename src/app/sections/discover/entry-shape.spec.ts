@@ -8,6 +8,15 @@ describe('entry shape', () => {
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
 
+  it('labels tour grammar and forms without leaking dictionary codes', () => {
+    expect(grammarMarks({classifier: '台'}, 'JA', varietyName)).toEqual(['counter 台']);
+    expect(formLabel(form({Number: 'Count'}), varietyName)).toBe('after numbers');
+    expect(formLabel(form({Case: 'Par'}), varietyName)).toBe('partitive');
+    expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU')).toBe('second locative');
+    expect(formLabel(form({Case: 'Loc'}), varietyName, 'UK')).toBe('locative');
+    expect(formLabel(form({Mood: 'Ind'}), varietyName)).toBe('indicative');
+  });
+
   it('names every Discover option even when the browser has no localized label', () => {
     spyOn(Intl.DisplayNames.prototype, 'of').and.returnValue(undefined);
     for (const code of GUEST_LANGUAGES) {
@@ -51,10 +60,10 @@ describe('entry shape', () => {
     expect(grammarMarks({valency: 'Intr', auxiliary: 'be', irregular: true, separable: true, separable_prefix: 'auf'}, 'DE', varietyName))
       .toEqual(['intransitive', 'with sein', 'irregular', 'separable', 'prefix auf']);
     expect(grammarMarks({auxiliary: 'both'}, 'FR', varietyName)).toEqual(['with avoir or être']);
-    // le ouistiti, le héros, le onze; l'hyène or la hyène; l'oiseau is what a learner expects and says nothing
+    // le ouistiti, le héros, le onze; l'hyène or la hyène; l'homme
     expect(grammarMarks({gender: 'Masc', initial: 'Cons'}, 'FR', varietyName)).toEqual(['masculine', 'no elision or liaison before it']);
     expect(grammarMarks({initial: 'Both'}, 'FR', varietyName)).toEqual(['elision and liaison optional']);
-    expect(grammarMarks({initial: 'Vowel'}, 'FR', varietyName)).toEqual([]);
+    expect(grammarMarks({initial: 'Vowel'}, 'FR', varietyName)).toEqual(['elision and liaison allowed']);
     expect(grammarMarks({comparable: false, conjugation: '1', declension: 'weak', note: 'said of people'}, 'FR', varietyName))
       .toEqual(['not comparable', 'conjugation 1', 'weak declension']);
   });
