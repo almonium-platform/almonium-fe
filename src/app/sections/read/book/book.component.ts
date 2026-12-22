@@ -22,6 +22,7 @@ import {BookChapter, chapterLevelRange, displayChapterTitle} from '../book-chapt
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
 import {levelRank} from '../work-tile';
+import {compareVocabulary, roundWords, VocabularyComparison} from '../vocabulary-profile';
 import {CoverArtService} from '../book-cover/cover-art.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -316,17 +317,45 @@ export class BookComponent implements OnInit, OnDestroy {
    */
   protected get editionChips(): EditionChip[] {
     const book = this.book;
-    if (!book) return [];
-    const editions = book.languageVariants
-      .filter(variant => variant.language === book.language)
-      .sort((a, b) => Number(editionKind(a.editionType) !== 'original') - Number(editionKind(b.editionType) !== 'original') || levelRank(a.cefrLevel) - levelRank(b.cefrLevel));
-    if (editions.length < 2) return [];
+    const editions = this.sameLanguageEditions;
+    if (!book || editions.length < 2) return [];
     return editions.map(edition => ({
       editionSlug: edition.editionSlug,
-      label: [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' · '),
+      label: this.editionLabel(edition),
       selected: edition.id === book.id,
       progress: this.editionProgress(edition),
     }));
+  }
+
+  /** The work's editions in this book's language, the original first and then by level. */
+  private get sameLanguageEditions(): BookLanguageVariant[] {
+    const book = this.book;
+    if (!book) return [];
+    return book.languageVariants
+      .filter(variant => variant.language === book.language)
+      .sort((a, b) => Number(editionKind(a.editionType) !== 'original') - Number(editionKind(b.editionType) !== 'original') || levelRank(a.cefrLevel) - levelRank(b.cefrLevel));
+  }
+
+  private editionLabel(edition: BookLanguageVariant): string {
+    return [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' · ');
+  }
+
+  /** How many words each edition in this language asks for; the reason an adapted one exists, in figures. */
+  protected get vocabulary(): VocabularyComparison<BookLanguageVariant & {label: string}> | null {
+    const book = this.book;
+    if (!book?.vocabulary) return null;
+    return compareVocabulary(this.sameLanguageEditions.map(edition => ({...edition, label: this.editionLabel(edition)})));
+  }
+
+  /** The text itself in one line: its length, how many different words, how long its sentences run. */
+  protected get textFacts(): string {
+    const counted = this.book?.vocabulary;
+    if (!counted) return '';
+    const words = roundWords(counted.words).toLocaleString();
+    const headwords = roundWords(counted.headwords).toLocaleString();
+    const facts = [$localize`${words}:words: words`, $localize`${headwords}:headwords: different ones`];
+    if (counted.sentenceWords !== null) facts.push($localize`about ${Math.round(counted.sentenceWords)}:count: words a sentence`);
+    return facts.join(' · ');
   }
 
   /** Editorial's one sentence about the edition being read, under its chip; nothing when editorial wrote none. */

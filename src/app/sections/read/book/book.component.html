@@ -75,6 +75,24 @@
         </section>
       }
 
+      @if (vocabulary; as comparison) {
+        <!-- What each edition asks of a reader, counted: the same share of the text for every row, never across languages. -->
+        <section class="parallel" aria-labelledby="vocabulary-heading">
+          <h2 i18n id="vocabulary-heading" class="section-label">Words you need</h2>
+          <ul class="vocabulary">
+            @for (row of comparison.rows; track row.edition.id) {
+              <li class="vocabulary__row" [class.vocabulary__row--current]="row.edition.id === book.id">
+                <span class="vocabulary__label">{{ row.edition.label }}</span>
+                <span class="vocabulary__track" [class.vocabulary__track--alone]="comparison.rows.length === 1" aria-hidden="true"><i class="vocabulary__bar" [style.width.%]="row.width"></i></span>
+                <span class="vocabulary__words">{{ row.words.toLocaleString() }}</span>
+              </li>
+            }
+          </ul>
+          <p class="parallel__note"><ng-container i18n>With that many of the most common {{ bookLanguage }} words you know {{ comparison.percent }}% of the text, not counting names.</ng-container></p>
+          <p class="parallel__note">{{ textFacts }}</p>
+        </section>
+      }
+
       <section class="parallel" aria-labelledby="parallel-heading">
         <h2 i18n id="parallel-heading" class="section-label">Parallel text</h2>
         <div class="chip-row">

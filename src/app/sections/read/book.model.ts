@@ -10,6 +10,7 @@ import {
   expectString,
   expectUuid,
 } from '../../shared/runtime-validation';
+import {parseVocabulary, VocabularyProfile} from './vocabulary-profile';
 
 export interface Book {
   id: string;
@@ -21,6 +22,8 @@ export interface Book {
   publicationYear: number;
   coverUrl: string | null;
   wordCount: number;
+  /** Absent on the shelves, and until the processor has counted the edition's words. */
+  vocabulary?: VocabularyProfile;
   language: LanguageCode;
   cefrLevel: CEFRLevel;
   /**
@@ -75,6 +78,7 @@ export interface BookLanguageVariant {
   sourceEditionSlug?: string;
   /** Editorial's one sentence about the edition, shown under the Edition chips. */
   editionNote?: string;
+  vocabulary?: VocabularyProfile;
 }
 
 export interface BookshelfView {
@@ -121,6 +125,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
       ? null
       : expectString(data['coverUrl'], `${path}.coverUrl`),
     wordCount: expectNumber(data['wordCount'], `${path}.wordCount`),
+    ...parseVocabulary(data['vocabulary'], `${path}.vocabulary`),
     language: expectEnum(data['language'], Object.values(LanguageCode), `${path}.language`),
     cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
     ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),
@@ -169,6 +174,7 @@ function parseLanguageVariants(value: unknown, path: string): BookLanguageVarian
       ...(data['cefrLevel'] == null ? {} : {cefrLevel: expectString(data['cefrLevel'], `${itemPath}.cefrLevel`)}),
       ...(data['sourceEditionSlug'] == null ? {} : {sourceEditionSlug: expectString(data['sourceEditionSlug'], `${itemPath}.sourceEditionSlug`)}),
       ...(data['editionNote'] == null ? {} : {editionNote: expectString(data['editionNote'], `${itemPath}.editionNote`)}),
+      ...parseVocabulary(data['vocabulary'], `${itemPath}.vocabulary`),
     };
   });
 }
