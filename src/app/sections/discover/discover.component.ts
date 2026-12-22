@@ -175,6 +175,11 @@ export class DiscoverComponent implements OnInit {
   protected privateText: PrivateText | null = null;
   protected savingText = false;
   private layoutFrame = 0;
+  protected readonly availabilityLabels: Record<DiscoverSuggestion['availability'], string> = {
+    SERVED_BY_LEXICON: $localize`Entry available`,
+    APPROVED_UNWRITTEN: $localize`Written on lookup`,
+    INDEX_NOT_APPROVED: $localize`Spelling only`,
+  };
   protected suggestions: DiscoverSuggestion[] = [];
   /** The row ↑↓ is on; -1 while the text as typed is what ↵ will look up. */
   protected activeSuggestion = -1;

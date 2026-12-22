@@ -68,6 +68,9 @@
                 <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="openSuggestion(suggestion)" (mouseenter)="activeSuggestion = i">
                   <span class="headword">{{ suggestionLabel(suggestion) }}</span>
                   @if (suggestion.gloss) { <span class="gloss">{{ suggestion.gloss }}</span> }
+                  <span class="availability" [class.available]="suggestion.availability === 'SERVED_BY_LEXICON'">
+                    {{ availabilityLabels[suggestion.availability] }}
+                  </span>
                 </button>
               </li>
             }

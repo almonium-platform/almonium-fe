@@ -637,6 +637,20 @@ describe('DiscoverComponent', () => {
       expect(element.querySelector('.as-typed')?.textContent).toContain('“Ausg”');
     });
 
+    it('shows what each suggestion can open even without a gloss', async () => {
+      const {element, detect} = await renderEmpty({language: 'de'});
+      suggestSpy.and.returnValue(of([
+        SUGGESTIONS[0],
+        {...SUGGESTIONS[1], availability: 'APPROVED_UNWRITTEN', gloss: null},
+        {...SUGGESTIONS[2], availability: 'INDEX_NOT_APPROVED'},
+      ]));
+      type(element, 'Ausg');
+      await settle();
+      detect();
+      expect(Array.from(element.querySelectorAll('.suggestions .availability'), row => row.textContent?.trim()))
+        .toEqual(['Entry available', 'Written on lookup', 'Spelling only']);
+    });
+
     it('walks the rows with ↓ and opens the chosen one with Enter', async () => {
       const {element, detect} = await renderEmpty({language: 'de'});
       type(element, 'Ausg');
