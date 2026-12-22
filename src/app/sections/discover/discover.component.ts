@@ -24,7 +24,7 @@ import {
   DiscoverTier, GUEST_CAP, GUEST_LANGUAGES, MEMBER_CAP, addRecent, alternativesOf, comparisonOf, forgetRecents, guessGuestLanguage, readRecents,
   rememberGuestLanguage, removeRecent, sizeOf, tierOf,
 } from './discover-field';
-import {LexemeFacts, SenseFacts, languageName, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
+import {readingLabel, LexemeFacts, SenseFacts, languageName, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
 import {SIGNATURE_LETTERS, ringFor} from './letter-ring';
 import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable, speakerKey} from './pronunciation-table';
 import {EntryReportComponent} from './report/entry-report.component';
@@ -59,6 +59,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
   styleUrls: ['./discover.component.less'],
 })
 export class DiscoverComponent implements OnInit {
+  protected readonly readingLabel = readingLabel;
   private readonly discoverService = inject(DiscoverService);
   private readonly breakdownService = inject(DiscoverBreakdownService);
   private readonly cardService = inject(CardService);
@@ -580,7 +581,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected openPart(part: SentencePart, sentence: string): void {
-    if (part.unit) this.lookupWord(part.unit.headword || part.text, sentence, this.breakdown?.language ?? this.fieldLanguage,
+    if (part.unit) this.lookupWord(part.unit.parts.length === 1 ? part.text : part.unit.headword || part.text, sentence, this.breakdown?.language ?? this.fieldLanguage,
       undefined, part.unit.senseId, true);
   }
 
@@ -915,10 +916,11 @@ export class DiscoverComponent implements OnInit {
   /** The headword in a pronunciation's variety: its recording first, synthesis without one. */
   protected listen(pronunciation: DiscoverPronunciation, slow = false): void {
     const word = this.selectedSense?.headword ?? this.lookup?.entry ?? '';
-    this.play(speakerKey(pronunciation), pronunciation.matchesContext ? '' : word, pronunciation.variety, pronunciation.clipUrl, slow);
+    this.play(speakerKey(pronunciation), pronunciation.form ?? (pronunciation.matchesContext ? '' : word), pronunciation.variety, pronunciation.clipUrl, slow);
   }
 
   protected listenLabel(pronunciation: DiscoverPronunciation): string {
+    if (pronunciation.form) return $localize`Play ${pronunciation.form}:form: in ${this.varietyLabel(pronunciation.variety)}:variety:`;
     return $localize`Play the ${this.varietyLabel(pronunciation.variety)}:variety: pronunciation`;
   }
 

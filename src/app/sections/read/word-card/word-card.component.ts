@@ -9,6 +9,7 @@ import {UserInfoService} from '../../../services/user-info.service';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
+import {readingLabel} from '../../discover/entry-shape';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
@@ -49,6 +50,7 @@ export interface WordCardSense {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordCardComponent implements OnChanges {
+  protected readonly readingLabel = readingLabel;
   @Input({required: true}) entry = '';
   @Input() senseId?: string;
   @Input() context = '';

@@ -64,15 +64,16 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   }
   const readings = new Map(pronunciations.map(pronunciation => [pronunciation, {
     pronunciation, key: speakerKey(pronunciation),
-    playable: !!pronunciation.clipUrl || (!pronunciation.matchesContext && byVariety.get(pronunciation.variety)![0] === pronunciation),
+    playable: !!pronunciation.form || !!pronunciation.clipUrl || (!pronunciation.matchesContext && byVariety.get(pronunciation.variety)![0] === pronunciation),
   }]));
-  const columns = senseColumns(pronunciations, senseRows, partOfSpeechLabel);
+  const columns = senseColumns(pronunciations.filter(p => !p.form), senseRows, partOfSpeechLabel);
   const learner = byVariety.values().next().value ?? [];
   const rows = Array.from(byVariety, ([variety, said]) => {
     const cells = (columns.length ? columns : [null]).map((column, index) => {
       if (!column) return {column: index, span: 1, taken: said};
-      const taken = said.filter(pronunciation => pronunciation.senses.includes(column.senses[0]));
-      const reference = learner.filter(pronunciation => pronunciation.senses.includes(column.senses[0]));
+      const applies = (p: DiscoverPronunciation) => column.senses.some(sense => p.senses.includes(sense));
+      const taken = said.filter(applies);
+      const reference = learner.filter(applies);
       return {column: index, span: 1, taken: rankedLike(taken, reference)};
     });
     const same = cells.every(cell => sameReadings(cell.taken, cells[0].taken));
@@ -84,7 +85,7 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {
-  return `pronunciation:${pronunciation.variety}:${pronunciation.ipa ?? ''}${pronunciation.context ? ':' + pronunciation.context : ''}`;
+  return `pronunciation:${pronunciation.form ? pronunciation.form + ':' : ''}${pronunciation.variety}:${pronunciation.ipa ?? ''}${pronunciation.context ? ':' + pronunciation.context : ''}`;
 }
 
 /** The senses grouped by the readings they take; none when every sense takes the same ones. */
@@ -152,6 +153,7 @@ function sameReadings(a: DiscoverPronunciation[], b: DiscoverPronunciation[]): b
 }
 
 function lines(readings: PronunciationReading[]): PronunciationReading[][] {
+  if (readings.some(r => r.pronunciation.form)) return readings.map(reading => [reading]);
   const result: PronunciationReading[][] = [];
   for (let start = 0; start < readings.length; start += VARIANTS_PER_LINE) result.push(readings.slice(start, start + VARIANTS_PER_LINE));
   return result;

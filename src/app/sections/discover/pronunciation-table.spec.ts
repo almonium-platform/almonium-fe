@@ -11,6 +11,15 @@ describe('pronunciation table', () => {
   const ipas = (table: ReturnType<typeof pronunciationTable>) =>
     table.rows.map(row => row.cells.map(cell => cell.lines.flat().map(reading => reading.pronunciation.ipa)));
 
+  it('keeps the matched form on its own playable line even when the IPA coincides', () => {
+    const head = said('fr-FR', '/a/', [1]);
+    const table = pronunciationTable([head, {...head, form: 'as', matchesContext: true}], groupSenses([sense(1, 'VERB')]), label);
+    const lines = table.rows[0].cells[0].lines;
+    expect(lines.length).toBe(2);
+    expect(lines[1][0].playable).toBeTrue();
+    expect(lines[1][0].key).not.toBe(lines[0][0].key);
+  });
+
   it('has one column and no header when every sense takes the same readings (niche)', () => {
     const table = pronunciationTable([said('en-GB', 'niːʃ', [1, 2]), said('en-GB', 'nɪtʃ', [1, 2]), said('en-US', 'nɪtʃ', [1, 2])],
       groupSenses([sense(1, 'NOUN'), sense(2, 'ADJ')]), label);

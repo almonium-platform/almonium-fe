@@ -1,5 +1,5 @@
 import {isoLanguageName} from '../../services/language-name.service';
-import {DiscoverForm, DiscoverGrammar, DiscoverLabels, DiscoverLexeme, DiscoverRegion, DiscoverRelation, DiscoverSense} from './discover.service';
+import {DiscoverPronunciation, DiscoverForm, DiscoverGrammar, DiscoverLabels, DiscoverLexeme, DiscoverRegion, DiscoverRelation, DiscoverSense} from './discover.service';
 
 /**
  * The lexicon's keys in the words the sheet prints. An entry says what a word is with closed sets of keys (a label
@@ -310,4 +310,15 @@ export function senseFacts(sense: DiscoverSense, language: string, varietyName: 
     grammar: grammarMarks(sense.grammar, language, varietyName),
     note: text(sense.grammar['note']),
   };
+}
+
+/** Only name the grammar when every matching form agrees. */
+export function readingLabel(reading: DiscoverPronunciation, lexemes: DiscoverLexeme[] = []): string {
+  if (!reading.form || !reading.variety) return reading.form ?? '';
+  const variety = reading.variety;
+  const labels = new Set(lexemes.flatMap(word => word.forms)
+    .filter(form => form.form === reading.form && form.ipa?.[variety] === reading.ipa)
+    .map(form => formLabel({...form, ipa: undefined, varieties: [], note: null}, tag => tag)));
+  const label = labels.size === 1 ? [...labels][0] : '';
+  return label ? reading.form + ' · ' + label : reading.form;
 }

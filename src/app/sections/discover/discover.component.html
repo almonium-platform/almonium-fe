@@ -240,11 +240,12 @@
                           @let pronunciation = voice.pronunciation;
                           <!-- "or" travels with the reading after it, so a wrapped line starts with it (design 7c). -->
                           <span class="alternative">
-                          @if (!(first && firstLine) && !pronunciation.context) { <span i18n class="or">or</span> }
+                          @if (!(first && firstLine) && !pronunciation.context && !pronunciation.form) { <span i18n class="or">or</span> }
                           <!-- Pointing at a reading lights the senses that take it; the speaker inside is the control. -->
                           <span class="voice" [class.context-match]="pronunciation.matchesContext" [attr.aria-current]="pronunciation.matchesContext || null" [class.hovered]="columns && hoveredReading === pronunciation"
                                 (mouseenter)="hoveredReading = pronunciation" (mouseleave)="hoveredReading = null"
                                 (focusin)="hoveredReading = pronunciation" (focusout)="hoveredReading = null">
+                            @if (pronunciation.form) { <strong class="form">{{ readingLabel(pronunciation, lookup?.lexemes) }}</strong> }
                             @if (pronunciation.segments) {
                               <span class="transcription">@for (segment of pronunciation.segments; track $index) {<span [class.differs]="segment.differs">{{ segment.text }}</span>}</span>
                             } @else if (pronunciation.ipa) {
