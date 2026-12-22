@@ -85,7 +85,7 @@ export interface SenseDetails {
 
 export function senseDetails(sense: Fields): SenseDetails {
   const senseSpellings = words(sense['spellings']);
-  const patterns = Object.fromEntries(list(sense['patterns']).map(fields).map(pattern => [
+  const patterns = Object.fromEntries(list(sense['patterns']).map(fields).map((pattern): [string, string] => [
     text(pattern['frame']), list(pattern['parts']).map(fields).map(patternPart).filter(Boolean).join(' '),
   ]).filter(([frame, line]) => frame && line && line !== frame));
   const hints = list(sense['cues']).map(fields).map(cue => join([
