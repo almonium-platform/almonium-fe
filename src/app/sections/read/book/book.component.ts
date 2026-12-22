@@ -298,6 +298,16 @@ export class BookComponent implements OnInit, OnDestroy {
       .map(order => order.language);
   }
 
+  /** How the text is spelled, for an English book that can say; a book in another language says nothing. */
+  protected get spelling(): string | null {
+    switch (this.book?.spelling) {
+      case 'en-GB': return $localize`British spelling`;
+      case 'en-US': return $localize`American spelling`;
+      case 'mixed': return $localize`British and American spelling`;
+      default: return null;
+    }
+  }
+
   get pages() {
     if (this.book?.wordCount) {
       const pages = Math.ceil(this.book.wordCount / 250);

@@ -12,6 +12,11 @@ import {
 } from '../../shared/runtime-validation';
 import {parseVocabulary, VocabularyProfile} from './vocabulary-profile';
 
+/** How an English text is spelled, as the processor counted it from the words the two spell differently. */
+export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed';
+
+const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed'];
+
 export interface Book {
   id: string;
   editionSlug: string;
@@ -24,6 +29,8 @@ export interface Book {
   wordCount: number;
   /** Absent on the shelves, and until the processor has counted the edition's words. */
   vocabulary?: VocabularyProfile;
+  /** Absent for a text that is not English, has too few telling words, or has not been counted. */
+  spelling?: EditionSpelling;
   language: LanguageCode;
   cefrLevel: CEFRLevel;
   /**
@@ -79,6 +86,7 @@ export interface BookLanguageVariant {
   /** Editorial's one sentence about the edition, shown under the Edition chips. */
   editionNote?: string;
   vocabulary?: VocabularyProfile;
+  spelling?: EditionSpelling;
 }
 
 export interface BookshelfView {
@@ -126,6 +134,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
       : expectString(data['coverUrl'], `${path}.coverUrl`),
     wordCount: expectNumber(data['wordCount'], `${path}.wordCount`),
     ...parseVocabulary(data['vocabulary'], `${path}.vocabulary`),
+    ...parseSpelling(data['spelling']),
     language: expectEnum(data['language'], Object.values(LanguageCode), `${path}.language`),
     cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
     ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),
@@ -157,6 +166,11 @@ export function parseBook(value: unknown, path = 'book'): Book {
   };
 }
 
+/** A label a newer server invents is read as no label: it is a fact beside the book, never a reason to refuse it. */
+function parseSpelling(value: unknown): {spelling?: EditionSpelling} {
+  return typeof value === 'string' && SPELLINGS.includes(value) ? {spelling: value as EditionSpelling} : {};
+}
+
 function parseBookArray(value: unknown, path: string): Book[] {
   return expectArray(value, path).map((book, index) => parseBook(book, `${path}[${index}]`));
 }
@@ -175,6 +189,7 @@ function parseLanguageVariants(value: unknown, path: string): BookLanguageVarian
       ...(data['sourceEditionSlug'] == null ? {} : {sourceEditionSlug: expectString(data['sourceEditionSlug'], `${itemPath}.sourceEditionSlug`)}),
       ...(data['editionNote'] == null ? {} : {editionNote: expectString(data['editionNote'], `${itemPath}.editionNote`)}),
       ...parseVocabulary(data['vocabulary'], `${itemPath}.vocabulary`),
+      ...parseSpelling(data['spelling']),
     };
   });
 }

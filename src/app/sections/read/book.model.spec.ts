@@ -42,6 +42,15 @@ describe('book API runtime validation', () => {
     expect(() => parseBook({...book, originalTitle: 7})).toThrowError(ApiContractError);
   });
 
+  it('reads the spelling of a book and of its editions, and takes an unknown one for none', () => {
+    const variant = {id: book.id, editionSlug: 'dracula-b1', language: LanguageCode.EN};
+    const read = parseBook({...book, spelling: 'en-GB', languageVariants: [{...variant, spelling: 'mixed'}, {...variant, spelling: null}]});
+    expect(read.spelling).toBe('en-GB');
+    expect(read.languageVariants.map(edition => edition.spelling)).toEqual(['mixed', undefined]);
+    expect(parseBook({...book, spelling: null}).spelling).toBeUndefined();
+    expect(parseBook({...book, spelling: 'en-AU'}).spelling).toBeUndefined();
+  });
+
   it('rejects an unknown language before it reaches reader state', () => {
     expect(() => parseBook({...book, language: 'INVALID'})).toThrowError(ApiContractError);
   });

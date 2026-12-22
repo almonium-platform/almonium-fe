@@ -67,6 +67,15 @@ describe('BookComponent', () => {
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'rights-report');
   });
 
+  it('says how an English book is spelled, and nothing where it cannot be said', () => {
+    const pills = (shown: Book) => Array.from(setup(() => of(shown)).host.querySelectorAll('.book-pills .pill'), pill => pill.textContent?.trim());
+    expect(pills({...book, spelling: 'en-GB'})).toContain('British spelling');
+    TestBed.resetTestingModule();
+    expect(pills({...book, spelling: 'mixed'})).toContain('British and American spelling');
+    TestBed.resetTestingModule();
+    expect(pills(book).some(pill => pill?.includes('spelling'))).toBeFalse();
+  });
+
   it('compares the words each edition in this language needs, and no other language', () => {
     const counted = (wordsFor95: number, sentenceWords: number) => ({words: 161106, names: 4912, headwords: 6532, sentenceWords, wordsFor95, wordsFor98: null, coverage: []});
     const {host} = setup(() => of({
