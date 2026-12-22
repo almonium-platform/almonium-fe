@@ -51,6 +51,10 @@ describe('entry shape', () => {
     expect(grammarMarks({valency: 'Intr', auxiliary: 'be', irregular: true, separable: true, separable_prefix: 'auf'}, 'DE', varietyName))
       .toEqual(['intransitive', 'with sein', 'irregular', 'separable', 'prefix auf']);
     expect(grammarMarks({auxiliary: 'both'}, 'FR', varietyName)).toEqual(['with avoir or être']);
+    // le ouistiti, le héros, le onze; l'hyène or la hyène; l'oiseau is what a learner expects and says nothing
+    expect(grammarMarks({gender: 'Masc', initial: 'Cons'}, 'FR', varietyName)).toEqual(['masculine', 'no elision or liaison before it']);
+    expect(grammarMarks({initial: 'Both'}, 'FR', varietyName)).toEqual(['elision and liaison optional']);
+    expect(grammarMarks({initial: 'Vowel'}, 'FR', varietyName)).toEqual([]);
     expect(grammarMarks({comparable: false, conjugation: '1', declension: 'weak', note: 'said of people'}, 'FR', varietyName))
       .toEqual(['not comparable', 'conjugation 1', 'weak declension']);
   });
