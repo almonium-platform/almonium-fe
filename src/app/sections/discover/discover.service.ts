@@ -1,3 +1,4 @@
+import {senseDetails, soundDetails, wordStructure, type SoundDetails, type SenseDetails} from './entry-details';
 import {Injectable, inject} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {EMPTY, Observable, expand, filter, switchMap, take, timer} from 'rxjs';
@@ -19,7 +20,7 @@ export interface DiscoverExample {
   translation: string | null;
 }
 
-export interface DiscoverSense {
+export interface DiscoverSense extends SenseDetails {
   index: number;
   /** The lexicon sense's identity across rewrites of its entry, kept on a card saved from it; null from other providers. */
   key: string | null;
@@ -82,6 +83,7 @@ export interface DiscoverRegion {
 export type DiscoverGrammar = Record<string, unknown>;
 
 export interface DiscoverSpelling {
+  script?: string;
   text: string;
   /** The varieties that write it so; empty for all of them. */
   varieties: string[];
@@ -89,6 +91,7 @@ export interface DiscoverSpelling {
 }
 
 export interface DiscoverForm {
+  notation?: string;
   ipa?: Record<string, string>;
   form: string;
   /** Universal Dependencies features: {Number: "Plur"}, {Tense: "Past", VerbForm: "Part"}. */
@@ -101,6 +104,7 @@ export interface DiscoverForm {
 }
 
 export interface DiscoverRelation {
+  why?: string;
   targetLexemeId?: string;
   /** derived_from, diminutive_of, confusable and the lexicon's other kinds. */
   type: string;
@@ -111,6 +115,7 @@ export interface DiscoverRelation {
 
 /** One word behind the sheet's senses: a lemma in one part of speech, with what holds for all its senses. */
 export interface DiscoverLexeme {
+  structure?: string[];
   id?: string;
   index: number;
   lemma: string;
@@ -128,7 +133,7 @@ export interface DiscoverLexeme {
 /** Whether a machine check confirmed the clip says the word; null when the clip was never checked. */
 export type DiscoverClipStatus = 'verified' | 'unverified';
 
-export interface DiscoverPronunciation {
+export interface DiscoverPronunciation extends SoundDetails {
   form?: string;
   matchesContext?: boolean;
   context?: string | null;
@@ -400,6 +405,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
           };
         }),
         grammar: sense['grammar'] == null ? {} : expectRecord(sense['grammar'], `discoverLookup.senses[${index}].grammar`),
+        ...senseDetails(sense),
         frames: parseStrings(sense['frames'], `discoverLookup.senses[${index}].frames`),
         collocations: parseStrings(sense['collocations'], `discoverLookup.senses[${index}].collocations`),
         antonyms: parseStrings(sense['antonyms'], `discoverLookup.senses[${index}].antonyms`),
@@ -411,16 +417,19 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     lexemes: parseOptionalArray(data['lexemes'], 'discoverLookup.lexemes').map((value, index) => {
       const path = `discoverLookup.lexemes[${index}]`;
       const lexeme = expectRecord(value, path);
+      const structure = wordStructure(lexeme);
       return {
         ...(lexeme['id'] ? {id: expectString(lexeme['id'], path + '.id')} : {}),
         index: expectNumber(lexeme['index'], `${path}.index`),
         lemma: expectString(lexeme['lemma'], `${path}.lemma`),
         partOfSpeech: expectString(lexeme['partOfSpeech'], `${path}.partOfSpeech`),
+        ...(structure.length && {structure}),
         kind: expectString(lexeme['kind'], `${path}.kind`),
         grammar: lexeme['grammar'] == null ? {} : expectRecord(lexeme['grammar'], `${path}.grammar`),
         spellings: parseOptionalArray(lexeme['spellings'], `${path}.spellings`).map((value, at) => {
           const spelling = expectRecord(value, `${path}.spellings[${at}]`);
           return {
+            ...(typeof spelling['script'] === 'string' && {script: spelling['script']}),
             text: expectString(spelling['text'], `${path}.spellings[${at}].text`),
             varieties: parseStrings(spelling['varieties'], `${path}.spellings[${at}].varieties`),
             preReform: spelling['pre_reform'] === true,
@@ -430,6 +439,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
           const form = expectRecord(value, `${path}.forms[${at}]`);
           const features = form['features'] == null ? {} : expectRecord(form['features'], `${path}.forms[${at}].features`);
           return {
+            ...(typeof form['notation'] === 'string' && {notation: form['notation']}),
             ...(form['ipa'] ? {ipa: Object.fromEntries(Object.entries(expectRecord(form['ipa'], path + '.ipa'))
               .map(([tag, sound]) => [tag, expectString(sound, path + '.ipa.' + tag)]))} : {}),
             form: expectString(form['form'], `${path}.forms[${at}].form`),
@@ -445,6 +455,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
         relations: parseOptionalArray(lexeme['relations'], `${path}.relations`).map((value, at) => {
           const relation = expectRecord(value, `${path}.relations[${at}]`);
           return {
+            ...(typeof relation['why'] === 'string' && {why: relation['why']}),
             ...(relation['targetLexemeId'] ? {targetLexemeId: expectString(relation['targetLexemeId'], path + '.targetLexemeId')} : {}),
             type: expectString(relation['type'], `${path}.relations[${at}].type`),
             lemma: expectString(relation['lemma'], `${path}.relations[${at}].lemma`),
@@ -458,6 +469,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     pronunciations: parseOptionalArray(data['pronunciations'], 'discoverLookup.pronunciations').map((value, index) => {
       const pronunciation = expectRecord(value, `discoverLookup.pronunciations[${index}]`);
       return {
+        ...soundDetails(pronunciation['details']),
         ...(pronunciation['form'] ? {form: expectString(pronunciation['form'], 'pronunciation.form')} : {}),
         ...(pronunciation['matchesContext'] === true ? {matchesContext: true} : {}),
         variety: expectString(pronunciation['variety'], `discoverLookup.pronunciations[${index}].variety`),

@@ -85,7 +85,8 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {
-  return `pronunciation:${pronunciation.form ? pronunciation.form + ':' : ''}${pronunciation.variety}:${pronunciation.ipa ?? ''}${pronunciation.context ? ':' + pronunciation.context : ''}`;
+  const detail = [pronunciation.spelling, pronunciation.reading, pronunciation.qualifier].filter(Boolean).join(':');
+  return `pronunciation:${detail ? detail + ':' : ''}${pronunciation.form ? pronunciation.form + ':' : ''}${pronunciation.variety}:${pronunciation.ipa ?? ''}${pronunciation.context ? ':' + pronunciation.context : ''}`;
 }
 
 /** The senses grouped by the readings they take; none when every sense takes the same ones. */

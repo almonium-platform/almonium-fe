@@ -1,3 +1,4 @@
+import {scriptName, writtenForm} from './entry-details';
 import {isoLanguageName} from '../../services/language-name.service';
 import {DiscoverPronunciation, DiscoverForm, DiscoverGrammar, DiscoverLabels, DiscoverLexeme, DiscoverRegion, DiscoverRelation, DiscoverSense} from './discover.service';
 
@@ -267,6 +268,7 @@ export function relationLabel(relation: DiscoverRelation): string {
 
 /** What the sheet prints under a word's part of speech. */
 export interface LexemeFacts {
+  structure?: string[];
   /** "die · plural -¨e · countable or uncountable". */
   grammar: string[];
   note: string | null;
@@ -274,19 +276,21 @@ export interface LexemeFacts {
   spellings: {text: string; where: string}[];
   forms: {form: string; reading: string | null; label: string; senses: number[]}[];
   /** `compare` marks the first mention of a word this one is mixed up with: the sheet offers the two side by side there. */
-  relations: {targetLexemeId?: string; label: string; lemma: string; partOfSpeech: string | null; senses: number[]; compare: boolean}[];
+  relations: {why?: string; targetLexemeId?: string; label: string; lemma: string; partOfSpeech: string | null; senses: number[]; compare: boolean}[];
 }
 
 export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer): LexemeFacts {
   return {
+    ...(lexeme.structure?.length && {structure: lexeme.structure}),
     grammar: grammarMarks(lexeme.grammar, language, varietyName),
     note: text(lexeme.grammar['note']),
     spellings: lexeme.spellings.map(spelling => ({
       text: spelling.text,
-      where: [...spelling.varieties.map(varietyName), ...(spelling.preReform ? [$localize`before the spelling reform`] : [])].join(', '),
+      where: [scriptName(spelling.script), ...spelling.varieties.map(varietyName), ...(spelling.preReform ? [$localize`before the spelling reform`] : [])].filter(Boolean).join(', '),
     })),
-    forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading, label: formLabel(form, varietyName), senses: form.senses})),
+    forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading && writtenForm(form.form, form.reading, form.notation), label: formLabel(form, varietyName), senses: form.senses})),
     relations: lexeme.relations.map((relation, at) => ({
+      ...(relation.why && {why: relation.why}),
       ...(relation.targetLexemeId ? {targetLexemeId: relation.targetLexemeId} : {}),
       label: relationLabel(relation), lemma: relation.lemma, partOfSpeech: relation.partOfSpeech, senses: relation.senses,
       compare: relation.type === 'confusable'
