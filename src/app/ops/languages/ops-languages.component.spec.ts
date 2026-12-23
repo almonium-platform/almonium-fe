@@ -10,9 +10,9 @@ describe('OpsLanguagesComponent', () => {
     since: '2026-10-19T12:00:00Z',
     languages: [
       {language: 'DE', learners: 4, learnersSeenToday: 1, learnersSeen: 3, lookupsToday: 5, lookups: 40, searchers: 9,
-        answeredByLexicon: 10, lemmas: 120, topMisses: [{query: 'kerl', lookups: 6, searchers: 4}]},
+        answeredByLexicon: 10, entries: 120, topMisses: [{query: 'kerl', lookups: 6, searchers: 4}]},
       {language: 'EN', learners: 2, learnersSeenToday: 0, learnersSeen: 1, lookupsToday: 0, lookups: 0, searchers: 0,
-        answeredByLexicon: 0, lemmas: 900, topMisses: []},
+        answeredByLexicon: 0, entries: 900, topMisses: []},
     ],
   };
 

@@ -23,7 +23,8 @@ export interface LanguageLine {
   lookups: number;
   searchers: number;
   answeredByLexicon: number;
-  lemmas: number;
+  /** Entries the dictionary has published, as the Lexicon API page counts them. */
+  entries: number;
   topMisses: LanguageMiss[];
 }
 

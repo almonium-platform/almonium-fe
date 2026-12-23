@@ -41,7 +41,7 @@
             <th scope="col" class="ops-table__number">Lexicon</th>
             <th scope="col" class="ops-table__number">Learners</th>
             <th scope="col" class="ops-table__number">Seen</th>
-            <th scope="col" class="ops-table__number">Lemmas</th>
+            <th scope="col" class="ops-table__number">Entries</th>
           </tr>
         </thead>
         <tbody>
@@ -63,7 +63,7 @@
               </td>
               <td class="ops-table__number">{{ line.learners | number }}</td>
               <td class="ops-table__number">{{ line.learnersSeen | number }} <small>{{ line.learnersSeenToday | number }} today</small></td>
-              <td class="ops-table__number">{{ line.lemmas | number }}</td>
+              <td class="ops-table__number">{{ line.entries | number }}</td>
             </tr>
             @if (open === line.language) {
               <tr class="ops-languages__misses">
