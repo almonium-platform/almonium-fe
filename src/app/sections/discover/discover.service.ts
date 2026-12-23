@@ -44,6 +44,7 @@ export interface DiscoverSense extends SenseDetails {
   /** The words the sense is commonly said with, the less guessable first. */
   collocations: string[];
   antonyms: string[];
+  antonymPartsOfSpeech?: string[];
   /** The standard word for a nonstandard one. */
   standardAlternative: string | null;
 }
@@ -62,7 +63,7 @@ export interface DiscoverLabels {
 }
 
 /** What a sense has of the lexicon's fields when no lexicon entry stands behind it: nothing. */
-export const NO_ENTRY: Pick<DiscoverSense, 'lexeme' | 'labels' | 'regions' | 'grammar' | 'frames' | 'collocations' | 'antonyms' | 'standardAlternative'> = {
+export const NO_ENTRY: Pick<DiscoverSense, 'lexeme' | 'labels' | 'regions' | 'grammar' | 'frames' | 'collocations' | 'antonyms' | 'antonymPartsOfSpeech' | 'standardAlternative'> = {
   lexeme: null,
   labels: {formality: null, attitude: [], time: null, style: [], normativity: null, domain: null, politeness: null, figurative: false, rare: false},
   regions: [],
@@ -70,6 +71,7 @@ export const NO_ENTRY: Pick<DiscoverSense, 'lexeme' | 'labels' | 'regions' | 'gr
   frames: [],
   collocations: [],
   antonyms: [],
+  antonymPartsOfSpeech: [],
   standardAlternative: null,
 };
 
@@ -412,6 +414,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
         ...senseDetails(sense),
         frames: parseStrings(sense['frames'], `discoverLookup.senses[${index}].frames`),
         collocations: parseStrings(sense['collocations'], `discoverLookup.senses[${index}].collocations`),
+        antonymPartsOfSpeech: parseStrings(sense['antonymPartsOfSpeech'], `discoverLookup.senses[${index}].antonymPartsOfSpeech`),
         antonyms: parseStrings(sense['antonyms'], `discoverLookup.senses[${index}].antonyms`),
         standardAlternative: sense['standardAlternative'] == null
           ? null

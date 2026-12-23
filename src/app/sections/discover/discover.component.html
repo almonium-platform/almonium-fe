@@ -455,7 +455,12 @@
                         @if (row.sense.antonyms.length) {
                           <span i18n class="label">Opposite</span>
                           @for (antonym of row.sense.antonyms; track $index) {
-                            <a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: antonym}" (click)="$event.stopPropagation()">{{ antonym }}</a>
+                            <span class="antonym">
+                              <a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: antonym}" (click)="$event.stopPropagation()">{{ antonym }}</a>
+                              @if (row.sense.antonymPartsOfSpeech?.[$index]; as pos) {
+                                <span class="label">{{ partOfSpeechLabel(pos) }}</span>
+                              }
+                            </span>
                           }
                         }
                         @if (row.sense.standardAlternative; as standard) {

@@ -351,6 +351,10 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
   }
   const counter = text(grammar['classifier']);
   if (counter) marks.push($localize`counter ${counter}:counter:`);
+  const root = text(grammar['root']);
+  if (root) marks.push($localize`root ${root}:root:`);
+  const nounClass = text(grammar['noun_class']);
+  if (nounClass) marks.push($localize`noun class ${nounClass}:nounClass:`);
   const stated = text(grammar['initial']) ?? '';
   const initial = language === 'IT' ? ITALIAN_INITIAL[stated]?.[gender === 'Fem' ? 1 : 0] : INITIAL[stated];
   if (initial) marks.push(initial);

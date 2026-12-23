@@ -33,6 +33,8 @@ describe('entry shape', () => {
   });
 
   it('labels tour grammar and forms without leaking dictionary codes', () => {
+    expect(grammarMarks({root: 'ك ت ب'}, 'AR', varietyName)).toEqual(['root ك ت ب']);
+    expect(grammarMarks({noun_class: '7/8'}, 'SW', varietyName)).toEqual(['noun class 7/8']);
     expect(grammarMarks({classifier: '台'}, 'JA', varietyName)).toEqual(['counter 台']);
     expect(formLabel(form({Number: 'Count'}), varietyName)).toBe('after numbers');
     expect(formLabel(form({Case: 'Par'}), varietyName)).toBe('partitive');

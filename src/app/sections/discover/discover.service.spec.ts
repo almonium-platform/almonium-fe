@@ -88,7 +88,7 @@ describe('DiscoverService', () => {
         index: 1, headword: 'Kraft', partOfSpeech: 'NOUN', transcription: null, translations: [], definition: 'körperliche Stärke', cefr: 'A2',
         examples: [], lexeme: 1, labels: {formality: 'formal', style: ['official'], figurative: true},
         regions: [{variety: 'de-AT', extent: 'mainly'}], grammar: {countability: 'Mass'}, frames: ['Kraft für etw. haben'],
-        collocations: ['mit aller Kraft'], antonyms: ['Schwäche'], standardAlternative: null,
+        collocations: ['mit aller Kraft'], antonyms: ['Schwäche'], antonymPartsOfSpeech: ['NOUN'], standardAlternative: null,
       }],
       lexemes: [{
         index: 1, lemma: 'Kraft', partOfSpeech: 'NOUN', kind: 'word', grammar: {gender: 'Fem', plural_class: '-¨e'},
@@ -102,7 +102,7 @@ describe('DiscoverService', () => {
       lexeme: 1,
       labels: {formality: 'formal', attitude: [], time: null, style: ['official'], normativity: null, domain: null, politeness: null, figurative: true, rare: false},
       regions: [{variety: 'de-AT', extent: 'mainly'}], grammar: {countability: 'Mass'}, frames: ['Kraft für etw. haben'],
-      collocations: ['mit aller Kraft'], antonyms: ['Schwäche'], standardAlternative: null,
+      collocations: ['mit aller Kraft'], antonyms: ['Schwäche'], antonymPartsOfSpeech: ['NOUN'], standardAlternative: null,
     }));
     expect(lookup.lexemes).toEqual([{
       index: 1, lemma: 'Kraft', partOfSpeech: 'NOUN', kind: 'word', grammar: {gender: 'Fem', plural_class: '-¨e'},
