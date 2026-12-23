@@ -108,7 +108,7 @@ describe('DiscoverService', () => {
       index: 1, lemma: 'Kraft', partOfSpeech: 'NOUN', kind: 'word', grammar: {gender: 'Fem', plural_class: '-¨e'},
       spellings: [{text: 'Kraft', varieties: ['de-DE'], preReform: true}],
       forms: [{form: 'Kräfte', features: {Case: 'Nom', Number: 'Plur', Person: '3'}, varieties: [], senses: [1], reading: null, note: null}],
-      relations: [{type: 'derived_from', lemma: 'kräftig', partOfSpeech: 'ADJ', senses: []}],
+      relations: [{type: 'derived_from', lemma: 'kräftig', partOfSpeech: 'ADJ', senses: [], features: null}],
     }]);
     const plain = parseDiscoverLookup({
       entry: 'Ausgabe', sourceContext: null, language: 'DE', translationLanguage: 'EN', provider: 'dictionary', frequency: null,
@@ -239,7 +239,8 @@ it('keeps written pronunciation, relation explanations and the structure of a ph
       details: {reading: 'はし', notation: 'kana', accent: 0, note: 'older'}}],
     lexemes: [{index: 1, lemma: 'turn down', partOfSpeech: 'VERB', kind: 'multiword', separable: true,
       components: [{text: 'turn', inflects: 'head'}, {text: 'down', inflects: 'fixed'}],
-      relations: [{lemma: 'turn off', type: 'confusable', why: 'different particle'}]}],
+      relations: [{lemma: 'turn off', type: 'confusable', why: 'different particle'},
+        {lemma: 'turn', type: 'form_of', partOfSpeech: 'VERB', features: {Number: 'Plur', Person: 3}}]}],
     senses: [{index: 1, headword: 'turn down', partOfSpeech: 'VERB', transcription: null, translations: [],
       spellings: ['turn down'], cues: [{text: 'An invitation'}], glosses: [{text: 'refuse', exact: false}],
       patterns: [{frame: 'turn sth down', parts: [{head: 'turn'}, {slot: ['thing']}, {word: 'down'}]}]}],
@@ -247,6 +248,7 @@ it('keeps written pronunciation, relation explanations and the structure of a ph
   expect(lookup.pronunciations[0].reading).toBe('はし');
   expect(lookup.pronunciations[0].qualifier).toContain('0 (no drop)');
   expect(lookup.lexemes[0].relations[0].why).toBe('different particle');
+  expect(lookup.lexemes[0].relations.map(relation => relation.features)).toEqual([null, {Number: 'Plur', Person: '3'}]);
   expect(lookup.lexemes[0].structure).toEqual(['multiword expression · separable', 'turn (inflects) + down (fixed)']);
   expect(lookup.senses[0].patterns?.['turn sth down']).toBe('turn [something] down');
   expect(lookup.senses[0].glossNotes).toEqual(['refuse · approximate']);

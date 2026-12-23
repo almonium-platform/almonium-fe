@@ -111,6 +111,8 @@ export interface DiscoverRelation {
   lemma: string;
   partOfSpeech: string | null;
   senses: number[];
+  /** On a form_of relation, which form of the lemma this word is, in a form's own features: {Case: "Acc", Number: "Plur"}. */
+  features: Record<string, string> | null;
 }
 
 /** One word behind the sheet's senses: a lemma in one part of speech, with what holds for all its senses. */
@@ -462,6 +464,8 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
             partOfSpeech: relation['partOfSpeech'] == null ? null : expectString(relation['partOfSpeech'], `${path}.relations[${at}].partOfSpeech`),
             senses: parseOptionalArray(relation['senses'], `${path}.relations[${at}].senses`)
               .map((sense, senseAt) => expectNumber(sense, `${path}.relations[${at}].senses[${senseAt}]`)),
+            features: relation['features'] == null ? null : Object.fromEntries(
+              Object.entries(expectRecord(relation['features'], `${path}.relations[${at}].features`)).map(([name, feature]) => [name, String(feature)])),
           };
         }),
       };

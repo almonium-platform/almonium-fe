@@ -1,6 +1,6 @@
 import {DiscoverForm, DiscoverLexeme, NO_ENTRY} from './discover.service';
 import {GUEST_LANGUAGES} from './discover-field';
-import {formLabel, languageName, grammarMarks, lexemeFacts, senseMarks} from './entry-shape';
+import {formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseMarks} from './entry-shape';
 
 describe('entry shape', () => {
   const varieties: Record<string, string> = {'en-GB': 'British', 'en-US': 'American', 'de-AT': 'Austrian'};
@@ -93,12 +93,21 @@ describe('entry shape', () => {
     expect(formLabel(form({}), varietyName)).toBe('');
   });
 
+  it('says which form of another word a word is', () => {
+    const formOf = (features: Record<string, string> | null) =>
+      relationLabel({type: 'form_of', lemma: 'x', partOfSpeech: 'PRON', senses: [], features});
+    expect(formOf({Case: 'Acc', Number: 'Plur', Person: '3'})).toBe('3rd person accusative plural form of');
+    expect(formOf({Gender: 'Masc,Fem', Number: 'Sing', PronType: 'Prs'})).toBe('masculine / feminine singular form of');
+    expect(formOf({PronType: 'Prs'})).toBe('form of');
+    expect(formOf(null)).toBe('form of');
+  });
+
   it('gathers what holds for the whole word', () => {
     const lexeme: DiscoverLexeme = {
       index: 1, lemma: 'program', partOfSpeech: 'VERB', kind: 'word', grammar: {note: 'also written program in computing'},
       spellings: [{text: 'program', varieties: ['en-US'], preReform: false}, {text: 'programme', varieties: ['en-GB'], preReform: false}],
       forms: [form({Tense: 'Past', VerbForm: 'Fin,Part'}, {form: 'programmed'})],
-      relations: [{type: 'derived_from', lemma: 'program', partOfSpeech: 'NOUN', senses: [2]}],
+      relations: [{type: 'derived_from', lemma: 'program', partOfSpeech: 'NOUN', senses: [2], features: null}],
     };
     expect(lexemeFacts(lexeme, 'EN', varietyName)).toEqual({
       grammar: [],

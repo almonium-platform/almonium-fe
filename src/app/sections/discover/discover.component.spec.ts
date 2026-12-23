@@ -794,7 +794,7 @@ describe('DiscoverComponent', () => {
 
     it('offers the comparison beside a word the sheet says is mixed up with this one, on the word and on its sense', async () => {
       const lookup = lookupOf([british]);
-      const relation = {type: 'confusable', lemma: 'collar', partOfSpeech: 'NOUN', senses: [1]};
+      const relation = {type: 'confusable', lemma: 'collar', partOfSpeech: 'NOUN', senses: [1], features: null};
       lookup.lexemes = [{index: 1, lemma: 'colour', partOfSpeech: 'NOUN', kind: 'word', grammar: {}, spellings: [], forms: [],
         relations: [relation, {...relation, partOfSpeech: 'VERB'}]}];
       lookup.senses = [{...lookup.senses[0], lexeme: 1}];

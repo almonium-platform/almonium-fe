@@ -126,6 +126,7 @@ const RELATIONS: Record<string, string> = {
   adverb_of: $localize`adverb of`,
   aspect_partner: $localize`aspect partner`,
   confusable: $localize`not to be confused with`,
+  form_of: $localize`form of`,
 };
 
 /**
@@ -287,9 +288,15 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
   return [...readings, words.join(' '), ...where, form.note].filter(Boolean).join(', ');
 }
 
-/** A relation as the sheet says it, before the word it points at: "from", "diminutive of". */
-export function relationLabel(relation: DiscoverRelation): string {
-  return named(RELATIONS, relation.type);
+/**
+ * A relation as the sheet says it, before the word it points at: "from", "diminutive of"; one that says which form
+ * of that word this is says it as a form is said: "3rd person accusative plural form of".
+ */
+export function relationLabel(relation: DiscoverRelation, language = ''): string {
+  const features = relation.type === 'form_of' && relation.features
+    ? formLabel({form: relation.lemma, features: relation.features, varieties: [], senses: [], reading: null, note: null}, tag => tag, language)
+    : '';
+  return features ? $localize`${features}:features: form of` : named(RELATIONS, relation.type);
 }
 
 /** What the sheet prints under a word's part of speech. */
@@ -318,7 +325,7 @@ export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyNam
     relations: lexeme.relations.map((relation, at) => ({
       ...(relation.why && {why: relation.why}),
       ...(relation.targetLexemeId ? {targetLexemeId: relation.targetLexemeId} : {}),
-      label: relationLabel(relation), lemma: relation.lemma, partOfSpeech: relation.partOfSpeech, senses: relation.senses,
+      label: relationLabel(relation, language), lemma: relation.lemma, partOfSpeech: relation.partOfSpeech, senses: relation.senses,
       compare: relation.type === 'confusable'
         && lexeme.relations.findIndex(each => each.type === 'confusable' && each.lemma === relation.lemma) === at,
     })),

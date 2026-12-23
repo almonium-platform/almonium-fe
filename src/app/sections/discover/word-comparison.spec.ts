@@ -25,7 +25,7 @@ describe('word comparison', () => {
       grammar: {position: 'Attr'}}),
   ], [lexeme('large', 'ADJ')]);
   const affect = lookup('affect', [sense('affect', 1, 'VERB')],
-    [lexeme('affect', 'VERB', {relations: [{type: 'confusable', lemma: 'effect', partOfSpeech: 'NOUN', senses: []}]})]);
+    [lexeme('affect', 'VERB', {relations: [{type: 'confusable', lemma: 'effect', partOfSpeech: 'NOUN', senses: [], features: null}]})]);
   const effect = lookup('effect', [sense('effect', 1, 'VERB'), sense('effect', 2, 'NOUN'), sense('effect', 3, 'NOUN')], [lexeme('effect', 'NOUN')]);
 
   it('reads two expressions set against each other, and nothing else, as a comparison', () => {
