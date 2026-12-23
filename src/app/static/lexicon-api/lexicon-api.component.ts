@@ -148,14 +148,14 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       $localize`One-off prototypes & rare/niche terms`,
     ]},
     {label: $localize`Languages`, cells: [
-      $localize`Core learner languages (English, German, French, Spanish, Italian, Portuguese, Japanese — expanding), one uniform schema`,
+      $localize`Core learner languages (English, German, French, Spanish, Italian, Portuguese — expanding), one uniform schema`,
       $localize`Strong in English; other major languages fragmented or unavailable via API`,
       $localize`Broad (~50 languages), drawn from multiple underlying dictionary series`,
       $localize`100+ languages, uneven depth by edition`,
       $localize`Any language`,
     ]},
     {label: $localize`Learner structure`, cells: [
-      $localize`Native: CEFR per sense, typed label axes (register, attitude, region, domain), variety spellings & IPA, valency frames, collocations, morph links, Japanese pitch accent & counters`,
+      $localize`Native: CEFR per sense, typed label axes (register, attitude, region, domain), variety spellings & IPA, valency frames, collocations, morph links`,
       $localize`High in English Learner’s editions; uneven or missing in other languages (often HTML/XML payloads)`,
       $localize`Definitions, IPA, frequency, collocations, translations; lighter learner-grading & syntax frames`,
       $localize`Rich in places, noisy/inconsistent across entries; requires heavy parsing`,
@@ -169,7 +169,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       $localize`Unverified IPA/gender/inflections; no stable sense IDs`,
     ]},
     {label: $localize`Headword breadth`, cells: [
-      $localize`Frequency-first core (18k–79k entries/lang) — built for learners, not archival/Scrabble`,
+      $localize`Frequency-first core, tens of thousands of entries per language (see Coverage today) — built for learners, not archival/Scrabble`,
       $localize`High (100k–200k+ in flagship English sets)`,
       $localize`High across major languages`,
       $localize`Highest (500k+ incl. rare & archaic)`,
