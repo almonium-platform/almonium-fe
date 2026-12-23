@@ -8,6 +8,12 @@ describe('entry shape', () => {
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
 
+  it('shows regular as a regional exception for spell', () => {
+    expect(grammarMarks({irregular: false}, 'EN', varietyName)).toEqual([]);
+    expect(grammarMarks({irregular: true, by_variety: {'en-US': {irregular: false}}}, 'EN', varietyName))
+      .toEqual(['irregular', 'American: regular']);
+  });
+
   it('shows reflexive once whether the flag, the valency or both supply it', () => {
     expect(grammarMarks({reflexive: true}, 'EN', varietyName)).toEqual(['reflexive']);
     expect(grammarMarks({valency: 'Refl'}, 'EN', varietyName)).toEqual(['reflexive']);

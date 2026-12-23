@@ -362,6 +362,8 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
   if (byVariety && typeof byVariety === 'object') {
     for (const [variety, own] of Object.entries(byVariety as Record<string, DiscoverGrammar>)) {
       const differing = grammarMarks(own, language, varietyName, partOfSpeech);
+      // A regular form is worth marking when it overrides an irregular default, as in US "spelled".
+      if (grammar['irregular'] === true && own['irregular'] === false) differing.push($localize`regular`);
       if (differing.length) marks.push(`${varietyName(variety)}: ${differing.join(', ')}`);
     }
   }
