@@ -35,7 +35,7 @@ const DOMAINS: Record<string, string> = {
   zoology: $localize`zoology`,
 };
 
-/** A grammar value in words, by key; a value under `mainly` is said with "usually" in front. */
+/** A grammar value in words, by key; a value under `mainly` is said with "usually" in front, one under `often` with "often". */
 const GRAMMAR: Record<string, Record<string, string>> = {
   countability: {Count: $localize`countable`, Mass: $localize`uncountable`, Both: $localize`countable or uncountable`},
   valency: {
@@ -64,6 +64,62 @@ const MAINLY: Record<string, Record<string, string>> = {
   position: {Attr: $localize`usually before a noun`, Pred: $localize`usually not before a noun`},
 };
 
+/** The same values where they hold for many uses, but not for most. */
+const OFTEN: Record<string, Record<string, string>> = {
+  countability: {Count: $localize`often countable`, Mass: $localize`often uncountable`},
+  valency: {Tr: $localize`often transitive`, Intr: $localize`often intransitive`},
+  number: {Sing: $localize`often singular`, Plur: $localize`often plural`},
+  position: {Attr: $localize`often before a noun`, Pred: $localize`often not before a noun`},
+};
+
+/** A value said three ways: where it holds without exception, under `mainly`, under `often`. */
+type Levelled = [string, string, string];
+
+/** `Attr` on a noun: "barroom" stands before another noun ("a barroom brawl"). An adjective keeps the words above. */
+const BEFORE_ANOTHER_NOUN: Levelled = [$localize`used before another noun`, $localize`usually before another noun`, $localize`often before another noun`];
+
+/**
+ * How a noun stands with an article (the Hague, a must, Malta), the number of the verb it takes (the news is, the
+ * police are, the team is or are), and the side of its noun a modifier stands on (French "petit" before, "à
+ * retardement" after).
+ */
+const LEVELLED: Record<string, Record<string, Levelled>> = {
+  article: {
+    Def: [$localize`with the definite article`, $localize`usually with the definite article`, $localize`often with the definite article`],
+    Ind: [$localize`with the indefinite article`, $localize`usually with the indefinite article`, $localize`often with the indefinite article`],
+    No: [$localize`without an article`, $localize`usually without an article`, $localize`often without an article`],
+  },
+  agreement: {
+    Sing: [$localize`takes a singular verb`, $localize`usually takes a singular verb`, $localize`often takes a singular verb`],
+    Plur: [$localize`takes a plural verb`, $localize`usually takes a plural verb`, $localize`often takes a plural verb`],
+    Both: [
+      $localize`takes a singular or plural verb`, $localize`usually takes a singular or plural verb`,
+      $localize`often takes a singular or plural verb`,
+    ],
+  },
+  placement: {
+    Pre: [$localize`before the noun`, $localize`usually before the noun`, $localize`often before the noun`],
+    Post: [$localize`after the noun`, $localize`usually after the noun`, $localize`often after the noun`],
+  },
+};
+
+/**
+ * The form or the kind of sentence a word is met in, by the features an item of `used_in` carries, written the way
+ * Universal Dependencies writes them: names in order, joined with "|".
+ */
+const USED_IN: Record<string, string> = {
+  'Voice=Pass': $localize`in the passive`,
+  'Polarity=Neg': $localize`in negative sentences`,
+  'Mood=Int': $localize`in questions`,
+  'Mood=Imp': $localize`as an order`,
+  'Person=3': $localize`in the third person`,
+  'Number=Sing|Person=3': $localize`in the third person singular`,
+  'Number=Plur|Person=3': $localize`in the third person plural`,
+  'VerbForm=Part': $localize`as a participle`,
+  'VerbForm=Inf': $localize`in the infinitive`,
+  'Aspect=Prog': $localize`in the progressive`,
+};
+
 /** A grammar key that is true or false, in words; a pair is [when true, when false], an empty word says nothing. */
 const FLAGS: Record<string, [string, string]> = {
   irregular: [$localize`irregular`, ''],
@@ -72,6 +128,11 @@ const FLAGS: Record<string, [string, string]> = {
   invariable: [$localize`never changes its form`, ''],
   comparable: ['', $localize`not comparable`],
   suru: [$localize`makes a verb with する`, ''],
+};
+
+/** The flags that have words of their own under `often`. */
+const OFTEN_FLAGS: Record<string, [string, string]> = {
+  comparable: ['', $localize`often not comparable`],
 };
 
 /**
@@ -225,12 +286,29 @@ export function senseMarks(labels: DiscoverLabels, regions: DiscoverRegion[], va
 }
 
 /**
+ * "in negative sentences or in questions": the items of `used_in` as alternatives. An item this build has no words
+ * for is left out, and nothing is said when none is left.
+ */
+function usedIn(items: unknown): string {
+  if (!Array.isArray(items)) return '';
+  const phrases = (items as unknown[]).map(item => item && typeof item === 'object' && !Array.isArray(item)
+    ? USED_IN[Object.entries(item as Record<string, unknown>).map(([name, value]) => `${name}=${String(value)}`).sort().join('|')]
+    : undefined).filter((phrase): phrase is string => !!phrase);
+  return [...new Set(phrases)].reduce((said, phrase) => said ? $localize`${said}:said: or ${phrase}:phrase:` : phrase, '');
+}
+
+/**
  * Grammar in words, in the order a dictionary gives it. `language` is the entry's code in capitals: it picks the
- * auxiliary's own word, and for German the article in place of the gender's name. `partOfSpeech` is the word's,
- * where the grammar is a word's own: it tells an adjective's one form for both genders from a noun's common gender.
+ * auxiliary's own word, and for German the article in place of the gender's name. `partOfSpeech` is the word's: it
+ * tells an adjective's one form for both genders from a noun's common gender, and a noun that stands before another
+ * noun from an adjective that stands before a noun.
  */
 export function grammarMarks(grammar: DiscoverGrammar, language: string, varietyName: VarietyNamer, partOfSpeech?: string | null): string[] {
   const mainly = Array.isArray(grammar['mainly']) ? grammar['mainly'] : [];
+  const often = Array.isArray(grammar['often']) ? grammar['often'] : [];
+  /** Where a key's value stands in a `Levelled`: 0 without exception, 1 under `mainly`, 2 under `often`. */
+  const level = (key: string): 0 | 1 | 2 => mainly.includes(key) ? 1 : often.includes(key) ? 2 : 0;
+  const noun = !!partOfSpeech && NOUNS.has(partOfSpeech.toUpperCase());
   const marks: string[] = [];
   const gender = text(grammar['gender']);
   if (gender) {
@@ -242,7 +320,8 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
   for (const key of ['countability', 'number', 'valency', 'position', 'aspect', 'animacy']) {
     const value = text(grammar[key]);
     if (!value) continue;
-    marks.push((mainly.includes(key) ? MAINLY[key]?.[value] : null) ?? named(GRAMMAR[key], value));
+    if (key === 'position' && value === 'Attr' && noun) marks.push(BEFORE_ANOTHER_NOUN[level(key)]);
+    else marks.push([null, MAINLY, OFTEN][level(key)]?.[key]?.[value] ?? named(GRAMMAR[key], value));
   }
   const auxiliary = text(grammar['auxiliary']);
   if (auxiliary) {
@@ -250,8 +329,9 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
     const verb = !words ? auxiliary : auxiliary === 'both' ? $localize`${words.have}:have: or ${words.be}:be:` : words[auxiliary as 'have' | 'be'];
     marks.push($localize`with ${verb}:auxiliary:`);
   }
-  for (const [key, [yes, no]] of Object.entries(FLAGS)) {
+  for (const [key, always] of Object.entries(FLAGS)) {
     if (typeof grammar[key] !== 'boolean') continue;
+    const [yes, no] = (often.includes(key) ? OFTEN_FLAGS[key] : null) ?? always;
     const word = grammar[key] ? yes : no;
     if (word) marks.push(word);
   }
@@ -268,6 +348,12 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
     const kind = key === 'conjugation' ? $localize`conjugation` : $localize`declension`;
     marks.push(/^\d$/.test(value) ? `${kind} ${value}` : `${value} ${kind}`);
   }
+  for (const key of ['article', 'agreement', 'placement']) {
+    const said = LEVELLED[key][text(grammar[key]) ?? '']?.[level(key)];
+    if (said) marks.push(said);
+  }
+  const where = usedIn(grammar['used_in']);
+  if (where) marks.push([$localize`used ${where}:where:`, $localize`usually ${where}:where:`, $localize`often ${where}:where:`][level('used_in')]);
   const byVariety = grammar['by_variety'];
   if (byVariety && typeof byVariety === 'object') {
     for (const [variety, own] of Object.entries(byVariety as Record<string, DiscoverGrammar>)) {
@@ -355,7 +441,7 @@ export interface SenseFacts {
 export function senseFacts(sense: DiscoverSense, language: string, varietyName: VarietyNamer, locale: string): SenseFacts {
   return {
     marks: senseMarks(sense.labels, sense.regions, varietyName, locale),
-    grammar: grammarMarks(sense.grammar, language, varietyName),
+    grammar: grammarMarks(sense.grammar, language, varietyName, sense.partOfSpeech),
     note: text(sense.grammar['note']),
   };
 }

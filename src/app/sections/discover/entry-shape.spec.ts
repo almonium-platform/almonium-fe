@@ -1,6 +1,6 @@
-import {DiscoverForm, DiscoverLexeme, NO_ENTRY} from './discover.service';
+import {DiscoverForm, DiscoverLexeme, DiscoverSense, NO_ENTRY} from './discover.service';
 import {GUEST_LANGUAGES} from './discover-field';
-import {formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseMarks} from './entry-shape';
+import {formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseFacts, senseMarks} from './entry-shape';
 
 describe('entry shape', () => {
   const varieties: Record<string, string> = {'en-GB': 'British', 'en-US': 'American', 'de-AT': 'Austrian', 'es-MX': 'Mexican'};
@@ -93,6 +93,122 @@ describe('entry shape', () => {
     expect(grammarMarks({initial: 'Vowel'}, 'FR', varietyName)).toEqual(['elision and liaison allowed']);
     expect(grammarMarks({comparable: false, conjugation: '1', declension: 'weak', note: 'said of people'}, 'FR', varietyName))
       .toEqual(['not comparable', 'conjugation 1', 'weak declension']);
+  });
+
+  it('says "often" for a value that holds for many uses but not for most', () => {
+    expect(grammarMarks({number: 'Plur', often: ['number']}, 'EN', varietyName)).toEqual(['often plural']);
+    expect(grammarMarks({number: 'Sing', often: ['number']}, 'EN', varietyName)).toEqual(['often singular']);
+    expect(grammarMarks({number: 'Plur', mainly: ['number']}, 'EN', varietyName)).toEqual(['usually plural']);
+    expect(grammarMarks({position: 'Attr', often: ['position']}, 'EN', varietyName, 'ADJ')).toEqual(['often before a noun']);
+    expect(grammarMarks({position: 'Pred', often: ['position']}, 'EN', varietyName)).toEqual(['often not before a noun']);
+    expect(grammarMarks({countability: 'Mass', valency: 'Tr', often: ['countability', 'valency']}, 'EN', varietyName))
+      .toEqual(['often uncountable', 'often transitive']);
+    expect(grammarMarks({countability: 'Count', valency: 'Intr', often: ['countability', 'valency']}, 'EN', varietyName))
+      .toEqual(['often countable', 'often intransitive']);
+    expect(grammarMarks({comparable: false, often: ['comparable']}, 'EN', varietyName)).toEqual(['often not comparable']);
+    expect(grammarMarks({comparable: true, often: ['comparable']}, 'EN', varietyName)).toEqual([]);
+    // A value with no words of its own under "often" is said as it stands, and a key under neither list is untouched.
+    expect(grammarMarks({countability: 'Both', number: 'Plur', often: ['countability']}, 'EN', varietyName))
+      .toEqual(['countable or uncountable', 'plural only']);
+    expect(grammarMarks({number: 'Plur', often: 'number'}, 'EN', varietyName)).toEqual(['plural only']);
+  });
+
+  it('says a noun stands before another noun, and leaves an adjective before a noun', () => {
+    // a barroom brawl
+    expect(grammarMarks({position: 'Attr'}, 'EN', varietyName, 'NOUN')).toEqual(['used before another noun']);
+    expect(grammarMarks({position: 'Attr', mainly: ['position']}, 'EN', varietyName, 'NOUN')).toEqual(['usually before another noun']);
+    expect(grammarMarks({position: 'Attr', often: ['position']}, 'EN', varietyName, 'noun')).toEqual(['often before another noun']);
+    expect(grammarMarks({position: 'Attr', often: ['position']}, 'EN', varietyName, 'PROPN')).toEqual(['often before another noun']);
+    expect(grammarMarks({position: 'Attr'}, 'EN', varietyName, 'ADJ')).toEqual(['only before a noun']);
+    expect(grammarMarks({position: 'Attr', mainly: ['position']}, 'EN', varietyName, 'ADJ')).toEqual(['usually before a noun']);
+    expect(grammarMarks({position: 'Attr', often: ['position']}, 'EN', varietyName)).toEqual(['often before a noun']);
+    expect(grammarMarks({position: 'Pred', often: ['position']}, 'EN', varietyName, 'NOUN')).toEqual(['often not before a noun']);
+    const sense = (partOfSpeech: string): DiscoverSense => ({
+      ...NO_ENTRY, index: 0, key: null, headword: 'barroom', partOfSpeech, transcription: null, translations: [], definition: null,
+      cefr: null, examples: [], grammar: {position: 'Attr', often: ['position']},
+    });
+    expect(senseFacts(sense('NOUN'), 'EN', varietyName, 'en').grammar).toEqual(['often before another noun']);
+    expect(senseFacts(sense('ADJ'), 'EN', varietyName, 'en').grammar).toEqual(['often before a noun']);
+    const word: DiscoverLexeme =
+      {index: 1, lemma: 'barroom', partOfSpeech: 'NOUN', kind: 'word', grammar: {position: 'Attr', often: ['position']}, spellings: [], forms: [], relations: []};
+    expect(lexemeFacts(word, 'EN', varietyName).grammar).toEqual(['often before another noun']);
+  });
+
+  it('says how a noun stands with an article, plainly, usually and often', () => {
+    // the Hague, a must, Malta
+    expect(grammarMarks({article: 'Def'}, 'EN', varietyName)).toEqual(['with the definite article']);
+    expect(grammarMarks({article: 'Def', mainly: ['article']}, 'EN', varietyName)).toEqual(['usually with the definite article']);
+    expect(grammarMarks({article: 'Def', often: ['article']}, 'EN', varietyName)).toEqual(['often with the definite article']);
+    expect(grammarMarks({article: 'Ind'}, 'EN', varietyName)).toEqual(['with the indefinite article']);
+    expect(grammarMarks({article: 'Ind', mainly: ['article']}, 'EN', varietyName)).toEqual(['usually with the indefinite article']);
+    expect(grammarMarks({article: 'Ind', often: ['article']}, 'EN', varietyName)).toEqual(['often with the indefinite article']);
+    expect(grammarMarks({article: 'No'}, 'EN', varietyName)).toEqual(['without an article']);
+    expect(grammarMarks({article: 'No', mainly: ['article']}, 'EN', varietyName)).toEqual(['usually without an article']);
+    expect(grammarMarks({article: 'No', often: ['article']}, 'EN', varietyName)).toEqual(['often without an article']);
+    expect(grammarMarks({article: 'Zero'}, 'EN', varietyName)).toEqual([]);
+  });
+
+  it('says the number of the verb a noun takes, plainly, usually and often', () => {
+    // the news is, the police are, the team is or are
+    expect(grammarMarks({agreement: 'Sing'}, 'EN', varietyName)).toEqual(['takes a singular verb']);
+    expect(grammarMarks({agreement: 'Sing', mainly: ['agreement']}, 'EN', varietyName)).toEqual(['usually takes a singular verb']);
+    expect(grammarMarks({agreement: 'Sing', often: ['agreement']}, 'EN', varietyName)).toEqual(['often takes a singular verb']);
+    expect(grammarMarks({agreement: 'Plur'}, 'EN', varietyName)).toEqual(['takes a plural verb']);
+    expect(grammarMarks({agreement: 'Plur', mainly: ['agreement']}, 'EN', varietyName)).toEqual(['usually takes a plural verb']);
+    expect(grammarMarks({agreement: 'Plur', often: ['agreement']}, 'EN', varietyName)).toEqual(['often takes a plural verb']);
+    expect(grammarMarks({agreement: 'Both'}, 'EN', varietyName)).toEqual(['takes a singular or plural verb']);
+    expect(grammarMarks({agreement: 'Both', mainly: ['agreement']}, 'EN', varietyName)).toEqual(['usually takes a singular or plural verb']);
+    expect(grammarMarks({agreement: 'Both', often: ['agreement']}, 'EN', varietyName)).toEqual(['often takes a singular or plural verb']);
+  });
+
+  it('says the side of its noun a modifier stands on, plainly, usually and often', () => {
+    // French "petit", "à retardement"
+    expect(grammarMarks({placement: 'Pre'}, 'FR', varietyName)).toEqual(['before the noun']);
+    expect(grammarMarks({placement: 'Pre', mainly: ['placement']}, 'FR', varietyName)).toEqual(['usually before the noun']);
+    expect(grammarMarks({placement: 'Pre', often: ['placement']}, 'FR', varietyName)).toEqual(['often before the noun']);
+    expect(grammarMarks({placement: 'Post'}, 'FR', varietyName)).toEqual(['after the noun']);
+    expect(grammarMarks({placement: 'Post', mainly: ['placement']}, 'FR', varietyName)).toEqual(['usually after the noun']);
+    expect(grammarMarks({placement: 'Post', often: ['placement']}, 'FR', varietyName)).toEqual(['often after the noun']);
+  });
+
+  it('says the form or the kind of sentence a word is met in, the items as alternatives', () => {
+    expect(grammarMarks({used_in: [{Voice: 'Pass'}]}, 'EN', varietyName)).toEqual(['used in the passive']);
+    expect(grammarMarks({used_in: [{Voice: 'Pass'}], mainly: ['used_in']}, 'EN', varietyName)).toEqual(['usually in the passive']);
+    expect(grammarMarks({used_in: [{Voice: 'Pass'}], often: ['used_in']}, 'EN', varietyName)).toEqual(['often in the passive']);
+    expect(grammarMarks({used_in: [{Polarity: 'Neg'}, {Mood: 'Int'}]}, 'EN', varietyName)).toEqual(['used in negative sentences or in questions']);
+    expect(grammarMarks({used_in: [{Polarity: 'Neg'}, {Mood: 'Int'}], mainly: ['used_in']}, 'EN', varietyName))
+      .toEqual(['usually in negative sentences or in questions']);
+    expect(grammarMarks({used_in: [{Polarity: 'Neg'}, {Mood: 'Int'}], often: ['used_in']}, 'EN', varietyName))
+      .toEqual(['often in negative sentences or in questions']);
+    expect(grammarMarks({used_in: [{Mood: 'Imp'}]}, 'EN', varietyName)).toEqual(['used as an order']);
+    expect(grammarMarks({used_in: [{VerbForm: 'Part'}, {VerbForm: 'Inf'}, {Aspect: 'Prog'}]}, 'EN', varietyName))
+      .toEqual(['used as a participle or in the infinitive or in the progressive']);
+    // The person comes as a string or as a number.
+    expect(grammarMarks({used_in: [{Person: '3'}]}, 'EN', varietyName)).toEqual(['used in the third person']);
+    expect(grammarMarks({used_in: [{Person: 3}]}, 'EN', varietyName)).toEqual(['used in the third person']);
+    expect(grammarMarks({used_in: [{Person: 3, Number: 'Sing'}]}, 'EN', varietyName)).toEqual(['used in the third person singular']);
+    expect(grammarMarks({used_in: [{Number: 'Plur', Person: '3'}], often: ['used_in']}, 'EN', varietyName)).toEqual(['often in the third person plural']);
+  });
+
+  it('leaves out an item of used_in it has no words for, and says nothing when none is left', () => {
+    expect(grammarMarks({used_in: [{Polarity: 'Neg'}, {Mood: 'Opt'}, {Mood: 'Int'}], often: ['used_in']}, 'EN', varietyName))
+      .toEqual(['often in negative sentences or in questions']);
+    expect(grammarMarks({used_in: [{Voice: 'Pass', Tense: 'Past'}, {Voice: 'Pass'}]}, 'EN', varietyName)).toEqual(['used in the passive']);
+    expect(grammarMarks({used_in: [{Person: 3, Number: 'Dual'}, 'Pass', null, []], mainly: ['used_in']}, 'EN', varietyName)).toEqual([]);
+    expect(grammarMarks({used_in: [], often: ['used_in']}, 'EN', varietyName)).toEqual([]);
+    expect(grammarMarks({used_in: {Voice: 'Pass'}}, 'EN', varietyName)).toEqual([]);
+  });
+
+  it('puts the new marks after the ones a word already had, before what a variety does differently', () => {
+    expect(grammarMarks({
+      gender: 'Masc', countability: 'Count', irregular: true, declension: 'weak', used_in: [{Polarity: 'Neg'}], placement: 'Post',
+      agreement: 'Plur', article: 'Def', mainly: ['article'], often: ['agreement'], by_variety: {'de-AT': {gender: 'Neut'}},
+    }, 'DE', varietyName, 'NOUN')).toEqual([
+      'der', 'countable', 'irregular', 'weak declension', 'usually with the definite article', 'often takes a plural verb',
+      'after the noun', 'used in negative sentences', 'Austrian: das',
+    ]);
+    expect(grammarMarks({gender: 'Fem', plural_class: '-¨e', countability: 'Both'}, 'DE', varietyName, 'NOUN'))
+      .toEqual(['die', 'plural -¨e', 'countable or uncountable']);
   });
 
   it('names a form by its features in the order a learner says them', () => {
