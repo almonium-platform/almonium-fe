@@ -55,6 +55,7 @@ describe('book API runtime validation', () => {
     expect(read.languageVariants.map(edition => edition.spelling)).toEqual(['mixed', undefined]);
     expect(parseBook({...book, spelling: null}).spelling).toBeUndefined();
     expect(parseBook({...book, spelling: 'en-AU'}).spelling).toBeUndefined();
+    expect(parseBook({...book, spelling: 'de-1996'}).spelling).toBe('de-1996');
   });
 
   it('rejects an unknown language before it reaches reader state', () => {

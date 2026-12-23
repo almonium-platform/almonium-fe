@@ -298,7 +298,7 @@ export class BookComponent implements OnInit, OnDestroy {
       .map(order => order.language);
   }
 
-  /** How the text is spelled, for an English book that can say; a book in another language says nothing. */
+  /** How the text is spelled, for an English book that can say. German has one spelling today, so nothing is said. */
   protected get spelling(): string | null {
     switch (this.book?.spelling) {
       case 'en-GB': return $localize`British spelling`;
@@ -314,6 +314,7 @@ export class BookComponent implements OnInit, OnDestroy {
     switch (this.book.spelling) {
       case 'en-GB': return $localize`Spelling updated to modern British. No words were changed.`;
       case 'en-US': return $localize`Spelling updated to modern American. No words were changed.`;
+      case 'de-1996': return $localize`Spelling updated to today's German. No words were changed.`;
       default: return null;
     }
   }

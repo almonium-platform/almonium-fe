@@ -12,10 +12,13 @@ import {
 } from '../../shared/runtime-validation';
 import {parseVocabulary, VocabularyProfile} from './vocabulary-profile';
 
-/** How an English text is spelled, as the processor counted it from the words the two spell differently. */
-export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed';
+/**
+ * How a text is spelled, as the processor counted it from the words that are spelled differently: British or
+ * American English, and German as it is spelled since the reform of 1996 or as it was before it.
+ */
+export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed' | 'de-1996' | 'de-1901';
 
-const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed'];
+const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed', 'de-1996', 'de-1901'];
 
 export interface Book {
   id: string;

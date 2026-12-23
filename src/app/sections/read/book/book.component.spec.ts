@@ -73,6 +73,8 @@ describe('BookComponent', () => {
     TestBed.resetTestingModule();
     expect(note({...book, spelling: 'en-GB', spellingUpdated: true})).toBe('Spelling updated to modern British. No words were changed.');
     TestBed.resetTestingModule();
+    expect(note({...book, spelling: 'de-1996', spellingUpdated: true})).toBe('Spelling updated to today\'s German. No words were changed.');
+    TestBed.resetTestingModule();
     expect(note({...book, spelling: 'en-US'})).toBeUndefined();
     TestBed.resetTestingModule();
     // a book that says nothing of its spelling has nothing to say of a change to it
@@ -86,6 +88,9 @@ describe('BookComponent', () => {
     expect(pills({...book, spelling: 'mixed'})).toContain('British and American spelling');
     TestBed.resetTestingModule();
     expect(pills(book).some(pill => pill?.includes('spelling'))).toBeFalse();
+    TestBed.resetTestingModule();
+    // German has one spelling today: there is nothing to choose between, so no chip
+    expect(pills({...book, spelling: 'de-1996'}).some(pill => pill?.includes('spelling'))).toBeFalse();
   });
 
   it('compares the words each edition in this language needs, and no other language', () => {
