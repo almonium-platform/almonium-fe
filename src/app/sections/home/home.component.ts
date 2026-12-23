@@ -72,7 +72,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.loadError = false;
         return forkJoin({
-          shelf: this.readService.getBooksForLang(language, false).pipe(
+          shelf: this.readService.getBooksForLang(language, true).pipe(
             catchError(() => {
               this.loadError = true;
               return of(EMPTY_SHELF);

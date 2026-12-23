@@ -1,12 +1,13 @@
 import {logger} from "../../shared/logger";
 import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ReadService} from "./read.service";
+import {editionKind} from './edition-kind';
 import {Book, ratedLevel} from './book.model';
 import {Router, RouterLink} from "@angular/router";
 import {TargetLanguageDropdownService} from "../../services/target-language-dropdown.service";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {TuiDataListDropdownManager, TuiSkeleton} from "@taiga-ui/kit/directives";
-import {BehaviorSubject, debounceTime, forkJoin, of, Subject, take} from "rxjs";
+import {BehaviorSubject, debounceTime, forkJoin, merge, of, Subject, take} from "rxjs";
 import {catchError, distinctUntilChanged, filter, finalize, switchMap, takeUntil, tap} from "rxjs/operators";
 import {CEFRLevel} from "../../models/userinfo.model";
 import {UserInfoService} from "../../services/user-info.service";
@@ -149,8 +150,17 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   selectedBook: Book | null = null;
   parallelTranslationToggle = false;
-  /** On by default for every language (G17): the point of the chip is to have something to read. */
-  includeTranslationsToggle = true;
+  protected readonly editionOptions = [
+    {value: 'all', label: $localize`All editions`},
+    {value: 'original', label: $localize`Originals`},
+    {value: 'adaptation', label: $localize`Adaptations`},
+    {value: 'translation', label: $localize`Translations`},
+    {value: 'machine_translation', label: $localize`AI translations`},
+    {value: 'human_translation', label: $localize`Human translations`},
+  ];
+  protected readonly editionControl = new FormControl('all', {nonNullable: true});
+  protected readonly languageControl = new FormControl<LanguageCode | ''>('', {nonNullable: true});
+  protected shelfLanguages: LanguageCode[] = [];
   protected libraryView: LibraryView = this.localStorageService.getItem<string>('read_library_view') === 'list' ? 'list' : 'covers';
   protected privateView: ShelfViewMode = this.localStorageService.getItem<ShelfViewMode>('read_private_view') ?? 'spines';
 
@@ -174,7 +184,8 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.searchFromLink();
     this.listenToBookSearch();
     this.listenToSortChanges();
-    this.listenToCefrLevelChanges();
+    merge(this.cefrLevelControl.valueChanges, this.editionControl.valueChanges, this.languageControl.valueChanges)
+      .pipe(takeUntil(this.destroy$)).subscribe(() => this.applyFiltersAndSort());
   }
 
   ngOnDestroy() {
@@ -187,8 +198,19 @@ export class ReadComponent implements OnInit, OnDestroy {
   private applyFiltersAndSort() {
     let books = this.allBooks;
 
-    if (this.searchTerm) {
-      books = books.filter(book => this.matchesSearch(book.title, book.author));
+    const language = this.languageControl.value;
+    if (language) books = books.filter(book => book.language === language);
+
+    const type = this.editionControl.value;
+    if (type !== 'all') {
+      books = books.filter(book => type === 'translation'
+        ? editionKind(book.editionType) === 'translation'
+        : book.editionType === type);
+    }
+    const term = this.searchTerm;
+    if (term) {
+      books = books.filter(book => this.matchesSearch(book.title, book.author)
+        || book.otherTitles?.some(title => title.toLowerCase().includes(term)));
     }
 
     if (this.cefrLevelControl.value !== 'Any level') {
@@ -236,13 +258,6 @@ export class ReadComponent implements OnInit, OnDestroy {
     ).subscribe(() => this.applyFiltersAndSort());
   }
 
-  private listenToCefrLevelChanges() {
-    this.cefrLevelControl.valueChanges.pipe(
-      distinctUntilChanged(),
-      takeUntil(this.destroy$)
-    ).subscribe(() => this.applyFiltersAndSort());
-  }
-
   private listenToBookSearch(): void {
     this.titleFormControl.valueChanges
       .pipe(
@@ -260,7 +275,7 @@ export class ReadComponent implements OnInit, OnDestroy {
       .pipe(
         tap(() => this.loadingSubject$.next(true)), // Set loading true when language changes *before* fetching
         switchMap(language => {
-          return this.readService.getBooksForLang(language, this.includeTranslationsToggle)
+          return this.readService.getBooksForLang(language, true)
             .pipe(
               catchError(error => {
                 logger.error("Error fetching books:", error);
@@ -296,6 +311,8 @@ export class ReadComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$),
     ).subscribe(books => {
       this.allBooks = books;
+      this.shelfLanguages = [...new Set(books.map(book => book.language))]
+        .sort((a, b) => this.languageName(a).localeCompare(this.languageName(b)));
       this.continueReading = [];
       this.applyFiltersAndSort();
       this.sampleCoverHues(books);
@@ -381,7 +398,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     return this.filterParts.length > 0;
   }
 
-  /** The empty shelf says which filters emptied it (G18): "Nothing at B2 with translations off." */
+  /** Name the filters that narrowed the shelf. */
   protected get emptyFilterMessage(): string {
     return $localize`Nothing ${this.filterParts.join(' ')}:filters:.`;
   }
@@ -391,7 +408,11 @@ export class ReadComponent implements OnInit, OnDestroy {
     const parts: string[] = [];
     if (level && level !== 'Any level') parts.push($localize`at ${level}:level:`);
     if (this.parallelTranslationToggle) parts.push($localize`with parallel text`);
-    if (this.isAuthenticated && !this.includeTranslationsToggle) parts.push($localize`with translations off`);
+    if (this.languageControl.value) parts.push($localize`in ${this.languageName(this.languageControl.value)}:language:`);
+    if (this.editionControl.value !== 'all') {
+      const option = this.editionOptions.find(item => item.value === this.editionControl.value);
+      if (option) parts.push($localize`under “${option.label}:edition:”`);
+    }
     return parts;
   }
 
@@ -527,11 +548,6 @@ export class ReadComponent implements OnInit, OnDestroy {
     });
   }
 
-  onIncludeTranslationsChange($event: boolean) {
-    this.includeTranslationsToggle = $event;
-    this.refreshBooks();
-  }
-
   onParallelTranslationChange($event: boolean) {
     this.parallelTranslationToggle = $event;
     this.applyFiltersAndSort();
@@ -566,7 +582,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   }
 
   protected get continueBooks(): Book[] {
-    return this.continueReading.slice(0, 3);
+    return this.continueReading.filter(book => this.filteredBooks.includes(book)).slice(0, 3);
   }
 
   /**
@@ -641,14 +657,11 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   protected clearFilters(): void {
     this.titleFormControl.setValue('');
-    this.cefrLevelControl.setValue('Any level');
+    this.cefrLevelControl.setValue('Any level', {emitEvent: false});
+    this.editionControl.reset('all', {emitEvent: false});
+    this.languageControl.reset('', {emitEvent: false});
     this.parallelTranslationToggle = false;
-    if (!this.includeTranslationsToggle) {
-      this.includeTranslationsToggle = true;
-      this.refreshBooks();
-    } else {
-      this.applyFiltersAndSort();
-    }
+    this.applyFiltersAndSort();
   }
 
   /** `key` is the work for a library book and the import id for a private one: the same book, the same colour forever. */

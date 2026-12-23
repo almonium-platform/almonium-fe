@@ -287,7 +287,8 @@ export class BookComponent implements OnInit, OnDestroy {
   }
 
   private get originalBookId(): string | null {
-    return this.book?.originalId ?? this.bookId;
+    return this.book?.languageVariants.find(variant => variant.editionType === 'original')?.id
+      ?? this.book?.originalId ?? this.bookId;
   }
 
   /** Requests open on this book, by language. */
@@ -405,7 +406,7 @@ export class BookComponent implements OnInit, OnDestroy {
   /**
    * Solid is the pair the reader will open, outline is one tap to switch, dashed with a plus is
    * requestable: only languages on the fluent list, only on library books, and only when signed in.
-   * A chip is the language's name; the level joins it only when the language has two editions here.
+   * A chip is the language's name; the edition label joins it when the language has multiple editions.
    */
   protected get languageChips(): LanguageChip[] {
     const book = this.book;
@@ -416,8 +417,8 @@ export class BookComponent implements OnInit, OnDestroy {
     const chips: LanguageChip[] = variants.map(variant => ({
       code: variant.language,
       editionSlug: variant.editionSlug,
-      name: available.filter(language => language === variant.language).length > 1 && variant.cefrLevel
-        ? `${this.languageName(variant.language)} · ${variant.cefrLevel}`
+      name: available.filter(language => language === variant.language).length > 1
+        ? `${this.languageName(variant.language)} · ${this.editionLabel(variant)}`
         : this.languageName(variant.language),
       state: variant.language === defaultPair ? 'reading' : 'available',
     }));

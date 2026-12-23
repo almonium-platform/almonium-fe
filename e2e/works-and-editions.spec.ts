@@ -39,7 +39,7 @@ test('the library shows a work once per language and a guest tile opens the orig
 
   // The translated edition is titled in its own language, and the caption names the kind and level of each edition.
   const translated = tiles.filter({hasText: 'Франкенштейн'});
-  await expect(translated.locator('small')).toHaveText('Ukrainian · Translation B2 · 255 pp');
+  await expect(translated.locator('small')).toHaveText('Ukrainian · AI translation B2 · 255 pp');
   await expect(tiles.filter({hasText: 'Лісова пісня'}).locator('small')).toHaveText('Ukrainian · Original C1 · 120 pp');
   await page.screenshot({path: testInfo.outputPath('library-works.png'), animations: 'disabled'});
 
@@ -114,4 +114,34 @@ test('the book page lists same-language editions in an Edition row and other lan
   await expect(parallel.locator('.lang-chip')).toHaveText(['Ukrainian']);
   await expect(parallel.locator('.parallel__note')).toHaveText('Ukrainian follows the original text, not this adaptation.');
   await page.screenshot({path: testInfo.outputPath('book-editions.png'), animations: 'disabled'});
+});
+
+test('guests can find a translation by another title and select its exact edition', async ({page}) => {
+  const ai = {...ukrainian, otherTitles: [original.title, 'Frankenstein ou le Prométhée moderne']};
+  const human = {...ai, id: '01989f47-4c2a-7a10-9e5b-751983624a29', editionType: 'human_translation', editionSlug: 'human-uk', hasParallelTranslation: false};
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, route => new URL(route.request().url()).pathname.endsWith('/public/books')
+    ? route.fulfill({json: [original, adapted, ai, human]})
+    : route.fulfill({status: 401, json: {}}));
+  await page.goto('/read');
+  const type = page.getByRole('combobox', {name: 'Edition type'});
+  const language = page.getByRole('combobox', {name: 'Reading language'});
+  const results = page.locator('.cover-book');
+  await type.selectOption('adaptation');
+  await expect(results).toHaveAttribute('href', '/books/frankenstein-en-b2');
+  await type.selectOption('translation');
+  await language.selectOption('UK');
+  await page.locator('.filter-bar input').fill('FRANKENSTEIN OU');
+  await expect(results).toContainText('AI translation B2');
+  await expect(results).toContainText('Human translation B2');
+  await type.selectOption('human_translation');
+  await expect(results).toHaveAttribute('href', '/books/human-uk');
+  await page.getByRole('button', {name: 'Parallel text'}).click();
+  await expect(results).toHaveCount(0);
+  await type.selectOption('machine_translation');
+  await expect(results).toHaveAttribute('href', '/books/frankenstein-uk-b2');
+  await type.selectOption('original');
+  await page.getByRole('button', {name: 'Clear filters'}).click();
+  await expect(type).toHaveValue('all');
+  await expect(language).toHaveValue('');
+  await expect(results).toHaveCount(2);
 });

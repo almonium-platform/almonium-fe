@@ -1,7 +1,6 @@
 /**
  * An edition's kind, in words (G15): the processor names it original, adaptation, machine_translation or
- * human_translation; the reader also sees Lightly modernised when the register says so. "Machine" never reaches a shelf or a
- * chip; the pill on the book page that names the translator is where that detail lives.
+ * human_translation; the reader also sees Lightly modernised when the register says so.
  */
 export type EditionKind = 'original' | 'adapted' | 'translation' | 'edition';
 
@@ -20,7 +19,7 @@ export function editionKindLabel(editionType: string | undefined | null, literar
   switch (editionKind(editionType)) {
     case 'original': return $localize`Original`;
     case 'adapted': return $localize`Adapted`;
-    case 'translation': return $localize`Translation`;
+    case 'translation': return editionType === 'machine_translation' ? $localize`AI translation` : $localize`Human translation`;
     default: return $localize`Edition`;
   }
 }

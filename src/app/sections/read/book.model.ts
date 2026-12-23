@@ -25,6 +25,7 @@ export interface Book {
   editionSlug: string;
   workSlug: string;
   title: string;
+  otherTitles?: string[];
   author: string;
   description: string;
   publicationYear: number;
@@ -129,6 +130,10 @@ export function parseBook(value: unknown, path = 'book'): Book {
     editionSlug: expectString(data['editionSlug'], `${path}.editionSlug`),
     workSlug: expectString(data['workSlug'], `${path}.workSlug`),
     title: expectString(data['title'], `${path}.title`),
+    ...(data['otherTitles'] == null ? {} : {
+      otherTitles: expectArray(data['otherTitles'], `${path}.otherTitles`)
+        .map((title, i) => expectString(title, `${path}.otherTitles[${i}]`)),
+    }),
     author: expectString(data['author'], `${path}.author`),
     description: data['description'] === null
       ? ''

@@ -83,10 +83,10 @@ describe('the tile caption', () => {
     expect(tileEditionsLabel([adapted, original])).toBe('Original C1 · Adapted B2');
     expect(tileEditionsLabel([original])).toBe('Original C1');
   });
-  it('names a translation as one and reads a duplicate level once', () => {
+  it('distinguishes human and AI translations at the same level', () => {
     const translation = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a27', editionSlug: 'frankenstein-uk', language: LanguageCode.UK, isTranslation: true, editionType: 'machine_translation'});
     const again = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a28', editionSlug: 'frankenstein-uk-2', language: LanguageCode.UK, isTranslation: true, editionType: 'human_translation'});
-    expect(tileEditionsLabel([translation, again])).toBe('Translation C1');
+    expect(tileEditionsLabel([translation, again])).toBe('AI translation C1 · Human translation C1');
   });
 });
 

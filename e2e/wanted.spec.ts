@@ -350,3 +350,28 @@ test('the reader says once, above chapter one, where an unchecked text came from
   await expect(page.locator('.chapter-head__place')).toContainText('Chapter 2 of 2');
   await expect(page.locator('.chapter-head__unchecked')).toHaveCount(0);
 });
+
+test('requesting from a translation uses the original and distinguishes same-level companions', async ({page}) => {
+  const source = {...dorianPage.languageVariants[0], id: '01989f47-4c2a-7a10-9e5b-751983624a65', language: 'DE', editionSlug: 'source-de'};
+  const second = {...source, id: '01989f47-4c2a-7a10-9e5b-751983624a66', editionType: 'adaptation', editionSlug: 'adapted-de'};
+  const translated = {...dorianPage, editionType: 'human_translation', isTranslation: true, originalId: book.id,
+    languageVariants: [source, second, {...dorianPage.languageVariants[0], editionType: 'human_translation'}]};
+  const ordered: string[] = [];
+  await routeSignedIn(page, [], async (route, path) => {
+    if (path.endsWith(`/books/${book.editionSlug}/chapters`)) await route.fulfill({json: []});
+    else if (path.endsWith(`/books/${book.editionSlug}`)) await route.fulfill({json: translated});
+    else if (path.endsWith(`/works/${book.workSlug}/wants`)) await route.fulfill({json: {catalogWorkId: dracula.id, languages: []}});
+    else if (path.endsWith('/books/orders/quota')) await route.fulfill({json: {limit: 3, used: 0, periodStartsAt: '2026-11-01T00:00:00Z', periodEndsAt: '2026-12-01T00:00:00Z'}});
+    else if (path.endsWith('/language/UK/orders')) {
+      ordered.push(path);
+      await route.fulfill({status: 201, json: {}});
+    } else return false;
+    return true;
+  });
+  await page.goto(`/books/${book.editionSlug}`);
+  const parallel = page.getByRole('region', {name: 'Parallel text'});
+  await expect(parallel.locator('.lang-chip')).toHaveText(['German · Original · C1', 'German · Adapted · C1']);
+  await page.locator('.not-made__row').getByRole('button', {name: 'Request'}).click();
+  await page.locator('.sheet').getByRole('button', {name: 'Request'}).click();
+  await expect.poll(() => ordered).toEqual([`/v1/books/${source.id}/language/UK/orders`]);
+});

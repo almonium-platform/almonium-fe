@@ -70,7 +70,7 @@ test('filters that empty the shelf leave one line with Clear filters; a catalogu
   await page.screenshot({path: testInfo.outputPath('g18-empty-filters.png'), animations: 'disabled'});
   await empty.getByRole('button', {name: 'Clear filters'}).click();
   await expect(library.locator('.cover-book')).toHaveCount(1);
-  await expect(page.getByRole('button', {name: 'Translations'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('combobox', {name: 'Edition type'})).toHaveValue('all');
 });
 
 test('a shelf language with no books yet shows Almo searching and one ask line, not the foot line twice', async ({page}, testInfo) => {
@@ -92,4 +92,22 @@ test('a reader with a level gets the Recommended order: their level, one up, one
   const library = page.locator('.book-shelf--library');
   await expect(page.locator('.sort-select option').first()).toHaveText('Recommended');
   await expect(library.locator('.cover-book__text strong')).toHaveText(['Eliot', 'Dickens', 'Carroll', 'Bronte', 'Austen']);
+});
+
+test('a started translation obeys the same filters as the rest of the library', async ({page}) => {
+  const started = {...book, editionType: 'machine_translation', isTranslation: true, otherTitles: ['Le roman'], hasParallelTranslation: true};
+  const adaptation = {...book, id: user.id, editionSlug: 'novel-b1', progressPercentage: null, cefrLevel: 'B1'};
+  await routeSignedIn(page, {continueReading: [started], available: [adaptation]});
+  await page.goto('/read');
+  const type = page.getByRole('combobox', {name: 'Edition type'});
+  await expect(type).toHaveValue('all');
+  await expect(page.locator('.continue-card')).toHaveCount(1);
+  await type.selectOption('adaptation');
+  await expect(page.locator('.continue-card')).toHaveCount(0);
+  await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/novel-b1');
+  await type.selectOption('translation');
+  await page.locator('.filter-bar input').fill('le roman');
+  await page.getByRole('button', {name: 'Parallel text'}).click();
+  await expect(page.locator('.continue-card')).toHaveCount(1);
+  await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/frankenstein-en-b2');
 });
