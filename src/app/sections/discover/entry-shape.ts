@@ -322,6 +322,7 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
   if (plural) marks.push($localize`plural ${plural}:ending:`);
   for (const key of ['countability', 'number', 'valency', 'position', 'aspect', 'animacy']) {
     const value = text(grammar[key]);
+    if (key === 'valency' && value === 'Refl' && grammar['reflexive'] === true) continue;
     if (!value) continue;
     if (key === 'position' && value === 'Attr' && noun) marks.push(BEFORE_ANOTHER_NOUN[level(key)]);
     else marks.push([null, MAINLY, OFTEN][level(key)]?.[key]?.[value] ?? named(GRAMMAR[key], value));

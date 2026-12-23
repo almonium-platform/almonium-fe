@@ -8,6 +8,12 @@ describe('entry shape', () => {
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
 
+  it('shows reflexive once whether the flag, the valency or both supply it', () => {
+    expect(grammarMarks({reflexive: true}, 'EN', varietyName)).toEqual(['reflexive']);
+    expect(grammarMarks({valency: 'Refl'}, 'EN', varietyName)).toEqual(['reflexive']);
+    expect(grammarMarks({valency: 'Refl', reflexive: true}, 'EN', varietyName)).toEqual(['reflexive']);
+  });
+
   it('labels tour grammar and forms without leaking dictionary codes', () => {
     expect(grammarMarks({classifier: '台'}, 'JA', varietyName)).toEqual(['counter 台']);
     expect(formLabel(form({Number: 'Count'}), varietyName)).toBe('after numbers');
