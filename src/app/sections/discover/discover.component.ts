@@ -2,7 +2,7 @@ import {Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, On
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
-  Observable, Subject, Subscription, catchError, combineLatest, timer, distinctUntilChanged, finalize, forkJoin, of,
+  EMPTY, Observable, Subject, Subscription, catchError, combineLatest, timer, distinctUntilChanged, finalize, forkJoin, of,
   switchMap,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -30,6 +30,7 @@ import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable,
 import {EntryReportComponent} from './report/entry-report.component';
 import {EntryDraftComponent} from './entry-draft.component';
 import {EntryReport} from './report/entry-report.service';
+import {ShownBookExample, shownBookExample} from './book-examples';
 import {SENSES_SHOWN, SenseGroup, SenseRow, cardFor, frequencyBand, frequencyBars, groupSenses, keptCard, hiddenCounts, leadsWithDefinition, toGroups} from './word-sheet';
 
 /** The letter ring on offer: the position of the letter just typed, its ring, and which of it is in the text. */
@@ -129,6 +130,11 @@ export class DiscoverComponent implements OnInit {
   /** The card each kept sense became, by sense index, so that Kept can take it back. */
   protected keptCards = new Map<number, string>();
   protected keeping = new Set<number>();
+  /** Sentences from the library's books under the senses they show, by `DiscoverSense.key`; empty until they arrive. */
+  protected bookExamples = new Map<string, ShownBookExample[]>();
+  /** The senses whose book sentences after the first have been opened. */
+  protected moreFromBooks = new Set<string>();
+  private bookExamplesAsk?: Subscription;
   protected keepError = '';
   /** The report panel that is open: under the word (`word`) or under the sense with this index. */
   protected reporting: 'word' | number | null = null;
@@ -1032,6 +1038,30 @@ export class DiscoverComponent implements OnInit {
     this.keepError = '';
     this.closeReport();
     if (this.signedIn) this.loadKept(lookup);
+    this.loadBookExamples(lookup);
+  }
+
+  /**
+   * Asks for sentences from books once the sheet is up, so the lookup never waits for them. Only lexicon senses
+   * have a key to place a sentence under. A question that fails, and an answer that comes after another word has
+   * been looked up, change nothing: the sheet stays as it is and says nothing.
+   */
+  private loadBookExamples(lookup: DiscoverLookup): void {
+    this.bookExamplesAsk?.unsubscribe();
+    this.bookExamples = new Map();
+    this.moreFromBooks = new Set();
+    if (!lookup.senses.some(sense => sense.key)) return;
+    this.bookExamplesAsk = this.discoverService.bookExamples(lookup.entry, lookup.language)
+      .pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef))
+      .subscribe(bySense => {
+        if (this.lookup !== lookup) return;
+        this.bookExamples = new Map(Array.from(bySense, ([key, examples]) => [key, examples.map(shownBookExample)]));
+      });
+  }
+
+  protected showMoreFromBooks(senseKey: string, event: Event): void {
+    event.stopPropagation();
+    this.moreFromBooks.add(senseKey);
   }
 
   /**

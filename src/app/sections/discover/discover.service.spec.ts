@@ -40,6 +40,27 @@ describe('DiscoverService', () => {
     expect((await result).entry).toBe('turn down');
   });
 
+  it('asks for the book sentences of a word by its language and reads them by sense key', async () => {
+    const result = firstValueFrom(service.bookExamples('bank', LanguageCode.EN));
+    const request = http.expectOne(req => req.url === `${AppConstants.PUBLIC_URL}/discover/examples/EN`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('entry')).toBe('bank');
+    const book = {editionSlug: 'dubliners-en-original-b1', title: 'Dubliners', author: 'James Joyce', cefrLevel: 'B1', editionType: 'adaptation'};
+    request.flush({entry: 'bank', language: 'EN', senses: [
+      {senseKey: 'key-river', examples: [{text: 'We lay on the bank for some time without speaking.', wordStart: 14, wordEnd: 18, chapterSequence: 3, book}]},
+    ]});
+    const bySense = await result;
+    expect(Array.from(bySense.keys())).toEqual(['key-river']);
+    expect(bySense.get('key-river')?.[0].book.title).toBe('Dubliners');
+    expect(bySense.get('key-money')).toBeUndefined();
+  });
+
+  it('reads the answer the server gives before any sentence exists as no book sentences', async () => {
+    const result = firstValueFrom(service.bookExamples('bank', LanguageCode.EN));
+    http.expectOne(req => req.url.endsWith('/discover/examples/EN')).flush({entry: 'bank', language: 'EN', senses: []});
+    expect((await result).size).toBe(0);
+  });
+
   it('posts an explicit authenticated generation request and reads its queue state', async () => {
     const result = firstValueFrom(service.requestEntry('look upon', LanguageCode.EN));
     const request = http.expectOne(`${AppConstants.API_URL}/lexicon/EN/requests`);

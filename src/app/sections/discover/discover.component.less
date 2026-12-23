@@ -202,6 +202,14 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .example { display: flex; align-items: center; gap: 9px; margin-top: 4px; }
 .example-text { font: italic 15.5px/1.5 var(--font-family-reading); }
 .example-text .word { color: var(--brand-primary); font-weight: 600; }
+// Sentences from the library's books under a sense: a quiet label sets them apart from the dictionary's examples, and
+// the line under each sentence, the book and whose text it is, is the link that opens the reader at it.
+.from-books { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 4px; }
+.from-books .label { color: var(--metadata-color); font-size: 12.5px; }
+.book-example { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin: 0; }
+.book-example .source { min-height: 0; color: var(--metadata-color); font-size: 12.5px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.book-example .source:hover, .book-example .source:focus-visible { color: var(--brand-primary); text-decoration: underline; }
+.from-books .more-books { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer; font-size: 12.5px; font-weight: 600; }
 .keep-slot { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px; min-width: 84px; padding-top: 1px; }
 .flag { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--metadata-color); cursor: pointer; }
 .flag:hover, .flag.on { background: var(--state-hover); color: var(--brand-primary); }

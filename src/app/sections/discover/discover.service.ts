@@ -8,6 +8,7 @@ import {LanguageCode} from '../../models/language.enum';
 import {expectArray, expectBoolean, expectEnum, expectNullableString, expectNumber, expectRecord, expectString} from '../../shared/runtime-validation';
 import {resolveContext} from './discover-breakdown.service';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
+import {BookExample, parseBookExamples} from './book-examples';
 
 export interface DiscoverFrequency {
   score: number;
@@ -333,6 +334,15 @@ export class DiscoverService {
       const data = expectRecord(value, 'senseComparison');
       return {summary: expectNullableString(data['summary'], 'senseComparison.summary'), capped: data['capped'] === true};
     }));
+  }
+
+  /**
+   * Sentences from the library's books that use the word, by the `key` of the sense each shows. Asked apart from the
+   * lookup, which does not wait for it; empty while no sentence has been placed under a sense of the entry.
+   */
+  bookExamples(entry: string, language: LanguageCode): Observable<Map<string, BookExample[]>> {
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/discover/examples/${language}`, {params: {entry}})
+      .pipe(map(parseBookExamples));
   }
 
   /** Headwords beginning with what was typed, most frequent first; the lexicon's word for "autocomplete". */

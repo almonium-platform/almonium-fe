@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router, convertToParamMap, provideRouter} from '@angular/router';
-import {BehaviorSubject, Subject, of} from 'rxjs';
+import {BehaviorSubject, Observable, Subject, of, throwError} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {CEFRLevel, DEFAULT_UI_PREFERENCES, Learner, UserInfo} from '../../models/userinfo.model';
@@ -12,6 +12,7 @@ import {DiscoverComponent, ENTRY_FAILED_PAUSE_MS, ENTRY_HOLD_SECONDS, ENTRY_UNHE
 import {readRecents} from './discover-field';
 import {DiscoverLookup, DiscoverPronunciation, DiscoverService, DiscoverSuggestion, DiscoverWantedNews, DiscoverWantedState, NO_ENTRY} from './discover.service';
 import {EntryReportService} from './report/entry-report.service';
+import {BookExample} from './book-examples';
 
 describe('DiscoverComponent', () => {
   const british: DiscoverPronunciation = {variety: 'en-GB', ipa: 'ˈkʌlə', clipUrl: '/public/lexicon/clips/clip-gb', clipStatus: 'verified',
@@ -45,6 +46,9 @@ describe('DiscoverComponent', () => {
   let wantedAsks: Subject<DiscoverWantedNews>[] = [];
   let suggestSpy: jasmine.Spy;
   let explainSpy: jasmine.Spy;
+  /** What the book-sentences question answers; a test that wants an answer sets it before `render`. */
+  let bookExamplesAnswer: () => Observable<Map<string, BookExample[]>> = () => of(new Map<string, BookExample[]>());
+  let bookExamplesSpy: jasmine.Spy;
   let createCardSpy: jasmine.Spy;
   let reportSpy: jasmine.Spy;
   let savedCards: CardDto[] = [];
@@ -70,7 +74,8 @@ describe('DiscoverComponent', () => {
       of({summary: generate ? 'Colour is the noun; paint is what you put on a wall.' : null, capped: false}));
     recognizesSpy = jasmine.createSpy('recognizes').and.returnValue(of(false));
     requestEntrySpy = jasmine.createSpy('requestEntry').and.returnValue(of({word: 'look upon', state: 'QUEUED'}));
-    const discoverService = {recognizes: recognizesSpy, requestEntry: requestEntrySpy, lookup: lookupSpy, wanted: wantedSpy, suggest: suggestSpy, explainDifference: explainSpy};
+    bookExamplesSpy = jasmine.createSpy('bookExamples').and.callFake(() => bookExamplesAnswer());
+    const discoverService = {recognizes: recognizesSpy, requestEntry: requestEntrySpy, lookup: lookupSpy, wanted: wantedSpy, suggest: suggestSpy, explainDifference: explainSpy, bookExamples: bookExamplesSpy};
     const learners = variety === null ? [] : [new Learner('learner-1', LanguageCode.EN, CEFRLevel.B1, true, variety)];
     await TestBed.configureTestingModule({
       imports: [DiscoverComponent],
@@ -109,6 +114,109 @@ describe('DiscoverComponent', () => {
       expect(element.querySelector('.linked-group')).toBe(target === 'second' ? element.querySelectorAll('.group')[1] : null);
     });
   }
+
+  describe('sentences from books', () => {
+    const book = (editionType: BookExample['book']['editionType'], title = 'Dubliners'): BookExample['book'] =>
+      ({editionSlug: 'dubliners-en-original-b1', title, author: 'James Joyce', cefrLevel: 'B1', editionType});
+    const sentence = (text: string, word: string, editionType: BookExample['book']['editionType'] = 'adaptation'): BookExample =>
+      ({text, wordStart: Array.from(text.slice(0, text.indexOf(word))).length, wordEnd: Array.from(text.slice(0, text.indexOf(word))).length + Array.from(word).length, chapterSequence: 3, book: book(editionType)});
+    const keyed = (): DiscoverLookup => {
+      const lookup = lookupOf([]);
+      lookup.senses = lookup.senses.map(sense => ({...sense, key: `key-${sense.index}`}));
+      return lookup;
+    };
+    const senses = (element: HTMLElement) => Array.from(element.querySelectorAll<HTMLElement>('.sense'));
+
+    afterEach(() => bookExamplesAnswer = () => of(new Map<string, BookExample[]>()));
+
+    it('asks for them apart from the lookup, by the word and its language, and shows each under its own sense', async () => {
+      bookExamplesAnswer = () => of(new Map([['key-2', [sentence('𝒜 painter came to colour the wall.', 'colour')]]]));
+      const element = await render(keyed(), null);
+      expect(bookExamplesSpy).toHaveBeenCalledOnceWith('colour', LanguageCode.EN);
+      const [noun, verb] = senses(element);
+      expect(noun.querySelector('.from-books')).toBeNull();
+      // The dictionary's own example stays where it was, above.
+      expect(noun.querySelector('.example-text')?.textContent).toBe('What colour is it?');
+      const fromBooks = verb.querySelector('.from-books')!;
+      expect(fromBooks.querySelector('.label')?.textContent).toBe('From books');
+      expect(fromBooks.querySelector('.example-text')?.textContent).toBe('𝒜 painter came to colour the wall.');
+      expect(fromBooks.querySelector('.example-text .word')?.textContent).toBe('colour');
+    });
+
+    it('says under the sentence which book it is from and whose text it is, as the link into the reader', async () => {
+      bookExamplesAnswer = () => of(new Map([
+        ['key-1', [sentence('What colour was the door?', 'colour', 'adaptation')]],
+        ['key-2', [sentence('They colour the eggs red.', 'colour', 'original')]],
+      ]));
+      const element = await render(keyed(), null);
+      const sources = Array.from(element.querySelectorAll<HTMLAnchorElement>('.from-books .source'));
+      expect(sources.map(source => source.textContent)).toEqual(['Dubliners · B1 version', 'Dubliners · James Joyce']);
+      const link = new URL(sources[0].href);
+      expect(link.pathname).toBe('/books/dubliners-en-original-b1/3');
+      expect(link.searchParams.get('passage')).toBe('What colour was the door?');
+    });
+
+    it('shows the first sentence of a sense and opens the others on request', async () => {
+      bookExamplesAnswer = () => of(new Map([['key-1', [
+        sentence('What colour was the door?', 'colour'), sentence('The colour had gone from her face.', 'colour', 'machine_translation'), sentence('He liked the colour.', 'colour'),
+      ]]]));
+      const element = await render(keyed(), null);
+      const noun = senses(element)[0];
+      expect(noun.querySelectorAll('.book-example').length).toBe(1);
+      const more = noun.querySelector<HTMLButtonElement>('.more-books')!;
+      expect(more.textContent).toBe('More from books');
+      more.click();
+      fixture.detectChanges();
+      expect(Array.from(noun.querySelectorAll('.book-example .source')).map(source => source.textContent))
+        .toEqual(['Dubliners · B1 version', 'Dubliners · translation', 'Dubliners · B1 version']);
+      expect(noun.querySelector('.more-books')).toBeNull();
+    });
+
+    it('offers no more when a sense has one sentence, and asks for none when no sense has a key', async () => {
+      bookExamplesAnswer = () => of(new Map([['key-1', [sentence('What colour was the door?', 'colour')]]]));
+      const element = await render(keyed(), null);
+      expect(element.querySelectorAll('.book-example').length).toBe(1);
+      expect(element.querySelector('.more-books')).toBeNull();
+      TestBed.resetTestingModule();
+      const unkeyed = await render(lookupOf([]), null);
+      expect(bookExamplesSpy).not.toHaveBeenCalled();
+      expect(unkeyed.querySelector('.from-books')).toBeNull();
+    });
+
+    it('leaves the sheet as it is, and says nothing, when the question fails', async () => {
+      bookExamplesAnswer = () => throwError(() => new Error('502'));
+      const element = await render(keyed(), null);
+      expect(bookExamplesSpy).toHaveBeenCalled();
+      expect(senses(element).length).toBe(2);
+      expect(element.querySelector('.from-books')).toBeNull();
+      expect(element.querySelector('.message.error')).toBeNull();
+    });
+
+    it('shows the sheet without waiting for them, and drops an answer that comes after another word was looked up', async () => {
+      const asks: Subject<Map<string, BookExample[]>>[] = [];
+      bookExamplesAnswer = () => {
+        const ask = new Subject<Map<string, BookExample[]>>();
+        asks.push(ask);
+        return ask;
+      };
+      const paint: DiscoverLookup = {...keyed(), entry: 'paint'};
+      const element = await render(keyed(), null, {text: 'colour'}, paint);
+      expect(senses(element).length).toBe(2);
+      expect(element.querySelector('.from-books')).toBeNull();
+
+      (fixture.componentInstance as unknown as {lookupWord(word: string): void}).lookupWord('paint');
+      fixture.detectChanges();
+      expect(bookExamplesSpy.calls.allArgs()).toEqual([['colour', LanguageCode.EN], ['paint', LanguageCode.EN]]);
+      // The first word's sentences arrive late, under keys the second sheet's senses share: they are not its sentences.
+      asks[0].next(new Map([['key-1', [sentence('What colour was the door?', 'colour')]]]));
+      fixture.detectChanges();
+      expect(element.querySelector('.from-books')).toBeNull();
+
+      asks[1].next(new Map([['key-1', [sentence('The paint was still wet.', 'paint')]]]));
+      fixture.detectChanges();
+      expect(element.querySelector('.from-books .example-text')?.textContent).toBe('The paint was still wet.');
+    });
+  });
 
   function pronunciationRows(element: HTMLElement): HTMLElement[] {
     return Array.from(element.querySelectorAll<HTMLElement>('.pronunciations .accent'));

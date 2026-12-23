@@ -432,6 +432,25 @@
                       <p class="example-text">{{ extra.text }}</p>
                       @if (extra.translation) { <span class="sub">{{ extra.translation }}</span> }
                     }
+                    @if (row.sense.key; as senseKey) {
+                      @if (bookExamples.get(senseKey); as fromBooks) {
+                        <!-- Sentences from the library's books, apart from the dictionary's own: the first, and the rest on
+                             request. The line under each is the way into the reader, and says whose text the sentence is. -->
+                        @let open = moreFromBooks.has(senseKey);
+                        <div class="from-books">
+                          <span i18n class="label">From books</span>
+                          @for (example of open ? fromBooks : fromBooks.slice(0, 1); track $index) {
+                            <p class="book-example">
+                              <span class="example-text">{{ example.parts.before }}<span class="word">{{ example.parts.word }}</span>{{ example.parts.after }}</span>
+                              <a class="source" [routerLink]="example.link" [queryParams]="example.query" (click)="$event.stopPropagation()">{{ example.source }}</a>
+                            </p>
+                          }
+                          @if (!open && fromBooks.length > 1) {
+                            <button i18n type="button" class="more-books" (click)="showMoreFromBooks(senseKey, $event)">More from books</button>
+                          }
+                        </div>
+                      }
+                    }
                     @if (row.sense.frames.length) {
                       <p class="said-with">
                         <span i18n class="label">Patterns</span>
