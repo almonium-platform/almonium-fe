@@ -31,6 +31,8 @@ export interface Book {
   vocabulary?: VocabularyProfile;
   /** Absent for a text that is not English, has too few telling words, or has not been counted. */
   spelling?: EditionSpelling;
+  /** An original whose spelling we brought to today's, in the English its author wrote; no word was changed. */
+  spellingUpdated?: true;
   language: LanguageCode;
   cefrLevel: CEFRLevel;
   /**
@@ -135,6 +137,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     wordCount: expectNumber(data['wordCount'], `${path}.wordCount`),
     ...parseVocabulary(data['vocabulary'], `${path}.vocabulary`),
     ...parseSpelling(data['spelling']),
+    ...(data['spellingUpdated'] === true ? {spellingUpdated: true as const} : {}),
     language: expectEnum(data['language'], Object.values(LanguageCode), `${path}.language`),
     cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
     ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),

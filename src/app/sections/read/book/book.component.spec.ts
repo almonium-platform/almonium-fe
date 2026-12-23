@@ -67,6 +67,18 @@ describe('BookComponent', () => {
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'rights-report');
   });
 
+  it('says under the chips that the spelling of an original was updated, and only then', () => {
+    const note = (shown: Book) => setup(() => of(shown)).host.querySelector('.book-note')?.textContent?.trim();
+    expect(note({...book, spelling: 'en-US', spellingUpdated: true})).toBe('Spelling updated to modern American. No words were changed.');
+    TestBed.resetTestingModule();
+    expect(note({...book, spelling: 'en-GB', spellingUpdated: true})).toBe('Spelling updated to modern British. No words were changed.');
+    TestBed.resetTestingModule();
+    expect(note({...book, spelling: 'en-US'})).toBeUndefined();
+    TestBed.resetTestingModule();
+    // a book that says nothing of its spelling has nothing to say of a change to it
+    expect(note({...book, spellingUpdated: true})).toBeUndefined();
+  });
+
   it('says how an English book is spelled, and nothing where it cannot be said', () => {
     const pills = (shown: Book) => Array.from(setup(() => of(shown)).host.querySelectorAll('.book-pills .pill'), pill => pill.textContent?.trim());
     expect(pills({...book, spelling: 'en-GB'})).toContain('British spelling');

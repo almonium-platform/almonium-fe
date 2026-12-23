@@ -39,6 +39,7 @@
             @if (spelling; as label) { <span class="pill">{{ label }}</span> }
             @if (book.isTranslation && book.translator) { <span i18n class="pill">Translated by {{ book.translator }}</span> }
           </div>
+          @if (spellingNote; as note) { <p class="book-note">{{ note }}</p> }
         </div>
         <div class="book-head__actions">
           @if (authenticated) {

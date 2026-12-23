@@ -308,6 +308,16 @@ export class BookComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** For an original whose spelling we changed: the reader is told that the letters are not the printing's. */
+  protected get spellingNote(): string | null {
+    if (!this.book?.spellingUpdated) return null;
+    switch (this.book.spelling) {
+      case 'en-GB': return $localize`Spelling updated to modern British. No words were changed.`;
+      case 'en-US': return $localize`Spelling updated to modern American. No words were changed.`;
+      default: return null;
+    }
+  }
+
   get pages() {
     if (this.book?.wordCount) {
       const pages = Math.ceil(this.book.wordCount / 250);
