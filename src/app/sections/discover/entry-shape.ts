@@ -171,6 +171,15 @@ const FEATURES: Record<string, Record<string, string>> = {
     Ins: $localize`instrumental`, Loc: $localize`locative`, Par: $localize`partitive`, Voc: $localize`vocative`,
   },
   Gender: {Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`},
+  Animacy: {Anim: $localize`animate`, Inan: $localize`inanimate`},
+  Definite: {Def: $localize`definite`, Ind: $localize`indefinite`, Cons: $localize`construct state`, Spec: $localize`specific`},
+  NumType: {Card: $localize`cardinal`, Ord: $localize`ordinal`, Frac: $localize`fractional`, Mult: $localize`multiplicative`},
+  Poss: {Yes: $localize`possessive`},
+  PronType: {
+    Prs: $localize`personal`, Dem: $localize`demonstrative`, Int: $localize`interrogative`, Rel: $localize`relative`,
+    Ind: $localize`indefinite`, Tot: $localize`universal`, Neg: $localize`negative`, Art: $localize`article`,
+  },
+  Reflex: {Yes: $localize`reflexive`},
   Degree: {Cmp: $localize`comparative`, Sup: $localize`superlative`},
   Mood: {Ind: $localize`indicative`, Sub: $localize`subjunctive`, Imp: $localize`imperative`, Cnd: $localize`conditional`},
   Tense: {Past: $localize`past`, Pres: $localize`present`, Fut: $localize`future`, Imp: $localize`imperfect`, Pqp: $localize`pluperfect`},
@@ -179,7 +188,8 @@ const FEATURES: Record<string, Record<string, string>> = {
 };
 
 /** The features of a form in the order a learner says them: "3rd person singular present", "genitive plural". */
-const FEATURE_ORDER = ['Person', 'Gender', 'Case', 'Number', 'Degree', 'Mood', 'Tense', 'Polite'];
+const FEATURE_ORDER = ['Person', 'Gender', 'Case', 'Number', 'Animacy', 'Degree', 'Mood', 'Tense', 'Polite',
+  'NumType', 'Definite', 'PronType', 'Poss', 'Reflex'];
 
 const RELATIONS: Record<string, string> = {
   derived_from: $localize`from`,
@@ -371,11 +381,22 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
 }
 
 /** What a form is: "plural", "past participle", "3rd person singular present"; empty when its features say nothing. */
-export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, language = ''): string {
+export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, language = '', partOfSpeech?: string | null): string {
   const {features} = form;
-  const words = FEATURE_ORDER.filter(name => features[name])
-    .map(name => features[name].split(',').map(value =>
-      language === 'RU' && name === 'Case' && value === 'Loc' ? $localize`second locative` : named(FEATURES[name], value)).join(' / '));
+  // Prs also covers possessives and reflexives. Prefer the more specific label when available.
+  const specific = features['Poss'] === 'Yes' || features['Reflex'] === 'Yes';
+  const words = FEATURE_ORDER.filter(name => features[name] && !(name === 'PronType' && features[name] === 'Prs' && specific))
+    .map(name => features[name].split(',').map(value => {
+      if (language === 'RU' && name === 'Case' && value === 'Loc') {
+        return partOfSpeech && !NOUNS.has(partOfSpeech) ? $localize`prepositional` : $localize`second locative`;
+      }
+      if (partOfSpeech === 'PRON') {
+        if (name === 'PronType' && value === 'Prs') return $localize`personal pronoun`;
+        if (name === 'Reflex' && value === 'Yes') return $localize`reflexive pronoun`;
+        if (name === 'Poss' && value === 'Yes') return $localize`possessive pronoun`;
+      }
+      return named(FEATURES[name], value);
+    }).join(' / '));
   const verbForms = (features['VerbForm'] ?? '').split(',');
   if (verbForms.includes('Part')) {
     const participle = features['Tense'] === 'Past' ? $localize`past participle` : features['Tense'] === 'Pres' ? $localize`present participle` : $localize`participle`;
@@ -388,7 +409,7 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
   const where = form.varieties.map(varietyName);
   const sounds = Object.entries(form.ipa ?? {});
   const readings = sounds.map(([tag, ipa]) => sounds.length === 1 ? ipa : varietyName(tag) + ' ' + ipa);
-  return [...readings, words.join(' '), ...where, form.note].filter(Boolean).join(', ');
+  return [...readings, [...new Set(words)].join(' '), ...where, form.note].filter(Boolean).join(', ');
 }
 
 /**
@@ -397,7 +418,7 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
  */
 export function relationLabel(relation: DiscoverRelation, language = ''): string {
   const features = relation.type === 'form_of' && relation.features
-    ? formLabel({form: relation.lemma, features: relation.features, varieties: [], senses: [], reading: null, note: null}, tag => tag, language)
+    ? formLabel({form: relation.lemma, features: relation.features, varieties: [], senses: [], reading: null, note: null}, tag => tag, language, relation.partOfSpeech)
     : '';
   return features ? $localize`${features}:features: form of` : named(RELATIONS, relation.type);
 }
@@ -442,7 +463,7 @@ export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyNam
       ].filter(Boolean).join(', '),
       senses: spelling.frequency ? spelledIn(spelling.text, lexeme.index, senses) : [],
     })),
-    forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading && writtenForm(form.form, form.reading, form.notation), label: formLabel(form, varietyName, language), senses: form.senses})),
+    forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading && writtenForm(form.form, form.reading, form.notation), label: formLabel(form, varietyName, language, lexeme.partOfSpeech), senses: form.senses})),
     relations: lexeme.relations.map((relation, at) => ({
       ...(relation.why && {why: relation.why}),
       ...(relation.targetLexemeId ? {targetLexemeId: relation.targetLexemeId} : {}),
@@ -474,9 +495,10 @@ export function senseFacts(sense: DiscoverSense, language: string, varietyName: 
 export function readingLabel(reading: DiscoverPronunciation, lexemes: DiscoverLexeme[] = []): string {
   if (!reading.form || !reading.variety) return reading.form ?? '';
   const variety = reading.variety;
-  const labels = new Set(lexemes.flatMap(word => word.forms)
+  const language = variety.split('-')[0].toUpperCase();
+  const labels = new Set(lexemes.flatMap(word => word.forms
     .filter(form => form.form === reading.form && form.ipa?.[variety] === reading.ipa)
-    .map(form => formLabel({...form, ipa: undefined, varieties: [], note: null}, tag => tag)));
+    .map(form => formLabel({...form, ipa: undefined, varieties: [], note: null}, tag => tag, language, word.partOfSpeech))));
   const label = labels.size === 1 ? [...labels][0] : '';
   return label ? reading.form + ' · ' + label : reading.form;
 }

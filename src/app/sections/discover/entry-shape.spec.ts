@@ -8,6 +8,18 @@ describe('entry shape', () => {
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
 
+  it('names the morphological features of forms and keeps alternatives together', () => {
+    const label = (features: Record<string, string>) => formLabel(form(features), varietyName);
+    expect(label({Case: 'Acc', Animacy: 'Anim,Inan'})).toBe('accusative animate / inanimate');
+    expect(label({Definite: 'Def', PronType: 'Art'})).toBe('definite article');
+    expect(label({Definite: 'Ind', PronType: 'Ind'})).toBe('indefinite');
+    expect(label({Definite: 'Cons,Spec'})).toBe('construct state / specific');
+    expect(label({NumType: 'Card,Ord,Frac,Mult'})).toBe('cardinal / ordinal / fractional / multiplicative');
+    expect(label({PronType: 'Dem,Int,Rel,Tot,Neg'})).toBe('demonstrative / interrogative / relative / universal / negative');
+    expect(label({Poss: 'Yes'})).toBe('possessive');
+    expect(label({Reflex: 'Yes'})).toBe('reflexive');
+  });
+
   it('shows regular as a regional exception for spell', () => {
     expect(grammarMarks({irregular: false}, 'EN', varietyName)).toEqual([]);
     expect(grammarMarks({irregular: true, by_variety: {'en-US': {irregular: false}}}, 'EN', varietyName))
@@ -24,6 +36,8 @@ describe('entry shape', () => {
     expect(grammarMarks({classifier: '台'}, 'JA', varietyName)).toEqual(['counter 台']);
     expect(formLabel(form({Number: 'Count'}), varietyName)).toBe('after numbers');
     expect(formLabel(form({Case: 'Par'}), varietyName)).toBe('partitive');
+    expect(formLabel(form({Case: 'Gen,Loc'}), varietyName, 'RU', 'NUM')).toBe('genitive / prepositional');
+    expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU', 'NOUN')).toBe('second locative');
     expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU')).toBe('second locative');
     expect(formLabel(form({Case: 'Loc'}), varietyName, 'UK')).toBe('locative');
     expect(formLabel(form({Mood: 'Ind'}), varietyName)).toBe('indicative');
@@ -240,8 +254,10 @@ describe('entry shape', () => {
     const formOf = (features: Record<string, string> | null) =>
       relationLabel({type: 'form_of', lemma: 'x', partOfSpeech: 'PRON', senses: [], features});
     expect(formOf({Case: 'Acc', Number: 'Plur', Person: '3'})).toBe('3rd person accusative plural form of');
-    expect(formOf({Gender: 'Masc,Fem', Number: 'Sing', PronType: 'Prs'})).toBe('masculine / feminine singular form of');
-    expect(formOf({PronType: 'Prs'})).toBe('form of');
+    expect(formOf({Gender: 'Masc,Fem', Number: 'Sing', PronType: 'Prs'})).toBe('masculine / feminine singular personal pronoun form of');
+    expect(formOf({PronType: 'Prs'})).toBe('personal pronoun form of');
+    expect(formOf({PronType: 'Prs', Reflex: 'Yes'})).toBe('reflexive pronoun form of');
+    expect(formOf({PronType: 'Prs', Poss: 'Yes'})).toBe('possessive pronoun form of');
     expect(formOf(null)).toBe('form of');
   });
 
