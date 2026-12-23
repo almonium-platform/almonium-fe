@@ -49,6 +49,13 @@ const GRAMMAR: Record<string, Record<string, string>> = {
   gender: {Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`, Com: $localize`common gender`},
 };
 
+/**
+ * `Com` on a word that is not a noun: "inteligente", "feliz" agree with either gender in the one form. On a noun
+ * it is "el/la estudiante", which is what "common gender" names.
+ */
+const ONE_FORM_FOR_BOTH_GENDERS = $localize`one form for both genders`;
+const NOUNS = new Set(['NOUN', 'PROPN']);
+
 /** The same values where they hold for most uses, not all. */
 const MAINLY: Record<string, Record<string, string>> = {
   countability: {Count: $localize`usually countable`, Mass: $localize`usually uncountable`},
@@ -219,13 +226,17 @@ export function senseMarks(labels: DiscoverLabels, regions: DiscoverRegion[], va
 
 /**
  * Grammar in words, in the order a dictionary gives it. `language` is the entry's code in capitals: it picks the
- * auxiliary's own word, and for German the article in place of the gender's name.
+ * auxiliary's own word, and for German the article in place of the gender's name. `partOfSpeech` is the word's,
+ * where the grammar is a word's own: it tells an adjective's one form for both genders from a noun's common gender.
  */
-export function grammarMarks(grammar: DiscoverGrammar, language: string, varietyName: VarietyNamer): string[] {
+export function grammarMarks(grammar: DiscoverGrammar, language: string, varietyName: VarietyNamer, partOfSpeech?: string | null): string[] {
   const mainly = Array.isArray(grammar['mainly']) ? grammar['mainly'] : [];
   const marks: string[] = [];
   const gender = text(grammar['gender']);
-  if (gender) marks.push(language === 'DE' && GERMAN_ARTICLES[gender] ? GERMAN_ARTICLES[gender] : named(GRAMMAR['gender'], gender));
+  if (gender) {
+    const oneForm = gender === 'Com' && !!partOfSpeech && !NOUNS.has(partOfSpeech.toUpperCase());
+    marks.push(language === 'DE' && GERMAN_ARTICLES[gender] ? GERMAN_ARTICLES[gender] : oneForm ? ONE_FORM_FOR_BOTH_GENDERS : named(GRAMMAR['gender'], gender));
+  }
   const plural = text(grammar['plural_class']);
   if (plural) marks.push($localize`plural ${plural}:ending:`);
   for (const key of ['countability', 'number', 'valency', 'position', 'aspect', 'animacy']) {
@@ -260,7 +271,7 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
   const byVariety = grammar['by_variety'];
   if (byVariety && typeof byVariety === 'object') {
     for (const [variety, own] of Object.entries(byVariety as Record<string, DiscoverGrammar>)) {
-      const differing = grammarMarks(own, language, varietyName);
+      const differing = grammarMarks(own, language, varietyName, partOfSpeech);
       if (differing.length) marks.push(`${varietyName(variety)}: ${differing.join(', ')}`);
     }
   }
@@ -315,7 +326,7 @@ export interface LexemeFacts {
 export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer): LexemeFacts {
   return {
     ...(lexeme.structure?.length && {structure: lexeme.structure}),
-    grammar: grammarMarks(lexeme.grammar, language, varietyName),
+    grammar: grammarMarks(lexeme.grammar, language, varietyName, lexeme.partOfSpeech),
     note: text(lexeme.grammar['note']),
     spellings: lexeme.spellings.map(spelling => ({
       text: spelling.text,

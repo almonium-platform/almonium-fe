@@ -3,7 +3,7 @@ import {GUEST_LANGUAGES} from './discover-field';
 import {formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseMarks} from './entry-shape';
 
 describe('entry shape', () => {
-  const varieties: Record<string, string> = {'en-GB': 'British', 'en-US': 'American', 'de-AT': 'Austrian'};
+  const varieties: Record<string, string> = {'en-GB': 'British', 'en-US': 'American', 'de-AT': 'Austrian', 'es-MX': 'Mexican'};
   const varietyName = (tag: string) => varieties[tag] ?? tag;
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
@@ -52,6 +52,21 @@ describe('entry shape', () => {
       .toEqual(['die', 'plural -¨e', 'countable or uncountable']);
     expect(grammarMarks({gender: 'Fem'}, 'FR', varietyName)).toEqual(['feminine']);
     expect(grammarMarks({gender: 'Masc', by_variety: {'de-AT': {gender: 'Neut'}}}, 'DE', varietyName)).toEqual(['der', 'Austrian: das']);
+  });
+
+  it('says a word that is not a noun has one form for both genders, and leaves a noun its common gender', () => {
+    // inteligente, feliz; el/la estudiante
+    expect(grammarMarks({gender: 'Com'}, 'ES', varietyName, 'ADJ')).toEqual(['one form for both genders']);
+    expect(grammarMarks({gender: 'Com'}, 'PT', varietyName, 'det')).toEqual(['one form for both genders']);
+    expect(grammarMarks({gender: 'Com'}, 'ES', varietyName, 'NOUN')).toEqual(['common gender']);
+    expect(grammarMarks({gender: 'Com'}, 'ES', varietyName, 'PROPN')).toEqual(['common gender']);
+    expect(grammarMarks({gender: 'Com'}, 'ES', varietyName)).toEqual(['common gender']);
+    expect(grammarMarks({gender: 'Masc', by_variety: {'es-MX': {gender: 'Com'}}}, 'ES', varietyName, 'ADJ'))
+      .toEqual(['masculine', 'Mexican: one form for both genders']);
+    const word = (partOfSpeech: string): DiscoverLexeme =>
+      ({index: 1, lemma: 'x', partOfSpeech, kind: 'word', grammar: {gender: 'Com'}, spellings: [], forms: [], relations: []});
+    expect(lexemeFacts(word('ADJ'), 'ES', varietyName).grammar).toEqual(['one form for both genders']);
+    expect(lexemeFacts(word('NOUN'), 'ES', varietyName).grammar).toEqual(['common gender']);
   });
 
   it('names the article an Italian word takes where its first sound does not say', () => {
