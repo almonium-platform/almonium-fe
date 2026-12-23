@@ -50,7 +50,7 @@ const ROW_ORDER: ComparisonRowKind[] = ['use', 'grammar', 'forms', 'spelled', 'p
 function facts(side: ComparedSide, locale: string): Record<ComparisonRowKind, ComparedItem[]> {
   const {lookup, sense, varietyName} = side;
   const lexeme = lookup.lexemes.find(each => each.index === sense.lexeme);
-  const word = lexeme ? lexemeFacts(lexeme, lookup.language, varietyName) : null;
+  const word = lexeme ? lexemeFacts(lexeme, lookup.language, varietyName, [], locale) : null;
   const meaning = senseFacts(sense, lookup.language, varietyName, locale);
   const plain = (texts: (string | null | undefined)[]): ComparedItem[] =>
     [...new Set(texts.filter((text): text is string => !!text))].map(text => ({text, note: ''}));

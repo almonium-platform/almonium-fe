@@ -35,7 +35,10 @@ const DOMAINS: Record<string, string> = {
   zoology: $localize`zoology`,
 };
 
-/** A grammar value in words, by key; a value under `mainly` is said with "usually" in front, one under `often` with "often". */
+/**
+ * A grammar value in words, by key; a value under `mainly` is said with "usually" in front, one under `often` with
+ * "often", one under `sometimes` with "sometimes".
+ */
 const GRAMMAR: Record<string, Record<string, string>> = {
   countability: {Count: $localize`countable`, Mass: $localize`uncountable`, Both: $localize`countable or uncountable`},
   valency: {
@@ -55,6 +58,8 @@ const GRAMMAR: Record<string, Record<string, string>> = {
  */
 const ONE_FORM_FOR_BOTH_GENDERS = $localize`one form for both genders`;
 const NOUNS = new Set(['NOUN', 'PROPN']);
+/** The values of `gender_also`. */
+const ALSO_GENDERS = ['Masc', 'Fem', 'Neut'];
 
 /** The same values where they hold for most uses, not all. */
 const MAINLY: Record<string, Record<string, string>> = {
@@ -72,35 +77,103 @@ const OFTEN: Record<string, Record<string, string>> = {
   position: {Attr: $localize`often before a noun`, Pred: $localize`often not before a noun`},
 };
 
-/** A value said three ways: where it holds without exception, under `mainly`, under `often`. */
-type Levelled = [string, string, string];
+/** The same values where they hold for some uses, fewer than under `often`. */
+const SOMETIMES: Record<string, Record<string, string>> = {
+  countability: {Count: $localize`sometimes countable`, Mass: $localize`sometimes uncountable`},
+  valency: {Tr: $localize`sometimes transitive`, Intr: $localize`sometimes intransitive`},
+  number: {Sing: $localize`sometimes singular`, Plur: $localize`sometimes plural`},
+  position: {Attr: $localize`sometimes before a noun`, Pred: $localize`sometimes not before a noun`},
+};
+
+/** A value said four ways: where it holds without exception, under `mainly`, under `often`, under `sometimes`. */
+type Levelled = [string, string, string, string];
 
 /** `Attr` on a noun: "barroom" stands before another noun ("a barroom brawl"). An adjective keeps the words above. */
-const BEFORE_ANOTHER_NOUN: Levelled = [$localize`used before another noun`, $localize`usually before another noun`, $localize`often before another noun`];
+const BEFORE_ANOTHER_NOUN: Levelled = [
+  $localize`used before another noun`, $localize`usually before another noun`, $localize`often before another noun`,
+  $localize`sometimes before another noun`,
+];
 
 /**
  * How a noun stands with an article (the Hague, a must, Malta), the number of the verb it takes (the news is, the
  * police are, the team is or are), and the side of its noun a modifier stands on (French "petit" before, "à
- * retardement" after).
+ * retardement" after); then where in its sentence a word stands (`Both` is the start or the end), and the verb "to
+ * be" a Spanish or Portuguese adjective takes, in the language's own word.
  */
 const LEVELLED: Record<string, Record<string, Levelled>> = {
   article: {
-    Def: [$localize`with the definite article`, $localize`usually with the definite article`, $localize`often with the definite article`],
-    Ind: [$localize`with the indefinite article`, $localize`usually with the indefinite article`, $localize`often with the indefinite article`],
-    No: [$localize`without an article`, $localize`usually without an article`, $localize`often without an article`],
+    Def: [
+      $localize`with the definite article`, $localize`usually with the definite article`, $localize`often with the definite article`,
+      $localize`sometimes with the definite article`,
+    ],
+    Ind: [
+      $localize`with the indefinite article`, $localize`usually with the indefinite article`, $localize`often with the indefinite article`,
+      $localize`sometimes with the indefinite article`,
+    ],
+    No: [
+      $localize`without an article`, $localize`usually without an article`, $localize`often without an article`,
+      $localize`sometimes without an article`,
+    ],
   },
   agreement: {
-    Sing: [$localize`takes a singular verb`, $localize`usually takes a singular verb`, $localize`often takes a singular verb`],
-    Plur: [$localize`takes a plural verb`, $localize`usually takes a plural verb`, $localize`often takes a plural verb`],
+    Sing: [
+      $localize`takes a singular verb`, $localize`usually takes a singular verb`, $localize`often takes a singular verb`,
+      $localize`sometimes takes a singular verb`,
+    ],
+    Plur: [
+      $localize`takes a plural verb`, $localize`usually takes a plural verb`, $localize`often takes a plural verb`,
+      $localize`sometimes takes a plural verb`,
+    ],
     Both: [
       $localize`takes a singular or plural verb`, $localize`usually takes a singular or plural verb`,
-      $localize`often takes a singular or plural verb`,
+      $localize`often takes a singular or plural verb`, $localize`sometimes takes a singular or plural verb`,
     ],
   },
   placement: {
-    Pre: [$localize`before the noun`, $localize`usually before the noun`, $localize`often before the noun`],
-    Post: [$localize`after the noun`, $localize`usually after the noun`, $localize`often after the noun`],
+    Pre: [$localize`before the noun`, $localize`usually before the noun`, $localize`often before the noun`, $localize`sometimes before the noun`],
+    Post: [$localize`after the noun`, $localize`usually after the noun`, $localize`often after the noun`, $localize`sometimes after the noun`],
   },
+  sentence_place: {
+    Start: [
+      $localize`at the start of a sentence`, $localize`usually at the start of a sentence`, $localize`often at the start of a sentence`,
+      $localize`sometimes at the start of a sentence`,
+    ],
+    End: [
+      $localize`at the end of a sentence`, $localize`usually at the end of a sentence`, $localize`often at the end of a sentence`,
+      $localize`sometimes at the end of a sentence`,
+    ],
+    Both: [
+      $localize`at the start or the end of a sentence`, $localize`usually at the start or the end of a sentence`,
+      $localize`often at the start or the end of a sentence`, $localize`sometimes at the start or the end of a sentence`,
+    ],
+  },
+  copula: {
+    ser: [$localize`with ser`, $localize`usually with ser`, $localize`often with ser`, $localize`sometimes with ser`],
+    estar: [$localize`with estar`, $localize`usually with estar`, $localize`often with estar`, $localize`sometimes with estar`],
+  },
+};
+
+/** What holds of a word when the key is true: it is printed in italics (lexeme only), it stands between commas. */
+const LEVELLED_FLAGS: Record<string, Levelled> = {
+  italics: [
+    $localize`written in italics`, $localize`usually written in italics`, $localize`often written in italics`,
+    $localize`sometimes written in italics`,
+  ],
+  parenthetical: [
+    $localize`set off by commas`, $localize`usually set off by commas`, $localize`often set off by commas`,
+    $localize`sometimes set off by commas`,
+  ],
+};
+
+/** A name that began as a trademark: one that still is one, and one that no longer is. */
+const TRADEMARK: Record<string, string> = {Yes: $localize`a trademark`, Orig: $localize`originally a trademark`};
+
+/**
+ * The languages of `loan` the browser has no name for, or names otherwise than the mobile app's own list does
+ * ("Māori", and "Filipino" for tl).
+ */
+const LOAN_LANGUAGES: Record<string, string> = {
+  nah: $localize`Nahuatl`, tup: $localize`Tupi`, mi: $localize`Maori`, tl: $localize`Tagalog`,
 };
 
 /**
@@ -130,9 +203,19 @@ const FLAGS: Record<string, [string, string]> = {
   suru: [$localize`makes a verb with する`, ''],
 };
 
-/** The flags that have words of their own under `often`. */
+/** The flags that have words of their own under `mainly`, `often` and `sometimes`. */
+const MAINLY_FLAGS: Record<string, [string, string]> = {
+  reflexive: [$localize`usually reflexive`, ''],
+};
+
 const OFTEN_FLAGS: Record<string, [string, string]> = {
+  reflexive: [$localize`often reflexive`, ''],
   comparable: ['', $localize`often not comparable`],
+};
+
+const SOMETIMES_FLAGS: Record<string, [string, string]> = {
+  reflexive: [$localize`sometimes reflexive`, ''],
+  comparable: ['', $localize`sometimes not comparable`],
 };
 
 /**
@@ -310,17 +393,71 @@ function usedIn(items: unknown): string {
   return [...new Set(phrases)].reduce((said, phrase) => said ? $localize`${said}:said: or ${phrase}:phrase:` : phrase, '');
 }
 
+/** "e", "e or i", "a, o or u": alternatives, the last joined with "or". */
+function alternatives(items: string[]): string {
+  return items.length < 2 ? items.join('') : $localize`${items.slice(0, -1).join(', ')}:said: or ${items[items.length - 1]}:phrase:`;
+}
+
+/** The strings of a list, each once; nothing for a value that is not a list. */
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set((value as unknown[]).filter((item): item is string => typeof item === 'string' && !!item))] : [];
+}
+
+/**
+ * "French" for fr, in the display language and as that language writes it in a sentence; nothing for a code that
+ * names no language the app knows.
+ */
+function loanLanguage(code: string, locale: string): string | undefined {
+  if (!/^[a-z]{2,3}$/.test(code)) return undefined;
+  if (LOAN_LANGUAGES[code]) return LOAN_LANGUAGES[code];
+  try {
+    const name = new Intl.DisplayNames([locale, 'en'], {type: 'language', fallback: 'none'}).of(code);
+    if (name) return name;
+  } catch {
+    // Some browsers lack display names or reject the requested locale.
+  }
+  return isoLanguageName(code);
+}
+
+/**
+ * How a letter of the stem is respelt in some forms, one sentence for each item of `respelling`, made from its
+ * fields: "c becomes qu before e: toqué", "l doubles: excelled", "e becomes ie when stressed: pienso". An item that
+ * does not say which letter becomes what is left out.
+ */
+function respellings(items: unknown): string[] {
+  if (!Array.isArray(items)) return [];
+  return (items as unknown[]).flatMap(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+    const {change, to, before, when, optional, examples} = item as Record<string, unknown>;
+    const [letter, becomes] = [text(change), text(to)];
+    if (!letter || !becomes) return [];
+    let said = becomes === letter + letter
+      ? optional === true ? $localize`${letter}:letter: can double` : $localize`${letter}:letter: doubles`
+      : optional === true ? $localize`${letter}:letter: can become ${becomes}:to:` : $localize`${letter}:letter: becomes ${becomes}:to:`;
+    const letters = alternatives(strings(before));
+    if (letters) said = $localize`${said}:rule: before ${letters}:letters:`;
+    if (when === 'silent') said = $localize`${said}:rule: before a silent ending`;
+    else if (when === 'stressed') said = $localize`${said}:rule: when stressed`;
+    const shown = strings(examples);
+    return [shown.length ? `${said}: ${shown.join(', ')}` : said];
+  });
+}
+
 /**
  * Grammar in words, in the order a dictionary gives it. `language` is the entry's code in capitals: it picks the
  * auxiliary's own word, and for German the article in place of the gender's name. `partOfSpeech` is the word's: it
  * tells an adjective's one form for both genders from a noun's common gender, and a noun that stands before another
- * noun from an adjective that stands before a noun.
+ * noun from an adjective that stands before a noun. `locale` is the display language's: it names the language of a
+ * loanword.
  */
-export function grammarMarks(grammar: DiscoverGrammar, language: string, varietyName: VarietyNamer, partOfSpeech?: string | null): string[] {
+export function grammarMarks(
+  grammar: DiscoverGrammar, language: string, varietyName: VarietyNamer, partOfSpeech?: string | null, locale = 'en',
+): string[] {
   const mainly = Array.isArray(grammar['mainly']) ? grammar['mainly'] : [];
   const often = Array.isArray(grammar['often']) ? grammar['often'] : [];
-  /** Where a key's value stands in a `Levelled`: 0 without exception, 1 under `mainly`, 2 under `often`. */
-  const level = (key: string): 0 | 1 | 2 => mainly.includes(key) ? 1 : often.includes(key) ? 2 : 0;
+  const sometimes = Array.isArray(grammar['sometimes']) ? grammar['sometimes'] : [];
+  /** Where a key's value stands in a `Levelled`: 0 without exception, 1 under `mainly`, 2 under `often`, 3 under `sometimes`. */
+  const level = (key: string): 0 | 1 | 2 | 3 => mainly.includes(key) ? 1 : often.includes(key) ? 2 : sometimes.includes(key) ? 3 : 0;
   const noun = !!partOfSpeech && NOUNS.has(partOfSpeech.toUpperCase());
   const marks: string[] = [];
   const gender = text(grammar['gender']);
@@ -328,6 +465,9 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
     const oneForm = gender === 'Com' && !!partOfSpeech && !NOUNS.has(partOfSpeech.toUpperCase());
     marks.push(language === 'DE' && GERMAN_ARTICLES[gender] ? GERMAN_ARTICLES[gender] : oneForm ? ONE_FORM_FOR_BOTH_GENDERS : named(GRAMMAR['gender'], gender));
   }
+  // der or das Joghurt: the genders a noun is also used with.
+  const also = alternatives(strings(grammar['gender_also']).filter(each => ALSO_GENDERS.includes(each)).map(each => GRAMMAR['gender'][each]));
+  if (also) marks.push($localize`also ${also}:genders:`);
   const plural = text(grammar['plural_class']);
   if (plural) marks.push($localize`plural ${plural}:ending:`);
   for (const key of ['countability', 'number', 'valency', 'position', 'aspect', 'animacy']) {
@@ -335,7 +475,7 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
     if (key === 'valency' && value === 'Refl' && grammar['reflexive'] === true) continue;
     if (!value) continue;
     if (key === 'position' && value === 'Attr' && noun) marks.push(BEFORE_ANOTHER_NOUN[level(key)]);
-    else marks.push([null, MAINLY, OFTEN][level(key)]?.[key]?.[value] ?? named(GRAMMAR[key], value));
+    else marks.push([null, MAINLY, OFTEN, SOMETIMES][level(key)]?.[key]?.[value] ?? named(GRAMMAR[key], value));
   }
   const auxiliary = text(grammar['auxiliary']);
   if (auxiliary) {
@@ -345,7 +485,7 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
   }
   for (const [key, always] of Object.entries(FLAGS)) {
     if (typeof grammar[key] !== 'boolean') continue;
-    const [yes, no] = (often.includes(key) ? OFTEN_FLAGS[key] : null) ?? always;
+    const [yes, no] = [null, MAINLY_FLAGS, OFTEN_FLAGS, SOMETIMES_FLAGS][level(key)]?.[key] ?? always;
     const word = grammar[key] ? yes : no;
     if (word) marks.push(word);
   }
@@ -371,11 +511,27 @@ export function grammarMarks(grammar: DiscoverGrammar, language: string, variety
     if (said) marks.push(said);
   }
   const where = usedIn(grammar['used_in']);
-  if (where) marks.push([$localize`used ${where}:where:`, $localize`usually ${where}:where:`, $localize`often ${where}:where:`][level('used_in')]);
+  if (where) {
+    marks.push([
+      $localize`used ${where}:where:`, $localize`usually ${where}:where:`, $localize`often ${where}:where:`, $localize`sometimes ${where}:where:`,
+    ][level('used_in')]);
+  }
+  const loan = loanLanguage(text(grammar['loan']) ?? '', locale);
+  if (loan) marks.push($localize`borrowed from ${loan}:language:`);
+  const trademark = TRADEMARK[text(grammar['trademark']) ?? ''];
+  if (trademark) marks.push(trademark);
+  if (grammar['italics'] === true) marks.push(LEVELLED_FLAGS['italics'][level('italics')]);
+  marks.push(...respellings(grammar['respelling']));
+  const places = strings(grammar['sentence_place']).filter(place => place === 'Start' || place === 'End');
+  const place = LEVELLED['sentence_place'][places.length > 1 ? 'Both' : places[0] ?? '']?.[level('sentence_place')];
+  if (place) marks.push(place);
+  if (grammar['parenthetical'] === true) marks.push(LEVELLED_FLAGS['parenthetical'][level('parenthetical')]);
+  const copula = LEVELLED['copula'][text(grammar['copula']) ?? '']?.[level('copula')];
+  if (copula) marks.push(copula);
   const byVariety = grammar['by_variety'];
   if (byVariety && typeof byVariety === 'object') {
     for (const [variety, own] of Object.entries(byVariety as Record<string, DiscoverGrammar>)) {
-      const differing = grammarMarks(own, language, varietyName, partOfSpeech);
+      const differing = grammarMarks(own, language, varietyName, partOfSpeech, locale);
       // A regular form is worth marking when it overrides an irregular default, as in US "spelled".
       if (grammar['irregular'] === true && own['irregular'] === false) differing.push($localize`regular`);
       if (differing.length) marks.push(`${varietyName(variety)}: ${differing.join(', ')}`);
@@ -453,10 +609,12 @@ export interface LexemeFacts {
   relations: {why?: string; targetLexemeId?: string; label: string; lemma: string; partOfSpeech: string | null; senses: number[]; compare: boolean}[];
 }
 
-export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer, senses: DiscoverSense[] = []): LexemeFacts {
+export function lexemeFacts(
+  lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer, senses: DiscoverSense[] = [], locale = 'en',
+): LexemeFacts {
   return {
     ...(lexeme.structure?.length && {structure: lexeme.structure}),
-    grammar: grammarMarks(lexeme.grammar, language, varietyName, lexeme.partOfSpeech),
+    grammar: grammarMarks(lexeme.grammar, language, varietyName, lexeme.partOfSpeech, locale),
     note: text(lexeme.grammar['note']),
     spellings: lexeme.spellings.map(spelling => ({
       text: spelling.text,
@@ -490,7 +648,7 @@ export interface SenseFacts {
 export function senseFacts(sense: DiscoverSense, language: string, varietyName: VarietyNamer, locale: string): SenseFacts {
   return {
     marks: senseMarks(sense.labels, sense.regions, varietyName, locale),
-    grammar: grammarMarks(sense.grammar, language, varietyName, sense.partOfSpeech),
+    grammar: grammarMarks(sense.grammar, language, varietyName, sense.partOfSpeech, locale),
     note: text(sense.grammar['note']),
   };
 }

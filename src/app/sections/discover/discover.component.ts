@@ -1018,7 +1018,7 @@ export class DiscoverComponent implements OnInit {
     this.senseRows = groupSenses(lookup.senses);
     const varietyName = (tag: string) => this.varietyLabel(tag);
     this.senseFacts = new Map(lookup.senses.map(sense => [sense.index, senseFacts(sense, lookup.language, varietyName, this.locale)]));
-    this.lexemeFacts = new Map(lookup.lexemes.map(lexeme => [lexeme.index, lexemeFacts(lexeme, lookup.language, varietyName, lookup.senses)]));
+    this.lexemeFacts = new Map(lookup.lexemes.map(lexeme => [lexeme.index, lexemeFacts(lexeme, lookup.language, varietyName, lookup.senses, this.locale)]));
     this.setPronunciationRows();
     this.focusedGroup = targetLexemeId ? lookup.lexemes.find(word => word.id === targetLexemeId)?.index ?? null : null;
     this.selectedRow = Math.max(0, this.senseRows.findIndex(row =>
