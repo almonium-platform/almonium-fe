@@ -91,6 +91,11 @@ describe('BookComponent', () => {
     TestBed.resetTestingModule();
     // German has one spelling today: there is nothing to choose between, so no chip
     expect(pills({...book, spelling: 'de-1996'}).some(pill => pill?.includes('spelling'))).toBeFalse();
+    TestBed.resetTestingModule();
+    // Portuguese is two varieties, and a reader who learns one wants to know which this is
+    expect(pills({...book, spelling: 'pt-BR'})).toContain('Brazilian Portuguese');
+    TestBed.resetTestingModule();
+    expect(pills({...book, spelling: 'pt-PT'})).toContain('European Portuguese');
   });
 
   it('compares the words each edition in this language needs, and no other language', () => {

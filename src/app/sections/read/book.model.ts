@@ -14,11 +14,12 @@ import {parseVocabulary, VocabularyProfile} from './vocabulary-profile';
 
 /**
  * How a text is spelled, as the processor counted it from the words that are spelled differently: British or
- * American English, and German as it is spelled since the reform of 1996 or as it was before it.
+ * American English, and German as it is spelled since the reform of 1996 or as it was before it. For Portuguese
+ * it is the variety of the text, Brazilian or European: what its author wrote, or what our own text reads as.
  */
-export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed' | 'de-1996' | 'de-1901';
+export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed' | 'de-1996' | 'de-1901' | 'pt-BR' | 'pt-PT';
 
-const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed', 'de-1996', 'de-1901'];
+const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed', 'de-1996', 'de-1901', 'pt-BR', 'pt-PT'];
 
 export interface Book {
   id: string;

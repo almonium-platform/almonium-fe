@@ -299,12 +299,17 @@ export class BookComponent implements OnInit, OnDestroy {
       .map(order => order.language);
   }
 
-  /** How the text is spelled, for an English book that can say. German has one spelling today, so nothing is said. */
+  /**
+   * How the text is spelled, for an English book that can say, and which Portuguese a Portuguese one is in.
+   * German has one spelling today, so nothing is said.
+   */
   protected get spelling(): string | null {
     switch (this.book?.spelling) {
       case 'en-GB': return $localize`British spelling`;
       case 'en-US': return $localize`American spelling`;
       case 'mixed': return $localize`British and American spelling`;
+      case 'pt-BR': return $localize`Brazilian Portuguese`;
+      case 'pt-PT': return $localize`European Portuguese`;
       default: return null;
     }
   }
