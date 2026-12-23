@@ -314,6 +314,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected appearanceOpen = false;
   protected selectedLookupText = '';
   private selectedLookupContext = '';
+  private selectedLookupLanguage?: LanguageCode;
   /** A word named in the URL (the auth sheet returning to it) opens its card once the book is known. */
   private pendingWord: WordCardRequest | null = null;
 
@@ -470,7 +471,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         this.unchecked = book.levelProvisional ? {from: book.arrivedFrom ?? null, at: book.arrivedAt ?? null} : null;
         this.primaryEdition = book.languageVariants.find(variant => variant.id === book.id);
         // Companions are other-language editions only; switching within the language is the book page's Edition row.
-        this.parallelVersions = book.languageVariants.filter(variant => variant.id !== book.id && variant.language !== book.language);
+        this.parallelVersions = book.languageVariants.filter(variant => variant.aligned && variant.id !== book.id && variant.language !== book.language);
         this.trackProgress = this.signedIn;
         this.startCountingReadingTime(book.language);
         this.initialPosition = this.progressTracker.startBook(this.bookKey, this.trackProgress ? book.id : null);
@@ -775,6 +776,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected onWordSaved(entry: string): void {
+    if (this.wordCard?.language && this.wordCard.language !== this.cardLanguage) return;
     this.savedEntries = new Set([...this.savedEntries, entry.trim().toLowerCase()]);
     this.cdRef.markForCheck();
   }
@@ -919,7 +921,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   /** Look up swaps the note for the word card in the rail (G1), with the phrase's sentence as context. */
   protected lookUpGloss(gloss: GlossNote): void {
     if (!gloss.headword) return;
-    const paragraph = this.glossMark?.closest('p, li, blockquote, div')?.textContent?.trim().replace(/\s+/g, ' ') ?? gloss.quote;
+    const {paragraph, language} = this.lookupPassage(this.glossMark, gloss.quote);
     const match = this.glossMark?.querySelector<HTMLElement>('[data-sense-id]');
     if (match && match.textContent?.trim() === gloss.quote) {
       this.closeGloss(false);
@@ -928,7 +930,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     }
     const context = sentenceAround(paragraph, gloss.quote).slice(0, 500);
     this.closeGloss(false);
-    this.showWordCard({entry: gloss.headword, context, highlight: gloss.headword, autoSave: false}, false);
+    this.showWordCard({entry: gloss.headword, language, context, highlight: gloss.headword, autoSave: false}, false);
   }
 
   /** On the phone sheet a swipe down closes the note (J13). */
@@ -960,15 +962,21 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.primaryColumnShare = primaryColumnShare(pages.map(page => page.html), this.targetLangCode ?? '', this.fluentLangCode ?? '');
   }
 
+  /** An inline run or an open translation can sit inside the primary paragraph. Keep the two texts separate. */
+  private lookupPassage(element: Element | null, fallback: string) {
+    const companion = element?.closest('.companion-run, .companion-paragraph, .companion-block, .sbs-cell--companion');
+    const language = companion ? this.companionEdition?.language : this.cardLanguage;
+    const source = companion ?? element?.closest('.segment, .sbs-segment, p, h2, h3, li, blockquote, div');
+    const copy = source?.cloneNode(true) as Element | undefined;
+    if (!companion) copy?.querySelectorAll('.companion-run, .companion-source, .companion-block').forEach(node => node.remove());
+    return {language, paragraph: copy?.textContent?.trim().replace(/\s+/g, ' ') || fallback};
+  }
+
   private openMarkedWord(mark: HTMLElement, text = mark.textContent?.trim()): void {
     if (!text || text.length > 80) return;
-    const paragraph = mark.closest('.segment, p, h2, h3, li, blockquote')?.textContent ?? text;
-    const languageNode = mark.closest<HTMLElement>('[lang]');
-    const lang = languageNode && this.readerContentRef?.nativeElement.contains(languageNode)
-      ? languageNode.lang.toUpperCase() : undefined;
+    const {paragraph, language} = this.lookupPassage(mark, text);
     this.showWordCard({entry: text, context: sentenceAround(paragraph, text).slice(0, 500), highlight: text,
-      senseId: mark.dataset['senseId'], language: Object.values(LanguageCode).find(code => code === lang),
-      autoSave: false}, false);
+      senseId: mark.dataset['senseId'], language, autoSave: false}, false);
   }
 
   protected captureLookupSelection(): void {
@@ -985,17 +993,18 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.openMarkedWord(mark);
       return;
     }
-    const sourceElement = selection.anchorNode.parentElement?.closest('.segment, p, li, blockquote, div');
-    const paragraph = sourceElement?.textContent?.trim().replace(/\s+/g, ' ') ?? text;
+    const {paragraph, language} = this.lookupPassage(range.startContainer instanceof Element
+      ? range.startContainer : range.startContainer.parentElement, text);
     const context = sentenceAround(paragraph, text).slice(0, 500);
     // A word or a short phrase opens the card in place; a longer stretch goes to Discover as a sentence.
     if (text.split(' ').length <= 3) {
       this.selectedLookupText = '';
       this.selectedLookupContext = '';
-      this.showWordCard({entry: text, context, highlight: '', autoSave: false}, false);
+      this.showWordCard({entry: text, language, context, highlight: '', autoSave: false}, false);
     } else {
       this.selectedLookupText = text;
       this.selectedLookupContext = context;
+      this.selectedLookupLanguage = language;
     }
     this.cdRef.markForCheck();
   }
@@ -1015,7 +1024,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected openSelectionInDiscover(): void {
     if (!this.selectedLookupText) return;
     void this.router.navigate(['/discover'], {
-      queryParams: {text: this.selectedLookupText, context: this.selectedLookupContext},
+      queryParams: {text: this.selectedLookupText, context: this.selectedLookupContext, language: this.selectedLookupLanguage},
     });
   }
 
@@ -1174,7 +1183,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       next: (book) => {
         if (!book) return;
         this.targetLangCode = book.language;
-        this.parallelVersions = book.languageVariants.filter(t => t.id !== bookId && t.language !== book.language);
+        this.parallelVersions = book.languageVariants.filter(t => t.aligned && t.id !== bookId && t.language !== book.language);
         this.primaryEdition = book.languageVariants.find(t => t.id === bookId);
         this.serverPercentage = book.progressPercentage ?? 0;
         this.tryResumeFromServer();
@@ -1552,11 +1561,16 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   /** Only editions on the same block tree share a chapter sequence. */
-  protected get readingLanguage(): string {
+  protected get sharedChapters(): boolean {
     const primary = this.primaryEdition;
     const companion = this.companionEdition;
-    if (!primary || !companion || !this.isParallelViewActive || !this.currentChapter) return '';
-    if ((primary.sourceEditionSlug ?? primary.editionSlug) !== (companion.sourceEditionSlug ?? companion.editionSlug)) return '';
+    return !!primary && !!companion
+      && (primary.sourceEditionSlug ?? primary.editionSlug) === (companion.sourceEditionSlug ?? companion.editionSlug);
+  }
+
+  protected get readingLanguage(): string {
+    const companion = this.companionEdition;
+    if (!companion || !this.sharedChapters || !this.isParallelViewActive || !this.currentChapter) return '';
     const user = this.userInfoService.currentUserInfo;
     if (user && !user.learners.some(learner => learner.active && learner.language === companion.language)) return '';
     return this.languageNames.getLanguageName(companion.language);
@@ -1672,6 +1686,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const edition = this.parallelVersions.find(item => item.editionSlug === editionSlug);
     const langCode = edition?.language ?? null;
     if (editionSlug !== null && editionSlug === this.companionSlug) return;
+    if (this.wordCard?.language && this.wordCard.language !== this.cardLanguage) this.closeRail();
 
     this.parallelLoadSubscription?.unsubscribe();
     this.parallelError = null;

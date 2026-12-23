@@ -82,6 +82,8 @@ export interface BookMiniDetails {
 }
 
 export interface BookLanguageVariant {
+  /** Whether this edition can be read alongside the one requested. */
+  aligned?: boolean;
   id: string;
   editionSlug: string;
   language: LanguageCode;
@@ -191,6 +193,7 @@ function parseLanguageVariants(value: unknown, path: string): BookLanguageVarian
     const itemPath = `${path}[${index}]`;
     const data = expectRecord(variant, itemPath);
     return {
+      aligned: data['aligned'] === true,
       id: expectUuid(data['id'], `${itemPath}.id`),
       editionSlug: expectString(data['editionSlug'], `${itemPath}.editionSlug`),
       language: expectEnum(data['language'], Object.values(LanguageCode), `${itemPath}.language`),

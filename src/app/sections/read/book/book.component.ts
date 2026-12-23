@@ -397,10 +397,10 @@ export class BookComponent implements OnInit, OnDestroy {
     return progress > 0 ? progress : null;
   }
 
-  /** Companions are the work's editions in other languages; same-language editions are the Edition row. */
+  /** Companions are aligned editions in other languages; same-language editions are the Edition row. */
   private get companions(): BookLanguageVariant[] {
     const book = this.book;
-    return book ? book.languageVariants.filter(variant => variant.id !== book.id && variant.language !== book.language) : [];
+    return book ? book.languageVariants.filter(variant => variant.aligned && variant.id !== book.id && variant.language !== book.language) : [];
   }
 
   /**
@@ -438,7 +438,7 @@ export class BookComponent implements OnInit, OnDestroy {
   protected get notMade(): NotMadeRow[] {
     const book = this.book;
     if (!book || !this.authenticated) return [];
-    const available = this.companions.map(variant => variant.language);
+    const available = book.languageVariants.map(variant => variant.language);
     const asked = this.askedHere;
     const canRequest = this.premium && this.quota !== null && !this.atRequestCap;
     return this.fluentLanguages

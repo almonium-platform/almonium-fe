@@ -36,7 +36,7 @@ for (const language of ['UK']) {
 test(`selects a ${language} companion and highlights sentence groups in ${mode} mode`, async ({page}, testInfo) => {
   await page.addInitScript(value => localStorage.setItem('parallel_mode', JSON.stringify(value)), mode);
   const primary = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-b2', language: 'EN', editionType: 'adaptation', cefrLevel: 'B2'};
-  const original = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-original', language, editionType: language === 'EN' ? 'original' : 'machine_translation', cefrLevel: 'C1', sourceEditionSlug: language === 'UK' ? 'source-original' : undefined};
+  const original = {aligned: true, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-original', language, editionType: language === 'EN' ? 'original' : 'machine_translation', cefrLevel: 'C1', sourceEditionSlug: language === 'UK' ? 'source-original' : undefined};
   const metadata = {...primary, workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', description: 'Reader integration preview', publicationYear: 1818, coverUrl: null, wordCount: 76000, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: true, languageVariants: [primary, original]};
   const html = '<section class="chapter"><h2 id="chapter-11" class="chapter-title">Chapter V</h2><p><span class="seg-pair"><span class="segment" data-side="primary" lang="en"><span class="aligned-sentence" role="button" tabindex="0" data-alignment="11-2-0">It was one in the morning.</span> <span class="aligned-sentence" role="button" tabindex="0" data-alignment="11-2-0">The rain fell.</span></span><span class="segment" data-side="secondary" lang="en"><span class="aligned-sentence" role="button" tabindex="0" data-alignment="11-2-0">It was already one in the morning; the rain pattered against the panes.</span></span></span></p></section>';
   let requestedPair = false;
@@ -86,6 +86,24 @@ test(`selects a ${language} companion and highlights sentence groups in ${mode} 
     await page.keyboard.press('Enter');
     await expect(page.locator('.is-aligned-current')).toHaveCount(3);
   }
+  const selected = mode === 'demand' ? page.locator('.companion-block__text') : companionPane.first();
+  const lookup = page.waitForRequest(request => request.url().includes('/discover/lookup/'));
+  await selected.evaluate(element => {
+    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
+    const range = document.createRange();
+    range.setStart(node, 0);
+    range.setEnd(node, 4);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    node.parentElement!.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+  });
+  const url = new URL((await lookup).url());
+  expect(url.pathname).toContain('/lookup/UK/EN');
+  expect(url.searchParams.get('context')).toContain('Була');
+  expect(url.searchParams.get('context')).not.toContain('rain');
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
+  await page.keyboard.press('Escape');
   await page.screenshot({path: testInfo.outputPath(`parallel-${language}-${mode}.png`), fullPage: true, animations: 'disabled'});
   await page.keyboard.press('Escape');
   await expect(page.locator('.is-aligned-current')).toHaveCount(0);
@@ -116,10 +134,11 @@ test(`selects a ${language} companion and highlights sentence groups in ${mode} 
 }
 }
 
-test('does not pair a same-language original as the companion', async ({page}) => {
+test('a direct link cannot pair an unaligned or same-language edition', async ({page}) => {
   const primary = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-b2', language: 'EN', editionType: 'adaptation', cefrLevel: 'B2'};
-  const original = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-original', language: 'EN', editionType: 'original', cefrLevel: 'C1'};
-  const metadata = {...primary, workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', description: '', publicationYear: 1818, coverUrl: null, wordCount: 76000, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: true, languageVariants: [primary, original]};
+  const original = {aligned: true, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-original', language: 'EN', editionType: 'original', cefrLevel: 'C1'};
+  const french = {...original, id: '01989f47-4c2a-7a10-9e5b-751983624a27', aligned: false, editionSlug: 'fr-human', language: 'FR', editionType: 'human_translation'};
+  const metadata = {...primary, workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', description: '', publicationYear: 1818, coverUrl: null, wordCount: 76000, progressPercentage: null, isTranslation: false, hasTranslation: true, hasParallelTranslation: false, languageVariants: [primary, original, french]};
   let requestedPair = false;
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
@@ -139,13 +158,16 @@ test('does not pair a same-language original as the companion', async ({page}) =
   await page.goto('/reader/frankenstein-b2?parallel=frankenstein-original');
   await expect(page.locator('.reader-content')).toContainText('Base text');
   await expect(page.locator('.chapter-head__pair')).toHaveCount(0);
+  await page.goto('/reader/frankenstein-b2?parallel=fr-human');
+  await expect(page.locator('.reader-content')).toContainText('Base text');
+  await expect(page.locator('app-parallel-translation')).toHaveCount(0);
   expect(requestedPair).toBe(false);
 });
 
 test('underlines the sentence pairs in Side by side only once asked, from a switch under that row', async ({page}, testInfo) => {
   await page.addInitScript(() => localStorage.setItem('parallel_mode', JSON.stringify('side')));
   const primary = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-b2', language: 'EN', editionType: 'adaptation', cefrLevel: 'B2'};
-  const companion = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-uk', language: 'UK', editionType: 'machine_translation', cefrLevel: 'C1', sourceEditionSlug: 'frankenstein-b2'};
+  const companion = {aligned: true, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-uk', language: 'UK', editionType: 'machine_translation', cefrLevel: 'C1', sourceEditionSlug: 'frankenstein-b2'};
   const metadata = {...primary, workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', description: '', publicationYear: 1818, coverUrl: null, wordCount: 76000, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: true, languageVariants: [primary, companion]};
   const sentence = (key: string, text: string): string => `<span class="aligned-sentence" role="button" tabindex="0" data-alignment="${key}">${text}</span>`;
   const pairHtml = '<section class="chapter"><h2 id="chapter-11" class="chapter-title">Chapter X</h2><p><span class="seg-pair"><span class="segment" data-side="primary" lang="en">'
@@ -212,7 +234,7 @@ test('underlines the sentence pairs in Side by side only once asked, from a swit
 test('falls back to On demand below 1100px and offers the merged sheet on a phone', async ({page}, testInfo) => {
   await page.addInitScript(() => localStorage.setItem('parallel_mode', JSON.stringify('side')));
   const primary = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-b2', language: 'EN', editionType: 'adaptation', cefrLevel: 'B2'};
-  const companion = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-uk', language: 'UK', editionType: 'machine_translation', cefrLevel: 'C1', sourceEditionSlug: 'frankenstein-b2'};
+  const companion = {aligned: true, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'frankenstein-uk', language: 'UK', editionType: 'machine_translation', cefrLevel: 'C1', sourceEditionSlug: 'frankenstein-b2'};
   const metadata = {...primary, workSlug: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', description: '', publicationYear: 1818, coverUrl: null, wordCount: 76000, progressPercentage: null, isTranslation: false, hasTranslation: false, hasParallelTranslation: true, languageVariants: [primary, companion]};
   const pairHtml = '<section class="chapter"><h2 id="chapter-11" class="chapter-title">Chapter V</h2><p><span class="seg-pair"><span class="segment" data-side="primary" lang="en"><span class="aligned-sentence" role="button" tabindex="0" data-alignment="11-2-0">The rain fell.</span></span><span class="segment" data-side="secondary" lang="uk"><span class="aligned-sentence" role="button" tabindex="0" data-alignment="11-2-0">Дощ падав.</span></span></span></p></section>';
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
@@ -248,8 +270,8 @@ test('falls back to On demand below 1100px and offers the merged sheet on a phon
 });
 
 test('reads the companion in the same chapter, with the previous edition beside it', async ({page}) => {
-  const original = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'trial-de', language: 'DE', editionType: 'original', cefrLevel: 'C1'};
-  const translation = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'trial-es', language: 'ES', editionType: 'machine_translation', sourceEditionSlug: 'trial-de', cefrLevel: 'C1'};
+  const original = {aligned: true, id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'trial-de', language: 'DE', editionType: 'original', cefrLevel: 'C1'};
+  const translation = {aligned: true, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'trial-es', language: 'ES', editionType: 'machine_translation', sourceEditionSlug: 'trial-de', cefrLevel: 'C1'};
   const variants = [original, translation];
   const vocabulary: string[] = [];
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {

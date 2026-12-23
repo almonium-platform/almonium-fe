@@ -9,7 +9,8 @@ const lisova = {...original, id: '01989f47-4c2a-7a10-9e5b-751983624a28', edition
 const variants = [
   {id: original.id, editionSlug: original.editionSlug, language: 'EN', editionType: 'original', cefrLevel: 'C1', sourceEditionSlug: null},
   {id: adapted.id, editionSlug: adapted.editionSlug, language: 'EN', editionType: 'adaptation', cefrLevel: 'B2', sourceEditionSlug: original.editionSlug},
-  {id: ukrainian.id, editionSlug: ukrainian.editionSlug, language: 'UK', editionType: 'machine_translation', cefrLevel: 'B2', sourceEditionSlug: original.editionSlug},
+  {id: lisova.id, aligned: false, editionSlug: 'fr-human', language: 'FR', editionType: 'human_translation', cefrLevel: 'C1', sourceEditionSlug: null},
+  {id: ukrainian.id, aligned: true, editionSlug: ukrainian.editionSlug, language: 'UK', editionType: 'machine_translation', cefrLevel: 'B2', sourceEditionSlug: original.editionSlug},
 ];
 
 test('the library shows a work once per language and a guest tile opens the original', async ({page}, testInfo) => {

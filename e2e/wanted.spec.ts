@@ -352,7 +352,7 @@ test('the reader says once, above chapter one, where an unchecked text came from
 });
 
 test('requesting from a translation uses the original and distinguishes same-level companions', async ({page}) => {
-  const source = {...dorianPage.languageVariants[0], id: '01989f47-4c2a-7a10-9e5b-751983624a65', language: 'DE', editionSlug: 'source-de'};
+  const source = {...dorianPage.languageVariants[0], id: '01989f47-4c2a-7a10-9e5b-751983624a65', language: 'DE', editionSlug: 'source-de', aligned: true};
   const second = {...source, id: '01989f47-4c2a-7a10-9e5b-751983624a66', editionType: 'adaptation', editionSlug: 'adapted-de'};
   const translated = {...dorianPage, editionType: 'human_translation', isTranslation: true, originalId: book.id,
     languageVariants: [source, second, {...dorianPage.languageVariants[0], editionType: 'human_translation'}]};
