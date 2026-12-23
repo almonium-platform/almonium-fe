@@ -215,3 +215,26 @@ and cover titles break only between words (2b). After the design's mono sweep,
 numbers and IPA are Literata and levels and place lines the UI sans, which
 replaces the mono described above.
 
+
+## Opening at a passage (2026-12-24)
+
+A book example in Discover links to the sentence it quotes:
+`/books/{editionSlug}/{chapterSequence}?passage={the sentence, at most 300 characters}`. The chapter number is the
+public chapter list's `sequence`, which is the reader's chapter key (the `chapter-N` id of the heading).
+
+- The reader's markup has no paragraph ids, so the sentence is found by its text (`passage-search.ts`): the
+  chapter is read as one run with every stretch of whitespace as one space, and the first occurrence wins.
+- The chapter opens with the sentence a third of the way down, tinted with the lit-unit tint. The tint is a CSS
+  custom highlight (`::highlight(reader-passage)`) over a range, so the chapter's markup is not changed; a browser
+  without custom highlights scrolls to the sentence and tints nothing.
+- **A look is not reading.** While the look lasts the reader's place is neither kept on the device nor sent to the
+  server, and the end of the last chapter does not finish the book. The look ends, and the tint goes, when the
+  reader turns the page themselves: the arrows and their keys, the slider, another chapter, or scrolling a whole
+  page away from where the look opened (a phone has no arrows, L6). Looking around the sentence, less than a page
+  either way, does not end it. From then on the place is kept as on any visit.
+- A chapter that does not hold the sentence opens as it would have without it, with no error; that visit is still
+  a look.
+- `passage` is dropped from the address once it has been looked for, as `word` and `context` are.
+
+Checked by `passage-search.spec.ts`, the "opened at a passage" tests in `reader.component.spec.ts`, and
+`e2e/book-examples.spec.ts`.

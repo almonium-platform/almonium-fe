@@ -13,12 +13,16 @@ import {ParallelModeService} from '../parallel-mode.service';
 import {ReadService} from '../read.service';
 import {ReaderComponent, glossHeadword, sentenceAround} from './reader.component';
 import {ReaderDomService} from './reader-dom.service';
+import {PASSAGE_HIGHLIGHT} from './passage-search';
 import {ReaderProgressTracker} from './reader-progress-tracker.service';
 
 describe('ReaderComponent', () => {
   let fixture: ComponentFixture<ReaderComponent>;
   let baseResponse$: Subject<HttpResponse<ArrayBuffer>>;
   let vocabulary$: Subject<never>;
+  /** The address the reader opens with; a test names its query before the book loads. */
+  let address: {queryParamMap: ReturnType<typeof convertToParamMap>};
+  let tracker: {startBook: jasmine.Spy; update: jasmine.Spy; saveOnExit: jasmine.Spy};
   const chapters = [
     {id: '01989f47-4c2a-7a10-9e5b-751983624a25', sequence: 11, title: 'CHAPTER V.', analysisStatus: 'complete', cefrEstimate: 'B2', descriptions: ['A long labour ends on a stormy night.']},
     {id: '01989f47-4c2a-7a10-9e5b-751983624a26', sequence: 12, title: 'CHAPTER VI.', analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: ['A letter from Geneva.']},
@@ -29,6 +33,12 @@ describe('ReaderComponent', () => {
   beforeEach(async () => {
     baseResponse$ = new Subject<HttpResponse<ArrayBuffer>>();
     vocabulary$ = new Subject<never>();
+    address = {queryParamMap: convertToParamMap({})};
+    tracker = {
+      startBook: jasmine.createSpy('startBook').and.returnValue(null),
+      update: jasmine.createSpy('update'),
+      saveOnExit: jasmine.createSpy('saveOnExit'),
+    };
 
     await TestBed.configureTestingModule({
       imports: [ReaderComponent],
@@ -36,7 +46,7 @@ describe('ReaderComponent', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: {paramMap: of(convertToParamMap({slug: 'modern-flirtations', sequence: '11'})), snapshot: {queryParamMap: convertToParamMap({})}},
+          useValue: {paramMap: of(convertToParamMap({slug: 'modern-flirtations', sequence: '11'})), snapshot: address},
         },
         {
           provide: ReadService,
@@ -65,7 +75,7 @@ describe('ReaderComponent', () => {
         set: {
           providers: [
             ReaderDomService,
-            {provide: ReaderProgressTracker, useValue: {startBook: () => null, update: () => undefined, saveOnExit: () => undefined}},
+            {provide: ReaderProgressTracker, useValue: tracker},
           ],
         },
       })
@@ -331,6 +341,98 @@ describe('ReaderComponent', () => {
     expect(component.clearSelection()).toBeTrue();
     expect(content.querySelector('.companion-block')).toBeNull();
     expect(component.clearSelection()).toBeFalse();
+  });
+
+  describe('opened at a passage', () => {
+    const sentence = 'The rain pattered dismally against the panes.';
+    const filler = '<p>It was on a dreary night of November that I beheld the accomplishment of my toils.</p>'.repeat(120);
+    const longChapter = `<section class="chapter"><h2 class="chapter-title" id="chapter-11">CHAPTER V.</h2>${filler}<p>My candle was nearly burnt out. ${sentence} I saw the dull yellow eye open.</p>${filler}</section>`
+      + '<section class="chapter"><h2 class="chapter-title" id="chapter-12">CHAPTER VI.</h2><p>Clerval placed the letter in my hands.</p></section>';
+    const painted = (): string[] => (Array.from(CSS.highlights.get(PASSAGE_HIGHLIGHT) ?? []) as Range[]).map(range => range.toString());
+    let navigate: jasmine.Spy;
+
+    beforeEach(() => {
+      navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    });
+
+    afterEach(() => CSS.highlights.delete(PASSAGE_HIGHLIGHT));
+
+    it('scrolls to the sentence, tints it, and takes the passage out of the address', () => {
+      address.queryParamMap = convertToParamMap({passage: sentence});
+      const host = loadBook(longChapter);
+      const wrapper = host.querySelector<HTMLElement>('.reader-content-wrapper')!;
+      expect(wrapper.scrollTop).toBeGreaterThan(0);
+      expect(painted()).toEqual([sentence]);
+      const shown = CSS.highlights.get(PASSAGE_HIGHLIGHT)!.values().next().value as Range;
+      const top = shown.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(top).toBeLessThan(wrapper.clientHeight);
+      expect(navigate).toHaveBeenCalledOnceWith([], jasmine.objectContaining({queryParams: {passage: null}, queryParamsHandling: 'merge', replaceUrl: true}));
+    });
+
+    /** The reader scrolls by hand, after the pause in which the reader ignores the scroll it made itself. */
+    async function scrollBy(wrapper: HTMLElement, distance: number): Promise<void> {
+      await new Promise(resolve => setTimeout(resolve, 200));
+      wrapper.scrollTop += distance;
+      wrapper.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+    }
+
+    it('does not move the reader’s place: nothing is kept on arrival, on looking around the sentence, or on leaving', async () => {
+      address.queryParamMap = convertToParamMap({passage: sentence});
+      const host = loadBook(longChapter);
+      const wrapper = host.querySelector<HTMLElement>('.reader-content-wrapper')!;
+      await scrollBy(wrapper, wrapper.clientHeight / 2);
+      expect(painted()).toEqual([sentence]);
+      // Closing the tab (`beforeunload`), then leaving the page.
+      fixture.componentInstance.unloadNotification();
+      fixture.destroy();
+      expect(tracker.update).not.toHaveBeenCalled();
+      expect(tracker.saveOnExit).not.toHaveBeenCalled();
+      expect(painted()).toEqual([]);
+    });
+
+    it('keeps the place again, and drops the tint, once the reader turns the page', () => {
+      address.queryParamMap = convertToParamMap({passage: sentence});
+      loadBook(longChapter);
+      expect(tracker.update).not.toHaveBeenCalled();
+      window.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight'}));
+      fixture.detectChanges();
+      expect(painted()).toEqual([]);
+      expect(tracker.update).toHaveBeenCalled();
+      expect(tracker.update.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({chapter: 11}));
+      fixture.destroy();
+      expect(tracker.saveOnExit).toHaveBeenCalled();
+    });
+
+    it('keeps the place again once the reader has scrolled a whole page on from the sentence', async () => {
+      address.queryParamMap = convertToParamMap({passage: sentence});
+      const host = loadBook(longChapter);
+      const wrapper = host.querySelector<HTMLElement>('.reader-content-wrapper')!;
+      await scrollBy(wrapper, wrapper.clientHeight + 10);
+      expect(painted()).toEqual([]);
+      expect(tracker.update).toHaveBeenCalled();
+    });
+
+    it('opens the chapter as usual, with no error, when it does not hold the sentence, and still keeps no place', () => {
+      address.queryParamMap = convertToParamMap({passage: 'A sentence this chapter never had.'});
+      const host = loadBook(longChapter);
+      expect(host.querySelector('.reader-content-wrapper')!.scrollTop).toBe(0);
+      expect(host.querySelector('.chapter-head__title')?.textContent).toContain('Chapter V');
+      expect(host.querySelector('.reader-content')?.textContent).toContain('My candle was nearly burnt out.');
+      expect(host.querySelector('.error-message')).toBeNull();
+      expect(painted()).toEqual([]);
+      expect(tracker.update).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledOnceWith([], jasmine.objectContaining({queryParams: {passage: null}}));
+    });
+
+    it('keeps the place as ever on a visit that names no passage', () => {
+      loadBook(longChapter);
+      expect(tracker.update).toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      fixture.destroy();
+      expect(tracker.saveOnExit).toHaveBeenCalled();
+    });
   });
 });
 

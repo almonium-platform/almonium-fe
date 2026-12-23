@@ -119,6 +119,10 @@
         linear-gradient(var(--dark-raspberry), var(--dark-raspberry)) 0 calc(100% - .05em) / 100% 2px no-repeat,
         linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat;
     }
+
+    // The sentence a visit came to look at (`?passage=`): the same tint as a lit unit, painted as a custom highlight
+    // over a range of the text, so the chapter's markup is left as it is. It stays until the reader turns the page.
+    ::highlight(reader-passage) { background-color: var(--parallel-tint, rgba(217, 139, 168, .22)); color: inherit; }
   }
 
   // On demand (L3): the companion stays hidden until one unit opens it under its paragraph.

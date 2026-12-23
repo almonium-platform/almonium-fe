@@ -47,6 +47,7 @@ import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
 import {CharacterBrief} from './character-cast';
 import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters} from './chapter-split';
+import {clearPassageHighlight, findPassage, highlightPassage, readPassage} from './passage-search';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
 
@@ -317,6 +318,15 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private selectedLookupLanguage?: LanguageCode;
   /** A word named in the URL (the auth sheet returning to it) opens its card once the book is known. */
   private pendingWord: WordCardRequest | null = null;
+  /**
+   * A sentence named in the URL (`?passage=`, a book example in Discover): the chapter opens on it and tints it.
+   * That is a look, not reading, so while this is set the reader's place is neither kept on this device nor sent
+   * to the server. It lasts until the reader turns the page themselves: with the arrows or the slider, by going to
+   * another chapter, or by scrolling a whole page away from where the look opened.
+   */
+  private passageLook: string | null = null;
+  /** Where the look opened the page, to tell reading on from looking around the sentence. */
+  private passageLookTop = 0;
 
   // --- Where to open ---
   /** The place kept on this device, applied once to the chapter it names. */
@@ -363,6 +373,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       const sameBook = privateId ? this.privateBookId === privateId : this.bookSlug === slug && this.bookSlug !== null;
       if (sameBook) {
         // Only the chapter changed: the book stays loaded and the page turns.
+        this.endPassageLook();
         this.currentKey = key;
         this.pendingWithin ??= 0;
         this.applyChapter();
@@ -372,6 +383,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       const query = this.route.snapshot.queryParamMap;
       this.resumeRequested = query.get('resume') === '1';
       this.readPendingWord();
+      this.passageLook = readPassage(query.get('passage'));
       this.currentKey = key;
       if (Number.isNaN(key)) this.handleError($localize`Invalid chapter reference.`);
       else if (privateId) this.openPrivateBook(privateId);
@@ -398,8 +410,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private resetForBook(): void {
     if (this.initialScrollApplied) {
       this.updateScrollState();
-      this.progressTracker.saveOnExit(false);
+      this.saveProgressOnExit(false);
     }
+    this.endPassageLook();
     this.clearScrollHoldTimers();
     this.clearScheduledWork();
     this.baseLoadSubscription?.unsubscribe();
@@ -547,7 +560,19 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   @HostListener('window:beforeunload')
   unloadNotification(): void {
     this.updateScrollState();
-    this.progressTracker.saveOnExit(true);
+    this.saveProgressOnExit(true);
+  }
+
+  /** Leaving in the middle of a look at a passage sends nothing: the tracker holds no place of this visit to send. */
+  private saveProgressOnExit(useBeacon: boolean): void {
+    if (this.passageLook === null) this.progressTracker.saveOnExit(useBeacon);
+  }
+
+  /** The look is over once the reader turns the page themselves: the tint goes and the place is kept again from here. */
+  private endPassageLook(): void {
+    if (this.passageLook === null) return;
+    this.passageLook = null;
+    clearPassageHighlight();
   }
 
   // --- Chapter pages ---
@@ -1067,7 +1092,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.parallelLoadSubscription?.unsubscribe();
     this.vocabularyStatusSubscription?.unsubscribe();
     this.updateScrollState();
-    this.progressTracker.saveOnExit(false);
+    this.saveProgressOnExit(false);
+    this.endPassageLook();
     this.learningActivity.stop();
     this.seo.clear();
     this.destroy$.next();
@@ -1148,7 +1174,16 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     if (!wrapper || !content || !this.bookHtmlContent || wrapper.scrollHeight <= 0) return;
 
     const position = this.initialPosition;
-    if (position?.chapter === this.currentKey) {
+    const passage = this.passageLook === null ? null : findPassage(content, this.passageLook);
+    if (passage) {
+      // A sentence to look at: it opens a third of the way down the page, tinted. The kept place is not applied,
+      // and a chapter that does not hold the sentence opens as it would have without it.
+      if (position?.chapter === this.currentKey) this.initialPosition = null;
+      this.pendingWithin = null;
+      const top = wrapper.scrollTop + passage.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
+      this.setScrollTop(top - wrapper.clientHeight / 3);
+      highlightPassage(passage);
+    } else if (position?.chapter === this.currentKey) {
       const resolvable = position.presentation === this.presentation ? position : {...position, anchor: null};
       const targetScrollTop = this.readerDom.scrollTopForPosition(wrapper, content, resolvable);
       logger.debug(`Restoring the kept place at ${targetScrollTop}px.`);
@@ -1160,8 +1195,21 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     } else {
       this.setScrollTop(0);
     }
+    this.passageLookTop = wrapper.scrollTop;
     this.initialScrollApplied = true;
     this.updateScrollState();
+    this.dropPassageFromAddress();
+  }
+
+  /** The sentence was looked for once; the address goes back to the chapter's own, as it does after a returned word. */
+  private dropPassageFromAddress(): void {
+    if (!this.route.snapshot.queryParamMap.has('passage')) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {passage: null},
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   private revertToBaseContent(): void {
@@ -1265,6 +1313,14 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.isAtScrollTop = state.isAtTop;
     this.isAtScrollBottom = state.isAtBottom;
     if (state.percentage !== this.currentScrollPercentage) this.currentScrollPercentage = state.percentage;
+    // A look at a passage is not reading: it neither finishes the book nor moves the reader's place, until the
+    // reader has scrolled a whole page on from where it opened.
+    if (this.passageLook !== null) {
+      const wrapper = this.readerContentWrapperRef.nativeElement;
+      const pagesAway = wrapper.clientHeight > 0 ? Math.abs(wrapper.scrollTop - this.passageLookTop) / wrapper.clientHeight : 0;
+      if (!this.initialScrollApplied || pagesAway < 1) return;
+      this.endPassageLook();
+    }
     if (state.isAtBottom && this.initialScrollApplied && this.trackProgress && this.bookId && this.currentIndex >= 0 && !this.nextChapter) {
       this.bookFinished = true;
     }
@@ -1312,6 +1368,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected onSliderInput(event: Event): void {
+    this.endPassageLook();
     const value = parseInt((event.target as HTMLInputElement).value, 10);
     this.currentScrollPercentage = value;
     this.sliderValueSubject.next(value);
@@ -1325,6 +1382,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   protected nextPage(): void {
     if (!this.readerContentWrapperRef) return;
+    this.endPassageLook();
     const element = this.readerContentWrapperRef.nativeElement;
     if (this.isAtScrollBottom) {
       const next = this.nextChapter;
@@ -1336,6 +1394,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   protected prevPage(): void {
     if (!this.readerContentWrapperRef) return;
+    this.endPassageLook();
     const element = this.readerContentWrapperRef.nativeElement;
     if (this.isAtScrollTop) {
       const previous = this.previousChapter;
