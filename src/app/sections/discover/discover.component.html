@@ -354,7 +354,7 @@
                       <dt i18n>Spelled</dt>
                       <dd>
                         @for (spelling of word.spellings; track $index) {
-                          <span class="fact"><span class="form">{{ spelling.text }}</span>@if (spelling.where) { <span class="of">{{ spelling.where }}</span> }</span>
+                          <span class="fact"><span class="form">{{ spelling.text }}</span>@if (spelling.where) { <span class="of">{{ spelling.where }}</span> }@if (senseNumbers(spelling.senses); as only) { <span class="of">{{ only }}</span> }</span>
                         }
                       </dd>
                     </div>

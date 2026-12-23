@@ -233,6 +233,41 @@ describe('entry shape', () => {
     expect(formOf(null)).toBe('form of');
   });
 
+  it('says the phrase a word lives in and the verb it is conjugated like', () => {
+    const label = (type: string) => relationLabel({type, lemma: 'x', partOfSpeech: null, senses: [], features: null});
+    expect(label('only_in')).toBe('only in');
+    expect(label('mainly_in')).toBe('mostly in');
+    expect(label('inflects_like')).toBe('conjugated like');
+    const garaus: DiscoverLexeme = {
+      index: 1, lemma: 'Garaus', partOfSpeech: 'NOUN', kind: 'word', grammar: {}, spellings: [], forms: [],
+      relations: [{type: 'only_in', lemma: 'den Garaus machen', partOfSpeech: null, senses: [], features: null}],
+    };
+    // The phrase's entry may not be written yet: the relation has no target and is said all the same.
+    expect(lexemeFacts(garaus, 'DE', varietyName).relations)
+      .toEqual([{label: 'only in', lemma: 'den Garaus machen', partOfSpeech: null, senses: [], compare: false}]);
+  });
+
+  it('says how often a word is written one way, and in which meanings when not in all', () => {
+    const word = (spellings: DiscoverLexeme['spellings']): DiscoverLexeme =>
+      ({index: 1, lemma: 'x', partOfSpeech: 'NOUN', kind: 'word', grammar: {}, spellings, forms: [], relations: []});
+    const sense = (index: number, senseSpellings?: string[], lexeme = 1): DiscoverSense => ({
+      ...NO_ENTRY, index, key: null, headword: 'x', partOfSpeech: 'NOUN', transcription: null, translations: [], definition: null,
+      cefr: null, examples: [], lexeme, ...(senseSpellings && {senseSpellings}),
+    });
+    const plain = {varieties: [], preReform: false};
+    expect(lexemeFacts(word([{text: 'sphynx', ...plain}, {text: 'Sphynx', ...plain, frequency: 'mainly'}]), 'EN', varietyName, [sense(1), sense(2)]).spellings)
+      .toEqual([{text: 'sphynx', where: '', senses: []}, {text: 'Sphynx', where: 'usually', senses: []}]);
+    expect(lexemeFacts(word([{text: 'pinotage', ...plain}, {text: 'Pinotage', ...plain, frequency: 'often'}]), 'EN', varietyName).spellings[1])
+      .toEqual({text: 'Pinotage', where: 'often', senses: []});
+    expect(lexemeFacts(word([{text: 'Vaseline', varieties: ['en-GB'], preReform: true, frequency: 'mainly'}]), 'EN', varietyName).spellings[0].where)
+      .toBe('British, before the spelling reform, usually');
+    // "Earth" is written so in the second meaning only; the third sense is another word's and is not counted.
+    const earth = word([{text: 'earth', ...plain}, {text: 'Earth', ...plain, frequency: 'mainly'}]);
+    expect(lexemeFacts(earth, 'EN', varietyName, [sense(1, ['earth']), sense(2, ['earth', 'Earth']), sense(3, undefined, 2)]).spellings)
+      .toEqual([{text: 'earth', where: '', senses: []}, {text: 'Earth', where: 'usually', senses: [2]}]);
+    expect(lexemeFacts(earth, 'EN', varietyName, [sense(1, ['earth', 'Earth']), sense(2)]).spellings[1].senses).toEqual([]);
+  });
+
   it('gathers what holds for the whole word', () => {
     const lexeme: DiscoverLexeme = {
       index: 1, lemma: 'program', partOfSpeech: 'VERB', kind: 'word', grammar: {note: 'also written program in computing'},
@@ -243,7 +278,7 @@ describe('entry shape', () => {
     expect(lexemeFacts(lexeme, 'EN', varietyName)).toEqual({
       grammar: [],
       note: 'also written program in computing',
-      spellings: [{text: 'program', where: 'American'}, {text: 'programme', where: 'British'}],
+      spellings: [{text: 'program', where: 'American', senses: []}, {text: 'programme', where: 'British', senses: []}],
       forms: [{form: 'programmed', reading: null, label: 'past and past participle', senses: []}],
       relations: [{label: 'from', lemma: 'program', partOfSpeech: 'NOUN', senses: [2], compare: false}],
     });

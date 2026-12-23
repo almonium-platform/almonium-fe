@@ -118,6 +118,19 @@ describe('DiscoverService', () => {
     expect(plain.senses[0]).toEqual(jasmine.objectContaining(NO_ENTRY));
   });
 
+  it('reads how often a word is written one way, and nothing from a mark it has no words for', () => {
+    const spelling = (more: Record<string, unknown>) => ({text: 'x', varieties: [], ...more});
+    const lookup = parseDiscoverLookup({
+      entry: 'sphynx', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: 'lexicon', frequency: null, senses: [],
+      lexemes: [{
+        index: 1, lemma: 'sphynx', partOfSpeech: 'NOUN', kind: 'word', grammar: {}, forms: [], relations: [],
+        spellings: [spelling({}), spelling({frequency: 'mainly'}), spelling({frequency: 'often'}), spelling({frequency: 'always'}), spelling({frequency: null})],
+      }],
+    });
+    expect(lookup.lexemes[0].spellings.map(each => each.frequency)).toEqual([undefined, 'mainly', 'often', undefined, undefined]);
+    expect(lookup.lexemes[0].spellings[0]).toEqual({text: 'x', varieties: [], preReform: false});
+  });
+
   it('reads the lexicon fields: pronunciations, definition, level and examples', () => {
     const lookup = parseDiscoverLookup({
       entry: 'colour', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: 'lexicon', frequency: null,

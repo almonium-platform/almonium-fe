@@ -132,6 +132,22 @@ describe('DiscoverComponent', () => {
     expect(wantedSpy).toHaveBeenCalled();
   });
 
+  it('says how a word is usually written and in which meaning, and the phrase it lives in before that phrase has an entry', async () => {
+    const lookup = lookupOf([]);
+    lookup.lexemes = [{
+      index: 1, lemma: 'colour', partOfSpeech: 'NOUN', kind: 'word', grammar: {}, forms: [],
+      spellings: [{text: 'colour', varieties: [], preReform: false}, {text: 'Colour', varieties: [], preReform: false, frequency: 'mainly'}],
+      relations: [{type: 'only_in', lemma: 'off colour', partOfSpeech: null, senses: [], features: null}],
+    }];
+    lookup.senses = lookup.senses.map((sense, at) => ({...sense, lexeme: 1, partOfSpeech: 'NOUN', senseSpellings: at ? ['colour', 'Colour'] : ['colour']}));
+    const element = await render(lookup, null);
+    const facts = Array.from(element.querySelectorAll('.word-facts .fact')).map(fact => Array.from(fact.children).map(part => part.textContent?.trim()));
+    expect(facts).toEqual([['colour'], ['Colour', 'usually', 'meaning 2'], ['only in', 'off colour']]);
+    const phrase = element.querySelector<HTMLAnchorElement>('.word-facts a')!;
+    expect(phrase.getAttribute('href')).toContain('text=off%20colour');
+    expect(phrase.getAttribute('href')).not.toContain('lexeme=');
+  });
+
   describe('words said alike', () => {
     it('link to their own sheets, saying where and for which meanings they hold when not everywhere', async () => {
       const lookup = lookupOf([british, american]);

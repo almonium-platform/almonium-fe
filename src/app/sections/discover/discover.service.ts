@@ -88,6 +88,8 @@ export interface DiscoverSpelling {
   /** The varieties that write it so; empty for all of them. */
   varieties: string[];
   preReform: boolean;
+  /** Set on the spelling the word is mostly (`mainly`) or often written in beside another: Sphynx, Vaseline. */
+  frequency?: 'mainly' | 'often';
 }
 
 export interface DiscoverForm {
@@ -435,6 +437,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
             text: expectString(spelling['text'], `${path}.spellings[${at}].text`),
             varieties: parseStrings(spelling['varieties'], `${path}.spellings[${at}].varieties`),
             preReform: spelling['pre_reform'] === true,
+            ...((spelling['frequency'] === 'mainly' || spelling['frequency'] === 'often') && {frequency: spelling['frequency']}),
           };
         }),
         forms: parseOptionalArray(lexeme['forms'], `${path}.forms`).map((value, at) => {

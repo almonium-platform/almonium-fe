@@ -195,6 +195,9 @@ const RELATIONS: Record<string, string> = {
   aspect_partner: $localize`aspect partner`,
   confusable: $localize`not to be confused with`,
   form_of: $localize`form of`,
+  only_in: $localize`only in`,
+  mainly_in: $localize`mostly in`,
+  inflects_like: $localize`conjugated like`,
 };
 
 /**
@@ -396,27 +399,45 @@ export function relationLabel(relation: DiscoverRelation, language = ''): string
   return features ? $localize`${features}:features: form of` : named(RELATIONS, relation.type);
 }
 
+/**
+ * `DiscoverSense.index` of the senses that write the word so, when only some of the word's senses do; empty for all.
+ * A sense with no spellings of its own carries every spelling of the word.
+ */
+function spelledIn(spelling: string, lexeme: number, senses: DiscoverSense[]): number[] {
+  const own = senses.filter(sense => sense.lexeme === lexeme);
+  const carrying = own.filter(sense => !sense.senseSpellings?.length || sense.senseSpellings.includes(spelling));
+  return carrying.length < own.length ? carrying.map(sense => sense.index) : [];
+}
+
 /** What the sheet prints under a word's part of speech. */
 export interface LexemeFacts {
   structure?: string[];
   /** "die · plural -¨e · countable or uncountable". */
   grammar: string[];
   note: string | null;
-  /** Each spelling with who writes it so: "colour" (British, Australian). */
-  spellings: {text: string; where: string}[];
+  /**
+   * Each spelling with who writes it so: "colour" (British, Australian). One the word is mostly or often written in
+   * says so ("Earth" usually), and names in `senses` the meanings it is written so in when those are not all of them.
+   */
+  spellings: {text: string; where: string; senses: number[]}[];
   forms: {form: string; reading: string | null; label: string; senses: number[]}[];
   /** `compare` marks the first mention of a word this one is mixed up with: the sheet offers the two side by side there. */
   relations: {why?: string; targetLexemeId?: string; label: string; lemma: string; partOfSpeech: string | null; senses: number[]; compare: boolean}[];
 }
 
-export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer): LexemeFacts {
+export function lexemeFacts(lexeme: DiscoverLexeme, language: string, varietyName: VarietyNamer, senses: DiscoverSense[] = []): LexemeFacts {
   return {
     ...(lexeme.structure?.length && {structure: lexeme.structure}),
     grammar: grammarMarks(lexeme.grammar, language, varietyName, lexeme.partOfSpeech),
     note: text(lexeme.grammar['note']),
     spellings: lexeme.spellings.map(spelling => ({
       text: spelling.text,
-      where: [scriptName(spelling.script, spelling.text), ...spelling.varieties.map(varietyName), ...(spelling.preReform ? [$localize`before the spelling reform`] : [])].filter(Boolean).join(', '),
+      where: [
+        scriptName(spelling.script, spelling.text), ...spelling.varieties.map(varietyName),
+        ...(spelling.preReform ? [$localize`before the spelling reform`] : []),
+        ...(spelling.frequency ? [spelling.frequency === 'mainly' ? $localize`usually` : $localize`often`] : []),
+      ].filter(Boolean).join(', '),
+      senses: spelling.frequency ? spelledIn(spelling.text, lexeme.index, senses) : [],
     })),
     forms: lexeme.forms.map(form => ({form: form.form, reading: form.reading && writtenForm(form.form, form.reading, form.notation), label: formLabel(form, varietyName, language), senses: form.senses})),
     relations: lexeme.relations.map((relation, at) => ({
