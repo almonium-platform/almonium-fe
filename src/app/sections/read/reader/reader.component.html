@@ -15,19 +15,43 @@
 
   <!-- The contents rows (J5): title and level on every row, the description on the current one and on hover. -->
   <ng-template #contentsRows>
-    <span i18n class="content-map__heading">Contents</span>
-    @for (chapter of chapters; track chapter.key) {
-      <a class="content-map__row"
-         [class.is-current]="chapter.key === currentKey"
-         [routerLink]="chapterLink(chapter.key)"
-         [queryParams]="chapterQuery"
-         [attr.aria-current]="chapter.key === currentKey ? 'page' : null"
-         (click)="onContentsPick()">
-        <span class="content-map__name">{{ displayTitle(chapter) }}</span>
-        @if (metadataFor(chapter.key)?.cefrEstimate; as level) { <span class="content-map__level">{{ level }}</span> }
-        @if (metadataFor(chapter.key)?.descriptions?.[0]; as description) { <span class="content-map__description"><span>{{ description }}</span></span> }
-      </a>
+    @if (castGroups.length) {
+      <div class="contents-tabs">
+        <button type="button" [attr.aria-pressed]="!showingCast" (click)="showingCast = false" i18n>Chapters</button>
+        <button #castTab type="button" [attr.aria-pressed]="showingCast" (click)="showingCast = true" i18n>Characters</button>
+      </div>
+    } @else {
+      <span i18n class="content-map__heading">Contents</span>
     }
+    <div class="contents-list" [class.contents-list--cast]="showingCast">
+      @if (showingCast && castGroups.length) {
+        @for (group of castGroups; track group.title) {
+          <section class="cast-group">
+            <h3>{{ group.title }}</h3>
+            @for (person of group.people; track $index) {
+              <div class="cast-person">
+                <strong>{{ person.name }}</strong>
+                @if (person.aliases.length) { <em i18n>also {{ person.aliases.join(', ') }}</em> }
+                <p>{{ person.reminder }}</p>
+              </div>
+            }
+          </section>
+        }
+      } @else {
+        @for (chapter of chapters; track chapter.key) {
+          <a class="content-map__row"
+             [class.is-current]="chapter.key === currentKey"
+             [routerLink]="chapterLink(chapter.key)"
+             [queryParams]="chapterQuery"
+             [attr.aria-current]="chapter.key === currentKey ? 'page' : null"
+             (click)="onContentsPick()">
+            <span class="content-map__name">{{ displayTitle(chapter) }}</span>
+            @if (metadataFor(chapter.key)?.cefrEstimate; as level) { <span class="content-map__level">{{ level }}</span> }
+            @if (metadataFor(chapter.key)?.descriptions?.[0]; as description) { <span class="content-map__description"><span>{{ description }}</span></span> }
+          </a>
+        }
+      }
+    </div>
   </ng-template>
 
   @if (isLoading) {
@@ -62,8 +86,8 @@
          (scroll)="onWrapperScroll($event)"
          (focus)="onContentHover($event)"
     >
-      <div class="reader-reading-layout" [class.has-contents]="contentsOpen && !isNarrow && chapters.length > 1">
-        @if (contentsOpen && !isNarrow && chapters.length > 1) {
+      <div class="reader-reading-layout" [class.has-cast]="castGroups.length > 0" [class.has-contents]="contentsOpen && !isNarrow && hasContents">
+        @if (contentsOpen && !isNarrow && hasContents) {
           <nav class="content-map" aria-label="Contents" i18n-aria-label>
             <ng-container *ngTemplateOutlet="contentsRows"></ng-container>
           </nav>
@@ -146,6 +170,9 @@
               </div>
               <strong class="gloss-note__quote">{{ gloss.quote }}</strong>
               <p class="gloss-note__body">{{ gloss.body }}</p>
+              @if (gloss.character && castGroups.length) {
+                <button type="button" class="gloss-note__look-up" (click)="$event.stopPropagation(); showCharacters()" i18n>All characters</button>
+              }
               @if (gloss.headword; as headword) {
                 <button type="button" class="gloss-note__look-up" (click)="lookUpGloss(gloss)" i18n>Look up “{{ headword }}”</button>
               }
@@ -189,7 +216,7 @@
       </div>
     </div>
 
-    @if (contentsOpen && isNarrow && chapters.length > 1) {
+    @if (contentsOpen && isNarrow && hasContents) {
       <nav #contentsSheet class="content-map content-map--sheet" aria-label="Contents" i18n-aria-label>
         <ng-container *ngTemplateOutlet="contentsRows"></ng-container>
       </nav>
@@ -239,7 +266,7 @@
     <div #paginationControls class="pagination-controls">
       <div class="pagination-center-area">
         <div class="bar-toggles">
-          @if (chapters.length > 1) {
+          @if (hasContents) {
             <button #contentsToggle type="button" class="bar-toggle" [class.is-on]="contentsOpen" [attr.aria-pressed]="contentsOpen" aria-label="Contents" i18n-aria-label (click)="toggleContents(); $event.stopPropagation()">
               <lucide-icon name="table-of-contents" size="20" strokeWidth="1.75" aria-hidden="true"></lucide-icon>
               <span i18n>Contents</span>
@@ -253,7 +280,7 @@
           }
         </div>
         <!-- Three groups (L10): where, how far, how it looks. -->
-        @if (chapters.length > 1 || wordsAvailable) {
+        @if (hasContents || wordsAvailable) {
           <span class="bar-rule" aria-hidden="true"></span>
         }
         <app-button

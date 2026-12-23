@@ -1,3 +1,5 @@
+import {CharacterBrief, parseCast} from './character-cast';
+
 /** One chapter of a loaded book: its own page in the reader. */
 export interface ChapterPage {
   /** The processor sequence when the heading carries one (`chapter-11`), else the 1-based order. */
@@ -7,6 +9,7 @@ export interface ChapterPage {
   html: string;
   /** Text length, the share of the book this chapter stands for in the saved percentage. */
   weight: number;
+  cast?: CharacterBrief[];
 }
 
 /**
@@ -34,7 +37,9 @@ export function splitBookChapters(html: string, targetLanguage: string | null = 
     const title = headingTitle(heading, targetLanguage, index + 1);
     const weight = Math.max(1, section.textContent?.trim().length ?? 0);
     heading?.remove();
-    return {key, title, html: section.outerHTML, weight};
+    const cast = parseCast(section.dataset['characterCast']);
+    section.removeAttribute('data-character-cast');
+    return {key, title, html: section.outerHTML, weight, ...(cast.length ? {cast} : {})};
   });
 }
 

@@ -132,6 +132,28 @@ describe('ReaderComponent', () => {
     expect(component.wordCard?.entry).toBe('magistrate');
   });
 
+  it('opens the chapter cast from a brief and switches back to navigation', () => {
+    const cast = JSON.stringify([
+      {name: 'Victor', aliases: ['Vic'], reminder: 'A student.', mentioned: true},
+      {name: 'Walton', aliases: [], reminder: 'An explorer.', mentioned: false},
+    ]);
+    const host = loadBook(bookHtml.replace('<section', `<section data-character-cast='${cast}'`)
+      .replace('It was', '<span class="almonium-character" data-character-name="Victor" data-character-reminder="A student.">Vic</span> was'));
+    host.querySelector<HTMLElement>('.almonium-character')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLElement>('.gloss-note__look-up')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.gloss-note')).toBeNull();
+    const groups = host.querySelectorAll('.cast-group');
+    expect(groups[0].textContent).toContain('In this chapter');
+    expect(groups[0].textContent).toContain('also Vic');
+    expect(groups[1].textContent).toContain('Met earlier');
+    expect(groups[1].textContent).toContain('An explorer.');
+    host.querySelector<HTMLElement>('.contents-tabs button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.content-map__row').length).toBe(2);
+  });
+
   it('opens an annotated name from a click or keyboard and leaves selected text to lookup', () => {
     const html = '<section class="chapter"><h2 class="chapter-title" id="chapter-11">CHAPTER V.</h2>'
       + '<p><span class="almonium-character" tabindex="0" data-character-name="Victor Frankenstein" '

@@ -220,6 +220,11 @@
   width: 100%;
   margin: 0 auto;
 
+  &.has-cast.has-contents {
+    grid-template-columns: 20rem minmax(0, var(--reader-column));
+    width: min(calc(100% - 2rem), calc(var(--reader-column) + 22.5rem));
+  }
+
   &.has-contents {
     display: grid;
     grid-template-columns: 13rem minmax(0, var(--reader-column));

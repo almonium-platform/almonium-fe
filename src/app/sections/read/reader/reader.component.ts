@@ -45,6 +45,7 @@ import {BookChapter, displayChapterTitle} from '../book-chapter.model';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
+import {CharacterBrief} from './character-cast';
 import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters} from './chapter-split';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -295,6 +296,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   // --- The rails (J4, J5) ---
   protected contentsOpen = false;
+  protected showingCast = false;
+  protected castGroups: {title: string; people: CharacterBrief[]}[] = [];
+  @ViewChild('castTab') private castTab?: ElementRef<HTMLButtonElement>;
   protected railView: RailView = 'none';
   /** The card was opened from the word list, so the rail offers a way back to it. */
   protected railFromWords = false;
@@ -605,7 +609,14 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.missingChapter = false;
     this.errorMessage = null;
     const page = this.isParallelViewActive ? this.companionChapters.get(this.currentKey) : null;
-    this.bookHtmlContent = page?.html ?? this.chapters[this.currentIndex].html;
+    const activePage = page ?? this.chapters[this.currentIndex];
+    this.bookHtmlContent = activePage.html;
+    const cast = activePage.cast ?? [];
+    this.castGroups = [
+      {title: $localize`In this chapter`, people: cast.filter(person => person.mentioned)},
+      {title: $localize`Met earlier`, people: cast.filter(person => !person.mentioned)},
+    ].filter(group => group.people.length);
+    if (!cast.length) this.showingCast = false;
     this.closeGloss(false);
     this.initialScrollApplied = false;
     this.watchVocabularyStatus();
@@ -681,6 +692,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   // --- The rails ---
 
+  protected get hasContents(): boolean {
+    return this.chapters.length > 1 || this.castGroups.length > 0;
+  }
+
   protected toggleContents(): void {
     this.contentsOpen = !this.contentsOpen;
     if (this.contentsOpen && this.isNarrow) {
@@ -689,6 +704,14 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     }
     this.closeReaderMenus();
     this.cdRef.markForCheck();
+  }
+
+  protected showCharacters(): void {
+    this.closeGloss(false);
+    if (!this.contentsOpen) this.toggleContents();
+    this.showingCast = true;
+    this.cdRef.detectChanges();
+    this.castTab?.nativeElement.focus({preventScroll: true});
   }
 
   protected onContentsPick(): void {
