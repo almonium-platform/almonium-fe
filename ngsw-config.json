@@ -30,6 +30,9 @@
   ],
   "navigationUrls": [
     "/**",
-    "!/api/**"
+    "!/api/**",
+    "!/dictionary",
+    "!/dictionary/**",
+    "!/sitemap*.xml"
   ]
 }

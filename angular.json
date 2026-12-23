@@ -138,7 +138,8 @@
               "buildTarget": "almonium-fe:build:staging"
             },
             "development": {
-              "buildTarget": "almonium-fe:build:development"
+              "buildTarget": "almonium-fe:build:development",
+              "proxyConfig": "proxy.local.cjs"
             }
           },
           "defaultConfiguration": "development",

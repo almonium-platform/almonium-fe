@@ -256,6 +256,19 @@ describe('DiscoverComponent', () => {
     expect(phrase.getAttribute('href')).not.toContain('lexeme=');
   });
 
+  it('links a keyed sense to its published headword, preserving case, spaces and accents', async () => {
+    const lookup = lookupOf([]);
+    lookup.senses = [{...lookup.senses[0], key: 'key-1', headword: 'Café au lait'}];
+    const element = await render(lookup, null);
+    expect(element.querySelector('.dictionary-credit a')?.getAttribute('href')).toBe('/dictionary/en/Caf%C3%A9%20au%20lait');
+    expect(element.querySelector('.dictionary-credit a:last-child')?.getAttribute('href')).toBe('/lexicon-api');
+  });
+
+  it('omits the dictionary link when no published sense was selected', async () => {
+    const element = await render(lookupOf([]), null);
+    expect(element.querySelector('.dictionary-credit')).toBeNull();
+  });
+
   describe('words said alike', () => {
     it('link to their own sheets, saying where and for which meanings they hold when not everywhere', async () => {
       const lookup = lookupOf([british, american]);

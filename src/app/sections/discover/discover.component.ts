@@ -262,6 +262,14 @@ export class DiscoverComponent implements OnInit {
     return !this.lookup && !this.comparison && !this.breakdown && !this.privateText && !this.loading && !this.breakingDown && !this.errorMessage;
   }
 
+  /** The public page names the exact headword, even when the lookup was an inflected form. */
+  protected get dictionaryPage(): string | null {
+    const sense = this.selectedSense;
+    const word = sense?.headword;
+    if (!sense?.key || !word || !this.lookup || word === '.' || word === '..' || /[/%;\\]/.test(word)) return null;
+    return '/dictionary/' + this.lookup.language.toLowerCase() + '/' + encodeURIComponent(word);
+  }
+
   protected get selectedSense(): DiscoverSense | null {
     return this.senseRows[this.selectedRow]?.sense ?? null;
   }

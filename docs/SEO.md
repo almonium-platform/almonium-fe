@@ -1,8 +1,8 @@
-# Search engines: books and chapters
+# Search engines for books, chapters and the dictionary
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-12-24
 **Backlog it tracks:** `../almonium-be/docs/ALMONIUM_BACKLOG.md` items 2.1 (server-rendered
-public pages) and 2.2 (sitemap, canonical URLs, Book markup).
+public pages), 2.2 (sitemap, canonical URLs, Book markup) and 2.17 (public dictionary).
 
 The public catalogue is the acquisition surface: `/books/{editionSlug}` (the book
 page) and `/books/{editionSlug}/{sequence}` (a chapter in the reader). Both are
@@ -11,11 +11,11 @@ check it, and what to do next, in order.
 
 ## Decision so far
 
-- **Foundation now, SSR later.** The sitemap, robots.txt, canonical URLs and
+- **Books and chapters.** The sitemap, robots.txt, canonical URLs and
   JSON-LD work with the client-rendered app, and every book added later shows up
   in the sitemap without any further work. Googlebot renders JavaScript, in a
   delayed second pass; Bing, most AI crawlers and link previews mostly do not.
-- **SSR waits** until the book and reader pages stop changing weekly, or until
+- **Book SSR waits** until the book and reader pages stop changing weekly, or until
   Search Console shows chapters not being indexed (see step 5 below). The cost of
   SSR does not grow with the number of books, so waiting costs nothing.
 - **Content that ranks is ours, not Gutenberg's.** Bare public-domain chapter
@@ -27,8 +27,8 @@ check it, and what to do next, in order.
 
 | Piece | Where | Behaviour |
 |---|---|---|
-| Sitemap | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap.xml` | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). Chapter sequences come from the processor's `/public/editions/chapter-sequences/` in one call. The document is rebuilt every hour (`SitemapRefreshTask`) and served from memory in milliseconds; a failed rebuild keeps the last good one, and until the processor first answers books are listed without chapters. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. HTTP cache 1 h. |
-| `/sitemap.xml` on the app domain | `almonium-infra` `nginx-configs/spa.conf` (copied to this repo's `nginx.conf`) | Proxied to the API of the same environment, like the certificate routes. |
+| Books and public pages | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap-books.xml` | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). Chapter sequences come from the processor's `/public/editions/chapter-sequences/` in one call. The document is rebuilt every hour (`SitemapRefreshTask`) and served from memory in milliseconds; a failed rebuild keeps the last good one, and until the processor first answers books are listed without chapters. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. |
+| Sitemap index and child XML files on the app domain | `almonium-infra` `nginx-configs/spa.conf` (copied to this repo's `nginx.conf`) | Proxied to the API of the same environment, like the certificate routes. |
 | `robots.txt` | `public/robots.txt` (production), nginx (staging) | Production: disallows signed-in areas, private reader, shared links, profiles; points at the sitemap. Staging: nginx answers `Disallow: /`. |
 | Staging noindex | `spa.conf` | Every staging response carries `X-Robots-Tag: noindex, nofollow`. Other hosts sharing the file (famsub) are untouched. |
 | Head tags | `src/app/shared/seo/page-seo.service.ts` | One owner for title, description, canonical link, Open Graph and JSON-LD; `clear()` on leaving the page. Canonical/`og:url` use `environment.feUrl` and drop the query (`?parallel=` companion), so each chapter is one page to a search engine. |
@@ -37,10 +37,23 @@ check it, and what to do next, in order.
 | Default description | `src/index.html` | For pages that set none, and for crawlers that run no JavaScript. |
 | Tests | `page-seo.service.spec.ts`, `e2e/chapter-vocabulary.spec.ts`, `BookSitemapServiceTest` | Canonical, JSON-LD and clean-up across book → chapter → chapter navigation. |
 
-Not verified before the first deploy: the sitemap endpoint against a running
-backend and processor (the local backend was down; the service is unit-tested and
-the nginx proxy was tested in a container against production's API, which
-returned 404 because the endpoint was not yet deployed).
+## Dictionary
+
+`/sitemap.xml` is the single index to submit. It links to
+`/sitemap-books.xml` for existing pages, books, chapters and summaries,
+`/sitemap-dictionary.xml` for the hub and language directories, and one
+`/sitemap-dictionary-{language}-{part}.xml` per batch of up to 10,000
+published headwords. The backend checks Lexicon every five minutes. Allow
+time after a restart for the dictionary maps to appear.
+
+The public footer and Discover use ordinary links. Nginx sends
+`/dictionary`, its subpaths and the sitemap files to Spring as anonymous
+requests. Keep these paths out of Angular service worker navigation.
+The local Angular server uses `proxy.local.cjs` with the backend on port 9998.
+To check a deployment, fetch a sitemap URL such as `/dictionary/de/Haus`
+with JavaScript disabled. Verify the canonical URL, definition, example and
+Discover link in the HTML. Check a missing word returns 404. Inspect a
+sample from each language in Search Console.
 
 ## Book summaries
 
@@ -61,7 +74,8 @@ recaps and links. Check the original book page still shows no spoilers.
    `curl -sI https://staging.almonium.com/books/x | grep -i x-robots` shows noindex.
 2. `curl -s https://almonium.com/robots.txt` shows the production file with the
    `Sitemap:` line.
-3. `curl -s https://almonium.com/sitemap.xml | head` lists books **and** chapter
+3. Check `/sitemap.xml` for the book and dictionary files.
+   `curl -s https://almonium.com/sitemap-books.xml | head` lists books and chapter
    URLs. If a book has no chapter URLs, the backend log has
    `Sitemap lists {slug} without chapters`.
 4. Open a book and a chapter, inspect `<head>`: one `link[rel=canonical]`, one
@@ -132,7 +146,7 @@ noindex, so a page that must leave search is unblocked, not blocked.
   the request now takes under 10 ms and the rebuild ~0.4 s.
 - `<lastmod>` needs a real `updatedAt` on `Book`; do not fake it (Google ignores
   sitemaps whose lastmod is always "now").
-- Past 50,000 URLs, split into a sitemap index.
+- Split the book file further before it reaches 50,000 URLs.
 
 ### 5. Hybrid SSR for `/books/**` (L) — backlog 2.1
 

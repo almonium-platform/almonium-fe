@@ -598,6 +598,12 @@
         <button type="button" class="correction-action" (click)="requestEntry()" i18n>Generate dictionary entry</button>
       }
       <app-entry-draft [wanted]="lookup.wanted" />
+      @if (dictionaryPage; as page) {
+        <footer class="dictionary-credit">
+          <a i18n [href]="page">Dictionary entry ↗</a>
+          <a i18n routerLink="/lexicon-api" i18n-title title="Our multilingual dictionary is also available by API">Almonium Lexicon</a>
+        </footer>
+      }
     </article>
   }
 </main>
