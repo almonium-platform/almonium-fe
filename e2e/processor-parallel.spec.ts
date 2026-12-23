@@ -246,3 +246,46 @@ test('falls back to On demand below 1100px and offers the merged sheet on a phon
   await expect(page.locator('.chapter-head__pair')).toHaveCount(0);
   await expect(page.locator('.reader-content')).toContainText('Base text');
 });
+
+test('reads the companion in the same chapter, with the previous edition beside it', async ({page}) => {
+  const original = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'trial-de', language: 'DE', editionType: 'original', cefrLevel: 'C1'};
+  const translation = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'trial-es', language: 'ES', editionType: 'machine_translation', sourceEditionSlug: 'trial-de', cefrLevel: 'C1'};
+  const variants = [original, translation];
+  const vocabulary: string[] = [];
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    const primary = variants.find(v => path.startsWith('/v1/public/books/' + v.editionSlug));
+    if (!primary) return route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+    const other = primary === original ? translation : original;
+    const spanish = primary === translation;
+    const title = spanish ? 'El proceso' : 'Der Prozess';
+    const chapter = spanish ? 'El azotador' : 'Der Prügler';
+    if (path.endsWith('/chapters/4/vocabulary')) {
+      vocabulary.push(primary.language);
+      return route.fulfill({json: {chapterId: primary.id, chapterSequence: 4, language: primary.language, status: 'ready', words: []}});
+    }
+    if (path.endsWith('/chapters')) {
+      return route.fulfill({json: [{id: primary.id, sequence: 4, title: chapter, analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: []}]});
+    }
+    const heading = '<section class="chapter"><h2 class="chapter-title" id="chapter-4">' + chapter + '</h2>';
+    if (path.endsWith('/text')) return route.fulfill({contentType: 'text/html', body: heading + '<p>Base</p></section>'});
+    if (path.endsWith('/parallel-edition/' + other.editionSlug)) {
+      const segment = (lang: string, side: string) => `<span class="segment" data-side="${side}" lang="${lang.toLowerCase()}">${lang === 'ES' ? 'La puerta.' : 'Die Tür.'}</span>`;
+      return route.fulfill({contentType: 'text/html', body: heading + '<p><span class="seg-pair">' + segment(primary.language, 'primary') + segment(other.language, 'secondary') + '</span></p></section>'});
+    }
+    return route.fulfill({json: {...primary, workSlug: 'trial', title, author: 'Franz Kafka', description: '', publicationYear: 1925, coverUrl: null, wordCount: 74000, progressPercentage: null, isTranslation: spanish, hasTranslation: true, hasParallelTranslation: true, languageVariants: variants}});
+  });
+  await page.goto('/books/trial-de/4?parallel=trial-es');
+  await expect(page.locator('.chapter-head__pair')).toContainText('DE C1 ↔ ES C1');
+  await page.locator('.chapter-head__mode').click();
+  await page.getByRole('button', {name: 'Read in Spanish'}).click();
+  await expect(page).toHaveURL(/\/books\/trial-es\/4\?parallel=trial-de$/);
+  await expect(page.locator('.chapter-head__title')).toHaveText('El azotador');
+  await expect(page.locator('.chapter-head__pair')).toContainText('ES C1 ↔ DE C1');
+  await expect.poll(() => vocabulary).toContain('ES');
+  await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('reader_positions') ?? '{}'))))
+    .toEqual(expect.arrayContaining(['guest:public:trial-de', 'guest:public:trial-es']));
+  await page.locator('.chapter-head__mode').click();
+  await page.getByRole('button', {name: 'Read in German'}).click();
+  await expect(page.locator('.chapter-head__title')).toHaveText('Der Prügler');
+});

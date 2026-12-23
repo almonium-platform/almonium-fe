@@ -395,6 +395,20 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   private resetForBook(): void {
+    if (this.initialScrollApplied) {
+      this.updateScrollState();
+      this.progressTracker.saveOnExit(false);
+    }
+    this.clearScrollHoldTimers();
+    this.clearScheduledWork();
+    this.baseLoadSubscription?.unsubscribe();
+    this.bookDetailsSubscription?.unsubscribe();
+    this.parallelLoadSubscription?.unsubscribe();
+    this.vocabularyStatusSubscription?.unsubscribe();
+    this.currentScrollPercentage = 0;
+    this.companionSlug = null;
+    this.fluentLangCode = null;
+    this.isParallelViewActive = false;
     this.chapterMetadata = {};
     this.chapters = [];
     this.companionChapters.clear();
@@ -507,6 +521,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private loadSavedEntries(language: LanguageCode): void {
     this.cardService.getCardsInLanguage(language).pipe(takeUntil(this.destroy$)).subscribe({
       next: cards => {
+        if (language !== this.targetLangCode) return;
         this.savedEntries = new Set(cards.map(card => card.entry.trim().toLowerCase()));
         this.cdRef.markForCheck();
       },
@@ -970,7 +985,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.openMarkedWord(mark);
       return;
     }
-    const sourceElement = selection.anchorNode.parentElement?.closest('p, li, blockquote, div');
+    const sourceElement = selection.anchorNode.parentElement?.closest('.segment, p, li, blockquote, div');
     const paragraph = sourceElement?.textContent?.trim().replace(/\s+/g, ' ') ?? text;
     const context = sentenceAround(paragraph, text).slice(0, 500);
     // A word or a short phrase opens the card in place; a longer stretch goes to Discover as a sentence.
@@ -1254,7 +1269,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.progressTracker.update(
         bookPercentage(this.chapters, this.currentIndex, state.percentage / 100),
         position,
-        this.chapters.length ? {chapter: this.currentKey} : null,
+        this.currentKey > 0 ? {chapter: this.currentKey} : null,
       );
     }
   }
@@ -1534,6 +1549,24 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected get companionCode(): string {
     const edition = this.companionEdition;
     return edition ? [edition.language, edition.cefrLevel].filter(Boolean).join(' ') : '';
+  }
+
+  /** Only editions on the same block tree share a chapter sequence. */
+  protected get readingLanguage(): string {
+    const primary = this.primaryEdition;
+    const companion = this.companionEdition;
+    if (!primary || !companion || !this.isParallelViewActive || !this.currentChapter) return '';
+    if ((primary.sourceEditionSlug ?? primary.editionSlug) !== (companion.sourceEditionSlug ?? companion.editionSlug)) return '';
+    const user = this.userInfoService.currentUserInfo;
+    if (user && !user.learners.some(learner => learner.active && learner.language === companion.language)) return '';
+    return this.languageNames.getLanguageName(companion.language);
+  }
+
+  protected swapEditions(): void {
+    if (!this.readingLanguage || !this.companionSlug || !this.bookSlug) return;
+    void this.router.navigate(['/books', this.companionSlug, String(this.currentKey)], {
+      queryParams: {parallel: this.bookSlug},
+    });
   }
 
   protected get companionWords(): string {

@@ -99,10 +99,13 @@ export class ReaderProgressTracker {
       return;
     }
 
-    this.readService.saveProgress(this.bookId, update.percentage, update.place)
+    const bookId = this.bookId;
+    this.readService.saveProgress(bookId, update.percentage, update.place)
       .subscribe({
-        next: () => this.lastSaved = update,
-        error: error => logger.error(`Could not save reading progress for ${this.bookId}`, error),
+        next: () => {
+          if (this.bookId === bookId) this.lastSaved = update;
+        },
+        error: error => logger.error(`Could not save reading progress for ${bookId}`, error),
       });
   }
 

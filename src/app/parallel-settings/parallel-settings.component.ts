@@ -47,6 +47,8 @@ export class ParallelSettingsComponent implements OnInit, OnDestroy {
   @Input() sheet = false;
   /** The desktop companion line, e.g. "Companion: Ukrainian C1, machine translation". */
   @Input() companionLine = '';
+  @Input() readingLanguage = '';
+  @Output() swapEditions = new EventEmitter<void>();
   /** Faint underlines pairing the sentences in Side by side (L8); the switch under that row. */
   @Input() showPairs = false;
   @Input() editions: CompanionRow[] = [];

@@ -42,6 +42,9 @@
       <p i18n class="picker__note">Side by side needs a wider window.</p>
     }
     <div class="picker__rule"></div>
+    @if (readingLanguage) {
+      <button type="button" class="edition edition--swap" (click)="swapEditions.emit()" i18n>Read in {{ readingLanguage }}</button>
+    }
   }
   @if (sheet) {
     <div class="editions">
