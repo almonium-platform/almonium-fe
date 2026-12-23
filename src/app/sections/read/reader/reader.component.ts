@@ -969,7 +969,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const source = companion ?? element?.closest('.segment, .sbs-segment, p, h2, h3, li, blockquote, div');
     const copy = source?.cloneNode(true) as Element | undefined;
     if (!companion) copy?.querySelectorAll('.companion-run, .companion-source, .companion-block').forEach(node => node.remove());
-    return {language, paragraph: copy?.textContent?.trim().replace(/\s+/g, ' ') || fallback};
+    return {language, paragraph: (copy?.textContent ?? '').trim().replace(/\s+/g, ' ') || fallback};
   }
 
   private openMarkedWord(mark: HTMLElement, text = mark.textContent?.trim()): void {
