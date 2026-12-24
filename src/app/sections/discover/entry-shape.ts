@@ -353,6 +353,12 @@ const ITALIAN_INITIAL: Record<string, [string, string]> = {
   Both: [$localize`takes l’ or lo`, $localize`takes l’ or la`],
 };
 
+/** A Spanish feminine noun whose first syllable is a stressed a: el agua fría, las aguas; la hache. */
+const SPANISH_INITIAL: Record<string, string> = {
+  Vowel: $localize`takes el and un in the singular`,
+  Cons: $localize`takes la, not el`,
+};
+
 /** The perfect auxiliary in the language's own word: a German verb takes "sein", a French one "être". */
 const AUXILIARIES: Record<string, {have: string; be: string}> = {
   DE: {have: 'haben', be: 'sein'}, FR: {have: 'avoir', be: 'être'}, IT: {have: 'avere', be: 'essere'},
@@ -702,9 +708,9 @@ export function grammarMarks(
   const nounClass = text(grammar['noun_class']);
   if (nounClass) marks.push($localize`noun class ${nounClass}:nounClass:`);
   const stated = text(grammar['initial']) ?? '';
-  // Spanish states it only on a feminine noun in stressed a that keeps la and una: la hache, la a.
+  // Spanish states it on a feminine noun in stressed a: el agua and un hacha, or la hache and la a all the same.
   const initial = language === 'IT' ? ITALIAN_INITIAL[stated]?.[gender === 'Fem' ? 1 : 0]
-    : language === 'ES' ? (stated === 'Cons' ? $localize`takes la, not el` : undefined) : INITIAL[stated];
+    : language === 'ES' ? SPANISH_INITIAL[stated] : INITIAL[stated];
   if (initial) marks.push(initial);
   // Italian a, è, tre: the next word's first consonant is said double (a casa), which spelling does not show.
   if (text(grammar['next_start']) === 'Double') marks.push($localize`doubles the next consonant`);

@@ -52,6 +52,7 @@ describe('entry shape', () => {
     expect(formLabel(form({Number: 'Sing', Placement: 'Pre'}), varietyName)).toBe('singular before the noun');
     expect(grammarMarks({next_start: 'Double'}, 'IT', varietyName)).toEqual(['doubles the next consonant']);
     expect(grammarMarks({gender: 'Fem', initial: 'Cons'}, 'ES', varietyName)).toEqual(['feminine', 'takes la, not el']);
+    expect(grammarMarks({gender: 'Fem', initial: 'Vowel'}, 'ES', varietyName)).toEqual(['feminine', 'takes el and un in the singular']);
     // cacti beside cactuses: the plural the word mostly takes, and the one it sometimes takes.
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'mainly'}), varietyName)).toBe('plural, usually');
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'sometimes', varieties: ['en-GB']}), varietyName)).toBe('plural, British, sometimes');
