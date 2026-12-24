@@ -69,10 +69,12 @@ interface EntryCount {
 
 interface CoverageRow {
   code: string;
+  path: string;
   language: string;
   entries: string;
   /** Percent of the largest language. */
   share: number;
+  early: boolean;
 }
 
 /** A language with fewer entries than this is in early coverage and gets no bar. */
@@ -98,12 +100,14 @@ function thousands(entries: number): string {
 }
 
 function coverageRows(counts: EntryCount[]): CoverageRow[] {
-  const drawn = counts.filter(count => count.entries >= EARLY_BELOW).sort((a, b) => b.entries - a.entries);
-  return drawn.map(({language, entries}) => ({
+  const published = counts.filter(count => count.entries > 0).sort((a, b) => b.entries - a.entries);
+  return published.map(({language, entries}) => ({
     code: language,
+    path: '/dictionary/' + language.toLowerCase(),
     language: languageName(language),
-    entries: thousands(entries),
-    share: 100 * entries / drawn[0].entries,
+    entries: entries >= EARLY_BELOW ? thousands(entries) : String(entries),
+    share: 100 * entries / published[0].entries,
+    early: entries < EARLY_BELOW,
   }));
 }
 
@@ -148,7 +152,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       $localize`One-off prototypes & rare/niche terms`,
     ]},
     {label: $localize`Languages`, cells: [
-      $localize`Core learner languages (English, German, French, Spanish, Italian, Portuguese — expanding), one uniform schema`,
+      $localize`One schema across all published languages (see Coverage today)`,
       $localize`Strong in English; other major languages fragmented or unavailable via API`,
       $localize`Broad (~50 languages), drawn from multiple underlying dictionary series`,
       $localize`100+ languages, uneven depth by edition`,
@@ -193,11 +197,8 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
 
   /** Entries published per language, counted by the dictionary. Empty until it answers, and the section with it. */
   protected readonly coverage = signal<CoverageRow[]>([]);
-  /** The languages with a first few entries, or none yet, and so no bar. */
-  protected readonly early = computed(() => {
-    const drawn = new Set(this.coverage().map(row => row.code));
-    return ['UK', 'JA'].filter(code => !drawn.has(code)).map(code => ({code, name: languageName(code)}));
-  });
+  protected readonly established = computed(() => this.coverage().filter(row => !row.early));
+  protected readonly early = computed(() => this.coverage().filter(row => row.early));
 
   protected readonly tiers = [
     {name: $localize`Sandbox`, price: $localize`Free`, period: false, volume: ''},
@@ -216,7 +217,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       });
     this.seo.describe({
       title: $localize`Lexicon API · Almonium`,
-      description: $localize`A learner’s dictionary for European languages, served as JSON: one schema for every language, CEFR per sense, regions, patterns and IPA per variety, under a plain commercial licence.`,
+      description: $localize`A multilingual learner’s dictionary served as JSON with one schema for every language, CEFR per sense, regions, patterns and IPA per variety, under a plain commercial licence.`,
       path: '/lexicon-api',
     });
   }
