@@ -47,7 +47,7 @@ const GRAMMAR: Record<string, Record<string, string>> = {
   },
   number: {Sing: $localize`singular only`, Plur: $localize`plural only`},
   position: {Attr: $localize`only before a noun`, Pred: $localize`not before a noun`},
-  aspect: {Imp: $localize`imperfective`, Perf: $localize`perfective`},
+  aspect: {Imp: $localize`imperfective`, Perf: $localize`perfective`, Both: $localize`imperfective and perfective`},
   animacy: {Anim: $localize`animate`, Inan: $localize`inanimate`},
   gender: {Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`, Com: $localize`common gender`},
 };
@@ -365,9 +365,14 @@ const FEATURES: Record<string, Record<string, string>> = {
   Number: {Sing: $localize`singular`, Plur: $localize`plural`, Dual: $localize`dual`, Count: $localize`after numbers`},
   Case: {
     Nom: $localize`nominative`, Gen: $localize`genitive`, Dat: $localize`dative`, Acc: $localize`accusative`,
-    Ins: $localize`instrumental`, Loc: $localize`locative`, Par: $localize`partitive`, Voc: $localize`vocative`,
+    Ins: $localize`instrumental`, Loc: $localize`locative`, Loc2: $localize`second locative`, Par: $localize`partitive`,
+    Voc: $localize`vocative`,
   },
-  Gender: {Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`},
+  // Vir and Nvir are the two genders of the Polish plural: the dictionaries' mos and nmos
+  Gender: {
+    Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`,
+    Vir: $localize`masculine personal`, Nvir: $localize`not masculine personal`,
+  },
   Animacy: {Anim: $localize`animate`, Inan: $localize`inanimate`},
   Definite: {Def: $localize`definite`, Ind: $localize`indefinite`, Cons: $localize`construct state`, Spec: $localize`specific`},
   NumType: {Card: $localize`cardinal`, Ord: $localize`ordinal`, Frac: $localize`fractional`, Mult: $localize`multiplicative`},
@@ -382,11 +387,13 @@ const FEATURES: Record<string, Record<string, string>> = {
   Tense: {Past: $localize`past`, Pres: $localize`present`, Fut: $localize`future`, Imp: $localize`imperfect`, Pqp: $localize`pluperfect`},
   Person: {1: $localize`1st person`, 2: $localize`2nd person`, 3: $localize`3rd person`},
   Polite: {Infm: $localize`informal`, Form: $localize`polite`, Elev: $localize`honorific`, Humb: $localize`humble`},
+  Variant: {Short: $localize`short form`},
+  PrepCase: {Pre: $localize`after a preposition`, Npr: $localize`without a preposition`},
 };
 
 /** The features of a form in the order a learner says them: "3rd person singular present", "genitive plural". */
-const FEATURE_ORDER = ['Person', 'Gender', 'Case', 'Number', 'Animacy', 'Degree', 'Mood', 'Tense', 'Polite',
-  'NumType', 'Definite', 'PronType', 'Poss', 'Reflex'];
+const FEATURE_ORDER = ['Variant', 'Person', 'Gender', 'Case', 'Number', 'Animacy', 'Degree', 'Mood', 'Tense', 'Polite',
+  'NumType', 'Definite', 'PronType', 'Poss', 'Reflex', 'PrepCase'];
 
 const RELATIONS: Record<string, string> = {
   derived_from: $localize`from`,

@@ -37,6 +37,13 @@ describe('entry shape', () => {
     expect(grammarMarks({noun_class: '7/8'}, 'SW', varietyName)).toEqual(['noun class 7/8']);
     expect(grammarMarks({classifier: '台'}, 'JA', varietyName)).toEqual(['counter 台']);
     expect(formLabel(form({Number: 'Count'}), varietyName)).toBe('after numbers');
+    // What the Polish, Russian and Ukrainian dictionaries mark mos and nmos, кратк. ф., местн., з прийм.
+    expect(formLabel(form({Gender: 'Vir', Case: 'Nom', Number: 'Plur'}), varietyName)).toBe('masculine personal nominative plural');
+    expect(formLabel(form({Gender: 'Nvir', Number: 'Plur'}), varietyName)).toBe('not masculine personal plural');
+    expect(formLabel(form({Variant: 'Short', Gender: 'Fem', Number: 'Sing'}), varietyName)).toBe('short form feminine singular');
+    expect(formLabel(form({Case: 'Loc2', Number: 'Sing'}), varietyName)).toBe('second locative singular');
+    expect(formLabel(form({Case: 'Gen', PrepCase: 'Pre'}), varietyName)).toBe('genitive after a preposition');
+    expect(grammarMarks({aspect: 'Both'}, 'RU', varietyName)).toEqual(['imperfective and perfective']);
     // cacti beside cactuses: the plural the word mostly takes, and the one it sometimes takes.
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'mainly'}), varietyName)).toBe('plural, usually');
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'sometimes', varieties: ['en-GB']}), varietyName)).toBe('plural, British, sometimes');
