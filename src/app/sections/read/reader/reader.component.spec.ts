@@ -212,6 +212,21 @@ describe('ReaderComponent', () => {
     expect(document.title).toContain('Chapter V — Modern Flirtations (English, B2)');
   });
 
+  it('starts a new reader at the story when the front door meets a preface', () => {
+    const withPreface = bookHtml.replace('<section class="chapter">', '<section class="chapter" data-front="true">');
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    address.queryParamMap = convertToParamMap({resume: '1'});
+    loadBook(withPreface);
+    expect(navigate).toHaveBeenCalledOnceWith(['/books', 'modern-flirtations', '12'], {queryParams: {resume: 1}, replaceUrl: true});
+  });
+
+  it('opens a preface that was asked for by its own link', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const host = loadBook(bookHtml.replace('<section class="chapter">', '<section class="chapter" data-front="true">'));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(host.querySelector('.reader-content')?.textContent).toContain('dreary night');
+  });
+
   it('lists every chapter as a link with its level, describing only the current one', () => {
     const host = loadBook();
     const component = fixture.componentInstance as unknown as {contentsOpen: boolean; cdRef: {markForCheck(): void}};

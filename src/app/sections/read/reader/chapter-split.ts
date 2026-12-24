@@ -10,6 +10,13 @@ export interface ChapterPage {
   /** Text length, the share of the book this chapter stands for in the saved percentage. */
   weight: number;
   cast?: CharacterBrief[];
+  /** A preface or title page: it comes before the story. */
+  front?: boolean;
+}
+
+/** Where a reader new to the book starts: the first chapter behind the prefaces, which stay in the contents. */
+export function storyStart(chapters: ChapterPage[]): ChapterPage {
+  return chapters.find(chapter => !chapter.front) ?? chapters[0];
 }
 
 /**
@@ -39,7 +46,8 @@ export function splitBookChapters(html: string, targetLanguage: string | null = 
     heading?.remove();
     const cast = parseCast(section.dataset['characterCast']);
     section.removeAttribute('data-character-cast');
-    return {key, title, html: section.outerHTML, weight, ...(cast.length ? {cast} : {})};
+    const front = section.dataset['front'] === 'true';
+    return {key, title, html: section.outerHTML, weight, ...(cast.length ? {cast} : {}), ...(front ? {front} : {})};
   });
 }
 

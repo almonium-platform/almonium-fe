@@ -1,4 +1,4 @@
-import {bookPercentage, placeForPercentage, splitBookChapters} from './chapter-split';
+import {bookPercentage, placeForPercentage, splitBookChapters, storyStart} from './chapter-split';
 
 describe('splitBookChapters', () => {
   it('keys each section by its heading sequence and drops the heading from the page', () => {
@@ -10,6 +10,13 @@ describe('splitBookChapters', () => {
     expect(chapters[1].html).not.toContain('<h2');
     expect(chapters[1].html).toContain('It was a dreary night.');
     expect(chapters[1].weight).toBeGreaterThan(chapters[0].weight);
+  });
+
+  it('starts a new reader at the story, behind the chapters marked as front matter', () => {
+    const section = (key: number, front = false) => `<section class="chapter"${front ? ' data-front="true"' : ''}><h2 id="chapter-${key}">T</h2><p>x</p></section>`;
+    expect(storyStart(splitBookChapters(section(0, true) + section(1, true) + section(2))).key).toBe(2);
+    expect(storyStart(splitBookChapters(section(0) + section(1))).key).toBe(0);
+    expect(storyStart(splitBookChapters(section(0, true))).key).toBe(0);
   });
 
   it('reads a document without chapter sections as one chapter', () => {

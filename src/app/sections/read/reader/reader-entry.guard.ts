@@ -4,8 +4,8 @@ import {ReaderPositionStorage} from './reader-position-storage.service';
 
 /**
  * `/reader/{slug}` is the reader's front door, not a page: it opens the chapter holding the place
- * kept on this device, else chapter 1 with a `resume` mark so a signed-in reader's server progress
- * can still pick the chapter once the book is known. Query parameters such as the companion travel along.
+ * kept on this device, else chapter 1 with a `resume` mark: once the book is known, a signed-in reader's
+ * server progress picks the chapter, and a new reader starts at the story, behind any preface. Query parameters such as the companion travel along.
  */
 export const readerEntryGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const router = inject(Router);

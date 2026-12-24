@@ -46,7 +46,7 @@ import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
 import {CharacterBrief} from './character-cast';
-import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters} from './chapter-split';
+import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters, storyStart} from './chapter-split';
 import {clearPassageHighlight, findPassage, highlightPassage, readPassage} from './passage-search';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -375,6 +375,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         // Only the chapter changed: the book stays loaded and the page turns.
         this.endPassageLook();
         this.currentKey = key;
+        // A page turned by the reader is not the front door, whatever this visit began with.
+        this.resumeRequested &&= this.route.snapshot.queryParamMap.get('resume') === '1';
         this.pendingWithin ??= 0;
         this.applyChapter();
         return;
@@ -636,10 +638,13 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private applyChapter(): void {
     if (this.chapters.length === 0) return;
     this.currentIndex = this.chapters.findIndex(chapter => chapter.key === this.currentKey);
-    if (this.currentIndex < 0 && this.resumeRequested) {
-      // The front door asked for "the first chapter" and this book does not number it 1.
-      void this.router.navigate(this.chapterLink(this.chapters[0].key), {queryParams: {...this.chapterQuery, resume: 1}, replaceUrl: true});
-      return;
+    if (this.resumeRequested) {
+      // The front door cannot know how this book is numbered or whether prefaces open it.
+      const start = storyStart(this.chapters);
+      if (start.key !== this.currentKey) {
+        void this.router.navigate(this.chapterLink(start.key), {queryParams: {...this.chapterQuery, resume: 1}, replaceUrl: true});
+        return;
+      }
     }
     if (this.currentIndex < 0) {
       this.missingChapter = true;
@@ -669,7 +674,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private watchVocabularyStatus(): void {
     this.vocabularyStatusSubscription?.unsubscribe();
     this.vocabularyStatus = null;
-    if (!this.bookSlug || !this.currentKey) return;
+    if (!this.bookSlug) return;
     this.vocabularyStatusSubscription = this.readService.getChapterVocabulary(this.bookSlug, this.currentKey)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -685,6 +690,12 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private tryResumeFromServer(): void {
     if (!this.resumeRequested || this.serverPercentage === null || this.chapters.length === 0) return;
     this.resumeRequested = false;
+    // Nothing read yet: the front door has already opened the story.
+    if (this.serverPercentage <= 0) {
+      this.pendingWithin = 0;
+      this.initialScrollApplied = false;
+      return;
+    }
     const place = placeForPercentage(this.chapters, this.serverPercentage);
     const target = this.chapters[place.index];
     this.pendingWithin = place.withinChapter;
