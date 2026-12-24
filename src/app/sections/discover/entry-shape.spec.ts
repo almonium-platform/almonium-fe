@@ -49,8 +49,9 @@ describe('entry shape', () => {
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'sometimes', varieties: ['en-GB']}), varietyName)).toBe('plural, British, sometimes');
     expect(formLabel(form({Case: 'Par'}), varietyName)).toBe('partitive');
     expect(formLabel(form({Case: 'Gen,Loc'}), varietyName, 'RU', 'NUM')).toBe('genitive / prepositional');
-    expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU', 'NOUN')).toBe('second locative');
-    expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU')).toBe('second locative');
+    expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU', 'NOUN')).toBe('prepositional');
+    expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU')).toBe('prepositional');
+    expect(formLabel(form({Case: 'Loc2'}), varietyName, 'RU', 'NOUN')).toBe('second locative');
     expect(formLabel(form({Case: 'Loc'}), varietyName, 'UK')).toBe('locative');
     expect(formLabel(form({Mood: 'Ind'}), varietyName)).toBe('indicative');
   });

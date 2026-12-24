@@ -760,9 +760,8 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
   const specific = features['Poss'] === 'Yes' || features['Reflex'] === 'Yes';
   const words = FEATURE_ORDER.filter(name => features[name] && !(name === 'PronType' && features[name] === 'Prs' && specific))
     .map(name => features[name].split(',').map(value => {
-      if (language === 'RU' && name === 'Case' && value === 'Loc') {
-        return partOfSpeech && !NOUNS.has(partOfSpeech) ? $localize`prepositional` : $localize`second locative`;
-      }
+      // Russian grammar calls its locative the prepositional case; the second locative (в лесу) is Loc2 in the entry.
+      if (language === 'RU' && name === 'Case' && value === 'Loc') return $localize`prepositional`;
       if (partOfSpeech === 'PRON') {
         if (name === 'PronType' && value === 'Prs') return $localize`personal pronoun`;
         if (name === 'Reflex' && value === 'Yes') return $localize`reflexive pronoun`;
