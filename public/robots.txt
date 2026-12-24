@@ -1,7 +1,10 @@
 # Production only: nginx answers staging with "Disallow: /" instead (docs/SEO.md).
 # Sign-in and account pages are not blocked here: nginx sends them "X-Robots-Tag: noindex", which Google can only
 # read if it may fetch them.
+# /discover?text=word is the app's search field filled in: one address per word, endless, and no more to read than
+# the word's /dictionary page, which links to it. Crawlers stay on the dictionary pages (24 December 2026).
 User-agent: *
+Disallow: /discover*?text=
 Disallow: /home
 Disallow: /onboarding
 Disallow: /review

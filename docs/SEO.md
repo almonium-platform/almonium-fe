@@ -29,7 +29,7 @@ check it, and what to do next, in order.
 |---|---|---|
 | Books and public pages | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap-books.xml` | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). Chapter sequences come from the processor's `/public/editions/chapter-sequences/` in one call. The document is rebuilt every hour (`SitemapRefreshTask`) and served from memory in milliseconds; a failed rebuild keeps the last good one, and until the processor first answers books are listed without chapters. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. |
 | Sitemap index and child XML files on the app domain | `almonium-infra` `nginx-configs/spa.conf` (copied to this repo's `nginx.conf`) | Proxied to the API of the same environment, like the certificate routes. |
-| `robots.txt` | `public/robots.txt` (production), nginx (staging) | Production: disallows signed-in areas, private reader, shared links, profiles; points at the sitemap. Staging: nginx answers `Disallow: /`. |
+| `robots.txt` | `public/robots.txt` (production), nginx (staging) | Production: disallows signed-in areas, private reader, shared links, profiles and Discover opened on a word (`/discover*?text=`); points at the sitemap. Staging: nginx answers `Disallow: /`. |
 | Staging noindex | `spa.conf` | Every staging response carries `X-Robots-Tag: noindex, nofollow`. Other hosts sharing the file (famsub) are untouched. |
 | Head tags | `src/app/shared/seo/page-seo.service.ts` | One owner for title, description, canonical link, Open Graph and JSON-LD; `clear()` on leaving the page. Canonical/`og:url` use `environment.feUrl` and drop the query (`?parallel=` companion), so each chapter is one page to a search engine. |
 | Book page | `sections/read/book/book.component.ts` | schema.org `Book`: name, author, description, `inLanguage`, `educationalLevel` (CEFR), cover. |
@@ -45,6 +45,17 @@ check it, and what to do next, in order.
 `/sitemap-dictionary-{language}-{part}.xml` per batch of up to 10,000
 published headwords. The backend checks Lexicon every five minutes. Allow
 time after a restart for the dictionary maps to appear.
+
+Every dictionary page links to Discover opened on its word
+(`/discover/de?text=Haus`). `robots.txt` closes those addresses
+(`Disallow: /discover*?text=`, 24 December 2026): there is one for every
+word, and it shows a crawler nothing its dictionary page does not. That day
+ClaudeBot and GPTBot asked for 12 pages a second, 3,287 of 7,107 in ten
+minutes being such addresses. `/discover` and `/discover/de` stay open and in
+the sitemap. This is a block on crawling, not a noindex: if Search Console
+shows these addresses as "Indexed, though blocked by robots.txt", mark the
+link on the dictionary page (`DictionaryPages` in the backend)
+`rel="nofollow"`.
 
 The public footer and Discover use ordinary links. Nginx sends
 `/dictionary`, its subpaths and the sitemap files to Spring as anonymous
