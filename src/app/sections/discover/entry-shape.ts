@@ -775,7 +775,10 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
   const where = form.varieties.map(varietyName);
   const sounds = Object.entries(form.ipa ?? {});
   const readings = sounds.map(([tag, ipa]) => sounds.length === 1 ? ipa : varietyName(tag) + ' ' + ipa);
-  return [...readings, [...new Set(words)].join(' '), ...where, form.note].filter(Boolean).join(', ');
+  // "plural, usually": the form a word mostly takes, beside another of the same features.
+  const howOften = form.frequency === 'mainly' ? $localize`usually` : form.frequency === 'often' ? $localize`often`
+    : form.frequency === 'sometimes' ? $localize`sometimes` : '';
+  return [...readings, [...new Set(words)].join(' '), ...where, howOften, form.note].filter(Boolean).join(', ');
 }
 
 /**

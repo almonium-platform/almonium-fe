@@ -37,6 +37,9 @@ describe('entry shape', () => {
     expect(grammarMarks({noun_class: '7/8'}, 'SW', varietyName)).toEqual(['noun class 7/8']);
     expect(grammarMarks({classifier: '台'}, 'JA', varietyName)).toEqual(['counter 台']);
     expect(formLabel(form({Number: 'Count'}), varietyName)).toBe('after numbers');
+    // cacti beside cactuses: the plural the word mostly takes, and the one it sometimes takes.
+    expect(formLabel(form({Number: 'Plur'}, {frequency: 'mainly'}), varietyName)).toBe('plural, usually');
+    expect(formLabel(form({Number: 'Plur'}, {frequency: 'sometimes', varieties: ['en-GB']}), varietyName)).toBe('plural, British, sometimes');
     expect(formLabel(form({Case: 'Par'}), varietyName)).toBe('partitive');
     expect(formLabel(form({Case: 'Gen,Loc'}), varietyName, 'RU', 'NUM')).toBe('genitive / prepositional');
     expect(formLabel(form({Case: 'Loc'}), varietyName, 'RU', 'NOUN')).toBe('second locative');

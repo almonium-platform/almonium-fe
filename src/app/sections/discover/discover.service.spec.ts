@@ -114,7 +114,7 @@ describe('DiscoverService', () => {
       lexemes: [{
         index: 1, lemma: 'Kraft', partOfSpeech: 'NOUN', kind: 'word', grammar: {gender: 'Fem', plural_class: '-¨e'},
         spellings: [{text: 'Kraft', varieties: ['de-DE'], pre_reform: true}],
-        forms: [{form: 'Kräfte', features: {Case: 'Nom', Number: 'Plur', Person: 3}, varieties: [], senses: [1], reading: null, note: null}],
+        forms: [{form: 'Kräfte', features: {Case: 'Nom', Number: 'Plur', Person: 3}, varieties: [], senses: [1], reading: null, note: null, frequency: 'mainly'}],
         relations: [{type: 'derived_from', lemma: 'kräftig', partOfSpeech: 'ADJ', senses: []}],
         components: [], separable: null,
       }],
@@ -128,7 +128,7 @@ describe('DiscoverService', () => {
     expect(lookup.lexemes).toEqual([{
       index: 1, lemma: 'Kraft', partOfSpeech: 'NOUN', kind: 'word', grammar: {gender: 'Fem', plural_class: '-¨e'},
       spellings: [{text: 'Kraft', varieties: ['de-DE'], preReform: true}],
-      forms: [{form: 'Kräfte', features: {Case: 'Nom', Number: 'Plur', Person: '3'}, varieties: [], senses: [1], reading: null, note: null}],
+      forms: [{form: 'Kräfte', features: {Case: 'Nom', Number: 'Plur', Person: '3'}, varieties: [], senses: [1], reading: null, note: null, frequency: 'mainly'}],
       relations: [{type: 'derived_from', lemma: 'kräftig', partOfSpeech: 'ADJ', senses: [], features: null}],
     }]);
     const plain = parseDiscoverLookup({

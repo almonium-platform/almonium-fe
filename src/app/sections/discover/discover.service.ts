@@ -106,6 +106,8 @@ export interface DiscoverForm {
   senses: number[];
   reading: string | null;
   note: string | null;
+  /** For a form used beside another of the same features: the plural a word mostly, often or sometimes takes. */
+  frequency?: 'mainly' | 'often' | 'sometimes';
 }
 
 export interface DiscoverRelation {
@@ -468,6 +470,8 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
               .map((sense, senseAt) => expectNumber(sense, `${path}.forms[${at}].senses[${senseAt}]`)),
             reading: form['reading'] == null ? null : expectString(form['reading'], `${path}.forms[${at}].reading`),
             note: form['note'] == null ? null : expectString(form['note'], `${path}.forms[${at}].note`),
+            ...((form['frequency'] === 'mainly' || form['frequency'] === 'often' || form['frequency'] === 'sometimes')
+              && {frequency: form['frequency']}),
           };
         }),
         relations: parseOptionalArray(lexeme['relations'], `${path}.relations`).map((value, at) => {
