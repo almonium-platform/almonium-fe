@@ -52,13 +52,13 @@ export class SummariesComponent implements OnDestroy {
   private detail(slug: string) {
     return this.http.get<unknown>(this.url + '/' + encodeURIComponent(slug)).pipe(
       map(parseSummary),
-      tap(({book, nutshell}) => {
+      tap(({book, nutshell, language}) => {
         const title = book.title + ' summary by chapter | Almonium';
         const path = '/summaries/' + book.workSlug;
         this.seo.describe({
           title, path, description: nutshell, image: book.coverUrl,
           structuredData: {
-            '@type': 'Article', headline: book.title + ' summary', inLanguage: 'en',
+            '@type': 'Article', headline: book.title + ' summary', inLanguage: language,
             url: PageSeoService.url(path),
             about: {
               '@type': 'Book', name: book.title, author: {'@type': 'Person', name: book.author},

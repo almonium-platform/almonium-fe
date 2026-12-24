@@ -27,7 +27,7 @@
     }
     @case ('detail') {
       @let book = state.book;
-      <article class="paper" lang="en">
+      <article class="paper" [attr.lang]="state.language">
         <a class="back" routerLink="/summaries" i18n>← Book summaries</a>
         <header>
           <div>
@@ -42,6 +42,46 @@
           <span class="spoilers" i18n>Includes spoilers</span>
           <p>{{ state.nutshell }}</p>
         </div>
+        @if (state.quick) {
+          <details>
+            <summary i18n>Quick plot summary</summary>
+            <p>{{ state.quick }}</p>
+          </details>
+        }
+        @if (state.detailed) {
+          <details>
+            <summary i18n>Detailed summary</summary>
+            <p>{{ state.detailed }}</p>
+          </details>
+        }
+        @if (state.characters.length) {
+          <details>
+            <summary i18n>Main characters</summary>
+            <dl>
+              @for (note of state.characters; track $index) {
+                <dt>{{ note.label }}</dt>
+                <dd>{{ note.explanation }}</dd>
+              }
+            </dl>
+          </details>
+        }
+        @if (state.themes.length) {
+          <details>
+            <summary i18n>Themes</summary>
+            <dl>
+              @for (note of state.themes; track $index) {
+                <dt>{{ note.label }}</dt>
+                <dd>{{ note.explanation }}</dd>
+              }
+            </dl>
+          </details>
+        }
+        @if (state.ending) {
+          <details>
+            <summary i18n>Ending explained</summary>
+            <p>{{ state.ending }}</p>
+          </details>
+        }
         <div class="contents">
           <h2 i18n>Chapter by chapter</h2>
           <select #picker (change)="jump(list, picker)" i18n-aria-label aria-label="Jump to chapter">

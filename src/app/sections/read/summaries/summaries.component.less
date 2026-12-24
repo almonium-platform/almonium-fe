@@ -29,3 +29,11 @@ select { width: 10.5rem; border: 1px solid var(--hairline-color); padding: .6rem
 .row .cover { width: 3.8rem; }
 .arrow { margin-left: auto; font-size: 1.4rem; color: var(--dark-raspberry); }
 @media (max-width: 48rem) { .paper { margin-top: 0; border-radius: 0; } }
+details { border-bottom: 1px solid var(--hairline-color); overflow-wrap: anywhere; }
+.short + details { margin-top: 1rem; }
+summary { cursor: pointer; padding: 1rem 0; font: 600 1.18rem/1.35 var(--font-family-reading); }
+summary::marker { color: var(--dark-raspberry); }
+details p { white-space: pre-line; padding-bottom: 1.5rem; }
+dl { margin: 0 0 1.25rem; font: 1.1rem/1.6 var(--font-family-reading); }
+dt { font-weight: 600; }
+dd { margin: .2rem 0 .8rem; }

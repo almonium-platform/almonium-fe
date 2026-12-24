@@ -46,3 +46,24 @@ test('a removed summary has no stale chapter links', async ({page}) => {
   await expect(page.getByRole('heading', {name: 'Summary unavailable'})).toBeVisible();
   await expect(page.locator('.chapter')).toHaveCount(0);
 });
+
+test('a Studio guide offers different lengths, characters, themes and the ending in the original language', async ({page}) => {
+  await page.route('**/v1/**', route => route.request().url().includes('/public/summaries/a-carol')
+    ? route.fulfill({json: {
+      book, language: 'fr', nutshell: 'Une rencontre.', quick: 'Résumé court.', detailed: 'Résumé détaillé.',
+      ending: 'Le dénouement.', characters: [{label: 'Scrooge', explanation: 'Un avare.'}],
+      themes: [{label: 'Le partage', explanation: 'Une fête ensemble.'}],
+      chapters: [{sequence: 0, heading: 'Le début', recap: 'Marley apparaît.'}],
+    }}) : route.fulfill({status: 401, json: {}}));
+  await page.goto('/summaries/a-carol');
+  await expect(page.locator('article')).toHaveAttribute('lang', 'fr');
+  for (const [label, text] of [
+    ['Quick plot summary', 'Résumé court.'], ['Detailed summary', 'Résumé détaillé.'],
+    ['Main characters', 'Un avare.'], ['Themes', 'Une fête ensemble.'], ['Ending explained', 'Le dénouement.'],
+  ]) {
+    await expect(page.getByText(text)).toBeHidden();
+    await page.getByText(label, {exact: true}).click();
+    await expect(page.getByText(text)).toBeVisible();
+  }
+  await expect(page.getByRole('link', {name: 'Read Le début'})).toHaveAttribute('href', '/books/a-carol-en-original/0');
+});
