@@ -163,7 +163,118 @@ const LEVELLED_FLAGS: Record<string, Levelled> = {
     $localize`set off by commas`, $localize`usually set off by commas`, $localize`often set off by commas`,
     $localize`sometimes set off by commas`,
   ],
+  gender_fixed: [
+    $localize`same gender for a man or a woman`, $localize`usually the same gender for a man or a woman`,
+    $localize`often the same gender for a man or a woman`, $localize`sometimes the same gender for a man or a woman`,
+  ],
+  address: [
+    $localize`used to address someone`, $localize`usually used to address someone`, $localize`often used to address someone`,
+    $localize`sometimes used to address someone`,
+  ],
+  title: [
+    $localize`used as a title before a name`, $localize`usually used as a title before a name`,
+    $localize`often used as a title before a name`, $localize`sometimes used as a title before a name`,
+  ],
+  stands_alone: [
+    $localize`used alone as a sentence`, $localize`usually used alone as a sentence`, $localize`often used alone as a sentence`,
+    $localize`sometimes used alone as a sentence`,
+  ],
 };
+
+/**
+ * What the reflexive pronoun of a verb means, the case of an object, the mood of the clause that follows: each said
+ * the four ways of a `Levelled`.
+ */
+const SAID_OF_THE_WORD: Record<string, Record<string, Levelled>> = {
+  reflexive_meaning: {
+    Self: [
+      $localize`the pronoun means oneself`, $localize`the pronoun usually means oneself`, $localize`the pronoun often means oneself`,
+      $localize`the pronoun sometimes means oneself`,
+    ],
+    Each: [
+      $localize`the pronoun means each other`, $localize`the pronoun usually means each other`,
+      $localize`the pronoun often means each other`, $localize`the pronoun sometimes means each other`,
+    ],
+    Change: [
+      $localize`the pronoun marks a change of state`, $localize`the pronoun usually marks a change of state`,
+      $localize`the pronoun often marks a change of state`, $localize`the pronoun sometimes marks a change of state`,
+    ],
+    Fixed: [
+      $localize`the pronoun has no meaning of its own`, $localize`the pronoun usually has no meaning of its own`,
+      $localize`the pronoun often has no meaning of its own`, $localize`the pronoun sometimes has no meaning of its own`,
+    ],
+    Passive: [
+      $localize`the pronoun makes a passive`, $localize`the pronoun usually makes a passive`, $localize`the pronoun often makes a passive`,
+      $localize`the pronoun sometimes makes a passive`,
+    ],
+    NotSelf: [
+      $localize`the pronoun does not mean oneself`, $localize`the pronoun usually does not mean oneself`,
+      $localize`the pronoun often does not mean oneself`, $localize`the pronoun sometimes does not mean oneself`,
+    ],
+  },
+  object_case: {
+    Acc: [
+      $localize`takes an accusative object`, $localize`usually takes an accusative object`, $localize`often takes an accusative object`,
+      $localize`sometimes takes an accusative object`,
+    ],
+    Dat: [
+      $localize`takes a dative object`, $localize`usually takes a dative object`, $localize`often takes a dative object`,
+      $localize`sometimes takes a dative object`,
+    ],
+    Gen: [
+      $localize`takes a genitive object`, $localize`usually takes a genitive object`, $localize`often takes a genitive object`,
+      $localize`sometimes takes a genitive object`,
+    ],
+  },
+  mood_after: {
+    Sub: [
+      $localize`followed by the subjunctive`, $localize`usually followed by the subjunctive`, $localize`often followed by the subjunctive`,
+      $localize`sometimes followed by the subjunctive`,
+    ],
+    Ind: [
+      $localize`followed by the indicative`, $localize`usually followed by the indicative`, $localize`often followed by the indicative`,
+      $localize`sometimes followed by the indicative`,
+    ],
+  },
+};
+
+/** What kind of number word it is, and the case of a German verb's reflexive pronoun: said one way only. */
+const KINDS: Record<string, Record<string, string>> = {
+  num_type: {
+    Card: $localize`cardinal number`, Ord: $localize`ordinal number`, Frac: $localize`fraction`, Mult: $localize`multiplicative number`,
+  },
+  reflexive_case: {Acc: $localize`reflexive pronoun in the accusative`, Dat: $localize`reflexive pronoun in the dative`},
+};
+
+/** What a word is when the key is true, with no "usually": a collective noun, a proverb, a verb that lacks forms. */
+const KIND_FLAGS: Record<string, string> = {
+  collective: $localize`collective noun`, proverb: $localize`proverb`, defective: $localize`lacks some forms`,
+};
+
+/** A part of speech as the word is "also used as" one, and as what stands beside a word. */
+const A_PART_OF_SPEECH: Record<string, string> = {
+  NOUN: $localize`a noun`, ADJ: $localize`an adjective`, ADV: $localize`an adverb`, VERB: $localize`a verb`,
+  INTJ: $localize`an interjection`, PRON: $localize`a pronoun`, DET: $localize`a determiner`, ADP: $localize`a preposition`,
+  CONJ: $localize`a conjunction`, NUM: $localize`a number`, PROPN: $localize`a name`,
+};
+
+/** What stands beside a word, where it is not a part of speech: an item of `beside` names these under `kinds`. */
+const BESIDE_KINDS: Record<string, string> = {
+  ...A_PART_OF_SPEECH,
+  Inf: $localize`an infinitive`, Part: $localize`a past participle`, Ger: $localize`a gerund`, Comp: $localize`a comparative`,
+  Sup: $localize`a superlative`, Poss: $localize`a possessive`, Neg: $localize`a negative word`, Clause: $localize`a clause`,
+  Bare: $localize`a noun without an article`, Plur: $localize`a plural noun`, Sing: $localize`a singular noun`,
+};
+
+/** Who or what a word is said of: an item of `said_of` names these under `kinds`. */
+const SAID_OF_KINDS: Record<string, string> = {
+  Person: $localize`a person`, Man: $localize`a man`, Woman: $localize`a woman`, Child: $localize`a child`,
+  Animal: $localize`an animal`, Plant: $localize`a plant`, Thing: $localize`a thing`, Place: $localize`a place`,
+  Group: $localize`a group`,
+};
+
+/** Where an item's `level` stands in a `Levelled`. */
+const ITEM_LEVELS: Record<string, 1 | 2 | 3> = {mainly: 1, often: 2, sometimes: 3};
 
 /** A name that began as a trademark: one that still is one, and one that no longer is. */
 const TRADEMARK: Record<string, string> = {Yes: $localize`a trademark`, Orig: $localize`originally a trademark`};
@@ -206,15 +317,18 @@ const FLAGS: Record<string, [string, string]> = {
 /** The flags that have words of their own under `mainly`, `often` and `sometimes`. */
 const MAINLY_FLAGS: Record<string, [string, string]> = {
   reflexive: [$localize`usually reflexive`, ''],
+  invariable: [$localize`usually does not change its form`, ''],
 };
 
 const OFTEN_FLAGS: Record<string, [string, string]> = {
   reflexive: [$localize`often reflexive`, ''],
+  invariable: [$localize`often does not change its form`, ''],
   comparable: ['', $localize`often not comparable`],
 };
 
 const SOMETIMES_FLAGS: Record<string, [string, string]> = {
   reflexive: [$localize`sometimes reflexive`, ''],
+  invariable: [$localize`sometimes does not change its form`, ''],
   comparable: ['', $localize`sometimes not comparable`],
 };
 
@@ -291,6 +405,8 @@ const RELATIONS: Record<string, string> = {
   only_in: $localize`only in`,
   mainly_in: $localize`mostly in`,
   inflects_like: $localize`conjugated like`,
+  short_form: $localize`shortened to`,
+  short_for: $localize`short for`,
 };
 
 /**
@@ -391,6 +507,67 @@ function usedIn(items: unknown): string {
     ? USED_IN[Object.entries(item as Record<string, unknown>).map(([name, value]) => `${name}=${String(value)}`).sort().join('|')]
     : undefined).filter((phrase): phrase is string => !!phrase);
   return [...new Set(phrases)].reduce((said, phrase) => said ? $localize`${said}:said: or ${phrase}:phrase:` : phrase, '');
+}
+
+/** The kinds and the words one item of `beside` or `said_of` names, as alternatives; empty when it names none the app knows. */
+function namedIn(item: Record<string, unknown>, kinds: Record<string, string>): string {
+  return alternatives([...strings(item['kinds']).map(each => kinds[each]).filter(Boolean), ...strings(item['words'])]);
+}
+
+/** What stands beside the word, an item to a mark: "usually before an adjective", "before de", "with a possessive". */
+function beside(items: unknown): string[] {
+  if (!Array.isArray(items)) return [];
+  return (items as unknown[]).flatMap(each => {
+    if (!each || typeof each !== 'object' || Array.isArray(each)) return [];
+    const item = each as Record<string, unknown>;
+    const what = namedIn(item, BESIDE_KINDS);
+    const level = ITEM_LEVELS[text(item['level']) ?? ''] ?? 0;
+    const said: Record<string, Levelled> = {
+      Before: [
+        $localize`before ${what}:what:`, $localize`usually before ${what}:what:`, $localize`often before ${what}:what:`,
+        $localize`sometimes before ${what}:what:`,
+      ],
+      After: [
+        $localize`after ${what}:what:`, $localize`usually after ${what}:what:`, $localize`often after ${what}:what:`,
+        $localize`sometimes after ${what}:what:`,
+      ],
+      With: [
+        $localize`with ${what}:what:`, $localize`usually with ${what}:what:`, $localize`often with ${what}:what:`,
+        $localize`sometimes with ${what}:what:`,
+      ],
+    };
+    const mark = what ? said[text(item['side']) ?? '']?.[level] : undefined;
+    return mark ? [mark] : [];
+  });
+}
+
+/** Who or what the word is said of, an item to a mark: "the subject is usually a thing", "said of fruit". */
+function saidOf(items: unknown): string[] {
+  if (!Array.isArray(items)) return [];
+  return (items as unknown[]).flatMap(each => {
+    if (!each || typeof each !== 'object' || Array.isArray(each)) return [];
+    const item = each as Record<string, unknown>;
+    const what = namedIn(item, SAID_OF_KINDS);
+    if (!what) return [];
+    const level = ITEM_LEVELS[text(item['level']) ?? ''] ?? 0;
+    const role = text(item['role']);
+    if (role === 'Subject') {
+      return [[
+        $localize`the subject is ${what}:what:`, $localize`the subject is usually ${what}:what:`,
+        $localize`the subject is often ${what}:what:`, $localize`the subject is sometimes ${what}:what:`,
+      ][level]];
+    }
+    if (role === 'Object') {
+      return [[
+        $localize`the object is ${what}:what:`, $localize`the object is usually ${what}:what:`,
+        $localize`the object is often ${what}:what:`, $localize`the object is sometimes ${what}:what:`,
+      ][level]];
+    }
+    return [[
+      $localize`said of ${what}:what:`, $localize`usually said of ${what}:what:`, $localize`often said of ${what}:what:`,
+      $localize`sometimes said of ${what}:what:`,
+    ][level]];
+  });
 }
 
 /** "e", "e or i", "a, o or u": alternatives, the last joined with "or". */
@@ -528,6 +705,35 @@ export function grammarMarks(
   if (grammar['parenthetical'] === true) marks.push(LEVELLED_FLAGS['parenthetical'][level('parenthetical')]);
   const copula = LEVELLED['copula'][text(grammar['copula']) ?? '']?.[level('copula')];
   if (copula) marks.push(copula);
+  const notWhere = usedIn(grammar['not_used_in']);
+  if (notWhere) {
+    marks.push([
+      $localize`not used ${notWhere}:where:`, $localize`not usually used ${notWhere}:where:`, $localize`often not used ${notWhere}:where:`,
+      $localize`sometimes not used ${notWhere}:where:`,
+    ][level('not_used_in')]);
+  }
+  for (const key of ['reflexive_meaning', 'object_case', 'mood_after']) {
+    const said = SAID_OF_THE_WORD[key][text(grammar[key]) ?? '']?.[level(key)];
+    if (said) marks.push(said);
+  }
+  for (const key of ['num_type', 'reflexive_case']) {
+    const said = KINDS[key][text(grammar[key]) ?? ''];
+    if (said) marks.push(said);
+  }
+  for (const [key, said] of Object.entries(KIND_FLAGS)) {
+    if (grammar[key] === true) marks.push(said);
+  }
+  for (const key of ['gender_fixed', 'address', 'title', 'stands_alone']) {
+    if (grammar[key] === true) marks.push(LEVELLED_FLAGS[key][level(key)]);
+  }
+  const alsoAs = alternatives(strings(grammar['also_as']).map(each => A_PART_OF_SPEECH[each]).filter(Boolean));
+  if (alsoAs) {
+    marks.push([
+      $localize`also used as ${alsoAs}:what:`, $localize`mostly used as ${alsoAs}:what:`, $localize`often used as ${alsoAs}:what:`,
+      $localize`sometimes used as ${alsoAs}:what:`,
+    ][level('also_as')]);
+  }
+  marks.push(...beside(grammar['beside']), ...saidOf(grammar['said_of']));
   const byVariety = grammar['by_variety'];
   if (byVariety && typeof byVariety === 'object') {
     for (const [variety, own] of Object.entries(byVariety as Record<string, DiscoverGrammar>)) {
