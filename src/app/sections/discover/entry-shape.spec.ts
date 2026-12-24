@@ -44,6 +44,14 @@ describe('entry shape', () => {
     expect(formLabel(form({Case: 'Loc2', Number: 'Sing'}), varietyName)).toBe('second locative singular');
     expect(formLabel(form({Case: 'Gen', PrepCase: 'Pre'}), varietyName)).toBe('genitive after a preposition');
     expect(grammarMarks({aspect: 'Both'}, 'RU', varietyName)).toEqual(['imperfective and perfective']);
+    // What a form stands before (studio prompt v4.24): Italian quel, quell', quegli, la; Spanish gran.
+    expect(formLabel(form({Gender: 'Masc', Number: 'Sing', Before: 'Cons'}), varietyName)).toBe('masculine singular, before a consonant');
+    expect(formLabel(form({Gender: 'Masc', Number: 'Plur', Before: 'Vowel,Impure'}), varietyName))
+      .toBe('masculine plural, before a vowel or s + consonant, z, gn');
+    expect(formLabel(form({Gender: 'Fem', Number: 'Sing', Before: 'Cons,Impure'}), varietyName)).toBe('feminine singular, before any consonant');
+    expect(formLabel(form({Number: 'Sing', Placement: 'Pre'}), varietyName)).toBe('singular before the noun');
+    expect(grammarMarks({next_start: 'Double'}, 'IT', varietyName)).toEqual(['doubles the next consonant']);
+    expect(grammarMarks({gender: 'Fem', initial: 'Cons'}, 'ES', varietyName)).toEqual(['feminine', 'takes la, not el']);
     // cacti beside cactuses: the plural the word mostly takes, and the one it sometimes takes.
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'mainly'}), varietyName)).toBe('plural, usually');
     expect(formLabel(form({Number: 'Plur'}, {frequency: 'sometimes', varieties: ['en-GB']}), varietyName)).toBe('plural, British, sometimes');
@@ -489,6 +497,9 @@ describe('entry shape', () => {
       .toEqual({text: 'Pinotage', where: 'often', senses: []});
     expect(lexemeFacts(word([{text: 'Vaseline', varieties: ['en-GB'], preReform: true, frequency: 'mainly'}]), 'EN', varietyName).spellings[0].where)
       .toBe('British, before the spelling reform, usually');
+    // French ognon beside oignon: the newer of two spellings that are both correct.
+    expect(lexemeFacts(word([{text: 'oignon', ...plain}, {text: 'ognon', ...plain, reformed: true}]), 'FR', varietyName).spellings)
+      .toEqual([{text: 'oignon', where: '', senses: []}, {text: 'ognon', where: 'since the spelling reform', senses: []}]);
     // "Earth" is written so in the second meaning only; the third sense is another word's and is not counted.
     const earth = word([{text: 'earth', ...plain}, {text: 'Earth', ...plain, frequency: 'mainly'}]);
     expect(lexemeFacts(earth, 'EN', varietyName, [sense(1, ['earth']), sense(2, ['earth', 'Earth']), sense(3, undefined, 2)]).spellings)

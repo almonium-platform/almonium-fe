@@ -93,6 +93,8 @@ export interface DiscoverSpelling {
   preReform: boolean;
   /** Set on the spelling the word is mostly (`mainly`) or often written in beside another: Sphynx, Vaseline. */
   frequency?: 'mainly' | 'often';
+  /** Set on a spelling a reform introduced that stands beside the traditional one, both in use: French ognon beside oignon. */
+  reformed?: true;
 }
 
 export interface DiscoverForm {
@@ -453,6 +455,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
             varieties: parseStrings(spelling['varieties'], `${path}.spellings[${at}].varieties`),
             preReform: spelling['pre_reform'] === true,
             ...((spelling['frequency'] === 'mainly' || spelling['frequency'] === 'often') && {frequency: spelling['frequency']}),
+            ...(spelling['reformed'] === true && {reformed: true as const}),
           };
         }),
         forms: parseOptionalArray(lexeme['forms'], `${path}.forms`).map((value, at) => {
