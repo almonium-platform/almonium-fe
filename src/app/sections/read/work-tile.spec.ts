@@ -11,6 +11,8 @@ function edition(overrides: Partial<Book>): Book {
     title: 'Frankenstein; or, The Modern Prometheus',
     author: 'Mary Shelley',
     description: '',
+    hook: null,
+    whyRead: null,
     publicationYear: 1818,
     coverUrl: null,
     wordCount: 77706,

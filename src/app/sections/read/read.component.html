@@ -117,7 +117,7 @@
             <div class="book-context" tuiDropdownContext #dropdown="tuiDropdown" [tuiDropdown]="book.progressPercentage ? dropdownTemplate : null" (contextmenu)="onRightClick($event, book)">
               <a class="book-row" [routerLink]="['/books', book.editionSlug]">
                 <span class="book-row__thumb" [style.--book-color]="bookColor(book.workSlug, book.coverUrl)">@if (book.coverUrl) { <img [src]="book.coverUrl" alt="" loading="lazy"> }</span>
-                <span class="book-row__title"><strong>{{ book.title }}</strong><small>{{ bylineFor(book) }}</small></span>
+                <span class="book-row__title"><strong>{{ book.title }}</strong><small>{{ bylineFor(book) }}</small>@if (book.hook) { <em class="book-row__hook">{{ book.hook }}</em> }</span>
                 <span class="book-list__language">{{ languageName(book.language) }}</span>
                 <span class="book-row__level">{{ levelsFor(tile) }}</span>
                 <span class="book-list__wide">{{ pagesLabel(book.wordCount) }}</span>
@@ -134,7 +134,7 @@
             <div class="book-context" tuiDropdownContext #dropdown="tuiDropdown" [tuiDropdown]="book.progressPercentage ? dropdownTemplate : null" (contextmenu)="onRightClick($event, book)">
               <a class="cover-book" [routerLink]="['/books', book.editionSlug]">
                 <span class="cover-book__plate"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover>@if (book.progressPercentage) { <span class="cover-book__progress"><i [style.width.%]="book.progressPercentage"></i></span> }</span>
-                <span class="cover-book__text"><strong>{{ book.title }}</strong><span class="cover-book__author">{{ book.author }}</span><small>{{ metaFor(tile) }}</small></span>
+                <span class="cover-book__text"><strong>{{ book.title }}</strong><span class="cover-book__author">{{ book.author }}</span><small>{{ metaFor(tile) }}</small>@if (book.hook) { <span class="cover-book__hook">{{ book.hook }}</span> }</span>
               </a>
             </div>
           }

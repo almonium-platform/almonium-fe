@@ -23,6 +23,9 @@
 .bookmark:hover { background: var(--state-hover); color: var(--brand-margin); }
 .bookmark--on { color: var(--brand-margin); }
 
+// The pitch: one lead line in the reading face, and under it the paragraph that says why to read the book.
+.book-pitch { display: flex; flex-direction: column; gap: .5rem; }
+.book-hook { max-width: 65ch; margin: 0; font-family: var(--font-family-reading); font-size: 1.1rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
 .book-description { max-width: 65ch; margin: 0; color: var(--subhead-color); font-size: .9rem; line-height: 1.65; white-space: pre-line; }
 .hairline { display: block; height: 1px; background: var(--hairline-color); }
 

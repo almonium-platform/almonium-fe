@@ -192,7 +192,7 @@ export class BookComponent implements OnInit, OnDestroy {
   /** Title, description, canonical URL and the schema.org Book a search result is built from (docs/SEO.md). */
   private describePage(book: Book): void {
     const path = `/books/${book.editionSlug}`;
-    const description = book.description || $localize`Read ${book.title}:title: by ${book.author}:author: on Almonium.`;
+    const description = book.whyRead ?? (book.description || $localize`Read ${book.title}:title: by ${book.author}:author: on Almonium.`);
     this.seo.describe({
       title: $localize`${book.title}:title: by ${book.author}:author: | Almonium`,
       description,

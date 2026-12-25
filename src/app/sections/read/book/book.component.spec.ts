@@ -18,7 +18,7 @@ import {BookComponent} from './book.component';
 describe('BookComponent', () => {
   const book: Book = {
     id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'dracula-original-en', workSlug: 'dracula', title: 'Dracula',
-    author: 'Bram Stoker', description: '', publicationYear: 1897, coverUrl: null, wordCount: 160000, language: LanguageCode.EN,
+    author: 'Bram Stoker', description: '', hook: null, whyRead: null, publicationYear: 1897, coverUrl: null, wordCount: 160000, language: LanguageCode.EN,
     cefrLevel: CEFRLevel.C1, progressPercentage: null, currentChapter: null, place: null, chapterCount: null, isTranslation: false,
     hasParallelTranslation: false, hasTranslation: false, languageVariants: [], favorite: false,
   };
@@ -26,6 +26,7 @@ describe('BookComponent', () => {
   function setup(getPublicBook: () => Observable<Book>, chapters: BookChapter[] = []) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
+    const described = jasmine.createSpy<(page: {description: string}) => void>('describe');
     TestBed.configureTestingModule({
       imports: [BookComponent],
       providers: [
@@ -34,14 +35,14 @@ describe('BookComponent', () => {
         {provide: ReadService, useValue: {getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
-        {provide: PageSeoService, useValue: {describe: () => undefined, clear: () => undefined}},
+        {provide: PageSeoService, useValue: {describe: described, clear: () => undefined}},
         {provide: PopupTemplateStateService, useValue: {open: popupOpen, close: () => undefined}},
         {provide: TuiNotificationService, useValue: {open}},
       ],
     });
     const fixture = TestBed.createComponent(BookComponent);
     fixture.detectChanges();
-    return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen};
+    return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen, described};
   }
 
   it('shows a book its country may not open as a plain page, not an error toast', () => {
@@ -65,6 +66,30 @@ describe('BookComponent', () => {
     expect(link.textContent).toContain('Report a problem with this book’s rights');
     link.click();
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'rights-report');
+  });
+
+  it('says why to read the book in place of its description, under the line that sells it', () => {
+    const texts = (shown: Book) => {
+      const {host, described} = setup(() => of(shown));
+      TestBed.resetTestingModule();
+      return {
+        hook: host.querySelector('.book-hook')?.textContent?.trim(),
+        about: Array.from(host.querySelectorAll('.book-description'), paragraph => paragraph.textContent?.trim()),
+        meta: described.calls.mostRecent().args[0].description,
+      };
+    };
+    const description = 'Ein Roman in Briefen und Tagebüchern.';
+    const whyRead = 'A solicitor travels to a castle and does not come back the same. Every vampire since is a reply to this one.';
+    const hook = 'The count who taught every vampire after him.';
+
+    expect(texts({...book, description, hook, whyRead})).toEqual({hook, about: [whyRead], meta: whyRead});
+    expect(texts({...book, description, whyRead})).toEqual({hook: undefined, about: [whyRead], meta: whyRead});
+    expect(texts({...book, description, hook})).toEqual({hook, about: [description], meta: description});
+    expect(texts({...book, description})).toEqual({hook: undefined, about: [description], meta: description});
+
+    const bare = texts(book);
+    expect(bare.about).toEqual([]);
+    expect(bare.meta).toContain('Dracula');
   });
 
   it('says under the chips that the spelling of an original was updated, and only then', () => {

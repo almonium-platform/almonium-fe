@@ -51,7 +51,14 @@
         </div>
       </header>
 
-      @if (book.description) { <p class="book-description">{{ book.description }}</p> }
+      <!-- Why open it: the line that sells the book, then our paragraph about it, or the edition's own description until one is written. -->
+      @let about = book.whyRead ?? book.description;
+      @if (book.hook || about) {
+        <div class="book-pitch">
+          @if (book.hook) { <p class="book-hook">{{ book.hook }}</p> }
+          @if (about) { <p class="book-description">{{ about }}</p> }
+        </div>
+      }
       @if (book.hasSummary) { <a class="summary-link" [routerLink]="book.summaryPath ?? ['/summaries', book.workSlug]" i18n>Read the chapter summaries →</a> }
       @if (book.levelProvisional) {
         <!-- Added as it arrived (W19): said once, plainly, until somebody has looked at it. -->

@@ -87,6 +87,8 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .cover-book__author { overflow: hidden; color: var(--subhead-color); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 // The meta line wraps rather than cutting its last fact: "Original C1 · Adapted B2" is longer than the drawn "B2".
 .cover-book small { color: var(--metadata-color); font-size: 12px; line-height: 1.4; }
+// The line that sells the book comes last, so a tile's title, author and facts stay where they are with or without it.
+.cover-book__hook { display: -webkit-box; overflow: hidden; margin-top: 2px; color: var(--subhead-color); font: italic 400 12px/1.4 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .cover-book:hover strong { color: var(--brand-margin); }
 
 // The list (G24): one card, a row a book, the whole row the link. The headers are labels, not sort controls.
@@ -102,6 +104,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .book-row__title strong, .book-row__title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .book-row__title strong { font: 500 16px/1.3 var(--font-family-reading); }
 .book-row__title small { color: var(--subhead-color); font-size: 13px; }
+.book-row__hook { display: -webkit-box; overflow: hidden; color: var(--subhead-color); font: italic 400 12px/1.4 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .book-row__level { font-size: 13px; }
 .book-row__none { color: var(--metadata-color); }
 .private-cover { justify-content: space-between; height: 12.2rem; padding: .7rem .75rem; border-radius: .45rem; background: var(--book-color); color: #fff; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }

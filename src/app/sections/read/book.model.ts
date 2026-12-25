@@ -30,6 +30,13 @@ export interface Book {
   otherTitles?: string[];
   author: string;
   description: string;
+  /** One line that gives a reader a reason to open the book, in the interface language; null until one is written. */
+  hook: string | null;
+  /**
+   * What the book is about and why it is worth reading, in the interface language, where `description` is in the
+   * book's own. Only the book page is sent it; null on the shelves and until one is written.
+   */
+  whyRead: string | null;
   publicationYear: number;
   coverUrl: string | null;
   wordCount: number;
@@ -146,6 +153,8 @@ export function parseBook(value: unknown, path = 'book'): Book {
     description: data['description'] === null
       ? ''
       : expectString(data['description'], `${path}.description`),
+    hook: parsePitch(data['hook']),
+    whyRead: parsePitch(data['whyRead']),
     publicationYear: expectNumber(data['publicationYear'], `${path}.publicationYear`),
     coverUrl: data['coverUrl'] === null
       ? null
@@ -190,6 +199,11 @@ export function parseBook(value: unknown, path = 'book'): Book {
 /** A label a newer server invents is read as no label: it is a fact beside the book, never a reason to refuse it. */
 function parseSpelling(value: unknown): {spelling?: EditionSpelling} {
   return typeof value === 'string' && SPELLINGS.includes(value) ? {spelling: value as EditionSpelling} : {};
+}
+
+/** The selling texts are extras beside the book: a server that sends none, or something that is no text, leaves the book as it was. */
+function parsePitch(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 function parseBookArray(value: unknown, path: string): Book[] {

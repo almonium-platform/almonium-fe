@@ -59,6 +59,25 @@ describe('book API runtime validation', () => {
     expect(parseBook({...book, spelling: 'pt-BR'}).spelling).toBe('pt-BR');
   });
 
+  it('reads the line and the paragraph that sell a book, and takes a server that sends neither for none', () => {
+    const pitched = parseBook({...book, hook: 'The novel that shamed an empire.', whyRead: ' A clerk sells his name. It is still funny. '});
+    expect(pitched.hook).toBe('The novel that shamed an empire.');
+    expect(pitched.whyRead).toBe('A clerk sells his name. It is still funny.');
+    expect(pitched.description).toBe('A useful description.');
+
+    for (const silent of [book, {...book, hook: null, whyRead: null}, {...book, hook: '  ', whyRead: ''}, {...book, hook: 7, whyRead: {}}]) {
+      const read = parseBook(silent);
+      expect(read.hook).toBeNull();
+      expect(read.whyRead).toBeNull();
+    }
+  });
+
+  it('reads the line on a shelf row, which is never sent the paragraph', () => {
+    const view = parseBookshelfView({continueReading: [], available: [{...book, hook: 'A whale, and the man who cannot let it go.'}, book], favorites: []});
+    expect(view.available.map(row => row.hook)).toEqual(['A whale, and the man who cannot let it go.', null]);
+    expect(view.available[0].whyRead).toBeNull();
+  });
+
   it('rejects an unknown language before it reaches reader state', () => {
     expect(() => parseBook({...book, language: 'INVALID'})).toThrowError(ApiContractError);
   });
