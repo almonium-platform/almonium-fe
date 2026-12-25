@@ -60,6 +60,11 @@
         content: '*\00a0\00a0\00a0\00a0*\00a0\00a0\00a0\00a0*';
       }
 
+      // The author's dotted line, a silence or time that passes: not a scene break.
+      &.dots::after {
+        content: '.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.';
+      }
+
       + p {
         text-indent: 0;
       }
