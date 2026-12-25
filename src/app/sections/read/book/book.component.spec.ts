@@ -142,7 +142,7 @@ describe('BookComponent', () => {
       {id: 'last', sequence: 4, title: 'Die Mondscheingasse', analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: ['A harbour.']},
     ]);
     const texts = (selector: string) => Array.from(host.querySelectorAll(selector), node => node.textContent?.trim());
-    expect(host.querySelector('.contents__range')?.textContent).toContain('3 chapters');
+    expect(host.querySelector('.contents__range')?.textContent).toContain('3 sections');
     expect(texts('.contents__title')).toEqual(['Amok', 'Der Amokläufer', 'Die Mondscheingasse']);
     expect(texts('.contents__number')).toEqual(['1', '2', '3']);
     expect(texts('.contents__part')).toEqual([]);
@@ -162,6 +162,6 @@ describe('BookComponent', () => {
   it('opens a book of one long chapter on its parts', () => {
     const {host} = setup(() => of(book), [part(0, 1, 2, 'Fräulein Else'), part(1, 2, 2)]);
     expect(host.querySelectorAll('.contents__part').length).toBe(2);
-    expect(host.querySelector('.contents__range')?.textContent).toContain('1 chapter');
+    expect(host.querySelector('.contents__range')?.textContent).toContain('1 section');
   });
 });

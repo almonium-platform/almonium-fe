@@ -248,7 +248,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   protected progressLabel(book: Book): string {
     if (book.place && book.chapterCount) {
-      return $localize`chapter ${book.place.chapter}:chapter: of ${book.chapterCount}:count:`;
+      return $localize`section ${book.place.chapter}:chapter: of ${book.chapterCount}:count:`;
     }
     const progress = book.progressPercentage ?? 0;
     if (progress >= 90) return $localize`Almost finished`;

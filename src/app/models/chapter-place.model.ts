@@ -20,9 +20,12 @@ export function parseChapterPlace(value: unknown, path: string): ChapterPlace | 
   };
 }
 
-/** "chapter 2, part 3", inside a line of other facts. */
+/**
+ * "section 2, part 3", inside a line of other facts. Not "chapter": the count takes in a foreword and
+ * the like, so it is seldom the number in the author's own heading.
+ */
 export function chapterPlaceLabel(place: ChapterPlace): string {
   return place.part === null
-    ? $localize`chapter ${place.chapter}:chapter:`
-    : $localize`chapter ${place.chapter}:chapter:, part ${place.part}:part:`;
+    ? $localize`section ${place.chapter}:chapter:`
+    : $localize`section ${place.chapter}:chapter:, part ${place.part}:part:`;
 }

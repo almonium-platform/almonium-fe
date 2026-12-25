@@ -660,10 +660,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     return this.companionSlug ? {parallel: this.companionSlug} : {};
   }
 
-  /** "Chapter 10 of 10 · the end": the rule above the certificate. */
+  /** "10 of 10 · the end": the rule above the certificate. */
   protected get endLine(): string {
     const count = this.chapterGroups.length;
-    return $localize`Chapter ${count}:current: of ${count}:total: · the end`;
+    return $localize`${count}:current: of ${count}:total: · the end`;
   }
 
   protected get wordsAvailable(): boolean {

@@ -124,7 +124,7 @@
             </svg>
             <span class="chapter-head__place">
               @if (currentPlace; as place) {
-                <ng-container i18n>Chapter {{ place.group.number }} of {{ chapterGroups.length }}</ng-container>
+                <ng-container i18n="A place in a book, counting every section, front matter too">{{ place.group.number }} of {{ chapterGroups.length }}</ng-container>
                 @if (place.group.parts.length > 1) { <ng-container> · </ng-container><ng-container i18n>Part {{ place.part }} of {{ place.group.parts.length }}</ng-container> }
               }
               @if (currentMetadata?.cefrEstimate; as level) { <ng-container> · </ng-container><ng-container i18n>Estimated {{ level }}</ng-container> }

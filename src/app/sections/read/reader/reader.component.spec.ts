@@ -221,7 +221,7 @@ describe('ReaderComponent', () => {
   it('shows the chapter the route names: a four-line header, its text, and the next chapter after it', () => {
     const host = loadBook();
     expect(host.querySelector('.chapter-head__book')?.textContent).toContain('Modern Flirtations');
-    expect(host.querySelector('.chapter-head__place')?.textContent).toContain('Chapter 1 of 2');
+    expect(host.querySelector('.chapter-head__place')?.textContent).toContain('1 of 2');
     expect(host.querySelector('.chapter-head__place')?.textContent).toContain('Estimated B2');
     expect(host.querySelector('.chapter-head__title')?.textContent).toBe('Chapter V');
     expect(host.querySelector('.chapter-head__description')?.textContent).toContain('A long labour ends');
@@ -279,7 +279,7 @@ describe('ReaderComponent', () => {
     paramMap.next(convertToParamMap({slug: 'modern-flirtations', sequence: '12'}));
     const section = (key: number, title: string) => `<section class="chapter"><h2 class="chapter-title" id="chapter-${key}">${title}</h2><p>Text.</p></section>`;
     const host = loadBook(section(10, 'Amok') + section(11, 'Der Amokläufer') + section(12, 'Chapter 3') + section(13, 'Phantastische Nacht') + section(14, 'Chapter 5'));
-    expect(host.querySelector('.chapter-head__place')?.textContent?.replace(/\s+/g, ' ')).toContain('Chapter 2 of 3 · Part 2 of 2 · Estimated B2');
+    expect(host.querySelector('.chapter-head__place')?.textContent?.replace(/\s+/g, ' ')).toContain('2 of 3 · Part 2 of 2 · Estimated B2');
     expect(host.querySelector('.chapter-head__title')?.textContent).toBe('Der Amokläufer');
     expect(host.querySelector('.chapter-end__link--previous span')?.textContent).toBe('Der Amokläufer');
     expect(host.querySelector('.chapter-end__link--next span')?.textContent).toBe('Phantastische Nacht');

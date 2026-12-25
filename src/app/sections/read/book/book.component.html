@@ -132,7 +132,7 @@
         <section class="contents" aria-labelledby="contents-heading">
           <div class="contents__head">
             <h2 i18n id="contents-heading" class="section-label">Contents</h2>
-            <span class="contents__range"><ng-container i18n>{chapterGroups.length, plural, =1 {1 chapter} other {{{chapterGroups.length}} chapters}}</ng-container>@if (levelRange; as range) { · <ng-container i18n>estimated {{ range }}</ng-container> }</span>
+            <span class="contents__range"><ng-container i18n>{chapterGroups.length, plural, =1 {1 section} other {{{chapterGroups.length}} sections}}</ng-container>@if (levelRange; as range) { · <ng-container i18n>estimated {{ range }}</ng-container> }</span>
           </div>
           <ol class="contents__list">
             @for (row of contentsRows; track row.group.number) {
@@ -177,7 +177,7 @@
             }
           </ol>
           @if (hiddenChapterCount > 0) {
-            <button i18n type="button" class="contents__all" (click)="contentsExpanded = true">All {{ chapterGroups.length }} chapters</button>
+            <button i18n type="button" class="contents__all" (click)="contentsExpanded = true">All {{ chapterGroups.length }} sections</button>
           }
         </section>
       }
