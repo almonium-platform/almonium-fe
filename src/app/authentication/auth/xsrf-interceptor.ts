@@ -6,6 +6,12 @@ import {environment} from "../../../environments/environment";
 
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+/** The token a changing request must carry, or null before the first one was handed out. */
+export function xsrfToken(): string | null {
+  const token = document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN='))?.split('=')[1];
+  return token ? decodeURIComponent(token) : null;
+}
+
 @Injectable()
 export class XsrfInterceptor implements HttpInterceptor {
   private apiHost = (() => {
@@ -38,14 +44,13 @@ export class XsrfInterceptor implements HttpInterceptor {
     const origin = typeof location !== 'undefined' ? location.origin : 'http://localhost';
     if (!this.isApi(req.url, origin)) return next.handle(req);
 
-    const token = document.cookie.split('; ')
-      .find(c => c.startsWith('XSRF-TOKEN='))?.split('=')[1];
+    const token = xsrfToken();
 
     const withCreds = req.withCredentials ? req : req.clone({withCredentials: true});
     if (!token) return next.handle(withCreds);
 
     return next.handle(withCreds.clone({
-      setHeaders: {'X-XSRF-TOKEN': decodeURIComponent(token), 'ngsw-bypass': 'true'}
+      setHeaders: {'X-XSRF-TOKEN': token, 'ngsw-bypass': 'true'}
     }));
   }
 }
