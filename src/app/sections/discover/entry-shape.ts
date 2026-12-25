@@ -359,6 +359,13 @@ const SPANISH_INITIAL: Record<string, string> = {
   Cons: $localize`takes la, not el`,
 };
 
+/** How an abbreviation is said aloud: usw. as "und so weiter", USA letter by letter, NATO as a word. */
+const READ: Record<string, string> = {
+  Full: $localize`read as the full words`,
+  Letters: $localize`said letter by letter`,
+  Word: $localize`said as a word`,
+};
+
 /** The perfect auxiliary in the language's own word: a German verb takes "sein", a French one "être". */
 const AUXILIARIES: Record<string, {have: string; be: string}> = {
   DE: {have: 'haben', be: 'sein'}, FR: {have: 'avoir', be: 'être'}, IT: {have: 'avere', be: 'essere'},
@@ -744,6 +751,8 @@ export function grammarMarks(
   if (initial) marks.push(initial);
   // Italian a, è, tre: the next word's first consonant is said double (a casa), which spelling does not show.
   if (text(grammar['next_start']) === 'Double') marks.push($localize`doubles the next consonant`);
+  const read = READ[text(grammar['read']) ?? ''];
+  if (read) marks.push(read);
   const prefix = text(grammar['separable_prefix']);
   if (prefix) marks.push($localize`prefix ${cited(prefix)}:prefix:`);
   for (const key of ['conjugation', 'declension']) {

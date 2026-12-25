@@ -51,6 +51,9 @@ describe('entry shape', () => {
     expect(formLabel(form({Gender: 'Fem', Number: 'Sing', Before: 'Cons,Impure'}), varietyName)).toBe('feminine singular, before any consonant');
     expect(formLabel(form({Number: 'Sing', Placement: 'Pre'}), varietyName)).toBe('singular before the noun');
     expect(grammarMarks({next_start: 'Double'}, 'IT', varietyName)).toEqual(['doubles the next consonant']);
+    expect(grammarMarks({read: 'Full'}, 'DE', varietyName)).toEqual(['read as the full words']);
+    expect(grammarMarks({read: 'Letters'}, 'EN', varietyName)).toEqual(['said letter by letter']);
+    expect(grammarMarks({read: 'Word'}, 'EN', varietyName)).toEqual(['said as a word']);
     expect(grammarMarks({gender: 'Fem', initial: 'Cons'}, 'ES', varietyName)).toEqual(['feminine', 'takes la, not el']);
     expect(grammarMarks({gender: 'Fem', initial: 'Vowel'}, 'ES', varietyName)).toEqual(['feminine', 'takes el and un in the singular']);
     // cacti beside cactuses: the plural the word mostly takes, and the one it sometimes takes.
