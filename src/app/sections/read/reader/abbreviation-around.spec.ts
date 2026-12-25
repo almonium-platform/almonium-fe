@@ -14,6 +14,7 @@ describe('abbreviationAround', () => {
     expect(around('fruits, p.\u00a0ex. des pommes', 'ex')).toBe('p. ex.');
     expect(around('beans, e.g. lentils', 'e.g')).toBe('e.g.');
     expect(around('Solicito a V. Ex.ª que autorize', 'Ex')).toBe('V. Ex.ª');
+    expect(around('z. B. Äpfel', 'z')).toBe('z. B.');
   });
 
   it('takes the raised sign with the letter it follows', () => {
