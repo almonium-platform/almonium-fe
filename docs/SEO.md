@@ -27,7 +27,7 @@ check it, and what to do next, in order.
 
 | Piece | Where | Behaviour |
 |---|---|---|
-| Books and public pages | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap-books.xml` | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). Chapter sequences come from the processor's `/public/editions/chapter-sequences/` in one call. The document is rebuilt every hour (`SitemapRefreshTask`) and served from memory in milliseconds; a failed rebuild keeps the last good one, and until the processor first answers books are listed without chapters. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. |
+| Books and public pages | `almonium-be` `SitemapOpenController` + `BookSitemapService` at `GET /v1/public/sitemap-books.xml` and `/v1/public/sitemap-books-{n}.xml` from the second file on | Public pages (`/`, `/read`, `/discover`, `/play`, `/pricing`, legal), every catalogue book, and each chapter by its **processor sequence** (not 1..n; a book can start at chapter 11). Chapter sequences come from the processor's `/public/editions/chapter-sequences/` in one call. The document is rebuilt every hour (`SitemapRefreshTask`) and served from memory in milliseconds; a failed rebuild keeps the last good one, and until the processor first answers books are listed without chapters. Withdrawn books are excluded by the entity. URLs use `app.web-domain`. |
 | Sitemap index and child XML files on the app domain | `almonium-infra` `nginx-configs/spa.conf` (copied to this repo's `nginx.conf`) | Proxied to the API of the same environment, like the certificate routes. |
 | `robots.txt` | `public/robots.txt` (production), nginx (staging) | Production: disallows signed-in areas, private reader, shared links, profiles and Discover opened on a word (`/discover*?text=`); points at the sitemap. Staging: nginx answers `Disallow: /`. |
 | Staging noindex | `spa.conf` | Every staging response carries `X-Robots-Tag: noindex, nofollow`. Other hosts sharing the file (famsub) are untouched. |
@@ -40,7 +40,10 @@ check it, and what to do next, in order.
 ## Dictionary
 
 `/sitemap.xml` is the single index to submit. It links to
-`/sitemap-books.xml` for existing pages, books, chapters and summaries,
+`/sitemap-books.xml` for existing pages, books, chapters and summaries
+(cut into files of 40,000 addresses at most since 25 December 2026: the first
+keeps that address, the rest are `/sitemap-books-2.xml` and on, a book and its
+chapters always in one file),
 `/sitemap-dictionary.xml` for the hub and language directories, and one
 `/sitemap-dictionary-{language}-{part}.xml` per batch of up to 10,000
 published headwords. The backend checks Lexicon every five minutes. Allow
