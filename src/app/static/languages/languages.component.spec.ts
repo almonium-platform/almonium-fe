@@ -31,10 +31,10 @@ describe('language capabilities', () => {
     const russian = LANGUAGE_CAPABILITIES.find(row => row.code === LanguageCode.RU)!;
     expect(russian.suggestions).toBeGreaterThan(0);
     expect(russian.headwords).toBeGreaterThan(0);
-    expect(russian.premiumRequests).toBeFalse();
-    expect(LANGUAGE_CAPABILITIES.filter(row => row.premiumRequests).length).toBe(6);
+    expect(russian.premiumRequests).toBeTrue();
+    expect(LANGUAGE_CAPABILITIES.filter(row => row.premiumRequests).length).toBe(12);
     const trials = LANGUAGE_CAPABILITIES.filter(row => row.trialWriter);
-    expect(trials.map(row => row.code).sort()).toEqual([LanguageCode.JA, LanguageCode.KO, LanguageCode.NL, LanguageCode.PL, LanguageCode.ZH]);
+    expect(trials.map(row => row.code).sort()).toEqual([LanguageCode.JA, LanguageCode.KO, LanguageCode.ZH]);
     expect(trials.every(row => !row.premiumRequests)).toBeTrue();
     expect(LANGUAGE_CAPABILITIES.filter(row => row.bookLanguage).length).toBe(35);
     for (const row of LANGUAGE_CAPABILITIES) {

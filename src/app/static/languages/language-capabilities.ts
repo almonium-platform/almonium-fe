@@ -186,8 +186,10 @@ const FREQUENCY_PLANNED: readonly LanguageCode[] = [
 const BOOK_LANGUAGES = new Set('BG CA CS DA DE EL EN ES ET FI FR GA HR HU IS IT JA KO LT LV MK MT NL NO PL PT RO RU SK SL SR SV TR UK ZH'.split(' '));
 // Language snapshots currently loaded in the dictionary service’s spelling table.
 const SPELLING_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
-const WRITER_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
-const TRIAL_WRITERS = new Set(['JA', 'KO', 'NL', 'PL', 'ZH']);
+// The languages Studio's writers write (its prompting.TARGET_LANGUAGES); the dictionary service's WRITER_LANGUAGES.
+const WRITER_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT', 'NL', 'PL', 'RU', 'SV', 'TR', 'UK']);
+// Studio's PILOT_LANGUAGES.
+const TRIAL_WRITERS = new Set(['JA', 'KO', 'ZH']);
 const RECORDED_AUDIO = new Set(['DE', 'EN', 'ES', 'FR']);
 
 function capabilityOf(code: LanguageCode): LanguageCapability {
