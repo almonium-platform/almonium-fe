@@ -48,7 +48,7 @@ import {CertificateMomentComponent} from '../certificate/certificate-moment.comp
 import {CharacterBrief} from './character-cast';
 import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters, storyStart} from './chapter-split';
 import {clearPassageHighlight, findPassage, highlightPassage, readPassage} from './passage-search';
-import {abbreviationAround} from './abbreviation-around';
+import {abbreviationsAround} from './abbreviation-around';
 import {DiscoverService} from '../../discover/discover.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -68,7 +68,7 @@ function wordAtPoint(x: number, y: number, target: Element, language: string) {
     range.setStart(node, word.index);
     range.setEnd(node, word.index + word.segment.length);
     if (Array.from(range.getClientRects()).some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) {
-      return {word: word.segment, wider: abbreviationAround(node.data, word.index, word.index + word.segment.length)};
+      return {word: word.segment, wider: abbreviationsAround(node.data, word.index, word.index + word.segment.length)};
     }
   }
   return undefined;
@@ -1012,17 +1012,19 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   /**
-   * A tap on one part of "z. B." or on the n of "n°" opens the whole abbreviation when the dictionary knows it,
-   * and the word alone when it does not ("No. Yes." looks the same) or cannot be asked.
+   * A tap on one part of "z. B.", of "и т. д." or on the n of "n°" opens the whole abbreviation when the dictionary
+   * knows it, the widest it knows, and the word alone when it knows none ("No. Yes." looks the same) or cannot be
+   * asked.
    */
-  private openTappedWord(target: HTMLElement, word: string, wider?: string): void {
+  private openTappedWord(target: HTMLElement, word: string, wider: string[] = []): void {
     const {language} = this.lookupPassage(target, word);
-    if (!wider || !language) {
+    const [first, ...rest] = wider;
+    if (!first || !language) {
       this.openMarkedWord(target, word);
       return;
     }
-    this.discover.recognizes(wider, language).subscribe({
-      next: known => this.openMarkedWord(target, known ? wider : word),
+    this.discover.recognizes(first, language).subscribe({
+      next: known => (known ? this.openMarkedWord(target, first) : this.openTappedWord(target, word, rest)),
       error: () => this.openMarkedWord(target, word),
     });
   }
