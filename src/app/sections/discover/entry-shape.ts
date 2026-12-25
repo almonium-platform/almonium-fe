@@ -48,7 +48,8 @@ const GRAMMAR: Record<string, Record<string, string>> = {
   number: {Sing: $localize`singular only`, Plur: $localize`plural only`},
   position: {Attr: $localize`only before a noun`, Pred: $localize`not before a noun`},
   aspect: {Imp: $localize`imperfective`, Perf: $localize`perfective`, Both: $localize`imperfective and perfective`},
-  animacy: {Anim: $localize`animate`, Inan: $localize`inanimate`},
+  // Hum is the Polish masculine noun for a man: the dictionaries' mos (męskoosobowy)
+  animacy: {Hum: $localize`personal`, Anim: $localize`animate`, Inan: $localize`inanimate`},
   gender: {Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`, Com: $localize`common gender`},
 };
 
@@ -401,7 +402,7 @@ const FEATURES: Record<string, Record<string, string>> = {
     Masc: $localize`masculine`, Fem: $localize`feminine`, Neut: $localize`neuter`,
     Vir: $localize`masculine personal`, Nvir: $localize`not masculine personal`,
   },
-  Animacy: {Anim: $localize`animate`, Inan: $localize`inanimate`},
+  Animacy: {Hum: $localize`personal`, Anim: $localize`animate`, Inan: $localize`inanimate`},
   Definite: {Def: $localize`definite`, Ind: $localize`indefinite`, Cons: $localize`construct state`, Spec: $localize`specific`},
   NumType: {Card: $localize`cardinal`, Ord: $localize`ordinal`, Frac: $localize`fractional`, Mult: $localize`multiplicative`},
   Poss: {Yes: $localize`possessive`},
@@ -410,7 +411,12 @@ const FEATURES: Record<string, Record<string, string>> = {
     Ind: $localize`indefinite`, Tot: $localize`universal`, Neg: $localize`negative`, Art: $localize`article`,
   },
   Reflex: {Yes: $localize`reflexive`},
-  Degree: {Cmp: $localize`comparative`, Sup: $localize`superlative`},
+  Degree: {Cmp: $localize`comparative`, Sup: $localize`superlative`, Dim: $localize`diminutive`},
+  // The register of a form where it is not the word's own: Polish se beside sobie
+  Style: {
+    Coll: $localize`colloquial`, Form: $localize`formal`, Arch: $localize`dated`, Vrnc: $localize`dialect`,
+    Nstd: $localize`nonstandard`,
+  },
   Mood: {Ind: $localize`indicative`, Sub: $localize`subjunctive`, Imp: $localize`imperative`, Cnd: $localize`conditional`},
   Tense: {Past: $localize`past`, Pres: $localize`present`, Fut: $localize`future`, Imp: $localize`imperfect`, Pqp: $localize`pluperfect`},
   Person: {1: $localize`1st person`, 2: $localize`2nd person`, 3: $localize`3rd person`},
@@ -442,7 +448,7 @@ function standsBefore(stated: string | undefined): string {
 }
 
 /** The features of a form in the order a learner says them: "3rd person singular present", "genitive plural". */
-const FEATURE_ORDER = ['Variant', 'Person', 'Gender', 'Case', 'Number', 'Animacy', 'Degree', 'Mood', 'Tense', 'Polite',
+const FEATURE_ORDER = ['Style', 'Variant', 'Person', 'Gender', 'Case', 'Number', 'Animacy', 'Degree', 'Mood', 'Tense', 'Polite',
   'NumType', 'Definite', 'PronType', 'Poss', 'Reflex', 'PrepCase', 'Placement'];
 
 const RELATIONS: Record<string, string> = {
@@ -744,13 +750,22 @@ export function grammarMarks(
     if (!value) continue;
     if (key === 'position' && value === 'Attr' && noun) marks.push(BEFORE_ANOTHER_NOUN[level(key)]);
     else marks.push([null, MAINLY, OFTEN, SOMETIMES][level(key)]?.[key]?.[value] ?? named(GRAMMAR[key], value));
+    // обещать: imperfective, and sometimes used as a perfective too
+    const second = key === 'aspect' ? GRAMMAR['aspect'][text(grammar['aspect_also']) ?? ''] : '';
+    if (second && second !== named(GRAMMAR[key], value)) marks.push($localize`also ${second}:aspect:`);
   }
+  // twee jaar, tien euro: a noun of measure that does not take the plural after a number
+  if (text(grammar['after_number']) === 'Sing') marks.push($localize`singular after a number`);
   const auxiliary = text(grammar['auxiliary']);
   if (auxiliary) {
     const words = AUXILIARIES[language];
     const verb = !words ? auxiliary : auxiliary === 'both' ? $localize`${cited(words.have)}:have: or ${cited(words.be)}:be:`
       : cited(words[auxiliary as 'have' | 'be']);
     marks.push($localize`with ${verb}:auxiliary:`);
+    // ik heb gelopen, ik ben naar huis gelopen: a verb of movement takes "be" when where it goes is said
+    if (text(grammar['be_with']) === 'Direction') {
+      marks.push($localize`${words ? cited(words.be) : 'be'}:be: when a direction is named`);
+    }
   }
   for (const [key, always] of Object.entries(FLAGS)) {
     if (typeof grammar[key] !== 'boolean') continue;

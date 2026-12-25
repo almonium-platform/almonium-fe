@@ -4,6 +4,16 @@ import {senseDetails, soundDetails} from './entry-details';
 import {citedParts, formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseFacts, senseMarks, withoutCitations} from './entry-shape';
 
 describe('entry shape', () => {
+  it('shows the fields of prompt v4.29', () => {
+    expect(grammarMarks({gender: 'Masc', animacy: 'Hum'}, 'PL', varietyName, 'NOUN')).toEqual(['masculine', 'personal']);
+    expect(grammarMarks({aspect: 'Imp', aspect_also: 'Perf'}, 'RU', varietyName, 'VERB')).toEqual(['imperfective', 'also perfective']);
+    expect(grammarMarks({after_number: 'Sing'}, 'NL', varietyName, 'NOUN')).toEqual(['singular after a number']);
+    expect(grammarMarks({auxiliary: 'both', be_with: 'Direction'}, 'NL', varietyName, 'VERB').join(' | '))
+      .toContain('when a direction is named');
+    expect(formLabel(form({Degree: 'Dim'}), varietyName, 'NL')).toBe('diminutive');
+    expect(formLabel(form({Style: 'Coll', Case: 'Dat'}), varietyName, 'PL')).toBe('colloquial dative');
+  });
+
   it('names the governed case and the verb form of an open place in Turkish and Dutch patterns', () => {
     expect(senseDetails({patterns: [
       {frame: 'bir şeyden korkmak', parts: [{slot: ['thing'], case: ['Abl']}, {head: 'korkmak'}]},
