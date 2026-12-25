@@ -1,7 +1,7 @@
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import {forkJoin, of, Subject} from 'rxjs';
-import {catchError, switchMap, takeUntil} from 'rxjs/operators';
+import {catchError, map, switchMap, takeUntil} from 'rxjs/operators';
 import {CardDto} from '../../models/card.model';
 import {LanguageCode} from '../../models/language.enum';
 import {SetupStep, UserInfo} from '../../models/userinfo.model';
@@ -12,6 +12,8 @@ import {UserInfoService} from '../../services/user-info.service';
 import {BookCoverComponent} from '../read/book-cover/book-cover.component';
 import {Book, BookshelfView, ratedLevel} from '../read/book.model';
 import {ReadService} from '../read/read.service';
+import {ChapterPlace, chapterPlace, groupBookChapters} from '../read/chapter-outline';
+import {BookChapter} from '../read/book-chapter.model';
 import {ReviewService} from '../review/review.service';
 import {HarnessComponent} from '../../shared/rhythm/harness/harness.component';
 import {numberWord} from '../../shared/rhythm/rhythm.model';
@@ -44,6 +46,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly reviewService = inject(ReviewService);
   private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
+  private readonly shelf$ = new Subject<BookshelfView>();
+  /** Where the reader is in the book to continue, in the author's chapters. */
+  private continuePlace: ChapterPlace<BookChapter> | null = null;
+  private continueChapters = 0;
 
   protected userInfo: UserInfo | null = null;
   protected selectedLanguage = LanguageCode.EN;
@@ -64,6 +70,24 @@ export class HomeComponent implements OnInit, OnDestroy {
       if (info && info.setupStep !== SetupStep.COMPLETED) {
         void this.router.navigate(['/onboarding']);
       }
+    });
+
+    this.shelf$.pipe(
+      switchMap(shelf => {
+        const book = shelf.continueReading[0];
+        this.continuePlace = null;
+        if (!book?.editionSlug || !book.currentChapter) return of(null);
+        // The server counts every page of a long chapter; the reader is told the author's chapters.
+        return this.readService.getChapters({slug: book.editionSlug}).pipe(
+          map(chapters => ({groups: groupBookChapters(chapters), sequence: book.currentChapter})),
+          catchError(() => of(null)),
+        );
+      }),
+      takeUntil(this.destroy$),
+    ).subscribe(found => {
+      if (!found) return;
+      this.continuePlace = chapterPlace(found.groups, chapter => chapter.sequence === found.sequence);
+      this.continueChapters = found.groups.length;
     });
 
     this.languageService.currentLanguage$.pipe(
@@ -95,6 +119,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$),
     ).subscribe(({shelf, cards, review}) => {
       this.shelf = shelf;
+      this.shelf$.next(shelf);
       this.cards = cards;
       this.reviewDueCount = review?.dueCount ?? 0;
       this.loading = false;
@@ -246,8 +271,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   protected progressLabel(book: Book): string {
-    if (book.currentChapter && book.chapterCount) {
-      return $localize`chapter ${book.currentChapter}:chapter: of ${book.chapterCount}:count:`;
+    if (this.continuePlace) {
+      return $localize`chapter ${this.continuePlace.group.number}:chapter: of ${this.continueChapters}:count:`;
     }
     const progress = book.progressPercentage ?? 0;
     if (progress >= 90) return $localize`Almost finished`;

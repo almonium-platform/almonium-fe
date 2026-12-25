@@ -161,6 +161,13 @@
 .content-map__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .content-map__level { color: var(--metadata-color); font-family: var(--font-family-ui); font-weight: 500; letter-spacing: .03em; font-size: .68rem; }
 
+// A chapter in parts opens in place; its parts step in under it.
+.content-map__row--parts { width: 100%; border: 0; background: transparent; cursor: pointer; font-family: inherit; text-align: left; }
+.content-map__row--part { padding-left: 1.35rem; }
+.content-map__count { display: inline-flex; align-items: center; gap: .15rem; color: var(--metadata-color); font-size: .68rem; }
+.content-map__count lucide-icon { display: inline-flex; transition: transform 180ms ease; }
+.content-map__row--parts[aria-expanded='true'] .content-map__count lucide-icon { transform: rotate(90deg); }
+
 // The description unfolds under its row and fades in, rather than snapping: the row you leave
 // folds away as the one you reach opens, and a sweep across the list waits a beat before opening.
 .content-map__description {

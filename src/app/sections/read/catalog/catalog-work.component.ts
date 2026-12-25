@@ -16,7 +16,8 @@ import {StageState, ordinal, readersLabel, stageStates} from '../wanted/wanted.m
 import {WantedService} from '../wanted/wanted.service';
 import {CatalogHit, ShelfBook, SourceOption, WorkPage, sourceLibraryName} from './catalog.model';
 import {CatalogService} from './catalog.service';
-import {BookChapter, displayChapterTitle} from '../book-chapter.model';
+import {BookChapter} from '../book-chapter.model';
+import {groupBookChapters, groupTitle} from '../chapter-outline';
 import {ReadService} from '../read.service';
 import {LiveBook, LiveRefusal, LiveRow, liveRefusal, liveRows} from './live-book.model';
 import {LiveBookService} from './live-book.service';
@@ -87,7 +88,8 @@ export class CatalogWorkComponent implements OnInit, OnDestroy {
   protected live: LiveBook | null = null;
   /** The arrived book's chapters, once it is on the shelf; grey rows stand in for them during the wait (W19). */
   protected chapters: BookChapter[] = [];
-  protected readonly chapterTitle = (chapter: BookChapter) => displayChapterTitle(chapter.title);
+  protected readonly groupChapters = groupBookChapters;
+  protected readonly groupTitle = groupTitle;
   protected readonly skeletonRows = [72, 54, 63, 48, 68];
   /** "Read the original" refused before any wait (W23). */
   protected refusal: LiveRefusal | null = null;

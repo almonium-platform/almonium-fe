@@ -1,7 +1,8 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject} from '@angular/core';
 import {Subscription} from 'rxjs';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
-import {BookChapter, displayChapterTitle} from '../book-chapter.model';
+import {BookChapter} from '../book-chapter.model';
+import {chapterPlace, groupBookChapters, placeTitle} from '../chapter-outline';
 import {ChapterVocabulary, ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
 import {BookSource} from '../book-source';
 import {ReadService} from '../read.service';
@@ -58,8 +59,8 @@ export class ChapterVocabularyComponent implements OnChanges, OnDestroy {
   }
 
   protected get shownTitle(): string {
-    const title = displayChapterTitle(this.shownChapter?.title ?? '');
-    return title === '' ? $localize`Chapter ${this.shown}:number:` : title;
+    const place = chapterPlace(groupBookChapters(this.chapters), chapter => chapter.sequence === this.shown);
+    return place ? placeTitle(place) : $localize`Chapter ${this.shown}:number:`;
   }
 
   private get shownIndex(): number {

@@ -18,7 +18,8 @@ import {catchError, distinctUntilChanged, map, switchMap} from "rxjs/operators";
 import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {UserInfoService} from '../../../services/user-info.service';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
-import {BookChapter, chapterLevelRange, displayChapterTitle} from '../book-chapter.model';
+import {BookChapter, chapterLevelRange} from '../book-chapter.model';
+import {ChapterGroup, groupBookChapters, groupLevel, groupTitle, partLabel} from '../chapter-outline';
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
 import {levelRank} from '../work-tile';
@@ -31,11 +32,12 @@ import {RightsReportComponent} from '../rights/rights-report.component';
 /** How many contents rows the book page shows before "All N chapters". */
 const CONTENTS_PREVIEW_ROWS = 8;
 
-/** A contents row (J1): the chapter, and whether it is the one the reader left off in. */
+/** A contents row (J1): the chapter, and whether it holds the place where the reader left off. */
 interface ContentsRow {
-  chapter: BookChapter;
-  ordinal: number;
+  group: ChapterGroup<BookChapter>;
   isContinue: boolean;
+  /** Whether a chapter in parts shows them. */
+  open: boolean;
   /** Rows skipped between this one and the previous, when the Continue row is pinned past the preview. */
   gapBefore: boolean;
 }
@@ -128,7 +130,10 @@ export class BookComponent implements OnInit, OnDestroy {
   protected unavailable = false;
   /** The contents (J1): every chapter the processor knows, with its level and description. */
   protected chapters: BookChapter[] = [];
+  protected chapterGroups: ChapterGroup<BookChapter>[] = [];
   protected contentsExpanded = false;
+  /** Chapters the reader opened or closed, by number; the rest open only where the reader left off. */
+  private readonly toggled = new Map<number, boolean>();
 
   ngOnInit() {
     const user = this.userInfoService.currentUserInfo;
@@ -236,21 +241,26 @@ export class BookComponent implements OnInit, OnDestroy {
   /** Chapter information is optional: without it the page still reads and opens. */
   private loadChapters(slug: string): void {
     this.chapters = [];
+    this.chapterGroups = [];
+    this.toggled.clear();
     this.contentsExpanded = false;
     this.readService.getChapters({slug: slug}).pipe(takeUntil(this.destroy$)).subscribe({
       next: chapters => {
         if (this.bookSlug !== slug) return;
-        this.chapters = [...chapters].sort((a, b) => a.sequence - b.sequence);
+        this.chapters = chapters;
+        this.chapterGroups = groupBookChapters(chapters);
         this.cdr.detectChanges();
       },
       error: () => logger.warn('Chapter information is unavailable for the book page.'),
     });
   }
 
-  protected readonly chapterTitle = displayChapterTitle;
+  protected readonly groupTitle = groupTitle;
+  protected readonly groupLevel = groupLevel;
+  protected readonly partLabel = partLabel;
 
-  protected chapterNumberLabel(ordinal: number): string {
-    return $localize`Chapter ${ordinal}:number:`;
+  protected toggleParts(row: ContentsRow): void {
+    this.toggled.set(row.group.number, !row.open);
   }
 
   protected get levelRange(): string | null {
@@ -258,7 +268,7 @@ export class BookComponent implements OnInit, OnDestroy {
   }
 
   /** The chapter this reader left off in on this device; the Continue row is member-only. */
-  private get continueSequence(): number | null {
+  protected get continueSequence(): number | null {
     if (!this.authenticated || !this.bookSlug) return null;
     const chapter = this.positionStorage.get(`public:${this.bookSlug}`)?.chapter ?? null;
     return chapter !== null && this.chapters.some(item => item.sequence === chapter) ? chapter : null;
@@ -267,12 +277,12 @@ export class BookComponent implements OnInit, OnDestroy {
   /** The first rows, and the Continue row pinned into view when it lies past them. */
   protected get contentsRows(): ContentsRow[] {
     const continueAt = this.continueSequence;
-    const rows = this.chapters.map((chapter, index) => ({
-      chapter,
-      ordinal: index + 1,
-      isContinue: chapter.sequence === continueAt,
-      gapBefore: false,
-    }));
+    const rows = this.chapterGroups.map(group => {
+      const isContinue = group.parts.some(chapter => chapter.sequence === continueAt);
+      // A book of one long chapter has nothing else to list.
+      const open = group.parts.length > 1 && (this.toggled.get(group.number) ?? (isContinue || this.chapterGroups.length === 1));
+      return {group, isContinue, open, gapBefore: false};
+    });
     if (this.contentsExpanded || rows.length <= CONTENTS_PREVIEW_ROWS) return rows;
     const preview = rows.slice(0, CONTENTS_PREVIEW_ROWS);
     const pinned = rows.slice(CONTENTS_PREVIEW_ROWS).find(row => row.isContinue);
@@ -280,7 +290,7 @@ export class BookComponent implements OnInit, OnDestroy {
   }
 
   protected get hiddenChapterCount(): number {
-    return this.contentsExpanded ? 0 : Math.max(0, this.chapters.length - this.contentsRows.length);
+    return this.contentsExpanded ? 0 : Math.max(0, this.chapterGroups.length - this.contentsRows.length);
   }
 
   protected chapterLink(chapter: BookChapter): string[] {

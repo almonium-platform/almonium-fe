@@ -132,32 +132,52 @@
         <section class="contents" aria-labelledby="contents-heading">
           <div class="contents__head">
             <h2 i18n id="contents-heading" class="section-label">Contents</h2>
-            <span class="contents__range"><ng-container i18n>{chapters.length, plural, =1 {1 chapter} other {{{chapters.length}} chapters}}</ng-container>@if (levelRange; as range) { · <ng-container i18n>estimated {{ range }}</ng-container> }</span>
+            <span class="contents__range"><ng-container i18n>{chapterGroups.length, plural, =1 {1 chapter} other {{{chapterGroups.length}} chapters}}</ng-container>@if (levelRange; as range) { · <ng-container i18n>estimated {{ range }}</ng-container> }</span>
           </div>
           <ol class="contents__list">
-            @for (row of contentsRows; track row.chapter.id) {
+            @for (row of contentsRows; track row.group.number) {
               @if (row.gapBefore) { <li class="contents__gap" aria-hidden="true">⋯</li> }
+              @let opening = row.group.parts[0];
               <li>
-                <a class="contents__row" [class.contents__row--continue]="row.isContinue" [routerLink]="chapterLink(row.chapter)">
-                  @if (chapterTitle(row.chapter.title); as title) {
-                    <span class="contents__number">{{ row.ordinal }}</span>
-                    <span class="contents__title">{{ title }}</span>
-                  } @else {
-                    <span class="contents__title">{{ chapterNumberLabel(row.ordinal) }}</span>
+                @if (row.group.parts.length > 1) {
+                  <button type="button" class="contents__row contents__row--parts" [attr.aria-expanded]="row.open" (click)="toggleParts(row)">
+                    <span class="contents__number">{{ row.group.number }}</span>
+                    <span class="contents__title">{{ groupTitle(row.group) }}</span>
+                    @if (!row.open && opening.descriptions[0]; as description) { <span class="contents__description">{{ description }}</span> }
+                    <span class="contents__parts"><ng-container i18n>{{ row.group.parts.length }} parts</ng-container><lucide-icon name="chevron-right" size="14" strokeWidth="1.75" aria-hidden="true"></lucide-icon></span>
+                    <span class="contents__level">{{ groupLevel(row.group) ?? '–' }}</span>
+                  </button>
+                  @if (row.open) {
+                    <ol class="contents__part-list">
+                      @for (part of row.group.parts; track part.id; let index = $index) {
+                        <li>
+                          <a class="contents__part" [class.contents__part--continue]="part.sequence === continueSequence" [routerLink]="chapterLink(part)">
+                            <span class="contents__part-name">{{ partLabel(index + 1) }}</span>
+                            <span class="contents__part-description">{{ part.descriptions[0] }}</span>
+                            @if (part.sequence === continueSequence) { <span i18n class="contents__continue">Continue</span> }
+                          </a>
+                        </li>
+                      }
+                    </ol>
                   }
-                  @if (row.chapter.descriptions[0]; as description) {
-                    <span class="contents__description">{{ description }}</span>
-                  } @else {
-                    <span i18n class="contents__description contents__description--pending">Description on its way</span>
-                  }
-                  @if (row.isContinue) { <span i18n class="contents__continue">Continue</span> }
-                  <span class="contents__level">{{ row.chapter.cefrEstimate ?? '–' }}</span>
-                </a>
+                } @else {
+                  <a class="contents__row" [class.contents__row--continue]="row.isContinue" [routerLink]="chapterLink(opening)">
+                    <span class="contents__number">{{ row.group.number }}</span>
+                    <span class="contents__title">{{ groupTitle(row.group) }}</span>
+                    @if (opening.descriptions[0]; as description) {
+                      <span class="contents__description">{{ description }}</span>
+                    } @else {
+                      <span i18n class="contents__description contents__description--pending">Description on its way</span>
+                    }
+                    @if (row.isContinue) { <span i18n class="contents__continue">Continue</span> }
+                    <span class="contents__level">{{ opening.cefrEstimate ?? '–' }}</span>
+                  </a>
+                }
               </li>
             }
           </ol>
           @if (hiddenChapterCount > 0) {
-            <button i18n type="button" class="contents__all" (click)="contentsExpanded = true">All {{ chapters.length }} chapters</button>
+            <button i18n type="button" class="contents__all" (click)="contentsExpanded = true">All {{ chapterGroups.length }} chapters</button>
           }
         </section>
       }

@@ -13,6 +13,20 @@
      (touchend)="onTouchEnd()"
      (touchcancel)="onTouchCancel()">
 
+  <ng-template #contentsRow let-chapter="chapter" let-name="name" let-part="part">
+    <a class="content-map__row"
+       [class.content-map__row--part]="part"
+       [class.is-current]="chapter.key === currentKey"
+       [routerLink]="chapterLink(chapter.key)"
+       [queryParams]="chapterQuery"
+       [attr.aria-current]="chapter.key === currentKey ? 'page' : null"
+       (click)="onContentsPick()">
+      <span class="content-map__name">{{ name }}</span>
+      @if (metadataFor(chapter.key)?.cefrEstimate; as level) { <span class="content-map__level">{{ level }}</span> }
+      @if (metadataFor(chapter.key)?.descriptions?.[0]; as description) { <span class="content-map__description"><span>{{ description }}</span></span> }
+    </a>
+  </ng-template>
+
   <!-- The contents rows (J5): title and level on every row, the description on the current one and on hover. -->
   <ng-template #contentsRows>
     @if (castGroups.length) {
@@ -38,17 +52,21 @@
           </section>
         }
       } @else {
-        @for (chapter of chapters; track chapter.key) {
-          <a class="content-map__row"
-             [class.is-current]="chapter.key === currentKey"
-             [routerLink]="chapterLink(chapter.key)"
-             [queryParams]="chapterQuery"
-             [attr.aria-current]="chapter.key === currentKey ? 'page' : null"
-             (click)="onContentsPick()">
-            <span class="content-map__name">{{ displayTitle(chapter) }}</span>
-            @if (metadataFor(chapter.key)?.cefrEstimate; as level) { <span class="content-map__level">{{ level }}</span> }
-            @if (metadataFor(chapter.key)?.descriptions?.[0]; as description) { <span class="content-map__description"><span>{{ description }}</span></span> }
-          </a>
+        @for (group of chapterGroups; track group.number) {
+          @if (group.parts.length > 1) {
+            @let open = isOpen(group);
+            <button type="button" class="content-map__row content-map__row--parts" [attr.aria-expanded]="open" (click)="toggleParts(group)">
+              <span class="content-map__name">{{ groupTitle(group) }}</span>
+              <span class="content-map__count">{{ open ? '' : group.parts.length }}<lucide-icon name="chevron-right" size="14" strokeWidth="1.75" aria-hidden="true"></lucide-icon></span>
+            </button>
+            @if (open) {
+              @for (chapter of group.parts; track chapter.key; let index = $index) {
+                <ng-container *ngTemplateOutlet="contentsRow; context: {chapter: chapter, name: partLabel(index + 1), part: true}"></ng-container>
+              }
+            }
+          } @else {
+            <ng-container *ngTemplateOutlet="contentsRow; context: {chapter: group.parts[0], name: groupTitle(group), part: false}"></ng-container>
+          }
         }
       }
     </div>
@@ -105,10 +123,13 @@
               </g>
             </svg>
             <span class="chapter-head__place">
-              <ng-container i18n>Chapter {{ currentIndex + 1 }} of {{ chapters.length }}</ng-container>
+              @if (currentPlace; as place) {
+                <ng-container i18n>Chapter {{ place.group.number }} of {{ chapterGroups.length }}</ng-container>
+                @if (place.group.parts.length > 1) { <ng-container> · </ng-container><ng-container i18n>Part {{ place.part }} of {{ place.group.parts.length }}</ng-container> }
+              }
               @if (currentMetadata?.cefrEstimate; as level) { <ng-container> · </ng-container><ng-container i18n>Estimated {{ level }}</ng-container> }
             </span>
-            <h1 class="chapter-head__title">{{ currentTitle }}</h1>
+            <h1 class="chapter-head__title">{{ currentPlace ? groupTitle(currentPlace.group) : '' }}</h1>
             @if (currentMetadata?.descriptions; as descriptions) {
               @if (descriptions.length > 0) {
                 <p class="chapter-head__description" [class.chapter-head__description--lines]="descriptions.length >= 3">

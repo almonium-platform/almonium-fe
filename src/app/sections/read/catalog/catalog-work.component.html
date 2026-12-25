@@ -122,8 +122,8 @@
               <h2 i18n id="work-contents-title" class="section-label">Contents</h2>
               @if (live?.state === 'READY') {
                 <ol class="work-contents__list">
-                  @for (chapter of chapters; track chapter.sequence) {
-                    <li><a class="work-contents__row" [routerLink]="['/books', live?.editionSlug, chapter.sequence]"><span class="work-contents__number">{{ chapter.sequence }}</span><span>{{ chapterTitle(chapter) }}</span></a></li>
+                  @for (group of groupChapters(chapters); track group.number) {
+                    <li><a class="work-contents__row" [routerLink]="['/books', live?.editionSlug, group.parts[0].sequence]"><span class="work-contents__number">{{ group.number }}</span><span>{{ groupTitle(group) }}</span></a></li>
                   }
                 </ol>
               } @else {

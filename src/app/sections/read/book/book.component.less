@@ -67,6 +67,18 @@
 .contents__description--pending { color: var(--metadata-color); font-style: italic; }
 .contents__continue { grid-area: continue; padding: .15rem .55rem; border-radius: 999px; background: var(--dark-raspberry); color: #fff; font-size: .75rem; font-weight: 500; }
 .contents__level { grid-area: level; min-width: 1.5rem; color: var(--subhead-color); font-family: var(--font-family-ui); font-weight: 500; letter-spacing: .03em; font-size: .69rem; text-align: right; }
+.contents__row--parts { width: 100%; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left; }
+.contents__parts { display: inline-flex; grid-area: continue; align-items: center; gap: .2rem; color: var(--dark-raspberry); font-size: .75rem; white-space: nowrap; }
+.contents__parts lucide-icon { display: inline-flex; transition: transform 180ms ease; }
+.contents__row--parts[aria-expanded='true'] .contents__parts lucide-icon { transform: rotate(90deg); }
+// The parts of a long chapter: ours, not the author's, so they sit under its title and carry no number of their own.
+.contents__part-list { margin: 0; padding: 0 0 .5rem 2.75rem; list-style: none; }
+.contents__part-list li + li { border-top: 0; }
+.contents__part { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: .75rem; padding: .35rem; border-radius: .5rem; color: inherit; font-size: .78rem; line-height: 1.45; text-decoration: none; }
+.contents__part:hover { background: var(--state-hover); }
+.contents__part--continue { background: var(--state-selected); }
+.contents__part-name { min-width: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.contents__part-description { overflow: hidden; color: var(--subhead-color); text-overflow: ellipsis; white-space: nowrap; }
 .contents__all { align-self: flex-start; padding: .35rem 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .84rem; font-weight: 600; }
 .contents__all:hover { text-decoration: underline; }
 

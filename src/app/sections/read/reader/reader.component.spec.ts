@@ -268,6 +268,35 @@ describe('ReaderComponent', () => {
     expect(rows[1].textContent).not.toContain('Estimated');
   });
 
+  it('names the part of a chapter cut by size and lists the parts under it', () => {
+    const row = (sequence: number, title: string, part?: {first: number; number: number; count: number}) =>
+      ({...chapters[0], id: `01989f47-4c2a-7a10-9e5b-7519836240${sequence}`, sequence, title, ...(part ? {part} : {})});
+    getChapters.and.returnValue(of([
+      row(10, 'Amok'),
+      row(11, 'Der Amokläufer', {first: 11, number: 1, count: 2}), row(12, '', {first: 11, number: 2, count: 2}),
+      row(13, 'Phantastische Nacht', {first: 13, number: 1, count: 2}), row(14, '', {first: 13, number: 2, count: 2}),
+    ]));
+    paramMap.next(convertToParamMap({slug: 'modern-flirtations', sequence: '12'}));
+    const section = (key: number, title: string) => `<section class="chapter"><h2 class="chapter-title" id="chapter-${key}">${title}</h2><p>Text.</p></section>`;
+    const host = loadBook(section(10, 'Amok') + section(11, 'Der Amokläufer') + section(12, 'Chapter 3') + section(13, 'Phantastische Nacht') + section(14, 'Chapter 5'));
+    expect(host.querySelector('.chapter-head__place')?.textContent?.replace(/\s+/g, ' ')).toContain('Chapter 2 of 3 · Part 2 of 2 · Estimated B2');
+    expect(host.querySelector('.chapter-head__title')?.textContent).toBe('Der Amokläufer');
+    expect(host.querySelector('.chapter-end__link--previous span')?.textContent).toBe('Der Amokläufer');
+    expect(host.querySelector('.chapter-end__link--next span')?.textContent).toBe('Phantastische Nacht');
+    expect(document.title).toContain('Der Amokläufer · Part 2 — ');
+
+    const component = fixture.componentInstance as unknown as {contentsOpen: boolean; cdRef: {markForCheck(): void}};
+    component.contentsOpen = true;
+    component.cdRef.markForCheck();
+    fixture.detectChanges();
+    const names = () => Array.from(host.querySelectorAll('.content-map__name'), name => name.textContent);
+    expect(names()).toEqual(['Amok', 'Der Amokläufer', 'Part 1', 'Part 2', 'Phantastische Nacht']);
+    expect(host.querySelector('.content-map__row.is-current')?.textContent).toContain('Part 2');
+    host.querySelectorAll<HTMLButtonElement>('.content-map__row--parts')[1].click();
+    fixture.detectChanges();
+    expect(names()).toEqual(['Amok', 'Der Amokläufer', 'Part 1', 'Part 2', 'Phantastische Nacht', 'Part 1', 'Part 2']);
+  });
+
   it('turns to the next chapter when the arrow is pressed at the end of this one', () => {
     loadBook();
     const router = TestBed.inject(Router);

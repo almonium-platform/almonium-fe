@@ -129,4 +129,39 @@ describe('BookComponent', () => {
     expect(titles).toEqual(['Chapter 1', 'A Change of Plans']);
     expect(host.querySelector('.contents__description')?.textContent).toContain('The opening description.');
   });
+
+  const part = (sequence: number, number: number, count: number, title = '') => ({
+    id: `part-${sequence}`, sequence, title, analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: [`What happens in ${sequence}.`],
+    part: {first: sequence - number + 1, number, count},
+  });
+
+  it('lists a chapter cut by size once, and shows its parts when it is opened', () => {
+    const {host, fixture} = setup(() => of(book), [
+      {id: 'whole', sequence: 0, title: 'Amok', analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: ['A dedication.']},
+      part(1, 1, 3, 'Der Amokläufer'), part(2, 2, 3), part(3, 3, 3),
+      {id: 'last', sequence: 4, title: 'Die Mondscheingasse', analysisStatus: 'complete', cefrEstimate: 'C1', descriptions: ['A harbour.']},
+    ]);
+    const texts = (selector: string) => Array.from(host.querySelectorAll(selector), node => node.textContent?.trim());
+    expect(host.querySelector('.contents__range')?.textContent).toContain('3 chapters');
+    expect(texts('.contents__title')).toEqual(['Amok', 'Der Amokläufer', 'Die Mondscheingasse']);
+    expect(texts('.contents__number')).toEqual(['1', '2', '3']);
+    expect(texts('.contents__part')).toEqual([]);
+
+    const chapter = host.querySelector<HTMLButtonElement>('.contents__row--parts')!;
+    expect(chapter.getAttribute('aria-expanded')).toBe('false');
+    expect(chapter.textContent).toContain('3 parts');
+    chapter.click();
+    fixture.detectChanges();
+    expect(texts('.contents__part-name')).toEqual(['Part 1', 'Part 2', 'Part 3']);
+    expect(host.querySelectorAll('.contents__part')[1].getAttribute('href')).toMatch(/\/2$/);
+    host.querySelector<HTMLButtonElement>('.contents__row--parts')!.click();
+    fixture.detectChanges();
+    expect(texts('.contents__part')).toEqual([]);
+  });
+
+  it('opens a book of one long chapter on its parts', () => {
+    const {host} = setup(() => of(book), [part(0, 1, 2, 'Fräulein Else'), part(1, 2, 2)]);
+    expect(host.querySelectorAll('.contents__part').length).toBe(2);
+    expect(host.querySelector('.contents__range')?.textContent).toContain('1 chapter');
+  });
 });

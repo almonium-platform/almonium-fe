@@ -41,7 +41,8 @@ import {CardService} from '../../../services/card.service';
 import {BookHtmlPipe} from './book-html.pipe';
 import {WordCardComponent} from '../word-card/word-card.component';
 import {CEFRLevel} from '../../../models/userinfo.model';
-import {BookChapter, displayChapterTitle} from '../book-chapter.model';
+import {BookChapter} from '../book-chapter.model';
+import {ChapterGroup, ChapterPlace, chapterPlace, groupChapters, groupTitle, partLabel, placeTitle} from '../chapter-outline';
 import {BookSource} from '../book-source';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
@@ -192,6 +193,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   // --- The book and its chapters ---
   /** The base edition split into chapter pages, in reading order. */
   protected chapters: ChapterPage[] = [];
+  /** The pages under the author's chapters; a chapter the Studio cut by size holds several. */
+  protected chapterGroups: ChapterGroup<ChapterPage>[] = [];
+  /** Chapters in parts the reader opened or closed in the contents, by number. */
+  private readonly toggledChapters = new Map<number, boolean>();
   /** The companion edition's pages by chapter key, while a parallel text is loaded. */
   private companionChapters = new Map<number, ChapterPage>();
   /** The primary column's share of Side by side in percent, set once per loaded pair (L9). */
@@ -433,6 +438,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.isParallelViewActive = false;
     this.chapterMetadata = {};
     this.chapters = [];
+    this.chapterGroups = [];
+    this.toggledChapters.clear();
     this.companionChapters.clear();
     this.currentIndex = -1;
     this.initialPosition = null;
@@ -511,6 +518,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       next: chapters => {
         if (this.source !== source) return;
         this.chapterMetadata = Object.fromEntries(chapters.map(chapter => [chapter.sequence, chapter]));
+        this.groupPages();
         this.describePage();
         this.cdRef.markForCheck();
       },
@@ -600,10 +608,26 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     return this.chapters[this.currentIndex] ?? null;
   }
 
-  protected get currentTitle(): string {
-    const chapter = this.currentChapter;
-    return chapter ? displayChapterTitle(chapter.title) : '';
+  /** The text and the chapter information arrive in either order; the parts are known once both have. */
+  private groupPages(): void {
+    this.chapterGroups = groupChapters(this.chapters, chapter => this.chapterMetadata[chapter.key]?.part);
   }
+
+  protected get currentPlace(): ChapterPlace<ChapterPage> | null {
+    return chapterPlace(this.chapterGroups, chapter => chapter.key === this.currentKey);
+  }
+
+  protected isOpen(group: ChapterGroup<ChapterPage>): boolean {
+    return this.toggledChapters.get(group.number)
+      ?? (this.chapterGroups.length === 1 || group.parts.some(chapter => chapter.key === this.currentKey));
+  }
+
+  protected toggleParts(group: ChapterGroup<ChapterPage>): void {
+    this.toggledChapters.set(group.number, !this.isOpen(group));
+  }
+
+  protected readonly groupTitle = groupTitle;
+  protected readonly partLabel = partLabel;
 
   protected get currentMetadata(): BookChapter | null {
     return this.chapterMetadata[this.currentKey] ?? null;
@@ -617,7 +641,11 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected get nextChapter(): ChapterPage | null { return this.chapters[this.currentIndex + 1] ?? null; }
 
   protected metadataFor(key: number): BookChapter | null { return this.chapterMetadata[key] ?? null; }
-  protected displayTitle(chapter: ChapterPage): string { return displayChapterTitle(chapter.title); }
+  /** The chapter's title, and the part after it when the page is not where the chapter starts. */
+  protected displayTitle(chapter: ChapterPage): string {
+    const place = chapterPlace(this.chapterGroups, page => page.key === chapter.key);
+    return place ? placeTitle(place) : chapter.title;
+  }
 
   protected get bookLink(): string[] {
     return this.privateBookId ? ['/my-books', this.privateBookId] : ['/books', this.bookSlug ?? ''];
@@ -634,7 +662,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   /** "Chapter 10 of 10 · the end": the rule above the certificate. */
   protected get endLine(): string {
-    const count = this.chapters.length;
+    const count = this.chapterGroups.length;
     return $localize`Chapter ${count}:current: of ${count}:total: · the end`;
   }
 
@@ -732,7 +760,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     if (!chapter || !this.bookTitle) return;
     const language = this.targetLangCode ? this.languageNames.getLanguageName(this.targetLangCode) : '';
     const edition = [language, this.bookLevel].filter(Boolean).join(', ');
-    const title = displayChapterTitle(chapter.title);
+    const title = this.displayTitle(chapter);
     const descriptions = this.currentMetadata?.descriptions ?? [];
     const path = this.bookSlug ? `/books/${this.bookSlug}/${chapter.key}` : undefined;
     this.seo.describe({
@@ -746,7 +774,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       structuredData: path && this.bookSlug ? {
         '@type': 'Chapter',
         name: title,
-        position: this.currentIndex + 1,
+        position: this.currentPlace?.group.number,
         inLanguage: this.targetLangCode?.toLowerCase(),
         url: PageSeoService.url(path),
         isPartOf: {
@@ -1176,6 +1204,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
             if (isBase) {
               this.baseBookHtmlContent = fetchedHtml;
               this.chapters = splitBookChapters(fetchedHtml, this.targetLangCode);
+              this.groupPages();
             } else {
               this.setCompanionChapters(fetchedHtml);
               this.isParallelViewActive = true;
