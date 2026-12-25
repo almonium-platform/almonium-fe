@@ -347,7 +347,7 @@ test('the reader says once, above chapter one, where an unchecked text came from
 
   // nowhere else: chapter two has no such line
   await page.goto('/books/hound-en/2');
-  await expect(page.locator('.chapter-head__place')).toContainText('Chapter 2 of 2');
+  await expect(page.locator('.chapter-head__place')).toContainText('2 of 2');
   await expect(page.locator('.chapter-head__unchecked')).toHaveCount(0);
 });
 

@@ -86,7 +86,7 @@ describe('SpellTheSoundComponent', () => {
     expect(cells.map(cell => cell.querySelector('.letters')?.textContent).join('')).toBe('conscience');
     expect(element.querySelector('.cell.unusual .letters')?.textContent).toBe('sci');
     expect(element.querySelector('.context b')?.textContent).toBe('conscience');
-    expect(element.querySelector('.context figcaption')?.textContent).toContain('Frankenstein · chapter 9');
+    expect(element.querySelector('.context figcaption')?.textContent).toContain('Frankenstein · section 9');
   });
 
   it('shows a homophone’s meaning for free and does not count the other word as a try', async () => {

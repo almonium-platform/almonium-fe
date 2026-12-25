@@ -41,7 +41,7 @@ test('a guest reads the chapter page, opens its words in the rail and meets the 
   expect(chapterData).toMatchObject({'@type': 'Chapter', name: 'Chapter V', url: expect.stringMatching(canonical('/books/original-en/11')), isPartOf: {'@type': 'Book', url: expect.stringMatching(canonical('/books/original-en'))}});
   const header = page.locator('.chapter-head');
   await expect(header).toContainText('Book · Author');
-  await expect(header).toContainText('Chapter 1 of 2 · Estimated B2');
+  await expect(header).toContainText('1 of 2 · Estimated B2');
   await expect(header.locator('h1')).toHaveText('Chapter V');
   await expect(header.locator('.chapter-head__ornament')).toBeVisible();
   await header.screenshot({path: testInfo.outputPath('chapter-head.png'), animations: 'disabled'});
@@ -96,13 +96,13 @@ test('the book page lists the contents with levels and links each row to its cha
   const bookData = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
   expect(bookData).toMatchObject({'@context': 'https://schema.org', '@type': 'Book', name: 'Book', inLanguage: 'en', educationalLevel: 'B2'});
   const contents = page.getByRole('region', {name: 'Contents'});
-  await expect(contents).toContainText('12 chapters · estimated B2–C1');
+  await expect(contents).toContainText('12 sections · estimated B2–C1');
   await expect(contents.locator('.contents__row')).toHaveCount(8);
   await expect(contents.locator('.contents__row').first()).toContainText('Chapter 1');
   await expect(contents.locator('.contents__row').first().locator('.contents__level')).toHaveText('B2');
   await expect(contents.locator('.contents__row').first()).toHaveAttribute('href', '/books/original-en/1');
   await expect(contents.locator('.contents__continue')).toHaveCount(0);
-  await contents.getByRole('button', {name: 'All 12 chapters'}).click();
+  await contents.getByRole('button', {name: 'All 12 sections'}).click();
   await expect(contents.locator('.contents__row')).toHaveCount(12);
   await expect(contents.locator('.contents__row').last()).toContainText('Description on its way');
   await expect(contents.locator('.contents__row').last().locator('.contents__level')).toHaveText('–');

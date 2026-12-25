@@ -26,7 +26,7 @@ test('lists a full book in the contents rail, one line per chapter, describing o
   expect(await contents.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
   await rows.last().click();
   await expect(page).toHaveURL(/\/books\/frankenstein-b2\/30$/);
-  await expect(page.locator('.chapter-head__place')).toContainText('Chapter 30 of 30');
+  await expect(page.locator('.chapter-head__place')).toContainText('30 of 30');
   await page.screenshot({path: testInfo.outputPath('chapter-navigation.png'), fullPage: true, animations: 'disabled'});
 });
 
@@ -112,7 +112,7 @@ test(`selects a ${language} companion and highlights sentence groups in ${mode} 
   await expect(pair).toContainText(`EN B2 ↔ ${language} C1`);
   await expect(pair).toContainText(language === 'EN' ? 'English, original' : 'Ukrainian, translation of the original');
   await expect(pair.locator('.chapter-head__mode')).toHaveText({side: 'Side by side', inline: 'Inline', demand: 'On demand'}[mode]!);
-  await expect(page.locator('.chapter-head__place')).toContainText('Chapter 1 of 1 · Estimated B2');
+  await expect(page.locator('.chapter-head__place')).toContainText('1 of 1 · Estimated B2');
   await expect(page.locator('.chapter-head__description')).toContainText('A scientist faces an unexpected result.');
   if (language === 'UK') {
     // The bar's companion button opens the picker (L5); Change leads on to the companion menu.

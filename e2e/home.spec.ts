@@ -63,7 +63,7 @@ for (const width of [1360, 390]) {
     await expect(wretched.locator('q')).toHaveText('I, the miserable and the abandoned, am a wretched thing.');
     await expect(wretched.locator('q mark')).toHaveText('wretched');
     // A word saved from a book says which book and chapter; one saved elsewhere only says when.
-    await expect(wretched.locator('.word-detail small')).toHaveText(/^Frankenstein · chapter 2, part 2 · \p{L}+day$/u);
+    await expect(wretched.locator('.word-detail small')).toHaveText(/^Frankenstein · section 2, part 2 · \p{L}+day$/u);
     await expect(page.locator('.word-row').first().locator('.word-detail small')).toHaveText(/^Kept \p{L}+day$/u);
     await expect(page.locator('.word-note')).toHaveText(['say it too', 'understand only', 'understand only', 'seen 6 times']);
     await expect(page.locator('.review-card .section-label')).toHaveText('Due today');

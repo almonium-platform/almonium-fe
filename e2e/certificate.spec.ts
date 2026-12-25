@@ -93,7 +93,7 @@ test('the last page, then the certificate, then the decision', async ({page}, te
   const wrapper = page.locator('.reader-content-wrapper');
   await wrapper.evaluate(element => element.scrollTo(0, element.scrollHeight));
   const moment = page.getByRole('region', {name: 'Book finished'});
-  await expect(moment.locator('.moment__end')).toHaveText('Chapter 2 of 2 · the end');
+  await expect(moment.locator('.moment__end')).toHaveText('2 of 2 · the end');
   await expect(moment.locator('app-certificate-card .title')).toHaveText('Winnie-the-Pooh');
   await expect.poll(() => calls).toEqual(['issue']);
 
