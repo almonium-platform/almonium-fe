@@ -389,6 +389,8 @@ const AUXILIARIES: Record<string, {have: string; be: string}> = {
 const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 'das'};
 // Swedish has two genders and names them by the article: an en word (utrum, Com in the entry) and an ett word.
 const SWEDISH_ARTICLES: Record<string, string> = {Com: 'en', Neut: 'ett'};
+// Dutch learners know a noun as a de word or a het word; masculine and feminine are both de words.
+const DUTCH_ARTICLES: Record<string, string> = {Masc: 'de', Fem: 'de', Com: 'de', Neut: 'het'};
 
 const FEATURES: Record<string, Record<string, string>> = {
   Number: {Sing: $localize`singular`, Plur: $localize`plural`, Dual: $localize`dual`, Count: $localize`after numbers`},
@@ -739,10 +741,15 @@ export function grammarMarks(
   if (gender) {
     const oneForm = gender === 'Com' && !!partOfSpeech && !NOUNS.has(partOfSpeech.toUpperCase());
     const article = language === 'DE' ? GERMAN_ARTICLES[gender] : language === 'SV' && !oneForm ? SWEDISH_ARTICLES[gender] : '';
-    marks.push(article || (oneForm ? ONE_FORM_FOR_BOTH_GENDERS : named(GRAMMAR['gender'], gender)));
+    const dutch = language === 'NL' && noun ? DUTCH_ARTICLES[gender] : '';
+    // de fiets, het huis; a de word that is masculine or feminine says which after the article
+    if (dutch) marks.push(dutch, ...(gender === 'Masc' || gender === 'Fem' ? [named(GRAMMAR['gender'], gender)] : []));
+    else marks.push(article || (oneForm ? ONE_FORM_FOR_BOTH_GENDERS : named(GRAMMAR['gender'], gender)));
   }
-  // der or das Joghurt: the genders a noun is also used with.
-  const also = alternatives(strings(grammar['gender_also']).filter(each => ALSO_GENDERS.includes(each)).map(each => GRAMMAR['gender'][each]));
+  // der or das Joghurt: the genders a noun is also used with. De or het matras: a Dutch noun's other article.
+  const otherArticle = (each: string): string => language === 'NL' && noun && gender && DUTCH_ARTICLES[each] !== DUTCH_ARTICLES[gender]
+    ? DUTCH_ARTICLES[each] : GRAMMAR['gender'][each];
+  const also = alternatives(strings(grammar['gender_also']).filter(each => ALSO_GENDERS.includes(each)).map(otherArticle));
   if (also) marks.push($localize`also ${also}:genders:`);
   const plural = text(grammar['plural_class']);
   if (plural) marks.push($localize`plural ${plural}:ending:`);

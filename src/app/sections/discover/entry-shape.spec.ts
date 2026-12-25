@@ -14,6 +14,16 @@ describe('entry shape', () => {
     expect(formLabel(form({Style: 'Coll', Case: 'Dat'}), varietyName, 'PL')).toBe('colloquial dative');
   });
 
+  it('names a Dutch noun by its article, de or het', () => {
+    expect(grammarMarks({gender: 'Neut'}, 'NL', varietyName, 'NOUN')).toEqual(['het']);
+    expect(grammarMarks({gender: 'Com'}, 'NL', varietyName, 'NOUN')).toEqual(['de']);
+    expect(grammarMarks({gender: 'Fem'}, 'NL', varietyName, 'NOUN')).toEqual(['de', 'feminine']);
+    expect(grammarMarks({gender: 'Masc', gender_also: ['Neut']}, 'NL', varietyName, 'NOUN')).toEqual(['de', 'masculine', 'also het']);
+    expect(grammarMarks({gender: 'Neut', gender_also: ['Masc']}, 'NL', varietyName, 'NOUN')).toEqual(['het', 'also de']);
+    expect(grammarMarks({gender: 'Fem', gender_also: ['Masc']}, 'NL', varietyName, 'NOUN')).toEqual(['de', 'feminine', 'also masculine']);
+    expect(grammarMarks({gender: 'Neut'}, 'NL', varietyName, 'PRON')).toEqual(['neuter']);
+  });
+
   it('shows a verb also used impersonally, a rarely used form and a form a spelling reform introduced', () => {
     expect(grammarMarks({valency: 'Intr', valency_also: 'Impers'}, 'RU', varietyName, 'VERB')).toEqual(['intransitive', 'also impersonal']);
     expect(grammarMarks({valency: 'Tr', valency_also: 'Impers', often: ['valency_also']}, 'UK', varietyName, 'VERB'))
