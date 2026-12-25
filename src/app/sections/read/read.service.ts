@@ -30,6 +30,8 @@ import {
 } from './translation-order.model';
 import {Observable} from "rxjs";
 import {BookChapter, parseBookChapters} from './book-chapter.model';
+import {BookSource, bookSourceUrl, ProgressTarget, progressUrl} from './book-source';
+import {xsrfToken} from '../../authentication/auth/xsrf-interceptor';
 import {ChapterVocabulary, parseChapterVocabulary} from './chapter-vocabulary.model';
 import {BookCertificate, parseBookCertificate} from './certificate/certificate.model';
 import {map, shareReplay, tap} from 'rxjs/operators';
@@ -54,27 +56,41 @@ export class ReadService {
       .pipe(map(value => parseBook(value)));
   }
 
-  getPublicChapters(editionSlug: string): Observable<BookChapter[]> {
-    return this.http.get<unknown>(`${AppConstants.PUBLIC_BOOKS_URL}/${encodeURIComponent(editionSlug)}/chapters`)
+  getChapters(source: BookSource): Observable<BookChapter[]> {
+    return this.http.get<unknown>(`${bookSourceUrl(source)}/chapters`, this.credentials(source))
       .pipe(map(parseBookChapters));
   }
 
-  getChapterVocabulary(editionSlug: string, sequence: number): Observable<ChapterVocabulary> {
-    const key = `${editionSlug}/${sequence}`;
-    let cached = this.vocabularyCache.get(key);
+  getChapterVocabulary(source: BookSource, sequence: number): Observable<ChapterVocabulary> {
+    const url = `${bookSourceUrl(source)}/chapters/${sequence}/vocabulary`;
+    let cached = this.vocabularyCache.get(url);
     if (!cached) {
-      cached = this.http.get<unknown>(`${AppConstants.PUBLIC_BOOKS_URL}/${encodeURIComponent(editionSlug)}/chapters/${sequence}/vocabulary`)
-        .pipe(map(parseChapterVocabulary), tap({error: () => this.vocabularyCache.delete(key)}), shareReplay(1));
-      this.vocabularyCache.set(key, cached);
+      cached = this.http.get<unknown>(url, this.credentials(source))
+        .pipe(
+          map(parseChapterVocabulary),
+          tap({
+            // Words not counted yet will be: the next chapter opened asks again.
+            next: vocabulary => { if (vocabulary.status === 'pending' || vocabulary.status === 'stale') this.vocabularyCache.delete(url); },
+            error: () => this.vocabularyCache.delete(url),
+          }),
+          shareReplay(1),
+        );
+      this.vocabularyCache.set(url, cached);
     }
     return cached;
   }
 
-  loadPublicBook(editionSlug: string): Observable<HttpResponse<ArrayBuffer>> {
-    return this.http.get(`${AppConstants.PUBLIC_BOOKS_URL}/${editionSlug}/text`, {
+  loadText(source: BookSource): Observable<HttpResponse<ArrayBuffer>> {
+    return this.http.get(`${bookSourceUrl(source)}/text`, {
+      ...this.credentials(source),
       responseType: 'arraybuffer',
       observe: 'response',
     });
+  }
+
+  /** The library is open to everyone; an upload is served to its owner alone. */
+  private credentials(source: BookSource): {withCredentials: boolean} {
+    return {withCredentials: 'importId' in source};
   }
 
   getPublicParallelText(editionSlug: string, companionSlug: string): Observable<HttpResponse<ArrayBuffer>> {
@@ -126,14 +142,6 @@ export class ReadService {
 
   withdrawLibrarySuggestion(id: string): Observable<void> {
     return this.http.delete<void>(`${AppConstants.BOOK_IMPORTS_URL}/${id}/suggestion`, {withCredentials: true});
-  }
-
-  loadPrivateBook(id: string): Observable<HttpResponse<ArrayBuffer>> {
-    return this.http.get(`${AppConstants.BOOK_IMPORTS_URL}/${id}/text`, {
-      withCredentials: true,
-      responseType: 'arraybuffer',
-      observe: 'response',
-    });
   }
 
   getBooksForLang(language: string, includeTranslations: boolean): Observable<BookshelfView> {
@@ -243,14 +251,14 @@ export class ReadService {
    * Saves progress using a standard HTTP POST request with query parameters.
    * Use for regular saves and ngOnDestroy.
    */
-  saveProgress(bookId: string, percentage: number, place: ReadingPlace | null = null): Observable<void> {
-    const url = `${AppConstants.BOOKS_URL}/${bookId}/progress`;
+  saveProgress(target: ProgressTarget, percentage: number, place: ReadingPlace | null = null): Observable<void> {
+    const url = progressUrl(target);
     percentage = Math.max(0, Math.min(100, Math.round(percentage)));
     let params = new HttpParams().set('percentage', percentage.toString());
-    if (place) params = params.set('chapter', String(place.chapter));
+    if (place && 'bookId' in target) params = params.set('chapter', String(place.chapter));
 
     return this.http.post<void>(url, null, {params, withCredentials: true}).pipe(
-      tap(() => logger.debug(`ReadService: Saved progress ${percentage}% for ${bookId}`)),
+      tap(() => logger.debug(`ReadService: Saved progress ${percentage}% at ${url}`)),
     );
   }
 
@@ -258,26 +266,27 @@ export class ReadService {
    * Saves progress using the Beacon API.
    * Use for 'beforeunload' event. Returns true if beacon was queued, false otherwise.
    */
-  sendProgressBeacon(bookId: string, percentage: number, place: ReadingPlace | null = null): boolean {
+  sendProgressBeacon(target: ProgressTarget, percentage: number, place: ReadingPlace | null = null): boolean {
     if (!navigator.sendBeacon) {
       logger.warn('ReadService: Beacon API not supported.');
       return false;
     }
 
     percentage = Math.max(0, Math.min(100, Math.round(percentage)));
-    const placeQuery = place ? `&chapter=${place.chapter}` : '';
-    const url = `${AppConstants.BOOKS_URL}/${bookId}/progress?percentage=${percentage}${placeQuery}`;
+    const placeQuery = place && 'bookId' in target ? `&chapter=${place.chapter}` : '';
+    const url = `${progressUrl(target)}?percentage=${percentage}${placeQuery}`;
 
     try {
-      const sent = navigator.sendBeacon(url);
+      // A beacon cannot carry headers, so the token goes in the form body, the other place the server reads it.
+      const sent = navigator.sendBeacon(url, new URLSearchParams({_csrf: xsrfToken() ?? ''}));
       if (sent) {
-        logger.debug(`ReadService: Sent Beacon progress ${percentage}% for $/${bookId}`);
+        logger.debug(`ReadService: Sent Beacon progress ${percentage}% to ${url}`);
       } else {
-        logger.warn(`ReadService: Beacon API returned false for ${bookId}`);
+        logger.warn(`ReadService: Beacon API returned false for ${url}`);
       }
       return sent;
     } catch (e) {
-      logger.error(`ReadService: Error sending beacon for ${bookId}`, e);
+      logger.error(`ReadService: Error sending beacon to ${url}`, e);
       return false;
     }
   }

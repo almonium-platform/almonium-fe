@@ -346,7 +346,7 @@ export class CatalogWorkComponent implements OnInit, OnDestroy {
     if (book.state === 'READY' && book.editionSlug) {
       // Nothing opens by itself: the block becomes Start reading, and the address becomes the book's own.
       this.location.replaceState(`/books/${book.editionSlug}`);
-      this.readService.getPublicChapters(book.editionSlug).pipe(catchError(() => of([] as BookChapter[])), takeUntil(this.destroy$))
+      this.readService.getChapters({slug: book.editionSlug}).pipe(catchError(() => of([] as BookChapter[])), takeUntil(this.destroy$))
         .subscribe(chapters => this.chapters = [...chapters].sort((a, b) => a.sequence - b.sequence));
     }
   }

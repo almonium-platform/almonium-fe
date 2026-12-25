@@ -182,6 +182,7 @@
               @if (privateView === 'covers' && privateCoverUrl(book); as cover) { <img class="private-cover__image" [src]="cover" alt="" loading="lazy" (error)="coverFailed(book.id)"> }
               <span class="spine-title">{{ book.title }}</span>@if (privateView === 'covers' || showSpineAuthor(book.id)) { <span class="spine-author">{{ book.author }}</span> }
               @if (book.status !== importStatus.READY) { <span i18n class="spine-status">{book.status, select, FAILED {Needs attention} other {Preparing}}</span> }
+              @if (book.readingPercentage) { <span class="private-progress"><i [style.width.%]="book.readingPercentage"></i></span> }
               <ng-template #privateSpineHint><span class="hover-label"><strong>{{ book.title }}</strong><small>{{ book.author }}</small></span></ng-template>
             </a>
           }

@@ -1,0 +1,14 @@
+.words-needed { display: flex; flex-direction: column; gap: .6rem; }
+.words-needed .section-label { margin: 0; }
+.words-needed__note { margin: 0; color: var(--metadata-color); font-size: .78rem; line-height: 1.55; }
+
+// One bar per edition in this language, against the one that asks for the most words.
+.vocabulary { display: flex; flex-direction: column; gap: .45rem; max-width: 32rem; margin: 0; padding: 0; list-style: none; }
+.vocabulary__row { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 3.5rem; align-items: center; gap: .75rem; color: var(--subhead-color); font-size: .82rem; }
+.vocabulary__row--current { color: var(--text-color); font-weight: 600; }
+.vocabulary__track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--nested-color); }
+// One edition has nothing to be measured against; its figure stands without a bar.
+.vocabulary__track--alone { visibility: hidden; }
+.vocabulary__bar { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--brand-primary) 40%, transparent); }
+.vocabulary__row--current .vocabulary__bar { background: var(--brand-primary); }
+.vocabulary__words { font-variant-numeric: lining-nums tabular-nums; text-align: right; }

@@ -42,6 +42,7 @@ import {BookHtmlPipe} from './book-html.pipe';
 import {WordCardComponent} from '../word-card/word-card.component';
 import {CEFRLevel} from '../../../models/userinfo.model';
 import {BookChapter, displayChapterTitle} from '../book-chapter.model';
+import {BookSource} from '../book-source';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
@@ -217,6 +218,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected bookId: string | null = null;
   protected bookSlug: string | null = null;
   private privateBookId: string | null = null;
+  /** The open book, whichever kind it is; null until one is. */
+  protected source: BookSource | null = null;
   private bookKey = '';
   protected bookTitle = '';
   protected bookAuthor = '';
@@ -458,6 +461,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.unchecked = null;
     this.bookSlug = null;
     this.privateBookId = null;
+    this.source = null;
     this.bookId = null;
     this.trackProgress = false;
     this.bookFinished = false;
@@ -468,16 +472,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.bookSlug = slug;
     this.privateBookId = null;
     this.bookKey = `public:${slug}`;
-    this.readService.getPublicChapters(slug).pipe(takeUntil(this.destroy$)).subscribe({
-      next: chapters => {
-        if (this.bookSlug !== slug) return;
-        this.chapterMetadata = Object.fromEntries(chapters.map(chapter => [chapter.sequence, chapter]));
-        this.describePage();
-        this.cdRef.markForCheck();
-      },
-      // Enrichment is optional: its failure must never prevent reading or navigation.
-      error: () => logger.warn('Chapter information is unavailable; keeping text navigation.'),
-    });
+    this.source = {slug};
+    this.loadChapters(this.source);
     this.readService.getPublicBook(slug).pipe(takeUntil(this.destroy$)).subscribe({
       next: book => {
         if (this.bookSlug !== slug) return;
@@ -492,7 +488,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         this.parallelVersions = book.languageVariants.filter(variant => variant.aligned && variant.id !== book.id && variant.language !== book.language);
         this.trackProgress = this.signedIn;
         this.startCountingReadingTime(book.language);
-        this.initialPosition = this.progressTracker.startBook(this.bookKey, this.trackProgress ? book.id : null);
+        this.initialPosition = this.progressTracker.startBook(this.bookKey, this.trackProgress ? {bookId: book.id} : null);
         if (this.trackProgress) {
           this.fetchBookData(book.id);
           this.loadSavedEntries(book.language);
@@ -510,6 +506,19 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     });
   }
 
+  private loadChapters(source: BookSource): void {
+    this.readService.getChapters(source).pipe(takeUntil(this.destroy$)).subscribe({
+      next: chapters => {
+        if (this.source !== source) return;
+        this.chapterMetadata = Object.fromEntries(chapters.map(chapter => [chapter.sequence, chapter]));
+        this.describePage();
+        this.cdRef.markForCheck();
+      },
+      // Enrichment is optional: its failure must never prevent reading or navigation.
+      error: () => logger.warn('Chapter information is unavailable; keeping text navigation.'),
+    });
+  }
+
   private openPrivateBook(id: string): void {
     if (!isUuid(id)) {
       this.handleError($localize`Invalid private book ID.`);
@@ -519,7 +528,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.bookSlug = null;
     this.bookId = id;
     this.bookKey = `private:${id}`;
-    this.trackProgress = false;
+    this.trackProgress = true;
+    this.source = {importId: id};
+    this.loadChapters(this.source);
     this.readService.getBookImport(id).pipe(takeUntil(this.destroy$)).subscribe({
       next: book => {
         if (this.privateBookId !== id) return;
@@ -527,9 +538,12 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         if (book.language) {
           this.targetLangCode = book.language;
           this.startCountingReadingTime(book.language);
+          this.loadSavedEntries(book.language);
         }
         this.bookTitle = book.title;
-        this.initialPosition = this.progressTracker.startBook(this.bookKey, null);
+        this.bookAuthor = book.author;
+        this.serverPercentage = book.readingPercentage;
+        this.initialPosition = this.progressTracker.startBook(this.bookKey, {importId: id});
         this.loadBookHtml(id, true);
         this.openPendingWord();
       },
@@ -625,7 +639,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected get wordsAvailable(): boolean {
-    return this.bookSlug !== null && this.vocabularyStatus !== 'unavailable';
+    return this.source !== null && this.vocabularyStatus !== 'unavailable';
   }
 
   protected get isNarrow(): boolean {
@@ -677,8 +691,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private watchVocabularyStatus(): void {
     this.vocabularyStatusSubscription?.unsubscribe();
     this.vocabularyStatus = null;
-    if (!this.bookSlug) return;
-    this.vocabularyStatusSubscription = this.readService.getChapterVocabulary(this.bookSlug, this.currentKey)
+    if (!this.source) return;
+    this.vocabularyStatusSubscription = this.readService.getChapterVocabulary(this.source, this.currentKey)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: vocabulary => {
@@ -1150,9 +1164,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.cdRef.markForCheck();
 
     const stream$ = isBase
-      ? this.privateBookId
-        ? this.readService.loadPrivateBook(bookId)
-        : this.readService.loadPublicBook(bookId)
+      ? this.readService.loadText(this.source!)
       : this.readService.getPublicParallelText(bookId, this.companionSlug!);
 
     if (isBase) this.baseLoadSubscription?.unsubscribe();
@@ -1353,7 +1365,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       if (!this.initialScrollApplied || pagesAway < 1) return;
       this.endPassageLook();
     }
-    if (state.isAtBottom && this.initialScrollApplied && this.trackProgress && this.bookId && this.currentIndex >= 0 && !this.nextChapter) {
+    if (state.isAtBottom && this.initialScrollApplied && this.trackProgress && this.bookSlug && this.bookId && this.currentIndex >= 0 && !this.nextChapter) {
       this.bookFinished = true;
     }
 

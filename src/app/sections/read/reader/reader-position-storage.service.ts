@@ -24,6 +24,14 @@ export class ReaderPositionStorage {
     this.localStorage.saveItem(READER_POSITIONS_KEY, positions);
   }
 
+  /** The place goes when the text it was in does: the book was deleted, or its file replaced. */
+  forget(bookKey: string): void {
+    const positions = this.localStorage.getItem<StoredPositions>(READER_POSITIONS_KEY);
+    if (!positions) return;
+    delete positions[this.positionKey(bookKey)];
+    this.localStorage.saveItem(READER_POSITIONS_KEY, positions);
+  }
+
   private positionKey(bookKey: string): string {
     return `${this.localStorage.getUserInfo()?.id ?? 'guest'}:${bookKey}`;
   }

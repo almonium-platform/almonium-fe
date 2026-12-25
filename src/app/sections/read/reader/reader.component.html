@@ -185,8 +185,8 @@
             @if (bookFinished && bookId) {
               <app-certificate-moment [bookId]="bookId" [endLine]="endLine" />
             }
-            @if (bookSlug && currentKey) {
-              <app-chapter-vocabulary variant="end" [editionSlug]="bookSlug" [sequence]="currentKey" [chapters]="chapterList" [savedEntries]="savedEntries" (wordPicked)="openWordFromList($event)" />
+            @if (source && currentChapter) {
+              <app-chapter-vocabulary variant="end" [source]="source" [sequence]="currentKey" [chapters]="chapterList" [savedEntries]="savedEntries" (wordPicked)="openWordFromList($event)" />
             }
             @if (previousChapter || nextChapter) {
               <nav class="chapter-end__nav" aria-label="Neighbouring chapters" i18n-aria-label>
@@ -237,8 +237,8 @@
                          [sourceChapter]="other && !sharedChapters ? null : currentChapter?.key ?? null"
                          [bookSlug]="other ? companionSlug : bookSlug" [level]="other ? companionEdition?.cefrLevel ?? null : bookLevel"
                          (closed)="closeRail()" (savedEntry)="onWordSaved($event)"></app-word-card>
-        } @else if (bookSlug) {
-          <app-chapter-vocabulary variant="rail" [editionSlug]="bookSlug" [sequence]="currentKey" [chapters]="chapterList" [savedEntries]="savedEntries" (wordPicked)="openWordFromList($event)" (closed)="closeRail()" />
+        } @else if (source) {
+          <app-chapter-vocabulary variant="rail" [source]="source" [sequence]="currentKey" [chapters]="chapterList" [savedEntries]="savedEntries" (wordPicked)="openWordFromList($event)" (closed)="closeRail()" />
         }
       </aside>
     }

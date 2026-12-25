@@ -3,6 +3,7 @@ import {Subscription} from 'rxjs';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
 import {BookChapter, displayChapterTitle} from '../book-chapter.model';
 import {ChapterVocabulary, ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
+import {BookSource} from '../book-source';
 import {ReadService} from '../read.service';
 
 /** How many rows the chapter end shows before "All N words" opens the rest in place. */
@@ -22,7 +23,7 @@ const END_PREVIEW_ROWS = 5;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChapterVocabularyComponent implements OnChanges, OnDestroy {
-  @Input({required: true}) editionSlug = '';
+  @Input({required: true}) source!: BookSource;
   /** The chapter the list follows: the one being read. */
   @Input({required: true}) sequence = 0;
   @Input() chapters: BookChapter[] = [];
@@ -43,7 +44,7 @@ export class ChapterVocabularyComponent implements OnChanges, OnDestroy {
   private request?: Subscription;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['editionSlug'] || changes['sequence']) {
+    if (changes['source'] || changes['sequence']) {
       this.shown = this.sequence;
       this.expanded = false;
       this.load();
@@ -57,8 +58,8 @@ export class ChapterVocabularyComponent implements OnChanges, OnDestroy {
   }
 
   protected get shownTitle(): string {
-    const chapter = this.shownChapter;
-    return chapter ? displayChapterTitle(chapter.title) : $localize`Chapter ${this.shown}:number:`;
+    const title = displayChapterTitle(this.shownChapter?.title ?? '');
+    return title === '' ? $localize`Chapter ${this.shown}:number:` : title;
   }
 
   private get shownIndex(): number {
@@ -104,10 +105,9 @@ export class ChapterVocabularyComponent implements OnChanges, OnDestroy {
     this.request?.unsubscribe();
     this.vocabulary = null;
     this.failed = false;
-    if (!this.editionSlug || !this.shown) { this.loading = false; return; }
     this.loading = true;
     const sequence = this.shown;
-    this.request = this.service.getChapterVocabulary(this.editionSlug, sequence).subscribe({
+    this.request = this.service.getChapterVocabulary(this.source, sequence).subscribe({
       next: data => {
         if (sequence !== this.shown) return;
         this.loading = false;

@@ -31,7 +31,7 @@ describe('BookComponent', () => {
       providers: [
         provideRouter([]),
         {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug}))}},
-        {provide: ReadService, useValue: {getPublicBook, getPublicChapters: () => of(chapters)}},
+        {provide: ReadService, useValue: {getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
         {provide: PageSeoService, useValue: {describe: () => undefined, clear: () => undefined}},

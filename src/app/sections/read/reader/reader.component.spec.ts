@@ -1,6 +1,6 @@
 import {HttpErrorResponse, HttpResponse} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ActivatedRoute, Router, convertToParamMap, provideRouter} from '@angular/router';
+import {ActivatedRoute, Router, convertToParamMap, ParamMap, provideRouter} from '@angular/router';
 import {BehaviorSubject, Subject, of} from 'rxjs';
 
 import {AppHttpError} from '../../../shared/app-http-error';
@@ -22,6 +22,12 @@ describe('ReaderComponent', () => {
   let vocabulary$: Subject<never>;
   /** The address the reader opens with; a test names its query before the book loads. */
   let address: {queryParamMap: ReturnType<typeof convertToParamMap>};
+  const uploadId = '01989f47-4c2a-7a10-9e5b-751983624a99';
+  const upload = {id: uploadId, title: 'My Upload', author: 'A Friend', language: 'EN', readingPercentage: 0};
+  let paramMap: BehaviorSubject<ParamMap>;
+  let getChapters: jasmine.Spy;
+  let loadText: jasmine.Spy;
+  let getChapterVocabulary: jasmine.Spy;
   let tracker: {startBook: jasmine.Spy; update: jasmine.Spy; saveOnExit: jasmine.Spy};
   const chapters = [
     {id: '01989f47-4c2a-7a10-9e5b-751983624a25', sequence: 11, title: 'CHAPTER V.', analysisStatus: 'complete', cefrEstimate: 'B2', descriptions: ['A long labour ends on a stormy night.']},
@@ -40,18 +46,23 @@ describe('ReaderComponent', () => {
       saveOnExit: jasmine.createSpy('saveOnExit'),
     };
 
+    paramMap = new BehaviorSubject(convertToParamMap({slug: 'modern-flirtations', sequence: '11'}));
+    getChapters = jasmine.createSpy('getChapters').and.returnValue(of(chapters));
+    loadText = jasmine.createSpy('loadText').and.returnValue(baseResponse$);
+    getChapterVocabulary = jasmine.createSpy('getChapterVocabulary').and.callFake(() => vocabulary$);
+
     await TestBed.configureTestingModule({
       imports: [ReaderComponent],
       providers: [
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: {paramMap: of(convertToParamMap({slug: 'modern-flirtations', sequence: '11'})), snapshot: address},
+          useValue: {paramMap, snapshot: address},
         },
         {
           provide: ReadService,
           useValue: {
-            getPublicChapters: () => of(chapters),
+            getChapters,
             getPublicBook: () => of({
               id: '01989f47-4c2a-7a10-9e5b-751983624a25',
               title: 'Modern Flirtations',
@@ -60,8 +71,9 @@ describe('ReaderComponent', () => {
               cefrLevel: 'B2',
               languageVariants: [],
             }),
-            loadPublicBook: () => baseResponse$,
-            getChapterVocabulary: () => vocabulary$,
+            getBookImport: () => of(upload),
+            loadText,
+            getChapterVocabulary,
           },
         },
         {provide: CardService, useValue: {getCardsInLanguage: () => of([])}},
@@ -91,6 +103,19 @@ describe('ReaderComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('reads the reader’s own upload as a library book is read: chapters, words, author and a place kept on the account', () => {
+    paramMap.next(convertToParamMap({id: uploadId, sequence: '11'}));
+    const host = loadBook();
+    const source = {importId: uploadId};
+    expect(getChapters).toHaveBeenCalledOnceWith(source);
+    expect(loadText).toHaveBeenCalledOnceWith(source);
+    expect(getChapterVocabulary).toHaveBeenCalledWith(source, 11);
+    expect(tracker.startBook).toHaveBeenCalledOnceWith(`private:${uploadId}`, source);
+    expect(host.querySelector('.chapter-head__book')?.textContent).toContain('A Friend');
+    expect(host.querySelector('app-chapter-vocabulary')).not.toBeNull();
+    expect(host.querySelector('app-certificate-moment')).toBeNull();
+  });
 
   it('says plainly that a book its text answers 451 for is not available in the reader’s country', () => {
     fixture.detectChanges();

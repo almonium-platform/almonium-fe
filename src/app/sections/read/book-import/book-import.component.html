@@ -53,7 +53,7 @@
             </div>
           </div>
           @if (book.status === status.READY) {
-            <a i18n class="read-action" [routerLink]="['/reader/private', book.id]">Start reading</a>
+            <a i18n class="read-action" [routerLink]="['/reader/private', book.id]">{started, select, true {Continue reading} other {Start reading}}</a>
           }
         </header>
 
@@ -112,6 +112,8 @@
         } @else if (book.description) {
           <p class="book-description">{{ book.description }}</p>
         }
+
+        <app-words-needed [editions]="countedText" [currentId]="book.id" />
 
         <span class="hairline" aria-hidden="true"></span>
 

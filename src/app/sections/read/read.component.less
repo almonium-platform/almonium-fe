@@ -79,6 +79,9 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .cover-book__plate { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
 .cover-book__progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .45); }
 .cover-book__progress i { display: block; height: 100%; background: #fff; }
+// The same hairline on the reader's own books, along the foot of a cover or a spine.
+.private-progress { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .45); }
+.private-progress i { display: block; height: 100%; background: #fff; }
 .cover-book__text { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .cover-book strong { display: -webkit-box; overflow: hidden; font: 500 15px/1.3 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .cover-book__author { overflow: hidden; color: var(--subhead-color); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }

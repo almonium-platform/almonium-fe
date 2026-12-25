@@ -1,6 +1,7 @@
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {expectArray, expectEnum, expectNumber, expectRecord, expectString, expectUuid} from '../../shared/runtime-validation';
+import {parseVocabulary, VocabularyProfile} from './vocabulary-profile';
 
 export enum BookImportStatus {
   QUEUED = 'QUEUED',
@@ -54,6 +55,10 @@ export interface BookImport {
   librarySuggestion: LibrarySuggestion | null;
   /** The upload carries a cover image of its own, served to its owner at `/book-imports/{id}/cover`. */
   hasCover: boolean;
+  /** How far the owner has read, 0 to 100; `progress` is how far the import itself has come. */
+  readingPercentage: number;
+  /** Absent until the processor has counted the words. */
+  vocabulary?: VocabularyProfile;
 }
 
 export type BookImportMetadataField = 'title' | 'author' | 'description' | 'language' | 'publication_year';
@@ -99,6 +104,8 @@ export function parseBookImport(value: unknown): BookImport {
       ? null
       : parseLibrarySuggestion(data['librarySuggestion']),
     hasCover: data['hasCover'] === true,
+    readingPercentage: data['readingPercentage'] === undefined ? 0 : expectNumber(data['readingPercentage'], 'bookImport.readingPercentage'),
+    ...parseVocabulary(data['vocabulary'], 'bookImport.vocabulary'),
   };
 }
 

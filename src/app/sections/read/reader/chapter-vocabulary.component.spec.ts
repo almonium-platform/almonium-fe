@@ -18,7 +18,7 @@ describe('ChapterVocabularyComponent', () => {
     const getChapterVocabulary = jasmine.createSpy().and.returnValue(response);
     TestBed.configureTestingModule({imports: [ChapterVocabularyComponent], providers: [{provide: ReadService, useValue: {getChapterVocabulary}}]});
     const fixture = TestBed.createComponent(ChapterVocabularyComponent);
-    fixture.componentRef.setInput('editionSlug', 'original-en');
+    fixture.componentRef.setInput('source', {slug: 'original-en'});
     fixture.componentRef.setInput('sequence', 11);
     fixture.componentRef.setInput('chapters', chapters);
     fixture.componentRef.setInput('variant', variant);
@@ -29,7 +29,7 @@ describe('ChapterVocabularyComponent', () => {
 
   it('follows the chapter being read and makes each row the word, its form and its sentence', () => {
     const {fixture, host, response, getChapterVocabulary} = setup();
-    expect(getChapterVocabulary).toHaveBeenCalledOnceWith('original-en', 11);
+    expect(getChapterVocabulary).toHaveBeenCalledOnceWith({slug: 'original-en'}, 11);
     expect(host.textContent).toContain('Loading the words');
     response.next(data);
     fixture.detectChanges();
@@ -59,7 +59,7 @@ describe('ChapterVocabularyComponent', () => {
     response.next(data);
     fixture.detectChanges();
     host.querySelector<HTMLButtonElement>('[aria-label="Words from the previous chapter"]')!.click();
-    expect(getChapterVocabulary).toHaveBeenCalledWith('original-en', 10);
+    expect(getChapterVocabulary).toHaveBeenCalledWith({slug: 'original-en'}, 10);
     fixture.detectChanges();
     expect(host.textContent).toContain('Chapter IV');
   });

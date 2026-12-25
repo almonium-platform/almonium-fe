@@ -27,6 +27,15 @@ describe('book import API runtime validation', () => {
     expect(bookImport.metadataProvenance).toEqual({});
   });
 
+  it('reads how far the owner has read and the counted words, both absent at first', () => {
+    expect(parseBookImport(pending).readingPercentage).toBe(0);
+    expect(parseBookImport({...pending, vocabulary: null}).vocabulary).toBeUndefined();
+    const vocabulary = {words: 1200, names: 9, headwords: 400, sentenceWords: null, wordsFor95: 3100, wordsFor98: null, coverage: []};
+    const read = parseBookImport({...pending, readingPercentage: 40, vocabulary});
+    expect(read.readingPercentage).toBe(40);
+    expect(read.vocabulary?.wordsFor95).toBe(3100);
+  });
+
   it('keeps who supplied each detail', () => {
     const bookImport = parseBookImport({
       ...pending,

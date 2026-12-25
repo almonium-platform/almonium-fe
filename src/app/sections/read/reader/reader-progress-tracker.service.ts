@@ -6,6 +6,7 @@ import {logger} from '../../../shared/logger';
 import {ReaderPosition} from './reader-position.model';
 import {ReaderPositionStorage} from './reader-position-storage.service';
 import {ReadingPlace} from '../book.model';
+import {ProgressTarget} from '../book-source';
 import {AnalyticsService} from '../../../services/analytics/analytics.service';
 
 interface ProgressUpdate {
@@ -30,8 +31,8 @@ export class ReaderProgressTracker {
   private readonly analytics = inject(AnalyticsService);
   private readonly updates$ = new Subject<ProgressUpdate>();
   private readonly positionUpdates$ = new Subject<{bookKey: string; position: ReaderPosition}>();
-  private readonly book$ = new BehaviorSubject<string | null>(null);
-  private bookId: string | null = null;
+  private readonly target$ = new BehaviorSubject<ProgressTarget | null>(null);
+  private target: ProgressTarget | null = null;
   private bookKey: string | null = null;
   private currentPercentage = 0;
   private currentPlace: ReadingPlace | null = null;
@@ -39,16 +40,16 @@ export class ReaderProgressTracker {
   private currentPosition: ReaderPosition | null = null;
 
   constructor() {
-    this.book$.pipe(
-      switchMap(bookId => bookId === null ? EMPTY : this.updates$.pipe(
+    this.target$.pipe(
+      switchMap(target => target === null ? EMPTY : this.updates$.pipe(
         debounceTime(750),
         distinctUntilChanged(sameUpdate),
         throttleTime(10_000, undefined, {leading: false, trailing: true}),
-        switchMap(update => this.readService.saveProgress(bookId, update.percentage, update.place).pipe(
+        switchMap(update => this.readService.saveProgress(target, update.percentage, update.place).pipe(
           tap(() => this.lastSaved = update),
           // A later scroll update should still be able to save after a transient failure.
           catchError(error => {
-            logger.error(`Could not save reading progress for ${bookId}`, error);
+            logger.error(`Could not save reading progress for ${this.bookKey}`, error);
             return EMPTY;
           }),
         )),
@@ -64,17 +65,17 @@ export class ReaderProgressTracker {
     });
   }
 
-  /** Starts keeping a place for the book; the server id is null for a guest, whose place stays local. */
-  startBook(bookKey: string, serverBookId: string | null): ReaderPosition | null {
+  /** Starts keeping a place for the book; the target is null for a guest, whose place stays local. */
+  startBook(bookKey: string, target: ProgressTarget | null): ReaderPosition | null {
     this.flushPosition();
     this.bookKey = bookKey;
-    this.bookId = serverBookId;
+    this.target = target;
     this.currentPercentage = 0;
     this.currentPlace = null;
     this.lastSaved = null;
     this.currentPosition = null;
-    this.book$.next(serverBookId);
-    this.analytics.track('book_opened', {book_id: bookKey, signed_in: serverBookId !== null});
+    this.target$.next(target);
+    this.analytics.track('book_opened', {book_id: bookKey, signed_in: target !== null});
     return this.positionStorage.get(bookKey);
   }
 
@@ -83,29 +84,29 @@ export class ReaderProgressTracker {
     this.currentPlace = place;
     this.currentPosition = position;
     if (this.bookKey !== null) this.analytics.trackBookProgress(this.bookKey, percentage);
-    if (this.bookId !== null) this.updates$.next({percentage, place});
+    if (this.target !== null) this.updates$.next({percentage, place});
     if (this.bookKey !== null) this.positionUpdates$.next({bookKey: this.bookKey, position});
   }
 
   saveOnExit(useBeacon: boolean): void {
     this.flushPosition();
     const update: ProgressUpdate = {percentage: this.currentPercentage, place: this.currentPlace};
-    if (this.bookId === null || (this.lastSaved !== null && sameUpdate(update, this.lastSaved))) return;
+    if (this.target === null || (this.lastSaved !== null && sameUpdate(update, this.lastSaved))) return;
 
     if (useBeacon) {
-      if (this.readService.sendProgressBeacon(this.bookId, update.percentage, update.place)) {
+      if (this.readService.sendProgressBeacon(this.target, update.percentage, update.place)) {
         this.lastSaved = update;
       }
       return;
     }
 
-    const bookId = this.bookId;
-    this.readService.saveProgress(bookId, update.percentage, update.place)
+    const target = this.target;
+    this.readService.saveProgress(target, update.percentage, update.place)
       .subscribe({
         next: () => {
-          if (this.bookId === bookId) this.lastSaved = update;
+          if (this.target === target) this.lastSaved = update;
         },
-        error: error => logger.error(`Could not save reading progress for ${bookId}`, error),
+        error: error => logger.error(`Could not save reading progress for ${this.bookKey}`, error),
       });
   }
 

@@ -16,6 +16,8 @@ import {
   BookImportStatus,
   LibrarySuggestionStatus, importCoverUrl} from '../book-import.model';
 import {ReadService} from '../read.service';
+import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
+import {CountedText, WordsNeededComponent} from '../words-needed/words-needed.component';
 import {PaywallComponent} from '../../../shared/paywall/paywall.component';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
 import {BookCoverComponent} from '../book-cover/book-cover.component';
@@ -26,7 +28,7 @@ const PUBLIC_DOMAIN_YEARS = 95;
 
 @Component({
   selector: 'app-book-import',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaywallComponent, BookCoverComponent, ConfirmModalComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaywallComponent, BookCoverComponent, ConfirmModalComponent, WordsNeededComponent],
   templateUrl: './book-import.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './book-import.component.less',
@@ -37,6 +39,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
   private readonly readService = inject(ReadService);
   private readonly supportedLanguagesService = inject(SupportedLanguagesService);
   private readonly languageNameService = inject(LanguageNameService);
+  private readonly positionStorage = inject(ReaderPositionStorage);
   private readonly popupTemplateStateService = inject(PopupTemplateStateService);
   private readonly destroy$ = new Subject<void>();
   private polling: Subscription | null = null;
@@ -178,6 +181,18 @@ export class BookImportComponent implements OnInit, OnDestroy {
     return parts.filter(Boolean).join(' · ');
   }
 
+  /** Read from on this device or, as the account knows it, on another. */
+  protected get started(): boolean {
+    const book = this.bookImport;
+    return book !== null && (book.readingPercentage > 0 || this.positionStorage.get(`private:${book.id}`) !== null);
+  }
+
+  /** The upload as the one text there is to count: it has no other edition to stand beside. */
+  protected get countedText(): CountedText[] {
+    const book = this.bookImport;
+    return book?.language ? [{id: book.id, label: this.languageNameService.getLanguageName(book.language), language: book.language, vocabulary: book.vocabulary}] : [];
+  }
+
   protected get wordsLabel(): string {
     const words = this.bookImport?.wordCount ?? 0;
     if (words >= 1000) return $localize`${Math.round(words / 1000)}:thousands:k words`;
@@ -190,7 +205,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
     return $localize`Delete “${this.bookImport?.title ?? ''}:title:”?`;
   }
 
-  protected readonly deleteMessage = $localize`Your copy and its reading position go with it. This does not give an import back for the month.`;
+  protected readonly deleteMessage = $localize`Your copy and its reading position go with it, and its place on your shelf is free again.`;
 
   protected confirmDelete(): void {
     const book = this.bookImport;
@@ -200,7 +215,10 @@ export class BookImportComponent implements OnInit, OnDestroy {
     this.readService.deleteBookImport(book.id)
       .pipe(finalize(() => this.deleting = false))
       .subscribe({
-        next: () => void this.router.navigate(['/read']),
+        next: () => {
+          this.positionStorage.forget(`private:${book.id}`);
+          void this.router.navigate(['/read']);
+        },
         error: error => this.error = getErrorMessage(error, $localize`Could not delete this book.`),
       });
   }
@@ -219,6 +237,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.reuploading = false))
       .subscribe({
         next: updated => {
+          this.positionStorage.forget(`private:${updated.id}`);
           this.bookImport = updated;
           this.pollImport(updated.id);
         },

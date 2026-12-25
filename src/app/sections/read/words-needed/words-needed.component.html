@@ -1,0 +1,17 @@
+@if (rows; as rows) {
+  <!-- What each edition asks of a reader, counted: the same share of the text for every row, never across languages. -->
+  <section class="words-needed" aria-labelledby="vocabulary-heading">
+    <h2 i18n id="vocabulary-heading" class="section-label">Words you need</h2>
+    <ul class="vocabulary">
+      @for (row of rows; track row.edition.id) {
+        <li class="vocabulary__row" [class.vocabulary__row--current]="row.edition.id === currentId">
+          <span class="vocabulary__label">{{ row.edition.label }}</span>
+          <span class="vocabulary__track" [class.vocabulary__track--alone]="rows.length === 1" aria-hidden="true"><i class="vocabulary__bar" [style.width.%]="row.width"></i></span>
+          <span class="vocabulary__words">{{ row.words.toLocaleString() }}{{ row.beyond ? '+' : '' }}</span>
+        </li>
+      }
+    </ul>
+    <p class="words-needed__note"><ng-container i18n>With that many of the most common {{ bookLanguage }} words you know {{ knownPercent }}% of the text, not counting names.</ng-container></p>
+    <p class="words-needed__note">{{ textFacts }}</p>
+  </section>
+}

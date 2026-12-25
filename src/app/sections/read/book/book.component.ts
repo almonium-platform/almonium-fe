@@ -22,7 +22,7 @@ import {BookChapter, chapterLevelRange, displayChapterTitle} from '../book-chapt
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
 import {levelRank} from '../work-tile';
-import {compareVocabulary, KNOWN_PERCENT, roundWords, VocabularyRow} from '../vocabulary-profile';
+import {CountedText, WordsNeededComponent} from '../words-needed/words-needed.component';
 import {CoverArtService} from '../book-cover/cover-art.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -72,6 +72,7 @@ interface EditionChip {
   selector: 'app-book',
   imports: [
     BookCoverComponent,
+    WordsNeededComponent,
     TuiHintDirective,
     SharedLucideIconsModule,
     TuiSkeleton,
@@ -236,7 +237,7 @@ export class BookComponent implements OnInit, OnDestroy {
   private loadChapters(slug: string): void {
     this.chapters = [];
     this.contentsExpanded = false;
-    this.readService.getPublicChapters(slug).pipe(takeUntil(this.destroy$)).subscribe({
+    this.readService.getChapters({slug: slug}).pipe(takeUntil(this.destroy$)).subscribe({
       next: chapters => {
         if (this.bookSlug !== slug) return;
         this.chapters = [...chapters].sort((a, b) => a.sequence - b.sequence);
@@ -367,24 +368,11 @@ export class BookComponent implements OnInit, OnDestroy {
     return [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' · ');
   }
 
-  protected readonly knownPercent = KNOWN_PERCENT;
-
-  /** How many words each edition in this language asks for; the reason an adapted one exists, in figures. */
-  protected get vocabulary(): VocabularyRow<BookLanguageVariant & {label: string}>[] | null {
+  /** The editions in this language, for the words each asks of a reader: the reason an adapted one exists, in figures. */
+  protected get countedEditions(): CountedText[] {
     const book = this.book;
-    if (!book?.vocabulary) return null;
-    return compareVocabulary(this.sameLanguageEditions.map(edition => ({...edition, label: this.editionLabel(edition)})));
-  }
-
-  /** The text itself in one line: its length, how many different words, how long its sentences run. */
-  protected get textFacts(): string {
-    const counted = this.book?.vocabulary;
-    if (!counted) return '';
-    const words = roundWords(counted.words).toLocaleString();
-    const headwords = roundWords(counted.headwords).toLocaleString();
-    const facts = [$localize`${words}:words: words`, $localize`${headwords}:headwords: different ones`];
-    if (counted.sentenceWords !== null) facts.push($localize`about ${Math.round(counted.sentenceWords)}:count: words a sentence`);
-    return facts.join(' · ');
+    if (!book?.vocabulary) return [];
+    return this.sameLanguageEditions.map(edition => ({...edition, label: this.editionLabel(edition)}));
   }
 
   /** Editorial's one sentence about the edition being read, under its chip; nothing when editorial wrote none. */
