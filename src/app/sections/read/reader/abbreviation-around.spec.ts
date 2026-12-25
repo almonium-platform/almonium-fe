@@ -1,0 +1,29 @@
+import {abbreviationAround} from './abbreviation-around';
+
+describe('abbreviationAround', () => {
+  const around = (text: string, word: string, from = 0) => {
+    const start = text.indexOf(word, from);
+    return abbreviationAround(text, start, start + word.length);
+  };
+
+  it('widens a tap on one part to the abbreviation written in several', () => {
+    expect(around('Obst, z. B. Äpfel', 'z')).toBe('z. B.');
+    expect(around('Obst, z. B. Äpfel', 'B')).toBe('z. B.');
+    expect(around('Obst, z.B. Äpfel', 'z.B')).toBe('z.B.');
+    expect(around('el presidente de EE. UU. viajará', 'UU')).toBe('EE. UU.');
+    expect(around('fruits, p.\u00a0ex. des pommes', 'ex')).toBe('p. ex.');
+    expect(around('beans, e.g. lentils', 'e.g')).toBe('e.g.');
+    expect(around('Solicito a V. Ex.ª que autorize', 'Ex')).toBe('V. Ex.ª');
+  });
+
+  it('takes the raised sign with the letter it follows', () => {
+    expect(around('la voie n° 7', 'n')).toBe('n°');
+    expect(around('a rua, n.º 25', 'n')).toBe('n.º');
+  });
+
+  it('leaves an ordinary word alone, at the end of a sentence too', () => {
+    expect(around('Er kam nach Hause. Dann', 'Hause')).toBeUndefined();
+    expect(around('Äpfel, Birnen usw. Dann', 'usw')).toBeUndefined();
+    expect(around('zum Beispiel', 'Beispiel')).toBeUndefined();
+  });
+});

@@ -48,6 +48,8 @@ import {CertificateMomentComponent} from '../certificate/certificate-moment.comp
 import {CharacterBrief} from './character-cast';
 import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters, storyStart} from './chapter-split';
 import {clearPassageHighlight, findPassage, highlightPassage, readPassage} from './passage-search';
+import {abbreviationAround} from './abbreviation-around';
+import {DiscoverService} from '../../discover/discover.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
 
@@ -66,7 +68,7 @@ function wordAtPoint(x: number, y: number, target: Element, language: string) {
     range.setStart(node, word.index);
     range.setEnd(node, word.index + word.segment.length);
     if (Array.from(range.getClientRects()).some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) {
-      return word.segment;
+      return {word: word.segment, wider: abbreviationAround(node.data, word.index, word.index + word.segment.length)};
     }
   }
   return undefined;
@@ -138,6 +140,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private cdRef = inject(ChangeDetectorRef);
   private readService = inject(ReadService);
   private cardService = inject(CardService);
+  private discover = inject(DiscoverService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ngZone = inject(NgZone);
@@ -866,8 +869,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       if (marked) this.openMarkedWord(marked);
       else if (event instanceof MouseEvent && event.target instanceof HTMLElement &&
         event.target.closest('p, h2, h3, li, blockquote') && !event.target.closest('a, button') && Intl.Segmenter) {
-        const word = wordAtPoint(event.clientX, event.clientY, event.target, this.cardLanguage);
-        if (word) this.openMarkedWord(event.target, word);
+        const tapped = wordAtPoint(event.clientX, event.clientY, event.target, this.cardLanguage);
+        if (tapped) this.openTappedWord(event.target, tapped.word, tapped.wider);
       }
       return;
     }
@@ -1006,6 +1009,22 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const copy = source?.cloneNode(true) as Element | undefined;
     if (!companion) copy?.querySelectorAll('.companion-run, .companion-source, .companion-block').forEach(node => node.remove());
     return {language, paragraph: (copy?.textContent ?? '').trim().replace(/\s+/g, ' ') || fallback};
+  }
+
+  /**
+   * A tap on one part of "z. B." or on the n of "n°" opens the whole abbreviation when the dictionary knows it,
+   * and the word alone when it does not ("No. Yes." looks the same) or cannot be asked.
+   */
+  private openTappedWord(target: HTMLElement, word: string, wider?: string): void {
+    const {language} = this.lookupPassage(target, word);
+    if (!wider || !language) {
+      this.openMarkedWord(target, word);
+      return;
+    }
+    this.discover.recognizes(wider, language).subscribe({
+      next: known => this.openMarkedWord(target, known ? wider : word),
+      error: () => this.openMarkedWord(target, word),
+    });
   }
 
   private openMarkedWord(mark: HTMLElement, text = mark.textContent?.trim()): void {
