@@ -14,6 +14,16 @@ describe('entry shape', () => {
     expect(formLabel(form({Style: 'Coll', Case: 'Dat'}), varietyName, 'PL')).toBe('colloquial dative');
   });
 
+  it('shows a verb also used impersonally, a rarely used form and a form a spelling reform introduced', () => {
+    expect(grammarMarks({valency: 'Intr', valency_also: 'Impers'}, 'RU', varietyName, 'VERB')).toEqual(['intransitive', 'also impersonal']);
+    expect(grammarMarks({valency: 'Tr', valency_also: 'Impers', often: ['valency_also']}, 'UK', varietyName, 'VERB'))
+      .toEqual(['transitive', 'often impersonal']);
+    expect(grammarMarks({valency_also: 'Impers', sometimes: ['valency_also']}, 'PL', varietyName, 'VERB')).toEqual(['sometimes impersonal']);
+    expect(grammarMarks({valency: 'Impers', valency_also: 'Impers'}, 'RU', varietyName, 'VERB')).toEqual(['impersonal']);
+    expect(formLabel({...form({Degree: 'Dim'}), frequency: 'rarely'}, varietyName, 'NL')).toBe('diminutive, rarely used');
+    expect(formLabel(form({Case: 'Gen', Number: 'Sing', Reformed: 'Yes'}), varietyName, 'UK')).toBe('genitive singular since the spelling reform');
+  });
+
   it('names the governed case and the verb form of an open place in Turkish and Dutch patterns', () => {
     expect(senseDetails({patterns: [
       {frame: 'bir şeyden korkmak', parts: [{slot: ['thing'], case: ['Abl']}, {head: 'korkmak'}]},

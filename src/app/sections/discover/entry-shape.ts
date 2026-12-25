@@ -425,6 +425,8 @@ const FEATURES: Record<string, Record<string, string>> = {
   PrepCase: {Pre: $localize`after a preposition`, Npr: $localize`without a preposition`},
   // The form a word takes only on one side of its noun: Spanish gran, buen, primer
   Placement: {Pre: $localize`before the noun`, Post: $localize`after the noun`},
+  // A form a spelling reform introduced beside the traditional one: Ukrainian радости beside радості (2019)
+  Reformed: {Yes: $localize`since the spelling reform`},
 };
 
 /**
@@ -449,7 +451,7 @@ function standsBefore(stated: string | undefined): string {
 
 /** The features of a form in the order a learner says them: "3rd person singular present", "genitive plural". */
 const FEATURE_ORDER = ['Style', 'Variant', 'Person', 'Gender', 'Case', 'Number', 'Animacy', 'Degree', 'Mood', 'Tense', 'Polite',
-  'NumType', 'Definite', 'PronType', 'Poss', 'Reflex', 'PrepCase', 'Placement'];
+  'NumType', 'Definite', 'PronType', 'Poss', 'Reflex', 'PrepCase', 'Placement', 'Reformed'];
 
 const RELATIONS: Record<string, string> = {
   derived_from: $localize`from`,
@@ -754,6 +756,11 @@ export function grammarMarks(
     const second = key === 'aspect' ? GRAMMAR['aspect'][text(grammar['aspect_also']) ?? ''] : '';
     if (second && second !== named(GRAMMAR[key], value)) marks.push($localize`also ${second}:aspect:`);
   }
+  // здесь пахнет дымом: a verb with a valency of its own that is also used without a subject
+  if (text(grammar['valency_also']) === 'Impers' && text(grammar['valency']) !== 'Impers') {
+    marks.push([$localize`also impersonal`, $localize`also impersonal`, $localize`often impersonal`,
+      $localize`sometimes impersonal`][level('valency_also')]);
+  }
   // twee jaar, tien euro: a noun of measure that does not take the plural after a number
   if (text(grammar['after_number']) === 'Sing') marks.push($localize`singular after a number`);
   const auxiliary = text(grammar['auxiliary']);
@@ -896,7 +903,7 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
   const readings = sounds.map(([tag, ipa]) => sounds.length === 1 ? ipa : varietyName(tag) + ' ' + ipa);
   // "plural, usually": the form a word mostly takes, beside another of the same features.
   const howOften = form.frequency === 'mainly' ? $localize`usually` : form.frequency === 'often' ? $localize`often`
-    : form.frequency === 'sometimes' ? $localize`sometimes` : '';
+    : form.frequency === 'sometimes' ? $localize`sometimes` : form.frequency === 'rarely' ? $localize`rarely used` : '';
   return [...readings, [...new Set(words)].join(' '), standsBefore(features['Before']), ...where, howOften, form.note].filter(Boolean).join(', ');
 }
 
