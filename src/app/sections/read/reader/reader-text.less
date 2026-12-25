@@ -43,6 +43,28 @@
       }
     }
 
+    // A scene break: the place inside a chapter where the story moves on in time or place.
+    // Three centred marks with room around them, never a bare gap, which is lost at the top
+    // or bottom of a screen. The paragraph after it starts flush, as after a heading.
+    hr {
+      overflow: visible;
+      height: auto;
+      margin: 1.6em 0;
+      border: 0;
+      background: none;
+      color: var(--metadata-color);
+      line-height: 1;
+      text-align: center;
+
+      &::after {
+        content: '*\00a0\00a0\00a0\00a0*\00a0\00a0\00a0\00a0*';
+      }
+
+      + p {
+        text-indent: 0;
+      }
+    }
+
     .poem {
       margin: 1em 0;
       font-family: var(--font-family);
