@@ -1,5 +1,6 @@
 import {DiscoverForm, DiscoverLexeme, DiscoverSense, NO_ENTRY} from './discover.service';
 import {GUEST_LANGUAGES} from './discover-field';
+import {soundDetails} from './entry-details';
 import {citedParts, formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseFacts, senseMarks, withoutCitations} from './entry-shape';
 
 describe('entry shape', () => {
@@ -7,6 +8,25 @@ describe('entry shape', () => {
   const varietyName = (tag: string) => varieties[tag] ?? tag;
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
     ({form: 'x', features, varieties: [], senses: [], reading: null, note: null, ...extra});
+
+  it('names what Swedish and Turkish entries add: en and ett, the supine, the two presents, cases and verb relations', () => {
+    expect(grammarMarks({gender: 'Com'}, 'SV', varietyName, 'NOUN')).toEqual(['en']);
+    expect(grammarMarks({gender: 'Neut'}, 'SV', varietyName, 'NOUN')).toEqual(['ett']);
+    expect(grammarMarks({gender: 'Neut'}, 'RU', varietyName, 'NOUN')).toEqual(['neuter']);
+    expect(formLabel(form({VerbForm: 'Sup'}), varietyName, 'SV')).toBe('supine');
+    expect(formLabel(form({Number: 'Plur', Definite: 'Def'}), varietyName, 'SV')).toBe('plural definite');
+    expect(formLabel(form({Tense: 'Pres', Aspect: 'Hab', Person: '3', Number: 'Sing'}), varietyName, 'TR')).toBe('3rd person singular aorist');
+    expect(formLabel(form({Tense: 'Pres', Aspect: 'Prog', Person: '3', Number: 'Sing'}), varietyName, 'TR')).toBe('3rd person singular present continuous');
+    expect(formLabel(form({Case: 'Abl'}), varietyName, 'TR')).toBe('ablative');
+    expect(grammarMarks({object_case: 'Abl'}, 'TR', varietyName, 'VERB')).toEqual(['takes an ablative object']);
+    expect(grammarMarks({object_case: 'Ins', mainly: ['object_case']}, 'TR', varietyName, 'VERB')).toEqual(['usually takes an instrumental object']);
+    expect(grammarMarks({object_case: 'Loc'}, 'TR', varietyName, 'VERB')).toEqual(['takes a locative object']);
+    expect(soundDetails({accent: 2}, 'sv-SE').qualifier).toBe('word accent 2');
+    expect(soundDetails({accent: 2, notation: 'kana'}, 'ja-JP').qualifier).toBe('kana · Tokyo pitch accent 2');
+    const relation = (type: string) => relationLabel({type, lemma: 'x', partOfSpeech: 'VERB', senses: [], features: null});
+    expect(['causative_of', 'passive_of', 'reciprocal_of', 'reflexive_of'].map(relation))
+      .toEqual(['causative of', 'passive of', 'reciprocal of', 'reflexive of']);
+  });
 
   it('names the morphological features of forms and keeps alternatives together', () => {
     const label = (features: Record<string, string>) => formLabel(form(features), varietyName);

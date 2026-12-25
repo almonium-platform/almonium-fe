@@ -496,7 +496,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     pronunciations: parseOptionalArray(data['pronunciations'], 'discoverLookup.pronunciations').map((value, index) => {
       const pronunciation = expectRecord(value, `discoverLookup.pronunciations[${index}]`);
       return {
-        ...soundDetails(pronunciation['details']),
+        ...soundDetails(pronunciation['details'], typeof pronunciation['variety'] === 'string' ? pronunciation['variety'] : ''),
         ...(pronunciation['form'] ? {form: expectString(pronunciation['form'], 'pronunciation.form')} : {}),
         ...(pronunciation['matchesContext'] === true ? {matchesContext: true} : {}),
         variety: expectString(pronunciation['variety'], `discoverLookup.pronunciations[${index}].variety`),

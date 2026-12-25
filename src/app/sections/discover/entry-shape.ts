@@ -225,6 +225,19 @@ const SAID_OF_THE_WORD: Record<string, Record<string, Levelled>> = {
       $localize`takes a genitive object`, $localize`usually takes a genitive object`, $localize`often takes a genitive object`,
       $localize`sometimes takes a genitive object`,
     ],
+    // Turkish: korkmak takes the ablative, evlenmek what stands with ile, ısrar etmek the locative
+    Abl: [
+      $localize`takes an ablative object`, $localize`usually takes an ablative object`, $localize`often takes an ablative object`,
+      $localize`sometimes takes an ablative object`,
+    ],
+    Ins: [
+      $localize`takes an instrumental object`, $localize`usually takes an instrumental object`, $localize`often takes an instrumental object`,
+      $localize`sometimes takes an instrumental object`,
+    ],
+    Loc: [
+      $localize`takes a locative object`, $localize`usually takes a locative object`, $localize`often takes a locative object`,
+      $localize`sometimes takes a locative object`,
+    ],
   },
   mood_after: {
     Sub: [
@@ -373,13 +386,15 @@ const AUXILIARIES: Record<string, {have: string; be: string}> = {
 };
 
 const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 'das'};
+// Swedish has two genders and names them by the article: an en word (utrum, Com in the entry) and an ett word.
+const SWEDISH_ARTICLES: Record<string, string> = {Com: 'en', Neut: 'ett'};
 
 const FEATURES: Record<string, Record<string, string>> = {
   Number: {Sing: $localize`singular`, Plur: $localize`plural`, Dual: $localize`dual`, Count: $localize`after numbers`},
   Case: {
     Nom: $localize`nominative`, Gen: $localize`genitive`, Dat: $localize`dative`, Acc: $localize`accusative`,
     Ins: $localize`instrumental`, Loc: $localize`locative`, Loc2: $localize`second locative`, Par: $localize`partitive`,
-    Voc: $localize`vocative`,
+    Voc: $localize`vocative`, Abl: $localize`ablative`,
   },
   // Vir and Nvir are the two genders of the Polish plural: the dictionaries' mos and nmos
   Gender: {
@@ -449,6 +464,10 @@ const RELATIONS: Record<string, string> = {
   inflects_like: $localize`conjugated like`,
   short_form: $localize`shortened to`,
   short_for: $localize`short for`,
+  causative_of: $localize`causative of`,
+  passive_of: $localize`passive of`,
+  reciprocal_of: $localize`reciprocal of`,
+  reflexive_of: $localize`reflexive of`,
 };
 
 /**
@@ -711,7 +730,8 @@ export function grammarMarks(
   const gender = text(grammar['gender']);
   if (gender) {
     const oneForm = gender === 'Com' && !!partOfSpeech && !NOUNS.has(partOfSpeech.toUpperCase());
-    marks.push(language === 'DE' && GERMAN_ARTICLES[gender] ? GERMAN_ARTICLES[gender] : oneForm ? ONE_FORM_FOR_BOTH_GENDERS : named(GRAMMAR['gender'], gender));
+    const article = language === 'DE' ? GERMAN_ARTICLES[gender] : language === 'SV' && !oneForm ? SWEDISH_ARTICLES[gender] : '';
+    marks.push(article || (oneForm ? ONE_FORM_FOR_BOTH_GENDERS : named(GRAMMAR['gender'], gender)));
   }
   // der or das Joghurt: the genders a noun is also used with.
   const also = alternatives(strings(grammar['gender_also']).filter(each => ALSO_GENDERS.includes(each)).map(each => GRAMMAR['gender'][each]));
@@ -849,6 +869,13 @@ export function formLabel(form: DiscoverForm, varietyName: VarietyNamer, languag
     else words.push(participle);
   } else if (verbForms.includes('Inf')) words.push($localize`infinitive`);
   else if (verbForms.includes('Ger')) words.push($localize`gerund`);
+  // The Swedish form after har and hade (talat, skrivit), which is not the past participle
+  else if (verbForms.includes('Sup')) words.push($localize`supine`);
+  // The two presents of Turkish: geniş zaman (gelir) and the present in -iyor (geliyor)
+  const aspects = (features['Aspect'] ?? '').split(',');
+  const present = words.indexOf(named(FEATURES['Tense'], 'Pres'));
+  if (present >= 0 && aspects.includes('Hab')) words.splice(present, 1, $localize`aorist`);
+  else if (present >= 0 && aspects.includes('Prog')) words.splice(present, 1, $localize`present continuous`);
   const where = form.varieties.map(varietyName);
   const sounds = Object.entries(form.ipa ?? {});
   const readings = sounds.map(([tag, ipa]) => sounds.length === 1 ? ipa : varietyName(tag) + ' ' + ipa);
