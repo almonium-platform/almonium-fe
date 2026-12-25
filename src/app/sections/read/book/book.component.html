@@ -52,7 +52,7 @@
       </header>
 
       @if (book.description) { <p class="book-description">{{ book.description }}</p> }
-      @if (book.hasSummary) { <a class="summary-link" [routerLink]="['/summaries', book.workSlug]" i18n>Read the chapter summaries →</a> }
+      @if (book.hasSummary) { <a class="summary-link" [routerLink]="book.summaryPath ?? ['/summaries', book.workSlug]" i18n>Read the chapter summaries →</a> }
       @if (book.levelProvisional) {
         <!-- Added as it arrived (W19): said once, plainly, until somebody has looked at it. -->
         <p class="book-unchecked"><ng-container i18n>Nobody has checked this text yet. If something looks wrong,</ng-container>&ngsp;<button i18n type="button" class="rights-line__link" (click)="openRightsReport()">report a problem</button>.</p>

@@ -32,6 +32,21 @@ describe('PageSeoService', () => {
     expect(JSON.parse(jsonLd()[0].textContent ?? '')).toEqual({'@context': 'https://schema.org', '@type': 'Book', name: 'B'});
   });
 
+  it('names the page\'s other languages and takes them away with the page', () => {
+    const alternates = () => [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"]')];
+    seo.describe({
+      title: 'A', description: 'first', path: '/summaries/a/fr',
+      alternates: [{language: 'en', path: '/summaries/a'}, {language: 'fr', path: '/summaries/a/fr'}],
+    });
+    expect(alternates().map(link => [link.hreflang, link.href])).toEqual([
+      ['en', `${environment.feUrl}/summaries/a`],
+      ['fr', `${environment.feUrl}/summaries/a/fr`],
+    ]);
+
+    seo.describe({title: 'B', description: 'second', path: '/books/b-en'});
+    expect(alternates().length).toBe(0);
+  });
+
   it('keeps a page without a public path out of what crawlers follow', () => {
     seo.describe({title: 'A', description: 'first', path: '/books/a-en', structuredData: {'@type': 'Book'}});
     seo.describe({title: 'Mine', description: 'private'});

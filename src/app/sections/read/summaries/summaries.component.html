@@ -19,7 +19,7 @@
         @for (book of state.books; track book.workSlug) {
           <a class="row" [routerLink]="['/summaries', book.workSlug]">
             <span class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></span>
-            <span><strong>{{ book.title }}</strong>{{ book.author }} · {{ book.year }}</span>
+            <span><strong>{{ book.title }}</strong>{{ book.author }} · {{ book.year }}@if (book.translations.length) { · <span i18n>also in</span> {{ book.translations.join(', ').toUpperCase() }}}</span>
             <span class="arrow" aria-hidden="true">→</span>
           </a>
         } @empty { <p i18n>No summaries are available here yet.</p> }
@@ -33,6 +33,15 @@
           <div>
             <h1>{{ book.title }} <span i18n>summary</span></h1>
             <p class="byline">{{ book.author }} · {{ book.year }}</p>
+            @if (state.versions.length > 1) {
+              <p class="versions">
+                <span i18n>Read this summary in</span>
+                @for (version of state.versions; track version.language) {
+                  @if (version.current) { <strong [attr.lang]="version.language">{{ version.name }}</strong> }
+                  @else { <a [routerLink]="version.path" [attr.lang]="version.language" [attr.hreflang]="version.language">{{ version.name }}</a> }
+                }
+              </p>
+            }
             <a class="original" [routerLink]="['/books', book.editionSlug]" i18n>View book →</a>
           </div>
           <div class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></div>
@@ -96,7 +105,11 @@
             <section class="chapter">
               <h3 tabindex="-1">{{ chapter.heading }}</h3>
               <p>{{ chapter.recap }}</p>
-              <a [routerLink]="['/books', book.editionSlug, chapter.sequence]" [attr.aria-label]="'Read ' + chapter.heading" i18n>Read in the original →</a>
+              @if (state.translated) {
+                <a [routerLink]="['/books', book.editionSlug, chapter.sequence]" [attr.aria-label]="'Read ' + chapter.heading" i18n>Read this chapter →</a>
+              } @else {
+                <a [routerLink]="['/books', book.editionSlug, chapter.sequence]" [attr.aria-label]="'Read ' + chapter.heading" i18n>Read in the original →</a>
+              }
             </section>
           }
         </div>

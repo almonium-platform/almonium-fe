@@ -9,7 +9,7 @@ import {expectArray} from '../../../shared/runtime-validation';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
-import {parseSummary, parseSummaryTitle} from './summary.model';
+import {languageName, parseSummary, parseSummaryTitle, summaryPageTitle, summaryPath} from './summary.model';
 
 @Component({
   selector: 'app-summaries',
@@ -27,7 +27,7 @@ export class SummariesComponent implements OnDestroy {
     switchMap(params => {
       this.seo.clear();
       const slug = params.get('workSlug');
-      return defer(() => slug ? this.detail(slug) : this.index()).pipe(
+      return defer(() => slug ? this.detail(slug, params.get('language')) : this.index()).pipe(
         startWith({kind: 'loading'} as const),
         catchError((error: unknown) => of({
           kind: 'error' as const,
@@ -49,14 +49,26 @@ export class SummariesComponent implements OnDestroy {
     );
   }
 
-  private detail(slug: string) {
-    return this.http.get<unknown>(this.url + '/' + encodeURIComponent(slug)).pipe(
+  private detail(slug: string, language: string | null) {
+    const address = this.url + '/' + encodeURIComponent(slug) + (language ? '/' + encodeURIComponent(language) : '');
+    return this.http.get<unknown>(address).pipe(
       map(parseSummary),
-      tap(({book, nutshell, language}) => {
-        const title = book.title + ' summary by chapter | Almonium';
-        const path = '/summaries/' + book.workSlug;
+      map(summary => {
+        const {book, original} = summary;
+        // every language the guide can be read in, the book's own first
+        const versions = [original, ...book.translations].map(tag => ({
+          language: tag,
+          name: languageName(tag),
+          path: summaryPath(book.workSlug, tag, original),
+          current: tag.toLowerCase() === summary.language.toLowerCase(),
+        }));
+        return {kind: 'detail' as const, ...summary, versions, translated: !versions[0].current};
+      }),
+      tap(({book, nutshell, language, versions}) => {
+        const path = versions.find(version => version.current)?.path ?? '/summaries/' + book.workSlug;
         this.seo.describe({
-          title, path, description: nutshell, image: book.coverUrl,
+          title: summaryPageTitle(book.title, language), path, description: nutshell, image: book.coverUrl,
+          alternates: versions.length > 1 ? versions.map(({language, path}) => ({language, path})) : [],
           structuredData: {
             '@type': 'Article', headline: book.title + ' summary', inLanguage: language,
             url: PageSeoService.url(path),
@@ -67,7 +79,6 @@ export class SummariesComponent implements OnDestroy {
           },
         });
       }),
-      map(summary => ({kind: 'detail' as const, ...summary})),
     );
   }
 

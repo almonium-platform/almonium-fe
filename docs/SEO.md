@@ -76,6 +76,14 @@ The API adds the index and eligible summaries to the existing sitemap. Nginx
 checks `/public/summary-pages/{workSlug}` before serving the app shell.
 The summaries API applies the same country restrictions as the reader.
 
+A book's summary also exists in the language of each of our translations of
+the book, at `/summaries/{workSlug}/{language}` (`/summaries/great-expectations/fr`).
+The translated book's page links to it through `summaryPath`. Every version
+names the others with `hreflang` links and a row of language links under the
+byline, its document title is in its own language (`summaryPageTitle`), and the
+sitemap lists each one. Nginx checks
+`/public/summary-pages/{workSlug}/{language}` the same way.
+
 After deployment inspect a summary in Search Console, including the rendered
 recaps and links. Check the original book page still shows no spoilers.
 

@@ -46,6 +46,8 @@ export interface Book {
    */
   levelProvisional?: boolean;
   hasSummary?: boolean;
+  /** Where this edition's summary is read, in the edition's own language. */
+  summaryPath?: string;
   /** For a text nobody has checked yet: the library it was fetched from, by its kind, and when (W22). */
   arrivedFrom?: string;
   arrivedAt?: string;
@@ -153,6 +155,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
     ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),
     ...(data['hasSummary'] === true ? {hasSummary: true} : {}),
+    ...(typeof data['summaryPath'] === 'string' ? {summaryPath: data['summaryPath']} : {}),
     ...optionalString(data['arrivedFrom'], 'arrivedFrom', path),
     ...optionalString(data['arrivedAt'], 'arrivedAt', path),
     ...optionalString(data['editionType'], 'editionType', path),

@@ -10,6 +10,8 @@ export interface PageDescription {
    * page only its owner can open, which gets a title and nothing a crawler would follow. */
   path?: string;
   image?: string | null;
+  /** The same page in other languages, this one included, for `hreflang`. */
+  alternates?: {language: string; path: string}[];
   /** A schema.org object; "@context" is added here. */
   structuredData?: Record<string, unknown>;
 }
@@ -28,6 +30,7 @@ export class PageSeoService {
   private readonly meta = inject(Meta);
   private canonical: HTMLLinkElement | null = null;
   private structuredData: HTMLScriptElement | null = null;
+  private alternates: HTMLLinkElement[] = [];
 
   /** The page's absolute URL on the environment's own domain, which is what the sitemap lists. */
   static url(path: string): string {
@@ -54,6 +57,15 @@ export class PageSeoService {
     this.canonical.rel = 'canonical';
     this.canonical.href = url;
 
+    this.alternates.forEach(link => link.remove());
+    this.alternates = (page.alternates ?? []).map(alternate => {
+      const link = this.document.createElement('link');
+      link.rel = 'alternate';
+      link.hreflang = alternate.language;
+      link.href = PageSeoService.url(alternate.path);
+      return this.document.head.appendChild(link);
+    });
+
     this.structuredData?.remove();
     this.structuredData = null;
     if (page.structuredData) {
@@ -74,6 +86,8 @@ export class PageSeoService {
     for (const property of OPEN_GRAPH) this.meta.removeTag(`property='${property}'`);
     this.canonical?.remove();
     this.canonical = null;
+    this.alternates.forEach(link => link.remove());
+    this.alternates = [];
     this.structuredData?.remove();
     this.structuredData = null;
   }
