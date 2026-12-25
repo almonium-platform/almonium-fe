@@ -308,14 +308,12 @@
 
       @if (senseRows.length && lookup.miss; as miss) {
         <p class="correction quick-translation" role="status">
-          @if (miss.kind === 'NOT_WRITTEN') {
-            @if (writingWord; as word) {
-              <span><app-emblem class="unfold-mark" [looped]="true"></app-emblem>@if (entryProgressLabel(lookup.wanted?.phase); as label) { {{ word }} · {{ label }} } @else { <ng-container i18n>A quick translation for now: we’re writing the entry for “{{ word }}”.</ng-container> }</span>
-              @if (lookup.wanted?.phase) { <span i18n>The entry will appear here when it’s ready.</span> } @else { <span i18n>It usually takes a minute or two. It will appear here by itself.</span> }
-            } @else {
-              <span i18n>A quick translation: the dictionary has no entry for this word yet.</span>
-              @if (lookup.wanted?.state === 'LATER') { <span i18n>It is in line to be written; look it up again later.</span> }
-            }
+          @if (writingWord; as word) {
+            <span><app-emblem class="unfold-mark" [looped]="true"></app-emblem>@if (entryProgressLabel(lookup.wanted?.phase); as label) { {{ word }} · {{ label }} } @else { <ng-container i18n>A quick translation for now: we’re writing the entry for “{{ word }}”.</ng-container> }</span>
+            @if (lookup.wanted?.phase) { <span i18n>The entry will appear here when it’s ready.</span> } @else { <span i18n>It usually takes a minute or two. It will appear here by itself.</span> }
+          } @else if (miss.kind === 'NOT_WRITTEN') {
+            <span i18n>A quick translation: the dictionary has no entry for this word yet.</span>
+            @if (lookup.wanted?.state === 'LATER') { <span i18n>It is in line to be written; look it up again later.</span> }
           } @else if (miss.kind === 'NAME') {
             <span i18n>A quick translation: this is a name, and the dictionary holds none.</span>
           } @else {
@@ -544,12 +542,13 @@
             <strong i18n>“{{ lookup.entry }}” isn’t written in {{ languageName(lookup.language) }}.</strong>
             <span i18n>Check your keyboard layout or active language and try again.</span>
           } @else if (lookup.miss; as miss) {
+            @if (writingWord; as word) {
+              <strong><app-emblem class="unfold-mark" [looped]="true"></app-emblem>@if (entryProgressLabel(lookup.wanted?.phase); as label) { {{ word }} · {{ label }} } @else { <ng-container i18n>We’re writing the entry for “{{ word }}” now.</ng-container> }</strong>
+              @if (lookup.wanted?.phase) { <span i18n>The entry will appear here when it’s ready.</span> } @else { <span i18n>It usually takes a minute or two. It will appear here by itself.</span> }
+            }
             @switch (miss.kind) {
               @case ('NOT_WRITTEN') {
-                @if (writingWord; as word) {
-                  <strong><app-emblem class="unfold-mark" [looped]="true"></app-emblem>@if (entryProgressLabel(lookup.wanted?.phase); as label) { {{ word }} · {{ label }} } @else { <ng-container i18n>We’re writing the entry for “{{ word }}” now.</ng-container> }</strong>
-                  @if (lookup.wanted?.phase) { <span i18n>The entry will appear here when it’s ready.</span> } @else { <span i18n>It usually takes a minute or two. It will appear here by itself.</span> }
-                } @else {
+                @if (!writingWord) {
                   <strong i18n>“{{ lookup.entry }}” has no entry yet.</strong>
                   @if (lookup.wanted?.state === 'LATER') {
                     <span i18n>It is in line to be written; look it up again later.</span>
@@ -565,15 +564,22 @@
                 <span i18n>The dictionary holds words, not the names of people, places or brands.</span>
               }
               @case ('SHORTENED_OR_MISSPELLED') {
-                <strong i18n>“{{ lookup.entry }}” is an abbreviation or a misspelling.</strong>
+                @if (!writingWord) {
+                  <strong i18n>“{{ lookup.entry }}” is an abbreviation or a misspelling.</strong>
+                  @if (lookup.wanted?.state === 'LATER') { <span i18n>It is in line to be written; look it up again later.</span> }
+                }
               }
               @case ('FRAGMENT') {
                 <strong i18n>“{{ lookup.entry }}” is a letter, a sign or a piece of a word, not a word of its own.</strong>
               }
               @default {
-                <strong i18n>No {{ languageName(lookup.language) }} word “{{ lookup.entry }}” that we know of.</strong>
-                @if (!miss.suggestions.length) {
-                  <span i18n>Check the spelling, or the language you’re looking in.</span>
+                @if (!writingWord) {
+                  <strong i18n>No {{ languageName(lookup.language) }} word “{{ lookup.entry }}” that we know of.</strong>
+                  @if (lookup.wanted?.state === 'LATER') {
+                    <span i18n>It is in line to be written; look it up again later.</span>
+                  } @else if (!miss.suggestions.length) {
+                    <span i18n>Check the spelling, or the language you’re looking in.</span>
+                  }
                 }
               }
             }

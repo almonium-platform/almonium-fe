@@ -199,7 +199,7 @@ export interface DiscoverLookup {
   scriptMismatch: boolean;
   /** Set when the dictionary has no entry for the word in the language asked for. */
   miss: DiscoverMiss | null;
-  /** Set beside a `NOT_WRITTEN` miss once the dictionary has been asked to write the entry. */
+  /** Set beside a miss once the dictionary has been asked to write the entry. */
   wanted: DiscoverWanted | null;
 }
 
@@ -249,9 +249,13 @@ export interface DiscoverWantedNews {
   state: DiscoverWantedState | 'NOT_WANTED';
 }
 
+/** The misses an entry can be written for: a word not written yet, and an abbreviation a member asked for. */
+const MAY_BE_WRITTEN: readonly DiscoverMissKind[] = ['NOT_WRITTEN', 'SHORTENED_OR_MISSPELLED', 'UNKNOWN'];
+
 /** The entry is on its way: waiting for the writer, being written, or published a moment ago. */
 export function entryBeingWritten(lookup: DiscoverLookup | null): boolean {
-  const state = lookup?.miss?.kind === 'NOT_WRITTEN' ? lookup.wanted?.state : undefined;
+  const kind = lookup?.miss?.kind;
+  const state = kind && MAY_BE_WRITTEN.includes(kind) ? lookup?.wanted?.state : undefined;
   return state === 'QUEUED' || state === 'WRITING' || state === 'WRITTEN';
 }
 

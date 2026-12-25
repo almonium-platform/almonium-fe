@@ -233,6 +233,13 @@ describe('DiscoverService', () => {
       expect(entryBeingWritten(parseDiscoverLookup({...base, wanted: {word: 'flânerie', state}}))).withContext(state).toBeFalse();
     }
     expect(entryBeingWritten(parseDiscoverLookup(base))).toBeFalse();
+    const shortened = {...base, entry: 'thx', miss: {kind: 'SHORTENED_OR_MISSPELLED', word: 'thx', suggestions: [], generation: 'ON_DEMAND'}};
+    expect(entryBeingWritten(parseDiscoverLookup({...shortened, wanted: {word: 'thx', state: 'WRITING'}}))).toBeTrue();
+    expect(entryBeingWritten(parseDiscoverLookup(shortened))).toBeFalse();
+    const unknown = {...base, entry: 'km/h', miss: {kind: 'UNKNOWN', word: 'km/h', suggestions: [], generation: 'ON_DEMAND'}};
+    expect(entryBeingWritten(parseDiscoverLookup({...unknown, wanted: {word: 'km/h', state: 'QUEUED'}}))).toBeTrue();
+    const name = {...base, miss: {kind: 'NAME', word: null, suggestions: []}};
+    expect(entryBeingWritten(parseDiscoverLookup({...name, wanted: {word: 'Anna', state: 'WRITING'}}))).toBeFalse();
   });
 
   it('asks how far an entry being written has come, without looking the word up, and how long the answer may be held', async () => {

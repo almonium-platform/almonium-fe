@@ -240,6 +240,21 @@ describe('DiscoverComponent', () => {
     expect(wantedSpy).toHaveBeenCalled();
   });
 
+  it('lets a member have a shortened spelling written, and says it is being written in place of calling it a misspelling', async () => {
+    const result: DiscoverLookup = {...lookupOf([]), entry: 'thx', provider: null, senses: [],
+      miss: {kind: 'SHORTENED_OR_MISSPELLED', word: 'thx', suggestions: ['the'], generation: 'ON_DEMAND'}};
+    requestEntrySpy.and.returnValue(of({word: 'thx', state: 'QUEUED'}));
+    const element = await render(result, 'en-GB', {text: 'thx'}, result, true);
+    expect(element.querySelector('.empty-sense')?.textContent).toContain('an abbreviation or a misspelling');
+    Array.from(element.querySelectorAll('button')).find(button => button.textContent.trim() === 'Generate dictionary entry')!.click();
+    fixture.detectChanges();
+    expect(requestEntrySpy).toHaveBeenCalledOnceWith('thx', LanguageCode.EN);
+    expect(wantedSpy).toHaveBeenCalled();
+    expect(element.querySelector('.empty-sense')?.textContent).toContain('We’re writing the entry for');
+    expect(element.querySelector('.empty-sense')?.textContent).not.toContain('a misspelling');
+    expect(Array.from(element.querySelectorAll('button')).some(button => button.textContent.trim() === 'Generate dictionary entry')).toBeFalse();
+  });
+
   it('says how a word is usually written and in which meaning, and the phrase it lives in before that phrase has an entry', async () => {
     const lookup = lookupOf([]);
     lookup.lexemes = [{
