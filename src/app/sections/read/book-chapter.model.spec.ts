@@ -6,6 +6,13 @@ describe('parseBookChapters', () => {
     expect(parseBookChapters([chapter])[0].cefrEstimate).toBe('B2');
     expect(() => parseBookChapters([{...chapter, cefrEstimate: 'D1'}])).toThrow();
   });
+
+  it('reads which part of a longer chapter a row is', () => {
+    const chapter = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', sequence: 2, title: '', analysisStatus: 'complete', cefrEstimate: 'B2', descriptions: []};
+    expect(parseBookChapters([{...chapter, part: {first: 1, number: 2, count: 6}}])[0].part).toEqual({first: 1, number: 2, count: 6});
+    expect(parseBookChapters([{...chapter, part: null}])[0].part).toBeUndefined();
+    expect(() => parseBookChapters([{...chapter, part: {first: 1}}])).toThrow();
+  });
 });
 
 describe('displayChapterTitle', () => {

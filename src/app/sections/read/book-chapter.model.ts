@@ -2,6 +2,13 @@ import {expectArray, expectEnum, expectNumber, expectRecord, expectString, expec
 
 export const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
+/** Part `number` of `count` of a chapter the Studio cut by size; `first` is the sequence of the part that opens it. */
+export interface ChapterPart {
+  first: number;
+  number: number;
+  count: number;
+}
+
 export interface BookChapter {
   id: string;
   sequence: number;
@@ -9,6 +16,8 @@ export interface BookChapter {
   analysisStatus: string;
   cefrEstimate: string | null;
   descriptions: string[];
+  /** Set when this row is only a part of a longer chapter; the later parts have no title. */
+  part?: ChapterPart;
 }
 
 export function parseBookChapters(value: unknown): BookChapter[] {
@@ -23,8 +32,18 @@ export function parseBookChapters(value: unknown): BookChapter[] {
       analysisStatus: status,
       cefrEstimate: row['cefrEstimate'] == null ? null : expectEnum(row['cefrEstimate'], CEFR_ORDER, `${path}.cefrEstimate`),
       descriptions: expectArray(row['descriptions'], `${path}.descriptions`).map(item => expectString(item, `${path}.descriptions`)),
+      ...(row['part'] == null ? {} : {part: parsePart(row['part'], `${path}.part`)}),
     };
   });
+}
+
+function parsePart(value: unknown, path: string): ChapterPart {
+  const part = expectRecord(value, path);
+  return {
+    first: expectNumber(part['first'], `${path}.first`),
+    number: expectNumber(part['number'], `${path}.number`),
+    count: expectNumber(part['count'], `${path}.count`),
+  };
 }
 
 /**
