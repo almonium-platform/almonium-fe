@@ -1,7 +1,7 @@
 name: Dependabot Triage
 
 # Runs on every Dependabot pull request. npm updates get the same checks the
-# deploy pipeline runs before it builds (npm ci, lint, unit tests, a staging
+# deploy pipeline runs beside its build (npm ci, lint, unit tests, a staging
 # build); Claude Code then reviews the update, fixes a failing check where the
 # fix is small, and writes a verdict. The workflow itself re-runs the checks
 # before it pushes anything, and pushes only to the pull request's own branch.

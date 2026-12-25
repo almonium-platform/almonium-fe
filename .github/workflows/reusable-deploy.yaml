@@ -1,0 +1,75 @@
+name: Reusable Deploy
+
+# Deploys one image tag to one environment through the infra playbook, and after a production
+# deploy points `main` at the commit that tag was built from.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or prod
+        required: true
+        type: string
+      image_tag:
+        description: The image tag to deploy, <commit>-<environment>
+        required: true
+        type: string
+    # The deploy secrets are environment secrets, so they are not declared here: the caller passes
+    # `secrets: inherit` and the deploy job reads them through its environment.
+
+# No permissions block: a called workflow can only narrow what its caller granted, and the prod
+# caller grants contents: write so record-main can move main. Jobs inherit the caller's token.
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: deploy-almonium-fe-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout almonium-infra repository
+        uses: actions/checkout@v7
+        with:
+          repository: almonium-platform/almonium-infra
+          path: almonium-infra
+          ssh-key: ${{ secrets.INFRA_REPO_CHECKOUT_KEY }}
+
+      - name: Run Ansible Playbook
+        uses: dawidd6/action-ansible-playbook@v9
+        with:
+          playbook: playbook-deploy-almonium-fe.yaml
+          directory: almonium-infra/ansible
+          key: ${{ secrets.CLOUD_KEY }}
+          known_hosts: ${{ secrets.CLOUD_KNOWN_HOSTS }}
+          options: |
+            -i inventory/hosts.ini
+            --limit almonium
+            --extra-vars "deploy_environment=${{ inputs.environment }}"
+            --extra-vars "deploy_image_tag=${{ inputs.image_tag }}"
+            --extra-vars "deploy_gh_actor=${{ github.actor }}"
+            --extra-vars "deploy_gh_token=${{ secrets.GITHUB_TOKEN }}"
+
+  # `main` is a pointer this pipeline owns: it marks the commit production runs, so a rollback
+  # by tag moves it back. Nothing merges into it; the commit is the tag's SHA prefix.
+  record-main:
+    needs: deploy
+    if: inputs.environment == 'prod'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Point main at the deployed commit
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha="${IMAGE_TAG%%-*}"
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Image tag '$IMAGE_TAG' does not start with a commit SHA" >&2
+            exit 1
+          fi
+          # A rollback deploys an older commit, so the pointer must be allowed to move back.
+          gh api --method PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$sha" -F force=true > /dev/null
+          echo "- \`main\` now points at \`$sha\`, the commit production runs" >> "$GITHUB_STEP_SUMMARY"

@@ -109,7 +109,7 @@ majors included, because their packages only install at matching versions;
 other minor and patch bumps come grouped, and any other major gets its own.
 
 `.github/workflows/dependabot-triage.yaml` checks each of them on a GitHub
-runner with the checks the deploy pipeline runs before it builds: `npm ci`,
+runner with the checks the deploy pipeline runs beside its build: `npm ci`,
 lint, unit tests and a staging build. Claude Code then reviews the update and,
 when a check failed, tries a small fix (`ng update` migrations for an Angular
 major). It runs with no GitHub credentials and no web tools. The workflow

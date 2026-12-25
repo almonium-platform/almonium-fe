@@ -17,9 +17,18 @@ permissions:
   packages: write
 
 jobs:
-  prod:
-    uses: ./.github/workflows/reusable-build-and-deploy.yaml
+  build:
+    if: ${{ !inputs.image_tag }}
+    uses: ./.github/workflows/reusable-build.yaml
     with:
       environment: prod
-      image_tag: ${{ inputs.image_tag }}
+
+  prod:
+    needs: build
+    # A re-deploy of an existing tag skips the build.
+    if: always() && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    uses: ./.github/workflows/reusable-deploy.yaml
+    with:
+      environment: prod
+      image_tag: ${{ inputs.image_tag || format('{0}-prod', github.sha) }}
     secrets: inherit

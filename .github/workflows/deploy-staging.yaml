@@ -1,10 +1,11 @@
 name: Build and Deploy (Staging)
 
-# Every push to `develop` deploys staging, and production follows once staging is up. The
-# production bundle is built from the same commit (the Angular configuration differs), but
-# the commit is not linted, tested or smoke-tested a second time. Set the repository variable
-# PROD_FOLLOWS_STAGING to anything but `true` to hold production back; pushes then stop at
-# staging until it is set again or `Build and Deploy (Production)` is dispatched by hand.
+# Every push to `develop` deploys staging, and production follows once staging is up. The two
+# bundles are built side by side from the start (the Angular configuration differs), so
+# production's image is waiting when staging's deploy ends; the commit is linted, tested and
+# smoke-tested once, with the staging bundle. Set the repository variable PROD_FOLLOWS_STAGING
+# to anything but `true` to hold production back; pushes then stop at staging until it is set
+# again or `Build and Deploy (Production)` is dispatched by hand.
 
 on:
   push:
@@ -22,21 +23,37 @@ permissions:
   packages: write
 
 jobs:
-  staging:
-    uses: ./.github/workflows/reusable-build-and-deploy.yaml
+  staging-build:
+    if: ${{ !inputs.image_tag }}
+    uses: ./.github/workflows/reusable-build.yaml
     with:
       environment: staging
-      image_tag: ${{ inputs.image_tag }}
+
+  prod-build:
+    if: github.event_name == 'push' && vars.PROD_FOLLOWS_STAGING == 'true'
+    uses: ./.github/workflows/reusable-build.yaml
+    with:
+      environment: prod
+      verify: false
+
+  staging:
+    needs: staging-build
+    # A re-deploy of an existing tag skips the build.
+    if: always() && (needs.staging-build.result == 'success' || needs.staging-build.result == 'skipped')
+    uses: ./.github/workflows/reusable-deploy.yaml
+    with:
+      environment: staging
+      image_tag: ${{ inputs.image_tag || format('{0}-staging', github.sha) }}
     secrets: inherit
 
   prod:
-    needs: staging
+    needs: [staging, prod-build]
     if: github.event_name == 'push' && vars.PROD_FOLLOWS_STAGING == 'true'
     permissions:
       contents: write # the deploy moves main to the commit production runs
       packages: write
-    uses: ./.github/workflows/reusable-build-and-deploy.yaml
+    uses: ./.github/workflows/reusable-deploy.yaml
     with:
       environment: prod
-      verify: false
+      image_tag: ${{ format('{0}-prod', github.sha) }}
     secrets: inherit

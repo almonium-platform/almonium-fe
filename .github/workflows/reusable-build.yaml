@@ -1,0 +1,150 @@
+name: Reusable Build
+
+# Builds the bundle for one environment and pushes its image. The Angular configuration bakes
+# the API hostname and Firebase project in, so staging and production are different bundles
+# and different image tags (<commit>-staging, <commit>-prod) of the same commit.
+#
+# With `verify`, the commit is also linted, unit-tested and audited in a job beside the build,
+# and the browser smoke tests run against the bundle once it is imaged. A caller deploys only
+# when this whole workflow succeeded, so a failed check or smoke test stops the release even
+# though the image is already pushed by then.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or prod
+        required: true
+        type: string
+      verify:
+        description: Lint, test, audit and smoke-test; off when this commit is verified by another call in the same run
+        required: false
+        type: boolean
+        default: true
+
+env:
+  BUILD_CONFIGURATION: ${{ inputs.environment == 'prod' && 'production' || 'staging' }}
+  DIST_DIR: dist/almonium-fe/browser
+  NODE_VERSION: 26.14.0
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    if: inputs.verify
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # node_modules itself is kept, keyed on the lock file: restoring it takes 5 seconds where
+      # `npm ci` takes 13 to 25 (measured 25 December 2026). `npm ci` runs when the lock file changed.
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm run test:ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  # Builds the bundle once, natively, images it and then drives a browser against it, all in
+  # one job: the image and the smoke tests use this exact output, and nothing waits for a
+  # second machine to start and install the dependencies again. The image only copies files
+  # into the nginx base, so the ARM64 image builds on the x86 runner without emulating anything.
+  bundle:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Build application
+        run: npm run build -- --configuration "$BUILD_CONFIGURATION"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          tags: ghcr.io/almonium-platform/almonium-fe:${{ github.sha }}-${{ inputs.environment }}
+
+      - name: Read Playwright version
+        if: inputs.verify
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        if: inputs.verify
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright browser
+        if: inputs.verify && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+
+      # The runner already has the libraries Chromium needs, and installing them again took
+      # 13 to 24 seconds of every release. They are installed only if the browser does not start.
+      - name: Install the browser's system libraries if it does not start
+        if: inputs.verify
+        run: |
+          if ! node -e "require('@playwright/test').chromium.launch().then(browser => browser.close())"; then
+            npx playwright install-deps chromium
+          fi
+
+      - name: Run browser smoke tests against the built bundle
+        if: inputs.verify
+        run: npm run test:e2e
+        env:
+          E2E_DIST: ${{ env.DIST_DIR }}
+
+      - name: Upload Playwright report
+        if: failure() && inputs.verify
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ inputs.environment }}
+          path: playwright-report/
+          retention-days: 7
