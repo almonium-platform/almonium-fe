@@ -1,9 +1,19 @@
 import {DiscoverForm, DiscoverLexeme, DiscoverSense, NO_ENTRY} from './discover.service';
 import {GUEST_LANGUAGES} from './discover-field';
-import {soundDetails} from './entry-details';
+import {senseDetails, soundDetails} from './entry-details';
 import {citedParts, formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseFacts, senseMarks, withoutCitations} from './entry-shape';
 
 describe('entry shape', () => {
+  it('names the governed case and the verb form of an open place in Turkish and Dutch patterns', () => {
+    expect(senseDetails({patterns: [
+      {frame: 'bir şeyden korkmak', parts: [{slot: ['thing'], case: ['Abl']}, {head: 'korkmak'}]},
+      {frame: 'proberen iets te doen', parts: [{head: 'proberen'}, {slot: ['verb'], form: 'te-inf'}]},
+    ]}).patterns).toEqual({
+      'bir şeyden korkmak': '[something · ablative] korkmak',
+      'proberen iets te doen': 'proberen [verb · te + verb]',
+    });
+  });
+
   const varieties: Record<string, string> = {'en-GB': 'British', 'en-US': 'American', 'de-AT': 'Austrian', 'es-MX': 'Mexican'};
   const varietyName = (tag: string) => varieties[tag] ?? tag;
   const form = (features: Record<string, string>, extra: Partial<DiscoverForm> = {}): DiscoverForm =>
