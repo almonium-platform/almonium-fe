@@ -24,7 +24,7 @@ import {
   DiscoverTier, GUEST_CAP, GUEST_LANGUAGES, MEMBER_CAP, addRecent, alternativesOf, comparisonOf, forgetRecents, guessGuestLanguage, readRecents,
   rememberGuestLanguage, removeRecent, sizeOf, tierOf,
 } from './discover-field';
-import {readingLabel, LexemeFacts, SenseFacts, languageName, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
+import {readingLabel, LexemeFacts, SenseFacts, citedParts, languageName, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
 import {SIGNATURE_LETTERS, ringFor} from './letter-ring';
 import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable, speakerKey} from './pronunciation-table';
 import {EntryReportComponent} from './report/entry-report.component';
@@ -846,6 +846,9 @@ export class DiscoverComponent implements OnInit {
   protected partOfSpeechLabel(partOfSpeech: string | null): string {
     return partOfSpeechLabel(partOfSpeech);
   }
+
+  /** A grammar line in pieces: the words of the entry's language in it are printed apart. */
+  protected readonly citedParts = citedParts;
 
   /** Keep on the selected row, Kept to take it back; a guest is sent to sign in. */
   protected toggleKeep(row: SenseRow, event?: Event): void {

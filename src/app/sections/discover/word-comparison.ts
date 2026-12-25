@@ -1,5 +1,5 @@
 import {DiscoverLookup, DiscoverPronunciation, DiscoverSense} from './discover.service';
-import {VarietyNamer, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
+import {VarietyNamer, lexemeFacts, partOfSpeechLabel, senseFacts, withoutCitations} from './entry-shape';
 import {distance} from './pronunciation-table';
 
 /**
@@ -59,7 +59,7 @@ function facts(side: ComparedSide, locale: string): Record<ComparisonRowKind, Co
   const regular = lexeme?.grammar['irregular'] !== true;
   return {
     use: plain(meaning.marks),
-    grammar: plain([...(word?.grammar ?? []), ...meaning.grammar, word?.note, meaning.note]),
+    grammar: plain([...[...(word?.grammar ?? []), ...meaning.grammar].map(withoutCitations), word?.note, meaning.note]),
     forms: regular ? [] : (word?.forms ?? [])
       .filter(form => !form.senses.length || form.senses.includes(sense.index))
       .map(form => ({text: form.reading ?? form.form, note: form.label})),

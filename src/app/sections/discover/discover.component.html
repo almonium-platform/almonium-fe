@@ -339,7 +339,7 @@
                 <p class="part-of-speech">
                   @if (groupLemma(group); as lemma) { <span class="lemma">{{ lemma }}</span> }
                   {{ partOfSpeechLabel(group.partOfSpeech) }}
-                  @for (mark of word?.grammar ?? []; track $index) { <span class="grammar">{{ mark }}</span> }
+                  @for (mark of word?.grammar ?? []; track $index) { <span class="grammar">@for (part of citedParts(mark); track $index) {@if (part.cited) {<i class="cited" [attr.lang]="lookup?.language?.toLowerCase()">{{ part.text }}</i>} @else {<ng-container>{{ part.text }}</ng-container>}}</span> }
                 </p>
               }
               @if (word && (word.structure?.length || word.note || word.spellings.length || word.forms.length || word.relations.length)) {
@@ -403,7 +403,7 @@
                       <!-- Where and how the sense is used, then its grammar where that differs from the word's. -->
                       <p class="marks">
                         @for (mark of facts.marks; track $index) { <span class="mark">{{ mark }}</span> }
-                        @for (mark of facts.grammar; track $index) { <span class="grammar">{{ mark }}</span> }
+                        @for (mark of facts.grammar; track $index) { <span class="grammar">@for (part of citedParts(mark); track $index) {@if (part.cited) {<i class="cited" [attr.lang]="lookup?.language?.toLowerCase()">{{ part.text }}</i>} @else {<ng-container>{{ part.text }}</ng-container>}}</span> }
                       </p>
                     }
                     @if (senseSub(row.sense); as sub) { <span class="sub">{{ sub }}</span> }
