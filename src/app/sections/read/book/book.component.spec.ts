@@ -19,7 +19,7 @@ describe('BookComponent', () => {
   const book: Book = {
     id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'dracula-original-en', workSlug: 'dracula', title: 'Dracula',
     author: 'Bram Stoker', description: '', publicationYear: 1897, coverUrl: null, wordCount: 160000, language: LanguageCode.EN,
-    cefrLevel: CEFRLevel.C1, progressPercentage: null, currentChapter: null, chapterCount: null, isTranslation: false,
+    cefrLevel: CEFRLevel.C1, progressPercentage: null, currentChapter: null, place: null, chapterCount: null, isTranslation: false,
     hasParallelTranslation: false, hasTranslation: false, languageVariants: [], favorite: false,
   };
 

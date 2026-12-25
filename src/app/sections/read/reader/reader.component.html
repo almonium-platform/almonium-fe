@@ -255,6 +255,7 @@
                          [language]="card.language ?? cardLanguage" [translationLanguage]="card.language === cardTranslationLanguage ? cardLanguage : cardTranslationLanguage"
                          [source]="other ? '' : bookTitle"
                          [sourceBookId]="other ? companionEdition?.id ?? null : bookSlug ? bookId : null"
+                         [sourceImportId]="other || bookSlug ? null : bookId"
                          [sourceChapter]="other && !sharedChapters ? null : currentChapter?.key ?? null"
                          [bookSlug]="other ? companionSlug : bookSlug" [level]="other ? companionEdition?.cefrLevel ?? null : bookLevel"
                          (closed)="closeRail()" (savedEntry)="onWordSaved($event)"></app-word-card>

@@ -1,3 +1,5 @@
+import {ChapterPlace} from '../../models/chapter-place.model';
+
 /** One letter group over its sound; `unusual` when those letters rarely write that sound (tinted on the reveal). */
 export interface SpellCell {
   letters: string;
@@ -23,7 +25,7 @@ export interface SpellWord {
   context: string | null;
   contextWord: string | null;
   sourceBookTitle: string | null;
-  sourceChapter: number | null;
+  sourcePlace: ChapterPlace | null;
   homophones: SpellHomophone[];
 }
 

@@ -1,3 +1,4 @@
+import {chapterPlaceLabel} from '../../models/chapter-place.model';
 import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
@@ -97,9 +98,7 @@ export class SpellTheSoundComponent {
   protected readonly source = computed(() => {
     const word = this.word();
     if (!word?.sourceBookTitle) return '';
-    return word.sourceChapter === null
-      ? word.sourceBookTitle
-      : $localize`${word.sourceBookTitle}:title: · ch. ${word.sourceChapter}:chapter:`;
+    return word.sourcePlace ? `${word.sourceBookTitle} · ${chapterPlaceLabel(word.sourcePlace)}` : word.sourceBookTitle;
   });
   protected readonly lastOfRound = computed(() => this.index() + 1 >= this.words().length);
 

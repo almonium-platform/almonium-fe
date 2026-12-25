@@ -1,7 +1,7 @@
 import {expect, Page, test} from '@playwright/test';
 
 // Home 3a: only the book is a card; the words, the shelf, the count, the record and the plan sit on the ground.
-const book = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-en-b2', workSlug: 'frankenstein', title: 'Frankenstein; or, the Modern Prometheus', author: 'Mary Shelley', language: 'EN', cefrLevel: 'B2', editionType: 'adaptation', description: '', publicationYear: 1818, coverUrl: null, wordCount: 76295, chapterCount: 24, progressPercentage: 26, currentChapter: 7, isTranslation: false, hasTranslation: false, hasParallelTranslation: false, languageVariants: []};
+const book = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'frankenstein-en-b2', workSlug: 'frankenstein', title: 'Frankenstein; or, the Modern Prometheus', author: 'Mary Shelley', language: 'EN', cefrLevel: 'B2', editionType: 'adaptation', description: '', publicationYear: 1818, coverUrl: null, wordCount: 76295, chapterCount: 24, progressPercentage: 26, currentChapter: 7, place: {chapter: 5, part: 3, parts: 4}, isTranslation: false, hasTranslation: false, hasParallelTranslation: false, languageVariants: []};
 const user = {
   id: '01989f47-4c2a-7a10-9e5b-751983624a30', username: 'marta', email: 'marta@example.com', emailVerified: true, hidden: false, uiLang: 'en', avatarUrl: null, background: null,
   fluentLangs: ['UK'], setupStep: 'COMPLETED', tags: [], premium: false, admin: false, interests: [], notifications: {socialEmails: true, bookEmails: true}, streamChatToken: 'token',
@@ -15,7 +15,7 @@ const cards = ['to abandon', 'wretched', 'to sit up', 'monstrous'].map((entry, i
   id: `01989f47-4c2a-7a10-9e5b-75198362500${index}`, entry, language: 'EN', createdAt: daysAgo([1, 3, 40, 60][index]),
   partOfSpeech: index === 1 ? 'ADJECTIVE' : undefined, itemType: index === 2 ? 'CHUNK' : 'WORD',
   sourceContext: index === 1 ? 'I, the miserable and the abandoned, am a wretched thing.' : undefined,
-  sourceBookTitle: index === 1 ? 'Frankenstein' : undefined, sourceChapter: index === 1 ? 3 : undefined,
+  sourceBookTitle: index === 1 ? 'Frankenstein' : undefined, sourceChapter: index === 1 ? 3 : undefined, sourcePlace: index === 1 ? {chapter: 2, part: 2, parts: 6} : null,
   learningIntents: index === 0 ? ['UNDERSTAND', 'PRODUCE'] : ['UNDERSTAND'], iteration: index === 3 ? 6 : 0,
   translations: [{id: `t${index}`, translation: ['покидати', 'нещасний', 'підвестися', 'жахливий'][index]}],
   examples: [{id: `e${index}`, example: `He did not want ${entry} in that room.`, translation: ''}],
@@ -63,7 +63,7 @@ for (const width of [1360, 390]) {
     await expect(wretched.locator('q')).toHaveText('I, the miserable and the abandoned, am a wretched thing.');
     await expect(wretched.locator('q mark')).toHaveText('wretched');
     // A word saved from a book says which book and chapter; one saved elsewhere only says when.
-    await expect(wretched.locator('.word-detail small')).toHaveText(/^Frankenstein · chapter 3 · \p{L}+day$/u);
+    await expect(wretched.locator('.word-detail small')).toHaveText(/^Frankenstein · chapter 2, part 2 · \p{L}+day$/u);
     await expect(page.locator('.word-row').first().locator('.word-detail small')).toHaveText(/^Kept \p{L}+day$/u);
     await expect(page.locator('.word-note')).toHaveText(['say it too', 'understand only', 'understand only', 'seen 6 times']);
     await expect(page.locator('.review-card .section-label')).toHaveText('Due today');

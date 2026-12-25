@@ -1,4 +1,5 @@
 import {expectArray, expectBoolean, expectNumber, expectRecord, expectString} from '../shared/runtime-validation';
+import {ChapterPlace, parseChapterPlace} from './chapter-place.model';
 
 export interface TranslationDto {
   id: string;
@@ -41,9 +42,9 @@ export interface CardDto {
   /** The lexicon sense the card was saved from, by its key, which survives rewrites of the entry. */
   senseKey?: string;
   sourceContext?: string;
-  /** The book the word was saved from, by the title the reader saw, and the chapter; absent outside a book. */
+  /** The book the word was saved from, by the title the reader saw, and the place in it; absent outside a book. */
   sourceBookTitle?: string;
-  sourceChapter?: number;
+  sourcePlace?: ChapterPlace;
   learningIntents?: LearningIntent[];
 }
 
@@ -60,7 +61,10 @@ export interface CardCreationDto {
   sourceContext?: string;
   /** The library edition the word was met in, when it was saved from the reader; what a certificate counts. */
   sourceBookId?: string;
+  /** The reader's own upload, when it was not a library book. */
+  sourceImportId?: string;
   sourceBookTitle?: string;
+  /** The piece of the text it stood in, by its number there; the server says which chapter that is. */
   sourceChapter?: number;
   learningIntents: LearningIntent[];
   itemType: LearningItemType;
@@ -90,7 +94,8 @@ export function parseCards(value: unknown): CardDto[] {
         parsed[key] = expectString(card[key], `cards[${index}].${key}`);
       }
     });
-    if (typeof card['sourceChapter'] === 'number') parsed.sourceChapter = card['sourceChapter'];
+    const place = parseChapterPlace(card['sourcePlace'], `cards[${index}].sourcePlace`);
+    if (place) parsed.sourcePlace = place;
     if (card['tags'] !== undefined && card['tags'] !== null) {
       parsed.tags = expectArray(card['tags'], `cards[${index}].tags`).map((tag, tagIndex) => {
         const item = expectRecord(tag, `cards[${index}].tags[${tagIndex}]`);

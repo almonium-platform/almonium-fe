@@ -1407,7 +1407,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.progressTracker.update(
         bookPercentage(this.chapters, this.currentIndex, state.percentage / 100),
         position,
-        this.currentKey > 0 ? {chapter: this.currentKey} : null,
+        {chapter: this.currentKey},
       );
     }
   }

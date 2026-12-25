@@ -1,10 +1,11 @@
+import {parseChapterPlace} from '../../models/chapter-place.model';
 import {HttpClient} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {Observable, map} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {
-  expectArray, expectBoolean, expectNullableNumber, expectNullableString, expectNumber, expectRecord, expectString,
+  expectArray, expectBoolean, expectNullableString, expectNumber, expectRecord, expectString,
 } from '../../shared/runtime-validation';
 import {SpellGrade, SpellHint, SpellWord} from './spell-the-sound-rules';
 
@@ -90,7 +91,7 @@ function word(value: unknown, path: string): SpellWord {
     context: expectNullableString(row['context'], `${path}.context`),
     contextWord: expectNullableString(row['contextWord'], `${path}.contextWord`),
     sourceBookTitle: expectNullableString(row['sourceBookTitle'], `${path}.sourceBookTitle`),
-    sourceChapter: expectNullableNumber(row['sourceChapter'], `${path}.sourceChapter`),
+    sourcePlace: parseChapterPlace(row['sourcePlace'], `${path}.sourcePlace`),
     homophones: expectArray(row['homophones'], `${path}.homophones`).map((item, index) => {
       const homophone = expectRecord(item, `${path}.homophones[${index}]`);
       return {

@@ -17,7 +17,7 @@ function edition(overrides: Partial<Book>): Book {
     language: LanguageCode.EN,
     cefrLevel: CEFRLevel.C1,
     progressPercentage: null,
-    currentChapter: null,
+    currentChapter: null, place: null,
     chapterCount: null,
     isTranslation: false,
     hasParallelTranslation: true,

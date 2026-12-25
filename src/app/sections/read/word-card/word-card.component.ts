@@ -60,6 +60,8 @@ export class WordCardComponent implements OnChanges {
   @Input() source = '';
   /** The library edition the word is being read in, so a saved word remembers where it was met. */
   @Input() sourceBookId: string | null = null;
+  /** The reader's own upload the page is of, when it is not a library book. */
+  @Input() sourceImportId: string | null = null;
   /** The chapter being read, as the reader numbers it, so a saved word remembers that too. */
   @Input() sourceChapter: number | null = null;
   /** The edition's slug, which a report on the word names the book by. */
@@ -296,6 +298,7 @@ export class WordCardComponent implements OnChanges {
       senseKey: sense?.key ?? undefined,
       sourceContext: context ?? undefined,
       sourceBookId: this.sourceBookId ?? undefined,
+      sourceImportId: this.sourceImportId ?? undefined,
       sourceBookTitle: this.source || undefined,
       sourceChapter: this.source ? this.sourceChapter ?? undefined : undefined,
       learningIntents: ['UNDERSTAND'],

@@ -1,5 +1,6 @@
 import {CEFRLevel} from "../../models/userinfo.model";
 import {LanguageCode} from "../../models/language.enum";
+import {ChapterPlace, parseChapterPlace} from "../../models/chapter-place.model";
 import {
   expectArray,
   expectBoolean,
@@ -57,9 +58,11 @@ export interface Book {
   /** The lowest level a faithful adaptation of the work reached both of its gates at, found per book; absent until one has. */
   adaptsTo?: CEFRLevel;
   progressPercentage: number | null;
-  /** The chapter a reader stopped in, as the processor numbers it; null until a reader sends it. */
+  /** The piece of the text a reader stopped in, by the number a link names; null until a reader sends it. */
   currentChapter: number | null;
-  /** How many chapters the processor published; null for an edition published before it said. */
+  /** The same place as the reader is told it, against `chapterCount`. */
+  place: ChapterPlace | null;
+  /** How many chapters the author wrote; null for an edition published before the processor said. */
   chapterCount: number | null;
   isTranslation: boolean;
   hasParallelTranslation: boolean;
@@ -73,7 +76,7 @@ export interface Book {
   translator?: string;
 }
 
-/** The chapter being read, as the processor numbers it; saved with the percentage, said back by every shelf against the book's count. */
+/** The piece of the text being read, by its number in the text; saved with the percentage. */
 export interface ReadingPlace {
   chapter: number;
 }
@@ -163,6 +166,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     ...optionalEnum(data['adaptsTo'], Object.values(CEFRLevel), 'adaptsTo', path),
     progressPercentage: expectNullableNumber(data['progressPercentage'], `${path}.progressPercentage`),
     currentChapter: data['currentChapter'] === undefined ? null : expectNullableNumber(data['currentChapter'], `${path}.currentChapter`),
+    place: parseChapterPlace(data['place'], `${path}.place`),
     chapterCount: data['chapterCount'] === undefined ? null : expectNullableNumber(data['chapterCount'], `${path}.chapterCount`),
     isTranslation: expectBoolean(data['isTranslation'], `${path}.isTranslation`),
     hasParallelTranslation: expectBoolean(

@@ -17,7 +17,7 @@ export function spellWord(overrides: Partial<SpellWord> = {}): SpellWord {
     context: '…instead of that serenity of conscience which allowed me…',
     contextWord: 'conscience',
     sourceBookTitle: 'Frankenstein',
-    sourceChapter: 9,
+    sourcePlace: {chapter: 9, part: null, parts: null},
     homophones: [],
     ...overrides,
   };

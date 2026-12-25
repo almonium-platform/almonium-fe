@@ -17,7 +17,7 @@ describe('book API runtime validation', () => {
     language: LanguageCode.EN,
     cefrLevel: CEFRLevel.B1,
     progressPercentage: null,
-    currentChapter: null,
+    currentChapter: null, place: null,
     chapterCount: null,
     isTranslation: false,
     hasParallelTranslation: false,
@@ -70,7 +70,7 @@ describe('book API runtime validation', () => {
   it('rejects malformed mini-details arrays', () => {
     expect(() => parseBookMiniDetails({
       progressPercentage: 20,
-      currentChapter: null,
+      currentChapter: null, place: null,
       chapterCount: null,
       language: LanguageCode.EN,
       languageVariants: {},
