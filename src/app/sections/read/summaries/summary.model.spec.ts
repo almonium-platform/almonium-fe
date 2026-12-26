@@ -1,4 +1,4 @@
-import {languageName, parseSummary, summaryPageTitle, summaryPath} from './summary.model';
+import {filterSummaries, languageName, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
 
 describe('summary model', () => {
   const book = {workSlug: 'great-expectations', editionSlug: 'great-expectations-fr-parallel', title: 'Les Grandes Espérances', author: 'Charles Dickens', year: 1861, coverUrl: null};
@@ -26,5 +26,33 @@ describe('summary model', () => {
     expect(summaryPageTitle('Les Grandes Espérances', 'fr')).toBe('Les Grandes Espérances : résumé par chapitre | Almonium');
     expect(summaryPageTitle('Great Expectations', 'en')).toBe('Great Expectations summary by chapter | Almonium');
     expect(languageName('fr')).toBe('Français');
+  });
+
+  describe('the shelf of guides', () => {
+    const guide = (title: string, author: string, year: number, language: string, translations: string[] = []) =>
+      parseSummaryTitle({workSlug: title, editionSlug: title, title, author, year, coverUrl: null, language, translations});
+    const books = [
+      guide('A Christmas Carol', 'Charles Dickens', 1843, 'en', ['de', 'uk']),
+      guide('A Cidade e as Serras', 'José Maria de Eça de Queirós', 1901, 'pt'),
+      guide('Amok', 'Stefan Zweig', 1922, 'de'),
+    ];
+    const titles = (term: string, language = '', order: 'title' | 'author' | 'year' = 'title') =>
+      filterSummaries(books, {term, language, order}).map(book => book.title);
+
+    it('finds a title or an author whatever the case, accents and order of the words', () => {
+      expect(titles('eca queiros')).toEqual(['A Cidade e as Serras']);
+      expect(titles('dickens carol')).toEqual(['A Christmas Carol']);
+      expect(titles('nothing')).toEqual([]);
+    });
+
+    it('keeps the guides that can be read in a language, written or translated', () => {
+      expect(summaryLanguages(books)).toEqual([{language: 'de', count: 2}, {language: 'en', count: 1}, {language: 'pt', count: 1}, {language: 'uk', count: 1}]);
+      expect(titles('', 'de')).toEqual(['A Christmas Carol', 'Amok']);
+    });
+
+    it('orders by title, family name or year', () => {
+      expect(titles('', '', 'author')).toEqual(['A Christmas Carol', 'A Cidade e as Serras', 'Amok']);
+      expect(titles('', '', 'year')[2]).toBe('Amok');
+    });
   });
 });

@@ -1,19 +1,20 @@
 import {HttpClient} from '@angular/common/http';
-import {ChangeDetectionStrategy, Component, inject, OnDestroy} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {ActivatedRoute, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {catchError, defer, map, of, startWith, switchMap, tap} from 'rxjs';
 import {AppConstants} from '../../../app.constants';
 import {httpStatus, isUnavailableInCountry} from '../../../shared/http-error';
 import {expectArray} from '../../../shared/runtime-validation';
+import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
-import {languageName, parseSummary, parseSummaryTitle, summaryPageTitle, summaryPath} from './summary.model';
+import {SummaryFilter, SummaryTitle, filterSummaries, languageName, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
 
 @Component({
   selector: 'app-summaries',
-  imports: [RouterLink, BookCoverComponent, UnavailableInCountryComponent],
+  imports: [RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
   templateUrl: './summaries.component.html',
   styleUrl: './summaries.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,7 +24,11 @@ export class SummariesComponent implements OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly url = AppConstants.PUBLIC_URL + '/summaries';
 
-  protected readonly page = toSignal(inject(ActivatedRoute).paramMap.pipe(
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  protected readonly languageName = languageName;
+
+  protected readonly page = toSignal(this.route.paramMap.pipe(
     switchMap(params => {
       this.seo.clear();
       const slug = params.get('workSlug');
@@ -37,6 +42,41 @@ export class SummariesComponent implements OnDestroy {
       );
     }),
   ));
+
+  /** The search, language and order are kept in the address, so a guide opened from a narrowed shelf comes back to it. */
+  protected readonly filter = signal(this.filterInAddress());
+  private readonly books = computed<SummaryTitle[]>(() => {
+    const state = this.page();
+    return state?.kind === 'index' ? state.books : [];
+  });
+  protected readonly languages = computed(() => summaryLanguages(this.books()));
+  protected readonly shown = computed(() => filterSummaries(this.books(), this.filter()));
+
+  protected narrow(change: Partial<SummaryFilter>): void {
+    this.filter.update(filter => ({...filter, ...change}));
+    const {term, language, order} = this.filter();
+    void this.router.navigate([], {
+      relativeTo: this.route, replaceUrl: true,
+      queryParams: {q: term || null, lang: language || null, sort: order === 'title' ? null : order},
+    });
+  }
+
+  private filterInAddress(): SummaryFilter {
+    const params = this.route.snapshot.queryParamMap;
+    const order = params.get('sort');
+    return {
+      term: params.get('q') ?? '',
+      language: params.get('lang') ?? '',
+      order: order === 'author' || order === 'year' ? order : 'title',
+    };
+  }
+
+  /** The guide itself, in the language the shelf was narrowed to when that is a translation. */
+  protected guidePath(book: SummaryTitle): string {
+    const {language} = this.filter();
+    return language && book.translations.some(tag => tag.toLowerCase() === language)
+      ? summaryPath(book.workSlug, language, book.language ?? '') : '/summaries/' + book.workSlug;
+  }
 
   private index() {
     return this.http.get<unknown>(this.url).pipe(

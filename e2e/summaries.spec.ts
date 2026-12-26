@@ -29,6 +29,26 @@ test('a guest goes from the summaries list to an exact chapter past the front ma
   await expect(page).toHaveURL(/\/books\/a-carol-en-original$/);
 });
 
+test('the shelf of summaries is searched, narrowed to a language and kept on the way back', async ({page}) => {
+  const other = {...book, workSlug: 'amok', editionSlug: 'amok-de-original', title: 'Amok', author: 'Stefan Zweig', year: 1922, language: 'de'};
+  await page.route('**/v1/**', route => new URL(route.request().url()).pathname.endsWith('/public/summaries')
+    ? route.fulfill({json: [{...book, language: 'en', translations: ['uk']}, other]}) : route.fulfill({status: 401, json: {}}));
+  await page.goto('/summaries');
+  await expect(page.getByRole('status')).toHaveText('2 summaries');
+  await page.getByRole('searchbox').fill('zweig');
+  await expect(page.locator('.tile')).toHaveCount(1);
+  await page.getByRole('searchbox').fill('nobody');
+  await page.getByRole('button', {name: 'Clear filters'}).click();
+  await expect(page.locator('.tile')).toHaveCount(2);
+  await page.getByRole('button', {name: /Українська/}).click();
+  await expect(page.locator('.tile')).toHaveCount(1);
+  await expect(page.locator('.tile')).toHaveAttribute('href', '/summaries/a-carol/uk');
+  await expect(page).toHaveURL(/lang=uk/);
+  await page.locator('.tile').click();
+  await page.goBack();
+  await expect(page.locator('.tile')).toHaveCount(1);
+});
+
 test('a country block shows the same explanation as the book page', async ({page}) => {
   await page.route('**/v1/**', route => route.fulfill({
     status: route.request().url().includes('/public/summaries/') ? 451 : 401, json: {},

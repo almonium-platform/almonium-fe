@@ -9,10 +9,51 @@ export function parseSummaryTitle(value: unknown) {
     author: expectString(book['author'], 'book.author'),
     year: expectNumber(book['year'], 'book.year'),
     coverUrl: book['coverUrl'] == null ? null : expectString(book['coverUrl'], 'book.coverUrl'),
+    /** The language the book was written in; null from a server that does not say it yet. */
+    language: book['language'] == null ? null : expectString(book['language'], 'book.language').toLowerCase(),
     /** The languages of our translations of the book that have this guide too. */
     translations: book['translations'] == null ? [] : expectArray(book['translations'], 'book.translations')
       .map(language => expectString(language, 'book.translation')),
   };
+}
+
+export type SummaryTitle = ReturnType<typeof parseSummaryTitle>;
+
+export type SummaryOrder = 'title' | 'author' | 'year';
+
+/** What the reader narrowed the shelf of guides to; kept in the address, so going back to it finds it as it was. */
+export interface SummaryFilter {
+  term: string;
+  language: string;
+  order: SummaryOrder;
+}
+
+/** Letters without case or accents: "eca" finds Eça de Queirós. */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/** Every language a guide can be read in, the book's own first. */
+function languagesOf(book: SummaryTitle): string[] {
+  return [...(book.language ? [book.language] : []), ...book.translations.map(language => language.toLowerCase())];
+}
+
+/** The languages the guides are read in, the one with the most guides first. */
+export function summaryLanguages(books: readonly SummaryTitle[]): {language: string; count: number}[] {
+  const counts = new Map<string, number>();
+  for (const book of books) for (const language of new Set(languagesOf(book))) counts.set(language, (counts.get(language) ?? 0) + 1);
+  return [...counts].map(([language, count]) => ({language, count})).sort((a, b) => b.count - a.count || a.language.localeCompare(b.language));
+}
+
+export function filterSummaries(books: readonly SummaryTitle[], filter: SummaryFilter): SummaryTitle[] {
+  const words = plain(filter.term).split(/\s+/).filter(Boolean);
+  const byTitle = (a: SummaryTitle, b: SummaryTitle) => a.title.localeCompare(b.title);
+  // by the family name, as a shelf in a shop is
+  const surname = (book: SummaryTitle) => book.author.split(' ').at(-1) ?? '';
+  return books
+    .filter(book => !filter.language || languagesOf(book).includes(filter.language))
+    .filter(book => { const text = plain(book.title + ' ' + book.author); return words.every(word => text.includes(word)); })
+    .sort((a, b) => (filter.order === 'author' ? surname(a).localeCompare(surname(b)) : filter.order === 'year' ? a.year - b.year : 0) || byTitle(a, b));
 }
 
 function notes(value: unknown) {
