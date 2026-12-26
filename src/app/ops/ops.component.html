@@ -383,10 +383,10 @@
                     <code class="ops-queue__stamp ops-queue__stamp--done">published {{ job.finishedAt | date:'MMM d' }}</code>
                   } @else {
                     <code class="ops-queue__stamp ops-queue__stamp--failed">{{ job.phase | lowercase }}</code>
-                    <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="budgetExhausted || decidingPair === pairKey(row)" (click)="onApproveTranslation(row)">Approve again</button>
+                    <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="(budgetExhausted && !row.paidAsks) || decidingPair === pairKey(row)" (click)="onApproveTranslation(row)">Approve again</button>
                   }
                 } @else {
-                  <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="budgetExhausted || decidingPair === pairKey(row)" (click)="onApproveTranslation(row)">Approve</button>
+                  <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="(budgetExhausted && !row.paidAsks) || decidingPair === pairKey(row)" (click)="onApproveTranslation(row)">Approve</button>
                   <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="decidingPair === pairKey(row)" (click)="onDeclineTranslation(row)">Decline</button>
                 }
               </span>

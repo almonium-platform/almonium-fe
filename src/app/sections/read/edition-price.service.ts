@@ -3,12 +3,14 @@ import {HttpClient} from '@angular/common/http';
 import {initializePaddle} from '@paddle/paddle-js';
 import {Observable, catchError, defer, from, map, of, shareReplay, switchMap} from 'rxjs';
 import {AppConstants} from '../../app.constants';
-import {expectEnum, expectRecord, expectString} from '../../shared/runtime-validation';
+import {expectEnum, expectNumber, expectRecord, expectString} from '../../shared/runtime-validation';
 
 /** What having one missing edition made costs this visitor. */
 export interface EditionPrice {
   /** As Paddle will charge it where the visitor is, tax included, with no empty cents: "$5". */
   price: string;
+  /** A longer original is sold like any other, but work on it starts only once we have looked at it. */
+  reviewedOverWords: number;
 }
 
 /**
@@ -32,7 +34,7 @@ export class EditionPriceService {
         const priceId = config.editionPriceId;
         if (!priceId) return of(null);
         return from(quote(config.clientToken, config.environment, priceId)).pipe(
-          map(price => price ? {price} : null),
+          map(price => price ? {price, reviewedOverWords: config.editionReviewedOverWords} : null),
         );
       }),
       catchError(() => of(null)),
@@ -60,6 +62,7 @@ interface EditionConfig {
   clientToken: string;
   environment: 'sandbox' | 'production';
   editionPriceId: string | null;
+  editionReviewedOverWords: number;
 }
 
 function parseEditionConfig(value: unknown): EditionConfig {
@@ -69,5 +72,6 @@ function parseEditionConfig(value: unknown): EditionConfig {
     clientToken: expectString(config['clientToken'], 'billing config.clientToken'),
     environment: expectEnum(config['environment'], ['sandbox', 'production'], 'billing config.environment'),
     editionPriceId: priceId === null || priceId === undefined ? null : expectString(priceId, 'billing config.editionPriceId'),
+    editionReviewedOverWords: expectNumber(config['editionReviewedOverWords'], 'billing config.editionReviewedOverWords'),
   };
 }

@@ -17,7 +17,11 @@
   <div class="sheet">
     @if (buyLanguage; as language) {
       <h2 class="sheet__title" i18n>Have <em>{{ book?.title }}</em> made in {{ languageName(language) }} for {{ buyPrice }}?</h2>
-      <p class="sheet__copy" i18n>One payment, no subscription. We start as soon as it’s paid and email you when it’s ready; it then goes on the shelf for everyone. If we can’t make it, you get your money back.</p>
+      @if (buyIsReviewed) {
+        <p class="sheet__copy" i18n>One payment, no subscription. This is a long book, so we look at it before we start, within two weeks, and email you when it’s ready; it then goes on the shelf for everyone. If we don’t make it, you get your money back.</p>
+      } @else {
+        <p class="sheet__copy" i18n>One payment, no subscription. We start as soon as it’s paid and email you when it’s ready; it then goes on the shelf for everyone. If we can’t make it, you get your money back.</p>
+      }
       @if (editionGift) { <p class="sheet__note" i18n>Your first one comes with a month of Premium.</p> }
       <div class="sheet__actions">
         <button type="button" class="sheet__primary" [disabled]="buying" (click)="confirmPurchase()">@if (buying) { <ng-container i18n>Opening the payment…</ng-container> } @else { <ng-container i18n>Pay {{ buyPrice }}</ng-container> }</button>

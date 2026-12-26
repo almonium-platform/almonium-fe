@@ -671,17 +671,19 @@ export class OpsComponent implements OnInit {
     return order.indexOf(phase);
   }
 
-  protected whoLabel(row: {premiumAsks?: number; freeAsks?: number; premiumCount?: number; freeCount?: number}): string {
+  protected whoLabel(row: {premiumAsks?: number; freeAsks?: number; paidAsks?: number; premiumCount?: number; freeCount?: number}): string {
     const premium = row.premiumAsks ?? row.premiumCount ?? 0;
     const free = row.freeAsks ?? row.freeCount ?? 0;
     const parts: string[] = [];
     if (premium) parts.push(`${premium} prem`);
     if (free) parts.push(`${free} free`);
+    if (row.paidAsks) parts.push(`${row.paidAsks} paid`);
     return parts.join(', ') || '—';
   }
 
   protected onApproveTranslation(row: TranslationQueueRow): void {
-    if (this.decidingPair || this.budgetExhausted) return;
+    // A pair a reader paid for is outside the month's budget.
+    if (this.decidingPair || (this.budgetExhausted && !row.paidAsks)) return;
     this.recentAuthGuardService.guardAction(() => this.performApproveTranslation(row), false, 'Approve');
   }
 

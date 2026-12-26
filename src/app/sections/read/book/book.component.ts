@@ -646,6 +646,12 @@ export class BookComponent implements OnInit, OnDestroy {
   /** The price a row was shown with, kept for the sheet so the two never disagree. */
   protected buyPrice: string | null = null;
 
+  /** A long book is not started the moment it is paid for: we look at it first, and the sheet says so. */
+  protected get buyIsReviewed(): boolean {
+    const offer = this.editionPrice;
+    return !!offer && (this.book?.wordCount ?? 0) > offer.reviewedOverWords;
+  }
+
   protected openBuySheet(row: NotMadeRow): void {
     if (!row.price) return;
     this.buyLanguage = row.code;

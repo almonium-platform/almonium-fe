@@ -153,6 +153,8 @@ export interface TranslationQueueRow {
   asks: number;
   premiumAsks: number;
   freeAsks: number;
+  /** Asks a reader paid for; on a long book the job waits for this page's Approve. */
+  paidAsks: number;
   estimatedCostUsd: number | null;
   job: TranslationJob | null;
 }

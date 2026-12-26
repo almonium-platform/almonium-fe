@@ -48,7 +48,7 @@ describe('BookComponent', () => {
           getEditionOffer: () => of({sold: options.sold ?? true, premiumGift: options.gift ?? false}),
           purchaseEdition,
         }},
-        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$5'} : options.price)}},
+        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$5', reviewedOverWords: 120000} : options.price)}},
         {provide: WantedService, useValue: {editionWants: () => of(null)}},
         {provide: UserInfoService, useValue: {currentUserInfo: {premium: options.premium ?? false, fluentLangs: [LanguageCode.FR]}}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
@@ -139,6 +139,13 @@ describe('BookComponent', () => {
     expect(setupReader({orders: [paidOrder()]}).host.querySelector('.own-language')).toBeNull();
     TestBed.resetTestingModule();
     expect(setup(() => of(book)).host.querySelector('.own-language')).toBeNull();
+  });
+
+  it('tells the reader before the payment that a long book is looked at first', () => {
+    const reviewed = (reader: ReturnType<typeof setupReader>) => (reader.fixture.componentInstance as unknown as {buyIsReviewed: boolean}).buyIsReviewed;
+    expect(reviewed(setupReader())).toBeFalse();
+    TestBed.resetTestingModule();
+    expect(reviewed(setupReader({shown: {...book, wordCount: 211819}}))).toBeTrue();
   });
 
   it('shows an edition the reader paid for as being made, with nothing left to buy or withdraw', () => {
