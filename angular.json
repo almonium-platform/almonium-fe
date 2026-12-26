@@ -43,6 +43,16 @@
                 "output": "/"
               },
               {
+                "glob": "literata-{latin,latin-ext,cyrillic,greek}-{400-normal,400-italic,500-normal}.woff2",
+                "input": "node_modules/@fontsource/literata/files",
+                "output": "fonts"
+              },
+              {
+                "glob": "ibm-plex-sans-{latin,latin-ext,cyrillic,greek}-{400,500,600}-normal.woff2",
+                "input": "node_modules/@fontsource/ibm-plex-sans/files",
+                "output": "fonts"
+              },
+              {
                 "glob": "*.svg",
                 "input": "node_modules/@taiga-ui/icons-fontawesome/src",
                 "output": "assets/taiga-ui/icons"
