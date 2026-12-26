@@ -1,5 +1,7 @@
 # Design-system implementation plan
 
+What the app looks like now against the design project, page by page: `DESIGN_SYNC.md`.
+
 Source documents: `Almonium Constitution.html` and `Almonium
 Action Items.html`. This plan turns their
 rules into sequenced, repository-scoped work; it does not replace them.
