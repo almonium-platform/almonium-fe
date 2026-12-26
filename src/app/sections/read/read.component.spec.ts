@@ -225,6 +225,19 @@ describe('ReadComponent', () => {
     expect([...options('Where').options].map(option => option.textContent?.trim())).toEqual(['Set anywhere', 'Indonesia · 1']);
   });
 
+  it('counts a name over the books it would show: a language held back is counted once it is chosen', () => {
+    const idiot = edition({editionSlug: 'idiot-ru', workSlug: 'idiot', title: 'Идиот', author: 'Фёдор Достоевский', language: LanguageCode.RU, spelling: undefined, subjects: ['FBC', '1DTA-RU-D']});
+    setup({knownVisitor: true, books: of([{...amok, subjects: ['FBC', '1FMN']}, idiot])});
+    const places = () => [...host.querySelectorAll('.filter-group--about option')].map(option => option.textContent?.trim()).filter(text => text?.includes('·'));
+    expect(chip('Literary fiction').textContent?.trim()).toBe('Literary fiction1');
+    expect(places()).toEqual(['Indonesia · 1']);
+    tap('Literary fiction');
+    expect(titles()).toEqual(['Amok']);
+    tap('RU');
+    expect(places()).toEqual(['Russia · 1']);
+    expect(titles()).toEqual(['Идиот']);
+  });
+
   it('says what was chosen when nothing is left under it, and clears it', () => {
     const told = [{...amok, subjects: ['FBC', '1FMN']}, {...walden, subjects: ['DNL', '1KBB']}];
     setup({knownVisitor: true, books: of(told)});

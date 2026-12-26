@@ -315,13 +315,16 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.spellingOptions = spellingChoices(this.allBooks, shelfLanguage);
     if (this.spelling && !this.spellingOptions.includes(this.spelling)) this.spelling = null;
 
-    const genres = subjectCounts(inLanguage, GENRES);
+    // A name is counted over the books it would show: a visitor who has chosen no language is not shown a quiet
+    // one, so its books are not counted under a genre or a country until they are.
+    const told = this.isAuthenticated ? inLanguage : putForward(inLanguage, Boolean(shelfLanguage));
+    const genres = subjectCounts(told, GENRES);
     this.genreChips = genres.slice(0, GENRE_CHIPS);
     this.moreGenres = genres.slice(GENRE_CHIPS).sort((a, b) => a.label.localeCompare(b.label));
-    this.themeChoices = subjectCounts(inLanguage, THEMES);
-    this.placeChoices = placeCounts(inLanguage, place => placeName(place));
+    this.themeChoices = subjectCounts(told, THEMES);
+    this.placeChoices = placeCounts(told, place => placeName(place));
     // centuries are offered in their own order, not the fullest first
-    const centuries = subjectCounts(inLanguage, PERIODS);
+    const centuries = subjectCounts(told, PERIODS);
     this.periodChoices = PERIODS.flatMap(period => centuries.filter(count => count.key === period.key));
     if (this.genre && !genres.some(count => count.key === this.genre)) this.genre = null;
     if (this.theme && !this.themeChoices.some(count => count.key === this.theme)) this.theme = null;

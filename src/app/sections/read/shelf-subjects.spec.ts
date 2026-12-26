@@ -25,6 +25,16 @@ describe('what a book is about', () => {
     expect(placeOf('1DXR-RO-T')).toBe('RO');
     expect(placeOf('1KBB-US-SWA')).toBe('US');
     expect(placeOf('1ZMCM')).toBe(SPACE);
+    expect(placeOf('1MTS')).toBe('AQ');
+  });
+
+  it('takes the country of a river or a range from the national group that named its stretch, and of nothing else', () => {
+    expect(placeOf('1DZT-DE-E')).toBe('DE');
+    expect(placeOf('1DZA-UK-T')).toBe('GB');
+    expect(placeOf('1DZTC')).toBeNull();
+    // the Polish-Lithuanian Commonwealth, and Martinique, which France's group added
+    expect(placeOf('1QBD-XA-B')).toBeNull();
+    expect(placeOf('1KJWWM-FR-A')).toBeNull();
   });
 
   it('has no country for a continent, a sea, or a code that is not a place', () => {

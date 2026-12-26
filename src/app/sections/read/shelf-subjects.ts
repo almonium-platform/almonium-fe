@@ -98,8 +98,18 @@ const COUNTRIES: Readonly<Record<string, string>> = {
   '1KJWJ': 'JM', '1KJWWT': 'TT', '1KLCG': 'GT', '1KLCH': 'HN', '1KLCM': 'MX', '1KLCN': 'NI', '1KLCP': 'PA',
   '1KLCR': 'CR', '1KLCS': 'SV', '1KLSA': 'AR', '1KLSB': 'BR', '1KLSC': 'CO', '1KLSE': 'EC', '1KLSG': 'GY',
   '1KLSH': 'CL', '1KLSL': 'BO', '1KLSP': 'PY', '1KLSR': 'PE', '1KLSS': 'SR', '1KLSU': 'UY', '1KLSV': 'VE',
-  '1MBF': 'AU', '1MBN': 'NZ', '1MTNG': 'GL',
+  '1MBF': 'AU', '1MBN': 'NZ', '1MTNG': 'GL', '1MTS': 'AQ',
 };
+
+/**
+ * Europe's rivers, mountains and coasts (`1DZ…`) lie across countries, and the list gives one a country only where
+ * a national group named a stretch of its own: `1DZT-DE-E` is the Rhineland, added by Germany's. There the part
+ * after the dash is the country. Elsewhere it is not relied on: it says who added the code, and Martinique is
+ * under France's.
+ */
+const NAMED_BY_ITS_COUNTRY = /^1DZ[A-Z]*-([A-Z]{2})-/;
+/** Codes of groups that are not one country, and the one that is not written as the country is. */
+const GROUPS: Readonly<Record<string, string | null>> = {XA: null, AA: null, UK: 'GB'};
 
 /** A story set off the Earth is found under one name: no country has it. */
 export const SPACE = 'space';
@@ -116,6 +126,8 @@ export function placeOf(code: string): string | null {
     const country = COUNTRIES[base.slice(0, length)];
     if (country) return country;
   }
+  const named = NAMED_BY_ITS_COUNTRY.exec(code)?.[1];
+  if (named) return named in GROUPS ? GROUPS[named] : named;
   return null;
 }
 
