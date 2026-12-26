@@ -95,6 +95,7 @@ describe('word comparison', () => {
 
   it('sets the word and the open places of a pattern apart, and the first mention of each word in a summary', () => {
     expect(frameParts('big on sth', 'big').filter(part => part.text.trim()).map(part => part.kind)).toEqual(['word', 'plain', 'slot']);
+    expect(frameParts('affect sb/sth', 'affect').filter(part => part.text.trim()).map(part => part.kind)).toEqual(['word', 'slot']);
     expect(summaryParts('Use large for amounts. Use big for a big day.', ['big', 'large']).filter(part => part.word).map(part => part.text))
       .toEqual(['large', 'big']);
   });

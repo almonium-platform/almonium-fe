@@ -8,6 +8,7 @@ import {LearningActivityService} from '../../services/learning-activity.service'
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {getErrorMessage} from '../../shared/http-error';
 import {LearningIntent, ReviewAnswer, ReviewItem, ReviewSession, ReviewSessionResult, ReviewSummary} from './review.model';
+import {numberWord} from '../../shared/rhythm/rhythm.model';
 import {ReviewService} from './review.service';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
 
@@ -169,6 +170,23 @@ export class ReviewComponent implements OnInit, OnDestroy {
         this.loadError = getErrorMessage(error, $localize`Could not prepare a new prompt for this word.`);
       },
     });
+  }
+
+  /** "Fourteen words are due" is a sentence about a person's day, so small counts are said in a word. */
+  protected dueHeading(due: number): string {
+    return due === 1 ? $localize`One word is due` : $localize`${numberWord(due)}:count: words are due`;
+  }
+
+  protected sessionSizeWord(size: number): string {
+    return numberWord(size);
+  }
+
+  protected leechHeading(count: number): string {
+    return count === 1 ? $localize`One word has stopped moving` : $localize`${numberWord(count)}:count: words have stopped moving`;
+  }
+
+  protected totalHeading(total: number): string {
+    return total === 1 ? $localize`One word` : $localize`${numberWord(total)}:count: words`;
   }
 
   protected intentLabel(intent: LearningIntent): string {

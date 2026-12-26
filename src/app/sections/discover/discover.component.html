@@ -389,29 +389,23 @@
                 <!-- ↑↓ select from the keyboard anywhere off the line, so the row itself takes no focus; pointing at it lights its
                      pronunciation column as selecting it does. -->
                 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-                <div class="sense" [class.selected]="selected" [class.lit]="litSenses.includes(row.sense.index)" [attr.aria-current]="selected || null"
+                <div class="sense" [class.selected]="selected" [class.is-kept]="kept" [class.lit]="litSenses.includes(row.sense.index)" [attr.aria-current]="selected || null"
                      (click)="selectRow(row.number - 1)" (mouseenter)="hoveredSense = row.sense.index" (mouseleave)="hoveredSense = null">
                   <span class="number">{{ row.number }}</span>
                   <div class="body">
                     <div class="lead-line">
                       <span class="lead">{{ senseLead(row.sense) }}</span>
                       @if (row.sense.cefr) { <span class="cefr">{{ row.sense.cefr }}</span> }
+                      <!-- How and where the sense is used: what a learner could be hurt by first, in its own tone (Entry Shape 1c). -->
+                      @for (tag of facts?.tags ?? []; track $index) { <span class="mark" [class.hazard]="tag.hazard">{{ tag.text }}</span> }
                     </div>
-                    @if (facts && (facts.marks.length || facts.grammar.length)) {
-                      <!-- Where and how the sense is used, then its grammar where that differs from the word's. -->
-                      <p class="marks">
-                        @for (mark of facts.marks; track $index) { <span class="mark">{{ mark }}</span> }
-                        @for (mark of facts.grammar; track $index) { <span class="grammar">@for (part of citedParts(mark); track $index) {@if (part.cited) {<i class="cited" [attr.lang]="lookup?.language?.toLowerCase()">{{ part.text }}</i>} @else {<ng-container>{{ part.text }}</ng-container>}}</span> }
-                      </p>
-                    }
                     @if (senseSub(row.sense); as sub) { <span class="sub">{{ sub }}</span> }
-                    @if (facts?.note; as note) { <span class="sub note">{{ note }}</span> }
                     @if (row.sense.senseSpellings?.length) {
-                      <p class="said-with"><span i18n class="label">Spelled</span>{{ row.sense.senseSpellings?.join(' · ') }}</p>
+                      <p class="said-with"><span i18n class="label">Spelled</span><span class="values">{{ row.sense.senseSpellings?.join(' · ') }}</span></p>
                     }
                     @for (note of row.sense.glossNotes; track $index) { <span class="sub note">{{ note }}</span> }
                     @for (hint of row.sense.hints; track $index) {
-                      <p class="said-with"><span i18n class="label">Hint</span>{{ hint }}</p>
+                      <p class="said-with plain"><span i18n class="label">Hint</span><span class="values">{{ hint }}</span></p>
                     }
                     @if (row.example; as example) {
                       @let key = 'example:' + row.sense.index;
@@ -449,28 +443,42 @@
                         </div>
                       }
                     }
+                    @if (facts && (facts.grammar.length || facts.note)) {
+                      <!-- The sense's grammar where it differs from the word's, then the entry's own note on it. -->
+                      <p class="said-with plain">
+                        <span i18n class="label">Grammar</span>
+                        <span class="values dotted">
+                          @for (mark of facts.grammar; track $index) { <span class="grammar">@for (part of citedParts(mark); track $index) {@if (part.cited) {<i class="cited" [attr.lang]="lookup?.language?.toLowerCase()">{{ part.text }}</i>} @else {<ng-container>{{ part.text }}</ng-container>}}</span> }
+                          @if (facts.note; as note) { <span class="grammar">{{ note }}</span> }
+                        </span>
+                      </p>
+                    }
                     @if (row.sense.frames.length) {
                       <p class="said-with">
                         <span i18n class="label">Patterns</span>
-                        @for (frame of row.sense.frames; track $index) {
-                          <span class="pattern"><span class="frame">{{ frame }}</span>
-                            @if (row.sense.patterns?.[frame]; as pattern) { <span class="expanded">{{ pattern }}</span> }
-                          </span>
-                        }
+                        <span class="values">
+                          @for (frame of row.sense.frames; track $index) {
+                            <span class="pattern"><span class="frame">@for (part of frameParts(frame, row.sense.headword); track $index) {<span [class]="part.kind">{{ part.text }}</span>}</span>
+                              @if (row.sense.patterns?.[frame]; as pattern) { <span class="expanded">{{ pattern }}</span> }
+                            </span>
+                          }
+                        </span>
                       </p>
                     }
                     @if (row.sense.collocations.length) {
                       @let shown = selected ? row.sense.collocations : row.sense.collocations.slice(0, collocationsShown);
                       <p class="said-with">
                         <span i18n class="label">Goes with</span>
-                        @for (collocation of shown; track $index) { <span class="collocation">{{ collocation }}</span> }
-                        @if (shown.length < row.sense.collocations.length) { <span class="rest">+{{ row.sense.collocations.length - shown.length }}</span> }
+                        <span class="values">
+                          @for (collocation of shown; track $index) { <span class="collocation">{{ collocation }}</span> }
+                          @if (shown.length < row.sense.collocations.length) { <span i18n class="rest">{{ row.sense.collocations.length - shown.length }} more</span> }
+                        </span>
                       </p>
                     }
-                    @if (row.sense.antonyms.length || row.sense.standardAlternative) {
+                    @if (row.sense.antonyms.length) {
                       <p class="said-with">
-                        @if (row.sense.antonyms.length) {
-                          <span i18n class="label">Opposite</span>
+                        <span i18n class="label">Opposite</span>
+                        <span class="values links">
                           @for (antonym of row.sense.antonyms; track $index) {
                             <span class="antonym">
                               <a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: antonym}" (click)="$event.stopPropagation()">{{ antonym }}</a>
@@ -479,22 +487,26 @@
                               }
                             </span>
                           }
-                        }
-                        @if (row.sense.standardAlternative; as standard) {
-                          <span i18n class="label">Standard</span>
-                          <a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: standard}" (click)="$event.stopPropagation()">{{ standard }}</a>
-                        }
+                        </span>
+                      </p>
+                    }
+                    @if (row.sense.standardAlternative; as standard) {
+                      <p class="said-with">
+                        <span i18n class="label">Standard</span>
+                        <span class="values links"><a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: standard}" (click)="$event.stopPropagation()">{{ standard }}</a></span>
                       </p>
                     }
                     @let confused = confusedWith(group, row);
                     @if (confused.length) {
                       <p class="said-with">
                         <span i18n class="label">Don’t confuse</span>
-                        @for (other of confused; track other) {
-                          <a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: other}" (click)="$event.stopPropagation()">{{ other }}</a>
-                          <a i18n class="compare" [routerLink]="['/discover', lookup.language.toLowerCase()]"
-                             [queryParams]="{text: versus(other, group.lexeme), sense: row.sense.index}" (click)="$event.stopPropagation()">Compare</a>
-                        }
+                        <span class="values links">
+                          @for (other of confused; track other) {
+                            <a [routerLink]="['/discover', lookup.language.toLowerCase()]" [queryParams]="{text: other}" (click)="$event.stopPropagation()">{{ other }}</a>
+                            <a i18n class="compare" [routerLink]="['/discover', lookup.language.toLowerCase()]"
+                               [queryParams]="{text: versus(other, group.lexeme), sense: row.sense.index}" (click)="$event.stopPropagation()">Compare</a>
+                          }
+                        </span>
                       </p>
                     }
                     @if (reporting === row.sense.index && reportTarget) {

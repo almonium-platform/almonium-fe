@@ -980,9 +980,28 @@ export function lexemeFacts(
 }
 
 /** What the sheet prints on a sense besides its meaning and example. */
+/** A label beside a sense. A hazard is one a learner could be hurt by using without knowing it. */
+export interface SenseTag {
+  text: string;
+  hazard: boolean;
+}
+
+/** Vulgar, offensive and derogatory words, and what is not standard: shown first and in their own tone (Entry Shape 1c). */
+export function senseTags(labels: DiscoverLabels, regions: DiscoverRegion[], varietyName: VarietyNamer, locale: string): SenseTag[] {
+  const hazards = new Set([...labels.attitude, labels.normativity]
+    .filter((key): key is string => !!key && ['vulgar', 'offensive', 'derogatory', 'nonstandard', 'proscribed'].includes(key))
+    .map(key => named(LABELS, key)));
+  const where = regions.map(region => regionLabel(region, varietyName, locale));
+  const how = senseMarks(labels, [], varietyName, locale);
+  return [...how.filter(text => hazards.has(text)), ...how.filter(text => !hazards.has(text)), ...where]
+    .map(text => ({text, hazard: hazards.has(text)}));
+}
+
 export interface SenseFacts {
   /** Where and how it is used, and its field: "British", "informal", "computing". */
   marks: string[];
+  /** The same marks as the sheet draws them: hazards first, then how it is used, then where. */
+  tags: SenseTag[];
   /** Its grammar where it differs from the word's: "uncountable", "usually plural". */
   grammar: string[];
   note: string | null;
@@ -991,6 +1010,7 @@ export interface SenseFacts {
 export function senseFacts(sense: DiscoverSense, language: string, varietyName: VarietyNamer, locale: string): SenseFacts {
   return {
     marks: senseMarks(sense.labels, sense.regions, varietyName, locale),
+    tags: senseTags(sense.labels, sense.regions, varietyName, locale),
     grammar: grammarMarks(sense.grammar, language, varietyName, sense.partOfSpeech, locale),
     note: text(sense.grammar['note']),
   };

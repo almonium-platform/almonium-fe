@@ -5,39 +5,47 @@
     <section i18n class="paper-card loading-card" aria-live="polite">Building your review queue…</section>
   } @else if (stage === 'overview' && summary) {
     <section class="overview-shell">
-      <div class="overview-copy">
-        <p i18n class="eyebrow">Review · {{ displayLanguageName }}</p>
+      <header class="overview-header">
+        <div class="overview-copy">
+          <p i18n class="eyebrow">Review · {{ displayLanguageName }}</p>
+          @if (summary.dueCount > 0) {
+            <h1>{{ dueHeading(summary.dueCount) }}</h1>
+            <p i18n>{{ sessionSizeWord(summary.sessionSize) }} of them make a session. The rest keep their place; there is no debt to clear.</p>
+          } @else {
+            <h1 i18n>Nothing is due right now</h1>
+            <p i18n>Your queue is caught up for {{ displayLanguageName }}. Almo brings words back when there is useful work in them.</p>
+          }
+        </div>
         @if (summary.dueCount > 0) {
-          <h1 i18n>{summary.dueCount, plural, =1 {1 word is due} other {{{summary.dueCount}} words are due}}</h1>
-          <p i18n>{{ summary.sessionSize }} of them make a session. The rest keep their place; there is no debt to clear.</p>
           <button i18n class="primary-button" type="button" (click)="startSession()" [disabled]="submitting">{submitting, select, true {Starting…} other {Start}}</button>
         } @else {
-          <h1 i18n>Nothing is due right now</h1>
-          <p i18n>Your queue is caught up for {{ displayLanguageName }}. Almo brings words back when there is useful work in them.</p>
           <a i18n class="primary-button link-button" routerLink="/discover">Find something worth keeping</a>
         }
-      </div>
+      </header>
 
-      @if (summary.dueCount > 0) {
-        <section class="paper-card intent-card" aria-labelledby="intent-title">
-          <p i18n class="section-label" id="intent-title">What this session asks of you</p>
-          <div class="intent-row"><strong>{{ summary.understandCount }}</strong><div><h2 i18n>Understand</h2><p i18n>Read the word and say what it means.</p></div></div>
-          <div class="intent-row"><strong>{{ summary.produceCount }}</strong><div><h2 i18n>Produce</h2><p i18n>Come up with the word from its meaning.</p></div></div>
-          <div class="intent-row"><strong>{{ summary.disambiguateCount }}</strong><div><h2 i18n>Tell apart</h2><p i18n>Separate words that have crossed before.</p></div></div>
-        </section>
-      }
+      @if (summary.dueCount > 0 || summary.leechCount > 0) {
+        <div class="overview-columns">
+          @if (summary.dueCount > 0) {
+            <section class="intents" aria-labelledby="intent-title">
+              <p i18n class="section-label" id="intent-title">What this session asks of you</p>
+              <div class="intent-row"><strong>{{ summary.understandCount }}</strong><div><h2 i18n>Understand</h2><p i18n>You want to recognise these when they turn up in a page. You will read them and say what they mean.</p></div></div>
+              <div class="intent-row"><strong>{{ summary.produceCount }}</strong><div><h2 i18n>Produce</h2><p i18n>You already understand these. Here you have to come up with them from the meaning, which is a different skill and a harder one.</p></div></div>
+              <div class="intent-row"><strong>{{ summary.disambiguateCount }}</strong><div><h2 i18n>Tell apart</h2><p i18n>Separate words that have crossed before.</p></div></div>
+            </section>
+          }
 
-      @if (summary.leechCount > 0) {
-        <aside class="leech-card">
-          <p i18n class="section-label">{summary.leechCount, plural, =1 {1 word has stopped moving} other {{{summary.leechCount}} words have stopped moving}}</p>
-          <h2 i18n>The same prompt has failed four times.</h2>
-          <p i18n>It is out of the queue until it can return in a different form. Repeating the same question would only teach you to escape it.</p>
-          <div class="leech-list">
-            @for (item of summary.leeches; track item.itemId) {
-              <div><strong>{{ item.entry }}</strong><button i18n type="button" (click)="reencounter(item.itemId)" [disabled]="submitting">Meet it another way</button></div>
-            }
-          </div>
-        </aside>
+          @if (summary.leechCount > 0) {
+            <aside class="leeches" aria-labelledby="leeches-title">
+              <p class="section-label" id="leeches-title">{{ leechHeading(summary.leechCount) }}</p>
+              <ul class="leech-list">
+                @for (item of summary.leeches; track item.itemId) {
+                  <li><strong>{{ item.entry }}</strong><button i18n type="button" (click)="reencounter(item.itemId)" [disabled]="submitting">Meet it another way</button></li>
+                }
+              </ul>
+              <p i18n>The same prompt has failed four times without sticking. Asking a fifth time the same way will not work, so it stays out of the queue until it returns in a different form.</p>
+            </aside>
+          }
+        </div>
       }
     </section>
   } @else if (stage === 'session' && session && currentItem) {
@@ -45,32 +53,41 @@
       <header class="session-header">
         <button i18n class="text-button" type="button" (click)="leaveSession()">Leave</button>
         <div class="progress-wrap">
+          <div class="progress-pips" role="progressbar" aria-label="Session progress" i18n-aria-label [attr.aria-valuenow]="currentIndex + 1" aria-valuemin="1" [attr.aria-valuemax]="session.items.length">
+            @for (item of session.items; track item.itemId; let index = $index) { <i [class.done]="index < currentIndex" [class.current]="index === currentIndex"></i> }
+          </div>
           <span>{{ currentIndex + 1 }} / {{ session.items.length }}</span>
-          <div class="progress-track" role="progressbar" [attr.aria-valuenow]="currentIndex + 1" aria-valuemin="1" [attr.aria-valuemax]="session.items.length"><i [style.width.%]="((currentIndex + 1) / session.items.length) * 100"></i></div>
         </div>
         <span class="language-badge">{{ currentItem.language }}</span>
       </header>
 
+      <div class="session-body">
       @if (!feedback) {
         <article class="paper-card prompt-card">
           <div class="prompt-meta"><span class="intent-badge">{{ intentLabel(currentItem.intent) }}</span><span i18n>{{ savedAgo(currentItem.savedAt) }} · {currentItem.seenCount, plural, =1 {seen 1 time} other {seen {{currentItem.seenCount}} times}}</span></div>
-          <p class="instruction">{{ intentInstruction(currentItem.intent) }}</p>
           <h1>{{ currentItem.prompt }}</h1>
           @if (currentItem.sourceContext && currentItem.promptType === 'MEANING_RECALL') { <blockquote>{{ currentItem.sourceContext }}</blockquote> }
           <form (ngSubmit)="submitAnswer()">
-            <label i18n for="review-answer">Your answer</label>
+            <label for="review-answer">{{ intentInstruction(currentItem.intent) }}</label>
             <input id="review-answer" name="answer" [(ngModel)]="answerText" autocomplete="off" [placeholder]="answerPlaceholder(currentItem.intent)" />
-            <button i18n class="primary-button" type="submit" [disabled]="!answerText.trim() || submitting">{submitting, select, true {Checking…} other {Check}}</button>
+            <div class="answer-actions">
+              <button i18n class="primary-button" type="submit" [disabled]="!answerText.trim() || submitting">{submitting, select, true {Checking…} other {Check}}</button>
+              <button i18n class="show-answer" type="button" (click)="submitAnswer(true)" [disabled]="submitting">Show me the answer</button>
+            </div>
           </form>
-          <button i18n class="show-answer" type="button" (click)="submitAnswer(true)" [disabled]="submitting">Show me the answer</button>
         </article>
 
-        <aside class="paper-card hints-card">
-          <div><p i18n class="section-label">Hints</p><p i18n>Each one you open shortens the next gap. Nothing is hidden from you, and nothing is free.</p></div>
+        <aside class="hints-card">
+          <div class="hints-head"><p i18n class="section-label">Hints</p><p i18n>Each one you open shortens the next gap. Nothing is hidden from you, and nothing is free.</p></div>
+          <div class="hint-row-list">
+            @for (hint of currentItem.hints; track hint.type) {
+              <button type="button" class="hint-row" [class.opened]="openedHints.has(hint.type)" (click)="toggleHint(hint.type)" [attr.aria-expanded]="openedHints.has(hint.type)">
+                <strong>{{ hint.label }}</strong><small>{{ hint.cost }}</small>
+              </button>
+            }
+          </div>
           @for (hint of currentItem.hints; track hint.type) {
-            <button type="button" class="hint-row" (click)="toggleHint(hint.type)" [attr.aria-expanded]="openedHints.has(hint.type)">
-              <span><strong>{{ hint.label }}</strong><small>{{ hint.cost }}</small></span><span class="hint-content">{{ openedHints.has(hint.type) ? hint.content : '+' }}</span>
-            </button>
+            @if (openedHints.has(hint.type)) { <p class="hint-content">{{ hint.content }}</p> }
           }
         </aside>
       } @else {
@@ -80,25 +97,30 @@
           } @else if (feedback.outcome === 'RECOVERED_WITH_HINT') {
             <p i18n class="result-mark">Recovered</p><h1>{{ feedback.expectedAnswer }}</h1><p i18n>You got there after a hint. The next gap has already been shortened.</p>
           } @else if (feedback.confusedWith) {
-            <p i18n class="result-mark">That is a real word, and it is not this one.</p>
+            <p class="result-mark crossed"><i aria-hidden="true">×</i><span i18n>You wrote <b>{{ feedback.confusedWith.entry }}</b>. That is a real word, and it is not this one.</span></p>
             <div class="comparison-grid">
-              <section><p i18n class="section-label">What you wrote</p><h2>{{ feedback.confusedWith.entry }}</h2><p>{{ feedback.confusedWith.meaning }}</p>@if (feedback.confusedWith.example) { <blockquote>{{ feedback.confusedWith.example }}</blockquote> }</section>
-              <section><p i18n class="section-label">What was being asked</p><h2>{{ feedback.expectedAnswer }}</h2><p>{{ currentItem.prompt }}</p></section>
+              <section class="written"><p i18n class="comparison-label">What you wrote</p><h2>{{ feedback.confusedWith.entry }}</h2><p>{{ feedback.confusedWith.meaning }}</p>@if (feedback.confusedWith.example) { <blockquote>{{ feedback.confusedWith.example }}</blockquote> }</section>
+              <section class="asked"><p i18n class="comparison-label">What was being asked</p><h2>{{ feedback.expectedAnswer }}</h2><p>{{ currentItem.prompt }}</p></section>
             </div>
             <div class="together-note"><strong i18n>Together in your deck</strong><span i18n>{feedback.confusedWith.directionCount, plural, =1 {This direction has crossed 1 time. Both will return close together.} other {This direction has crossed {{feedback.confusedWith.directionCount}} times. Both will return close together.}}</span></div>
-            <button i18n class="mistype-button" type="button" (click)="markMistype()" [disabled]="mistypeRecorded || submitting">{mistypeRecorded, select, true {Recorded as a mistype} other {Not a confusion — I just mistyped}}</button>
           } @else {
             <p i18n class="result-mark">Not yet</p>@if (feedback.answer) { <p i18n>You wrote <strong>{{ feedback.answer }}</strong>.</p> } @else { <p i18n>You wrote <strong>nothing</strong>.</p> }<h1>{{ feedback.expectedAnswer }}</h1>
             @if (feedback.leech) { <p i18n class="leech-note">This prompt has now failed four times. The item is leaving the queue so it can return in a different form.</p> }
           }
-          <button i18n class="primary-button next-button" type="button" (click)="nextItem()" [disabled]="submitting">{isLastItem, select, true {See the record} other {Next word}}</button>
+          <div class="answer-actions">
+            <button i18n class="primary-button next-button" type="button" (click)="nextItem()" [disabled]="submitting">{isLastItem, select, true {See the record} other {Next word}}</button>
+            @if (feedback.confusedWith) {
+              <button i18n class="mistype-button" type="button" (click)="markMistype()" [disabled]="mistypeRecorded || submitting">{mistypeRecorded, select, true {Recorded as a mistype} other {Not a confusion — I just mistyped}}</button>
+            }
+          </div>
         </article>
       }
+      </div>
     </section>
   } @else if (stage === 'complete' && result) {
     <section class="complete-shell">
       <article class="paper-card complete-card">
-        <p i18n class="eyebrow">Session complete</p><h1 i18n>{result.total, plural, =1 {1 word} other {{{result.total}} words}}</h1>
+        <p i18n class="eyebrow">Session complete</p><h1>{{ totalHeading(result.total) }}</h1>
         <div class="record-grid">
           <div><strong>{{ result.straightThrough }}</strong><span i18n>straight through</span></div><div><strong>{{ result.afterHint }}</strong><span i18n>after a hint</span></div>
           <div><strong>{{ result.confused }}</strong><span i18n>crossed with a word you know</span></div><div><strong>{{ result.stillDue }}</strong><span i18n>still due today</span></div>
@@ -106,7 +128,7 @@
         <p i18n>Nothing is lost if you stop now. The remaining queue keeps its place.</p>
       </article>
       @if (result.dessertSentences.length) {
-        <article class="dessert-card"><p i18n class="eyebrow">A short re-encounter</p><h2 i18n>Saved sentences around the words that resisted</h2>@for (sentence of result.dessertSentences; track sentence) { <p>{{ sentence }}</p> }</article>
+        <article class="dessert-card"><header><p i18n class="eyebrow">A short re-encounter</p><h2 i18n>Saved sentences around the words that resisted</h2></header>@for (sentence of result.dessertSentences; track sentence) { <p>{{ sentence }}</p> }</article>
       }
       <button i18n class="primary-button" type="button" (click)="done()">Done for now</button>
     </section>

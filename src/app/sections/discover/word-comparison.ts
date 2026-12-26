@@ -238,8 +238,12 @@ export function spellingParts(first: string, second: string): [SpellingPart[], S
 export function frameParts(frame: string, headword: string): {text: string; kind: 'word' | 'slot' | 'plain'}[] {
   const stem = headword.toLocaleLowerCase();
   return frame.split(/(\s+)/).map(text => {
-    const bare = text.toLocaleLowerCase().replace(/[^\p{L}\p{M}'’]/gu, '');
-    if (/^(sth|sb|sb's|sb’s|swh|sw|adj|adv|inf|to-inf|doing|etw|jdn|jdm|jds|qc|qn|qqch|qqn|algo|alguien)$/.test(bare)) return {text, kind: 'slot' as const};
+    const letters = (part: string) => part.toLocaleLowerCase().replace(/[^\p{L}\p{M}'’]/gu, '');
+    const bare = letters(text);
+    // "sb/sth" is one open place that takes either.
+    if (text.split('/').every(part => /^(sth|sb|sb's|sb’s|swh|sw|adj|adv|inf|to-inf|doing|etw|jdn|jdm|jds|qc|qn|qqch|qqn|algo|alguien)$/.test(letters(part)))) {
+      return {text, kind: 'slot' as const};
+    }
     return {text, kind: bare && (bare === stem || bare.startsWith(stem)) ? 'word' as const : 'plain' as const};
   });
 }

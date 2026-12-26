@@ -1,7 +1,7 @@
 import {DiscoverForm, DiscoverLexeme, DiscoverSense, NO_ENTRY} from './discover.service';
 import {GUEST_LANGUAGES} from './discover-field';
 import {senseDetails, soundDetails} from './entry-details';
-import {citedParts, formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseFacts, senseMarks, withoutCitations} from './entry-shape';
+import {citedParts, formLabel, languageName, grammarMarks, lexemeFacts, relationLabel, senseFacts, senseMarks, senseTags, withoutCitations} from './entry-shape';
 
 describe('entry shape', () => {
   it('shows the fields of prompt v4.29', () => {
@@ -147,6 +147,13 @@ describe('entry shape', () => {
     const regions = [{variety: 'en-GB', extent: 'only'}, {variety: 'en-IE', extent: 'mainly'}, {variety: 'es-419', extent: 'only'}];
     expect(senseMarks(labels, regions, varietyName, 'en'))
       .toEqual(['British', 'mainly Ireland', 'Latin America', 'informal', 'humorous', 'figurative', 'computing']);
+  });
+
+  it('puts what a learner could be hurt by first among the tags, and where the sense is said last', () => {
+    const labels = {...NO_ENTRY.labels, formality: 'informal', attitude: ['humorous', 'vulgar']};
+    const tags = senseTags(labels, [{variety: 'en-GB', extent: 'only'}], varietyName, 'en');
+    expect(tags[0]).toEqual({text: 'vulgar', hazard: true});
+    expect(tags.slice(1)).toEqual(['informal', 'humorous', 'British'].map(text => ({text, hazard: false})));
   });
 
   it('names a UN area in the words the mobile app uses, whatever the browser calls it', () => {

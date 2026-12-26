@@ -24,6 +24,7 @@ import {
   DiscoverTier, GUEST_CAP, GUEST_LANGUAGES, MEMBER_CAP, addRecent, alternativesOf, comparisonOf, forgetRecents, guessGuestLanguage, readRecents,
   rememberGuestLanguage, removeRecent, sizeOf, tierOf,
 } from './discover-field';
+import {frameParts} from './word-comparison';
 import {readingLabel, LexemeFacts, SenseFacts, citedParts, languageName, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
 import {SIGNATURE_LETTERS, ringFor} from './letter-ring';
 import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable, speakerKey} from './pronunciation-table';
@@ -849,6 +850,7 @@ export class DiscoverComponent implements OnInit {
 
   /** A grammar line in pieces: the words of the entry's language in it are printed apart. */
   protected readonly citedParts = citedParts;
+  protected readonly frameParts = frameParts;
 
   /** Keep on the selected row, Kept to take it back; a guest is sent to sign in. */
   protected toggleKeep(row: SenseRow, event?: Event): void {
