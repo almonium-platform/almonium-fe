@@ -3,7 +3,7 @@
   max-width: calc(100vw - 2rem);
   box-sizing: border-box;
   padding: 26px;
-  border-radius: var(--radius-block);
+  border-radius: var(--radius-sheet);
   background: var(--card-color);
   color: var(--text-color);
   box-shadow: var(--overlay-shadow);
@@ -15,7 +15,7 @@ header {
 
 h2 {
   margin: 0 0 6px;
-  color: var(--subhead-color);
+  color: var(--brand-ink);
   font-family: var(--font-family-reading);
   font-size: 20px;
   font-weight: 600;
@@ -28,7 +28,7 @@ p {
 header p,
 .status,
 .feedback {
-  color: var(--metadata-color);
+  color: var(--subhead-color);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -41,7 +41,7 @@ header strong {
 form label {
   display: block;
   margin-bottom: 7px;
-  color: var(--metadata-color);
+  color: var(--subhead-color);
   font-size: 12px;
   font-weight: 500;
 }
@@ -55,7 +55,7 @@ form label {
 
 button {
   min-height: 46px;
-  border-radius: var(--radius-block);
+  border-radius: 9999px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -63,8 +63,7 @@ button {
 }
 
 button:disabled {
-  cursor: wait;
-  opacity: .55;
+  cursor: not-allowed;
 }
 
 .primary {
@@ -75,16 +74,34 @@ button:disabled {
 
 .secondary,
 .provider {
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--secondary-control-border-color);
   background: var(--card-color);
   color: var(--text-color);
 }
 
+.primary:hover:not(:disabled) {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+.secondary:hover:not(:disabled),
+.provider:not(.destructive):hover:not(:disabled) {
+  background: var(--state-hover);
+}
+
 .destructive,
-.provider.destructive {
+.provider.destructive,
+.primary.destructive:hover:not(:disabled) {
   border-color: #C4213C;
   background: #C4213C;
   color: #fff;
+}
+
+.primary:disabled,
+.provider:disabled {
+  border-color: var(--disabled-fill-color);
+  background: var(--disabled-fill-color);
+  color: var(--disabled-label-color);
 }
 
 .reset-link {
@@ -94,7 +111,7 @@ button:disabled {
   border: 0;
   background: transparent;
   color: var(--brand-margin);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -104,9 +121,9 @@ button:disabled {
   gap: 10px;
   margin: 18px 0;
   color: var(--metadata-color);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: .08em;
+  letter-spacing: .4px;
   text-transform: uppercase;
 }
 

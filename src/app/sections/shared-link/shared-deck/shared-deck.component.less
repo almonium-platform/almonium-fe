@@ -89,7 +89,7 @@
   flex-direction: column;
   border-radius: var(--radius-block);
   background: var(--card-color);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
+  box-shadow: var(--box-shadow);
   overflow: hidden;
 }
 
@@ -153,7 +153,8 @@
   margin-top: .125rem;
   place-items: center;
   border: 1.5px solid var(--control-border-color);
-  border-radius: var(--radius-small);
+  // Small enough that the full step would round a 20px box into a radio button.
+  border-radius: calc(var(--radius-small) * .7);
   background: var(--card-color);
   color: var(--on-brand-color);
 }

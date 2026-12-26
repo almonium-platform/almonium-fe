@@ -27,7 +27,7 @@
 
       <header class="page-head deck-head">
         <div class="head-copy">
-          <p i18n class="eyebrow">{panel, select, owner {Your deck} other {Shared deck}}</p>
+          <p i18n [class]="panel === 'owner' ? 'section-label' : 'eyebrow'">{panel, select, owner {Your deck} other {Shared deck}}</p>
           <h1>{{ view.title }}</h1>
           @if (subhead) {
             <p class="subhead">{{ subhead }}</p>

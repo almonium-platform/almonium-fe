@@ -84,7 +84,8 @@ button { font: inherit; }
 }
 
 .learner-record.aside,
-.learner-record.aside + .learner-record { border-top: 0; }
+.learner-record.aside + .learner-record,
+.learner-record.aside + .add-language-row { border-top: 0; }
 
 .learner-row,
 .add-language-row {
@@ -135,7 +136,7 @@ button { font: inherit; }
   border-radius: var(--radius-small);
   color: var(--metadata-color);
   font-family: var(--font-family-ui);
-  font-size: .625rem;
+  font-size: .6875rem;
   white-space: nowrap;
 }
 
@@ -332,8 +333,10 @@ button { font: inherit; }
 .allowance-count {
   margin-left: auto;
   color: var(--metadata-color);
-  font-family: var(--font-family-ui);
+  font-family: var(--font-family-reading);
   font-size: .6875rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
 }
 
 .language-copy {

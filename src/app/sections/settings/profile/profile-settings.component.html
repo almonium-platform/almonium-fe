@@ -8,8 +8,6 @@
 
   <main class="profile-layout">
     <section class="profile-card card">
-      <div i18n class="card-title">Profile</div>
-
       @if (userInfo) {
         <div class="identity-row">
           <button type="button" class="avatar-edit" (click)="profileEdit = !profileEdit" aria-label="Edit profile" i18n-aria-label>
@@ -17,7 +15,7 @@
               [username]="userInfo.username"
               [avatarUrl]="userInfo.avatarUrl"
               [premium]="userInfo.premium"
-              [sizeInRem]="4.75"
+              [sizeInRem]="3.625"
             />
             @if (!profileEdit) {
               <span class="edit-disc"><lucide-icon name="pencil" [size]="13" /></span>
@@ -26,21 +24,21 @@
           <div class="identity-copy">
             <h1>&#64;{{ userInfo.username }}</h1>
             <p>{{ memberSince }}</p>
-            <div class="profile-actions">
-              <button i18n type="button" class="pill-button" (click)="profileEdit = !profileEdit">
-                {profileEdit, select, true {Done} other {Edit}}
+          </div>
+          <div class="profile-actions">
+            <button i18n type="button" class="pill-button" (click)="profileEdit = !profileEdit">
+              {profileEdit, select, true {Done} other {Edit}}
+            </button>
+            @if (!userInfo.hidden) {
+              <button i18n type="button" class="pill-button" (click)="copyProfileLink()">
+                Copy link
               </button>
-              @if (!userInfo.hidden) {
-                <button i18n type="button" class="pill-button" (click)="copyProfileLink()">
-                  <lucide-icon name="link" [size]="15" /> Copy link
+              @if (hasRecord) {
+                <button i18n type="button" class="pill-button" (click)="openShareProfile()">
+                  QR
                 </button>
-                @if (hasRecord) {
-                  <button i18n type="button" class="pill-button" (click)="openShareProfile()">
-                    <lucide-icon name="qr-code" [size]="15" /> QR
-                  </button>
-                }
               }
-            </div>
+            }
           </div>
         </div>
 
@@ -168,9 +166,7 @@
       <div class="plan-name">
         <strong i18n>{premium, select, true {Premium} other {Free}}</strong>
         @if (premium) {
-          <span class="plan-star" aria-label="Premium plan" i18n-aria-label>
-            <img src="assets/img/icons/premium-star.svg" alt="" width="13" height="13" />
-          </span>
+          <app-premium-star class="plan-star" label="Premium plan" i18n-label />
         }
       </div>
       <p>{{ planSummary }}</p>

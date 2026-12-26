@@ -19,17 +19,10 @@ const SIZE_REM = {xs: 1.5, s: 2, m: 2.5, l: 3, xl: 4, xxl: 5} as const;
       [style.box-shadow]="discRing"
       [style.font-size]="letterFontSize"
       [style.--t-size]="sizeInRem ? sizeInRem + 'rem' : null"
-      [class.premium-letter]="premium && !avatarUrl"
       class="cursor-pointer avatar-disc"
     >
       @if (schematicUrl; as schematic) {
-        @if (premium) {
-          <span class="premium-artwork avatar-schematic" [style.mask-image]="mask(schematic)" [style.-webkit-mask-image]="mask(schematic)"></span>
-        } @else {
-          <img class="avatar-schematic" [src]="schematic" alt="" />
-        }
-      } @else if (premiumDefaultAvatar) {
-        <span class="premium-artwork" [style.mask-image]="artworkMask" [style.-webkit-mask-image]="artworkMask"></span>
+        <img class="avatar-schematic" [src]="schematic" alt="" />
       } @else if (displayAvatarUrl) {
         <img [src]="displayAvatarUrl" alt="" />
       }
@@ -71,18 +64,6 @@ const SIZE_REM = {xs: 1.5, s: 2, m: 2.5, l: 3, xl: 4, xxl: 5} as const;
       object-fit: contain;
     }
 
-    :host .premium-artwork {
-      width: 100%;
-      height: 100%;
-      background: var(--premium-gradient);
-      mask-position: center;
-      mask-repeat: no-repeat;
-      mask-size: contain;
-      -webkit-mask-position: center;
-      -webkit-mask-repeat: no-repeat;
-      -webkit-mask-size: contain;
-    }
-
     /* 30: the schematic is a 64-box line drawing, so it runs at 60% of the disc - the Taiga
        padding is not part of that disc. Taiga pins any image in the disc to its top-left corner
        and stretches it to fill, so a smaller one has to be seated in the middle by hand. */
@@ -95,22 +76,10 @@ const SIZE_REM = {xs: 1.5, s: 2, m: 2.5, l: 3, xl: 4, xxl: 5} as const;
       object-fit: contain;
     }
 
-    /* Tier is the gradient on the ink, the same rule the animals follow: pale ground, gradient
-       letterform. Specificity matches the Taiga initials rule so the fill is not overridden. */
-    :host .premium-letter {
-      color: transparent;
-    }
-
-    :host [tuiAvatar]._initials.premium-letter::before {
-      background: var(--premium-gradient);
-      background-clip: text;
-      color: transparent;
-      -webkit-background-clip: text;
-    }
-
     /*
-     * Tier beside other people is the star, never a ring: a gradient ring around a disc is the
-     * most-learned avatar gesture there is and it means "unseen story", not "member".
+     * The disc is identity, the same for free and member: no ring, no gradient fill, no gradient
+     * letter. Tier beside other people is the star, never a ring: a gradient ring around a disc is
+     * the most-learned avatar gesture there is and it means "unseen story", not "member".
      *
      * On an avatar the star is seated in the corner, and only where the disc is large enough to
      * spare one - the profile card's. Anywhere a name is printed the star follows the name
@@ -166,24 +135,12 @@ export class AvatarComponent {
     return avatarImageUrl(this.avatarUrl);
   }
 
-  get premiumDefaultAvatar(): boolean {
-    return this.premium && isDefaultAvatar(this.avatarUrl);
-  }
-
-  get artworkMask(): string | null {
-    return this.avatarUrl ? this.mask(this.avatarUrl) : null;
-  }
-
   /**
    * 30: below 48px the engraving is a smudge, so a bundled animal is drawn as its schematic.
    * The breakpoint is the rendered disc, which here is the Taiga size or the rem override.
    */
   get schematicUrl(): string | null {
     return usesSchematic(this.discPx) ? schematicAvatarUrl(this.avatarUrl) : null;
-  }
-
-  mask(url: string): string {
-    return `url("${url}")`;
   }
 
   private get discPx(): number {
@@ -193,8 +150,7 @@ export class AvatarComponent {
   /**
    * The bundled artwork is dark line work on transparency, so it needs its plate. A letter sits
    * on the plain ground unless the caller asked for the hashed identity, and the tier never
-   * moves it: premium is the gradient on the ink, the same rule the artwork follows. An
-   * uploaded photo is opaque and covers the disc, so it gets nothing.
+   * moves it. An uploaded photo is opaque and covers the disc, so it gets nothing.
    *
    * Taiga paints the disc from its own rule at the same specificity, so these have to be
    * inline styles rather than the `.avatar-ground` / `.avatar-hue-*` classes used elsewhere.
@@ -207,9 +163,8 @@ export class AvatarComponent {
     return isDefaultAvatar(this.avatarUrl) ? 'var(--avatar-plate)' : null;
   }
 
-  /** A member's letter is filled by the gradient in `.premium-letter`, so it takes no ink here. */
   get discInk(): string | null {
-    if (this.avatarUrl || this.premium) {
+    if (this.avatarUrl) {
       return null;
     }
 

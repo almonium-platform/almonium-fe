@@ -146,8 +146,8 @@ export class LanguageRecordComponent implements OnInit, OnDestroy {
     if (counted === 0) return $localize`No weeks were counted before this language was set aside.`;
 
     const kept = counted === 1
-      ? $localize`${numberWord(met)}:met: of ${numberWord(counted)}:counted: week`
-      : $localize`${numberWord(met)}:met: of ${numberWord(counted)}:counted: weeks`;
+      ? $localize`${numberWord(met)}:met: of ${numberWord(counted).toLowerCase()}:counted: week`
+      : $localize`${numberWord(met)}:met: of ${numberWord(counted).toLowerCase()}:counted: weeks`;
     const bar = hasTarget(this.rhythm.target)
       ? $localize` met your target of ${cadenceLabel(this.rhythm.target).toLowerCase()}:target:`
       : $localize` were learned in`;

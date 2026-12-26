@@ -12,8 +12,8 @@ import {
 import {SettingsTabsComponent} from "../tabs/settings-tabs.component";
 import {TuiSwitch} from "@taiga-ui/kit/components";
 import {FormsModule} from "@angular/forms";
-import {TuiIcon, TuiNotificationService} from "@taiga-ui/core/components";
-import {ButtonComponent} from "../../../shared/button/button.component";
+import {TuiLoader, TuiNotificationService} from "@taiga-ui/core/components";
+import {AsyncPipe} from "@angular/common";
 import {LocalStorageService} from "../../../services/local-storage.service";
 import {SupportedLanguagesService} from "../../../services/supported-langs.service";
 import {TargetLanguageDropdownService} from "../../../services/target-language-dropdown.service";
@@ -32,8 +32,8 @@ import {UI_LOCALE_AUTO, UiLocalePreference} from '../../../services/ui-locale';
     SettingsTabsComponent,
     TuiSwitch,
     FormsModule,
-    TuiIcon,
-    ButtonComponent
+    TuiLoader,
+    AsyncPipe
   ]
 })
 export class AppSettingsComponent implements OnInit, OnDestroy {

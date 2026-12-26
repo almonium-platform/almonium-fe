@@ -1,4 +1,6 @@
-.record-layout { display: flex; flex-direction: column; gap: 1rem; width: min(calc(100% - 3rem), 41.25rem); margin: 0 auto; padding: 1.5rem 0 3rem; }
+/* A document, not a dialogue: it starts at the top of the page rather than in the middle of it. */
+.record-page { align-items: flex-start; }
+.record-layout { display: flex; flex-direction: column; gap: 1rem; width: min(100%, 41.25rem); margin: 0 auto; padding: .5rem 0 2rem; }
 .back-link { align-self: flex-start; color: var(--dark-raspberry); font-size: .78rem; white-space: nowrap; }
 .card { padding: 1.5rem 1.6rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); }
 
@@ -8,15 +10,16 @@
 .crest.aside { opacity: .5; }
 .identity-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .identity-copy h1 { margin: 0; font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
-.identity-copy p { margin: 0; color: var(--metadata-color); font-size: .78rem; }
-.make-active { flex: 0 0 auto; padding: .6rem 1.25rem; border: none; border-radius: 999px; background: var(--dark-raspberry); color: var(--on-brand-color); font-size: .8rem; font-weight: 600; cursor: pointer; }
-.make-active:disabled { cursor: default; opacity: .6; }
+.identity-copy p { margin: 0; color: var(--subhead-color); font-size: .78rem; }
+.make-active { flex: 0 0 auto; padding: .6rem 1.25rem; border: none; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.make-active:hover:not(:disabled) { background: var(--brand-hover); }
+.make-active:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: default; }
 
 .record-numbers { display: flex; flex-wrap: wrap; gap: 1.6rem; }
 .record-number { display: flex; flex-direction: column; gap: .2rem; }
-.record-number .figure { font-family: var(--font-family-reading); font-size: 1.6rem; font-weight: 600; line-height: 1; }
-.record-number .figure .of { color: var(--metadata-color); font-size: .95rem; }
-.record-number .caption { color: var(--metadata-color); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; }
+.record-number .figure { font-family: var(--font-family-reading); font-size: 1.625rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.record-number .figure .of { color: var(--metadata-color); font-size: 1rem; }
+.record-number .caption { color: var(--metadata-color); font-size: .6875rem; letter-spacing: .4px; text-transform: uppercase; }
 .record-sentence { margin: 0; color: var(--subhead-color); font-size: .82rem; line-height: 1.6; }
 
 .words-card { display: flex; flex-direction: column; gap: .85rem; }
@@ -26,12 +29,20 @@
 .word-row { display: flex; align-items: center; gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--hairline-color); }
 .word-row:last-child { border-bottom: none; }
 .word-entry { flex: 1; min-width: 0; overflow: hidden; font-family: var(--font-family-reading); font-size: .95rem; text-overflow: ellipsis; white-space: nowrap; }
-.word-meta { color: var(--metadata-color); font-size: .72rem; }
+.word-meta { color: var(--subhead-color); font-size: .72rem; }
 .word-strength { display: flex; flex: 0 0 auto; gap: .19rem; }
 .pip { width: .44rem; height: .44rem; border-radius: 50%; background: var(--hairline-color); }
 .pip.lit { background: var(--dark-raspberry); }
 .all-words { align-self: flex-start; color: var(--dark-raspberry); font-size: .78rem; }
 .words-empty { margin: 0; color: var(--subhead-color); font-size: .82rem; }
 
-.swap-note { margin: 0 .25rem; color: var(--metadata-color); font-size: .74rem; line-height: 1.55; }
+.swap-note { margin: 0 .25rem; color: var(--subhead-color); font-size: .74rem; line-height: 1.55; }
 .loading-line { display: block; width: 60%; height: 1rem; border-radius: 999px; background: var(--nested-color); }
+
+@media (max-width: 520px) {
+  .card { padding: 1.25rem 1rem; }
+  .record-identity { flex-wrap: wrap; }
+  .identity-copy { min-width: 12rem; }
+  .make-active { margin-left: 3rem; }
+  .record-numbers { display: grid; grid-template-columns: repeat(3, auto); gap: 1rem; }
+}

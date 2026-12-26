@@ -17,6 +17,7 @@ import {ButtonComponent} from "../../../shared/button/button.component";
 import {ShareLinkComponent} from "../../../shared/share-link/share-link.component";
 import {SharedLucideIconsModule} from "../../../shared/shared-lucide-icons.module";
 import {AvatarComponent} from '../../../shared/avatar/avatar.component';
+import {PremiumStarComponent} from '../../../shared/premium-star/premium-star.component';
 import {AvatarPickerComponent} from '../../../shared/profile/avatar-picker/avatar-picker.component';
 import {ProfileService} from '../../../shared/user-preview-card/profile.service';
 import {UserProfileInfo} from '../../../shared/user-preview-card/user-profile.model';
@@ -40,6 +41,7 @@ import {catchError, switchMap} from 'rxjs/operators';
     UsernameComponent,
     AvatarComponent,
     AvatarPickerComponent,
+    PremiumStarComponent,
     InterestsComponent,
     TuiChip,
     ButtonComponent,

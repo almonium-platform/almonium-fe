@@ -38,7 +38,7 @@ import {RouterLink} from '@angular/router';
       flex-wrap: wrap;
       align-items: center;
       gap: 1.125rem;
-      width: min(100% - 2rem, 40rem);
+      width: min(calc(100% - 2rem), 40rem);
       margin: 0 auto;
       padding: .875rem 0;
       color: var(--subhead-color);

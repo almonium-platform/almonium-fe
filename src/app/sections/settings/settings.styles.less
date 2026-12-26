@@ -75,12 +75,13 @@
   align-items: center;
   justify-content: center;
   padding: .3rem .75rem;
-  border: 1px solid var(--control-border-color);
+  border: 1px solid var(--secondary-control-border-color);
   border-radius: 9999px;
   background: var(--card-color);
-  color: var(--subhead-color);
+  color: var(--brand-ink);
   cursor: pointer;
-  font-size: .75rem;
+  font-size: .8125rem;
+  font-weight: 600;
 }
 
 .settings-action:hover:not(:disabled) { border-color: var(--brand-primary); color: var(--brand-primary); }
@@ -89,10 +90,10 @@
 .settings-action.committing {
   border-color: var(--brand-primary);
   background: var(--brand-primary);
-  color: #fff;
+  color: var(--on-brand-color);
 }
 
-.settings-action.committing:hover:not(:disabled) { border-color: var(--brand-hover); background: var(--brand-hover); color: #fff; }
+.settings-action.committing:hover:not(:disabled) { border-color: var(--brand-hover); background: var(--brand-hover); color: var(--on-brand-color); }
 .settings-action:disabled { border-color: var(--disabled-fill-color); background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: not-allowed; }
 
 .settings-action .action-loader {
@@ -101,6 +102,31 @@
   display: grid;
   place-items: center;
 }
+
+// A switch is a track and a plain knob. On is always brighter than off, in both themes, so dark
+// takes the pressed plum rather than the pale one a filled button wears there.
+.switch-colours() {
+  --switch-on: var(--brand-primary);
+  --switch-off: var(--control-border-color);
+  --switch-knob: var(--card-color);
+  --switch-knob-off: var(--card-color);
+}
+
+.switch-colours-dark() {
+  --switch-on: var(--brand-pressed);
+  --switch-knob: var(--brand-ink);
+  --switch-knob-off: var(--metadata-color);
+}
+
+:host { .switch-colours(); }
+:host-context(html[data-theme='dark']) { .switch-colours-dark(); }
+
+@media (prefers-color-scheme: dark) {
+  :host-context(html[data-theme='system']) { .switch-colours-dark(); }
+}
+
+input[tuiSwitch] { --tui-background-base: var(--switch-knob-off); background: var(--switch-off); }
+input[tuiSwitch]:checked { --tui-background-base: var(--switch-knob); background: var(--switch-on); }
 
 .chips-box {
   display: flex;

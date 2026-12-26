@@ -77,7 +77,7 @@
       }
 
       ::ng-deep .str-chat__channel-preview {
-        column-gap: 1em;
+        column-gap: .6875rem;
       }
 
       ::ng-deep .stream-chat__paginated-list {
@@ -86,7 +86,7 @@
     }
 
     .search-header {
-      padding: .5rem .75rem;
+      padding: 0 1rem .625rem;
     }
 
     .chats-header {
@@ -177,14 +177,22 @@
     button {
       font-size: .8rem;
       flex: 1 1 0;
+      gap: .3125rem;
       min-width: 0;
     }
 
+    /* The pending count: the same plum disc an unread chat wears. */
     span {
-      color: var(--dark-raspberry);
-      font-family: var(--font-family-ui);
-      font-size: .7rem;
-      margin-left: .2rem;
+      display: inline-grid;
+      min-width: 1.0625rem;
+      height: 1.0625rem;
+      place-items: center;
+      padding: 0 .25rem;
+      border-radius: 9999px;
+      background: var(--dark-raspberry);
+      color: var(--on-brand-color);
+      font: 600 .6875rem/1 var(--font-family-ui);
+      margin-left: 0; // Taiga pulls a segment's children together
     }
   }
 }
@@ -196,7 +204,7 @@
 }
 .header {
   position: sticky;
-  background-color: var(--main-bg-color) !important;
+  background-color: var(--card-color) !important;
 
   .header-inner {
     display: flex;
@@ -522,10 +530,12 @@
   border: 0;
   cursor: pointer;
   display: flex;
-  gap: 1rem;
-  padding: .7rem 1rem;
+  border-radius: var(--radius-block);
+  gap: .6875rem;
+  margin: 0 .5rem;
+  padding: .5625rem .625rem;
   text-align: left;
-  width: 100%;
+  width: calc(100% - 1rem);
 
   &:hover,
   &:focus-visible {
@@ -533,12 +543,12 @@
     outline: none;
   }
 
+  /* 03: the one mark in the column that is not a circle, because the archive is a place and not a person. */
   .archive-emblem {
     align-items: center;
-    background: var(--nested-color);
-    border: 1px solid var(--hairline-color);
-    border-radius: 50%;
-    color: var(--subhead-color);
+    background: var(--chat-selected-color);
+    border-radius: var(--radius-small);
+    color: var(--dark-raspberry);
     display: inline-flex;
     flex: none;
     height: 2.375rem;
@@ -548,7 +558,7 @@
 
   .archive-label {
     color: var(--text-color);
-    font: 500 .90625rem/1.25 var(--font-family-reading);
+    font: 600 .8125rem/1.25 var(--font-family-ui);
     margin-right: auto;
   }
 
@@ -597,8 +607,8 @@
 .row-control {
   align-items: center;
   background: var(--card-color);
-  border: 1px solid var(--hairline-color);
-  border-radius: 50%;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-small);
   color: var(--subhead-color);
   cursor: pointer;
   display: inline-flex;

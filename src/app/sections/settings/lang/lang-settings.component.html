@@ -184,11 +184,11 @@
                   [tuiHint]="getActiveToggleTooltip(learner)">
                   <input
                     tuiSwitch
+                    [showIcons]="false"
                     type="checkbox"
                     [ngModel]="learner.active"
                     [disabled]="activeToggleDisabled(learner)"
                     (ngModelChange)="onToggleActiveStatus($event, learner)"
-                    [showIcons]="true"
                     [attr.aria-label]="activeToggleLabel(learner)"
                   />
                 </div>

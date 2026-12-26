@@ -83,14 +83,6 @@ export class AvatarPickerComponent {
     return choice.url;
   }
 
-  protected choiceMask(choice: AvatarChoice): string {
-    return this.mask(choice.url);
-  }
-
-  protected smallMask(choice: AvatarChoice): string {
-    return this.mask(choice.small);
-  }
-
   private choice(label: string, path: string): AvatarChoice {
     const url = new URL(path, this.document.baseURI).href;
     return {
@@ -99,10 +91,6 @@ export class AvatarPickerComponent {
       url,
       small: schematicAvatarUrl(url)!,
     };
-  }
-
-  private mask(url: string): string {
-    return `url("${url}")`;
   }
 
   private finish(avatarUrl: string | null): void {

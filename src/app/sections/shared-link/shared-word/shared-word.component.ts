@@ -69,7 +69,7 @@ import {SharedExample, SharedWord} from '../shared-link.model';
       padding: 1.75rem 1.875rem;
       border-radius: var(--radius-block);
       background: var(--card-color);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
+      box-shadow: var(--box-shadow);
     }
 
     .word-head { display: flex; align-items: flex-start; gap: .875rem; }
@@ -91,7 +91,7 @@ import {SharedExample, SharedWord} from '../shared-link.model';
 
     .senses { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .875rem; }
     .sense { display: flex; gap: .875rem; align-items: baseline; }
-    .sense-number { flex: 0 0 .875rem; color: var(--metadata-color); font: .6875rem/1 var(--font-family-ui); }
+    .sense-number { flex: 0 0 .875rem; color: var(--metadata-color); font: 500 .6875rem/1 var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums; }
     .sense-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .375rem; }
 
     .meaning { color: var(--text-color); font-size: .9375rem; line-height: 1.5; }

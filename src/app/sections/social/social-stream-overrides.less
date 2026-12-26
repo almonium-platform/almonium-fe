@@ -3,13 +3,17 @@
 // the vendor's to change. Kept apart from the component's own styles so an SDK
 // upgrade has one file to re-check.
 
-// The reaction row's two measurements, shared by the row itself and by the avatar offset that
-// cancels it.
+// The reaction row's two measurements.
 @chat-reaction-chip-height: 1.5rem;
 @chat-reaction-row-gap: .25rem;
 
 // The reading measure a published post is set to - 640px, the design's column inside its 880px pane.
 @chat-reading-column: 40rem;
+
+// The SDK writes in the system font; the chat is written in the app's.
+.super-container ::ng-deep .str-chat {
+  --str-chat__font-family: var(--font-family-ui);
+}
 
 // for tui-badge-notification red dot
 ::ng-deep .t-badge_top {
@@ -87,6 +91,7 @@
 // input field color
 ::ng-deep .str-chat__message-input {
   background-color: var(--card-color);
+  border-top: 1px solid var(--hairline-color);
 }
 
 // input field text color
@@ -102,15 +107,16 @@
 // default, right chat window header
 ::ng-deep .str-chat__channel-header {
   background-color: var(--card-color);
+  border-bottom: 1px solid var(--hairline-color);
   color: var(--reader-text-color);
   gap: 0;
+  padding-inline: 1.125rem;
 
   .str-chat__channel-header-end {
     row-gap: 0;
 
     .str-chat__channel-header-title {
-      line-height: 1.5;
-      font-weight: 600;
+      font: 500 1.0625rem/1.4 var(--font-family-reading);
     }
   }
 
@@ -137,8 +143,15 @@
   color: var(--subhead-color);
 }
 
+/*
+ * 06/08: rows sit inset in the column with a corner of their own, and carry no divider. The open
+ * chat takes the tint and a plum bar down its leading edge, so it reads without relying on the tint.
+ */
 ::ng-deep .str-chat__channel-preview-messenger.str-chat__channel-preview {
-  padding-right: .6rem;
+  border-radius: var(--radius-block);
+  margin-inline: .5rem;
+  padding: .5625rem .625rem;
+  width: calc(100% - 1rem);
 }
 
 ::ng-deep .str-chat__channel-preview {
@@ -146,6 +159,7 @@
   &-messenger--active {
     // selected chat preview
     background-color: var(--chat-selected-color);
+    box-shadow: inset 3px 0 0 var(--dark-raspberry);
     color: var(--text-color);
 
     .muted-icon {
@@ -158,10 +172,6 @@
     }
 
     .str-chat__icon {
-      color: var(--text-color);
-    }
-
-    .str-chat__channel-preview-messenger--time {
       color: var(--text-color);
     }
 
@@ -203,10 +213,7 @@
   grid-template-areas: 'options message-bubble' 'reactions reactions';
 }
 
-/*
- * The row is given a definite height so the disc below can be lifted by exactly it: left to the
- * emoji's own metrics the chip measures a fraction of a pixel nobody can name.
- */
+/* A definite height: left to the emoji's own metrics the chip measures a fraction of a pixel. */
 ::ng-deep .str-chat__message-reactions-container .str-chat__message-reactions {
   margin-block: @chat-reaction-row-gap 0;
 
@@ -214,15 +221,6 @@
     height: @chat-reaction-chip-height;
     padding-block: 0;
   }
-}
-
-/*
- * Stream sits the sender's disc at the bottom of the message, which the reaction row has just
- * made taller - leaving it stranded beside the chips. It belongs at the bubble's corner, one
- * reaction row up.
- */
-::ng-deep .str-chat__message--with-reactions .str-chat__message-sender-avatar {
-  transform: translateY(-(@chat-reaction-chip-height + @chat-reaction-row-gap));
 }
 
 ::ng-deep .str-chat__message .str-chat__message-metadata,
@@ -274,7 +272,7 @@
 
 ::ng-deep .str-chat__empty-channel {
   align-items: center;
-  background: var(--card-color);
+  background: var(--chat-bg-color);
   display: flex;
   flex-direction: column;
   gap: .75rem;
@@ -412,11 +410,11 @@
 ::ng-deep .str-chat__message-text-value::after {
   content: '';
   display: inline-block;
-  width: 4.25rem;
+  width: 3.625rem;
 }
 
 ::ng-deep .str-chat__message--me .str-chat__message-text-value::after {
-  width: 5.3125rem;
+  width: 4.6875rem;
 }
 
 ::ng-deep .chat-window.broadcast {
@@ -440,7 +438,7 @@
   }
 }
 
-/* Consecutive messages in a run indent to where the one avatar sits, and square the joined corner. */
+/* Consecutive messages in a run square the joined corner. */
 ::ng-deep .str-chat__li--middle,
 ::ng-deep .str-chat__li--bottom {
   .str-chat__message--other .str-chat__message-bubble {
@@ -463,18 +461,22 @@
   }
 }
 
-/* 01: the chat row's avatar, and the 30px disc a run indents past. */
+/* 01: the chat row's avatar. */
 ::ng-deep .str-chat__avatar--channel-preview,
 ::ng-deep .stream-chat__avatar--channel-preview {
   --str-chat__avatar-size: 2.375rem;
 }
 
-::ng-deep .str-chat__message-sender-avatar {
-  --str-chat__avatar-size: 1.875rem;
+/*
+ * 02/08: no disc beside a message. Every thread here is between two people or has one author, so the
+ * header already names them; the disc only eats the bubble column.
+ */
+::ng-deep .str-chat__message .str-chat__message-sender-avatar {
+  display: none;
 }
 
 ::ng-deep .str-chat__message--other {
-  column-gap: .625rem;
+  column-gap: 0;
 }
 
 /*
@@ -507,11 +509,6 @@
  * channel is open.
  */
 ::ng-deep .chat-window.broadcast {
-  // no author disc, and no column left reserved for one
-  .str-chat__message-sender-avatar {
-    display: none;
-  }
-
   // The announced thing is the last line of the card, under the time it was posted at.
   .str-chat__message.str-chat__message--other {
     grid-template-areas:

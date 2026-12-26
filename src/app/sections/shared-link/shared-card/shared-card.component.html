@@ -19,7 +19,7 @@
       }
 
       <header class="page-head">
-        <p i18n class="eyebrow">{panel, select, owner {Your card} other {Shared card}}</p>
+        <p i18n [class]="panel === 'owner' ? 'section-label' : 'eyebrow'">{panel, select, owner {Your card} other {Shared card}}</p>
         @if (panel !== 'owner') {
           <div class="attribution">
             <app-avatar [avatarUrl]="view.sharer.avatarUrl" [username]="view.sharer.username" [premium]="view.sharer.premium" size="xs"></app-avatar>

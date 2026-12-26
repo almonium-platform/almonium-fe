@@ -58,7 +58,7 @@ button { font: inherit; }
 .email-status.unverified { color: var(--waiting-color); cursor: pointer; }
 .method-list { display: flex; flex-direction: column; }
 .method-row { min-height: 3.75rem; }
-.method-row + .method-row { border-top: 1px solid #f1ecef; }
+.method-row + .method-row { border-top: 1px solid var(--hairline-color); }
 
 .method-icon {
   display: grid;
@@ -74,7 +74,7 @@ button { font: inherit; }
 
 .method-copy { display: flex; flex-direction: column; gap: .125rem; }
 .method-copy strong { color: var(--brand-ink); font-size: .85rem; font-weight: 500; }
-.method-copy > span { color: var(--metadata-color); font-size: .68rem; line-height: 1.4; overflow-wrap: anywhere; }
+.method-copy > span { color: var(--metadata-color); font-size: .71875rem; line-height: 1.4; overflow-wrap: anywhere; }
 
 // Editing: the label stays above the field, so centring the flex row put the icon and Save on the
 // middle of label + field (+ error, once it showed). A grid gives the field its own row and centres
@@ -110,9 +110,9 @@ button { font: inherit; }
   margin-left: auto;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid #eccdd6;
+  border-bottom: 1px solid color-mix(in srgb, var(--chat-failed-ink) 30%, var(--card-color));
   background: none;
-  color: #b03a5b;
+  color: var(--chat-failed-ink); // the red that is tuned for text this small
   cursor: pointer;
 }
 

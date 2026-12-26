@@ -53,8 +53,18 @@
   justify-content: flex-start;
   align-items: center;
   width: 100%;
-  max-width: 20rem;
 
+  /* 04: a person is a row in the panel, not a card in it. */
+  &.card {
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-small);
+    box-shadow: none;
+
+    &:hover {
+      background: var(--state-hover);
+    }
+  }
 
   .friend-action {
     margin-left: auto;
@@ -65,7 +75,7 @@
     }
 
     &.positive {
-      color: var(--tui-background-accent-1);
+      color: var(--subhead-color);
     }
 
     /* The pills sit together at the row's end, so only the first of a pair claims the gap. */
@@ -127,16 +137,15 @@
 }
 .tiles {
   display: flex;
-  gap: 1rem;
+  gap: .125rem;
   flex-direction: column;
 }
 .search-icon {
   display: none;
 }
 /*
- * 01: both search fields are stadium-shaped, the way every field on the auth screens is - a 1px
- * hairline at rest and a plum ring once it has focus, so it reads as somewhere you can type
- * before you type in it.
+ * 01/04/08: both search fields are one line tall - 8px above and below the text, a 1px outline at rest
+ * and a plum ring once it has focus - not a hero field.
  */
 .search-header {
   align-items: center;
@@ -150,11 +159,14 @@
 }
 .search-header .chat-input,
 .search-container .username-input {
-  --tui-radius-l: 3rem;
-  --tui-radius-m: 3rem;
+  --tui-radius-l: var(--radius-small);
+  --tui-radius-m: var(--radius-small);
+  --t-height: 2.25rem;
   background: var(--card-color);
+  block-size: 2.25rem;
   border: 1px solid var(--control-border-color);
-  border-radius: 3rem;
+  border-radius: var(--radius-small);
+  font-size: .8125rem;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 
   &:focus-within {
@@ -189,7 +201,7 @@
   color: var(--metadata-color);
   font: 600 .6875rem/1 var(--font-family-ui);
   letter-spacing: .06rem;
-  padding: 1rem 1rem .35rem;
+  padding: 1rem 1.125rem .35rem;
   text-transform: uppercase;
 }
 .list-empty {
@@ -205,10 +217,12 @@
   border: 0;
   cursor: pointer;
   display: flex;
-  gap: 1rem;
-  padding: .6rem 1rem;
+  border-radius: var(--radius-block);
+  gap: .6875rem;
+  margin: 0 .5rem;
+  padding: .5625rem .625rem;
   text-align: left;
-  width: 100%;
+  width: calc(100% - 1rem);
 
   &.static {
     cursor: default;
@@ -282,8 +296,9 @@
 }
 .people-panel {
   animation: people-panel-in 160ms ease-out;
-  background: var(--main-bg-color);
+  background: var(--card-color);
   border-right: 1px solid var(--hairline-color);
+  box-shadow: var(--overlay-shadow);
   bottom: 0;
   display: flex;
   flex-direction: column;
