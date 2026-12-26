@@ -38,18 +38,22 @@ test('the library shows a work once, whatever languages it is read in, and a gue
   await expect(english).toHaveCount(1);
   await expect(english).toHaveAttribute('href', '/books/frankenstein-en-c1');
   await expect(english.locator('.cover-book__author')).toHaveText('Mary Shelley');
-  await expect(english.locator('.cover-book__facts span')).toHaveText(['English', 'Original C1', 'Adapted B2', '311 pp']);
+  // One line of facts: the levels the work reaches in this language, then the edition the tile opens.
+  await expect(english.locator('.level-chip')).toHaveText('B2–C1');
+  await expect(english.locator('.cover-book__fact')).toHaveText(['English', 'Original', '311 pp']);
   await expect(english.locator('.cover-book__also')).toHaveText('Also in Ukrainian');
-  await expect(tiles.filter({hasText: 'Лісова пісня'}).locator('.cover-book__facts span')).toHaveText(['Ukrainian', 'Original C1', '120 pp']);
+  await expect(tiles.filter({hasText: 'Лісова пісня'}).locator('.level-chip')).toHaveText('C1');
+  await expect(tiles.filter({hasText: 'Лісова пісня'}).locator('.cover-book__fact')).toHaveText(['Ukrainian', 'Original', '120 pp']);
   await page.screenshot({path: testInfo.outputPath('library-works.png'), animations: 'disabled'});
 
   // Choosing a language stands the visitor at that shelf: the translation is titled in its own language, the
-  // caption names the kind and level of each edition, and the language is not repeated on every tile.
+  // caption is that edition's own level and kind, and the language they picked is not repeated on every tile.
   await page.getByRole('button', {name: /^Ukrainian/}).click();
   await expect(tiles).toHaveCount(2);
   const translated = tiles.filter({hasText: 'Франкенштейн'});
   await expect(translated).toHaveAttribute('href', '/books/frankenstein-uk-b2');
-  await expect(translated.locator('.cover-book__facts span')).toHaveText(['AI translation B2', '255 pp']);
+  await expect(translated.locator('.level-chip')).toHaveText('B2');
+  await expect(translated.locator('.cover-book__fact')).toHaveText(['Translation', '255 pp']);
   await expect(translated.locator('.cover-book__also')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('read_visitor_language'))).toBe('"UK"');
   // "Originals" is one tap, and leaves only what its author wrote in that language.
@@ -62,7 +66,8 @@ test('the library shows a work once, whatever languages it is read in, and a gue
   await page.getByRole('button', {name: 'Adapted', exact: true}).click();
   await expect(tiles).toHaveCount(1);
   await expect(tiles.filter({hasText: 'Mary Shelley'})).toHaveAttribute('href', '/books/frankenstein-en-b2');
-  await expect(tiles.filter({hasText: 'Mary Shelley'}).locator('.cover-book__facts span')).toHaveText(['English', 'Adapted B2', '306 pp']);
+  await expect(tiles.filter({hasText: 'Mary Shelley'}).locator('.level-chip')).toHaveText('B2');
+  await expect(tiles.filter({hasText: 'Mary Shelley'}).locator('.cover-book__fact')).toHaveText(['English', 'Adapted', '306 pp']);
 
   // The list (G24) is the same shelf in the same order: one row a book, and the whole row is the link.
   await page.getByRole('group', {name: 'Library view'}).getByRole('button', {name: 'List'}).click();
@@ -70,7 +75,9 @@ test('the library shows a work once, whatever languages it is read in, and a gue
   await expect(rows).toHaveCount(1);
   const row = rows.filter({hasText: 'Mary Shelley'});
   await expect(row).toHaveAttribute('href', '/books/frankenstein-en-b2');
-  await expect(row.locator('span:not(.book-row__thumb):not(.book-row__title)')).toHaveText(['English', 'Adapted B2', '306 pp', 'Available']);
+  await expect(row.locator('.level-chip')).toHaveText('B2');
+  await expect(row.locator('.book-row__kind')).toHaveText('Adapted');
+  for (const cell of ['English', '306 pp', 'Available']) await expect(row.getByText(cell, {exact: true})).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('read_library_view'))).toBe('"list"');
   await page.screenshot({path: testInfo.outputPath('library-list.png'), animations: 'disabled'});
 });
@@ -101,8 +108,8 @@ test('the covers grid wraps instead of scrolling sideways, and draws 42 works at
   }
 });
 
-test('the book page lists same-language editions in an Edition row and other languages as parallel text', async ({page}, testInfo) => {
-  // A place kept on this device in the original: its chip carries a hairline.
+test('the book page lists same-language editions in an Edition list and other languages as parallel text', async ({page}, testInfo) => {
+  // A place kept on this device in the original: its row says how far.
   await page.addInitScript(() => localStorage.setItem('reader_positions', JSON.stringify({
     'guest:public:frankenstein-en-c1': {version: 2, chapter: 3, presentation: 'p', scrollTop: 0, scrollHeight: 10, clientWidth: 10, percentage: 40, anchor: null},
   })));
@@ -117,17 +124,17 @@ test('the book page lists same-language editions in an Edition row and other lan
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Frankenstein; or, The Modern Prometheus');
 
   const edition = page.getByRole('region', {name: 'Edition'});
-  await expect(edition.locator('.lang-chip')).toHaveText(['Original · C1', 'Adapted · B2']);
-  await expect(edition.locator('.lang-chip--solid')).toHaveText('Adapted · B2');
-  await expect(edition.locator('.lang-chip--outline')).toHaveAttribute('href', '/books/frankenstein-en-c1');
-  await expect(edition.locator('.lang-chip--outline .lang-chip__hairline')).toHaveCSS('width', /px/);
-  await expect(edition.locator('.lang-chip--solid .lang-chip__hairline')).toHaveCount(0);
+  const rows = edition.locator('.edition');
+  await expect(rows.locator('.edition__name')).toHaveText(['Original 40% read', 'Adapted']);
+  await expect(rows.locator('.edition__level')).toHaveText(['C1', 'B2']);
+  await expect(edition.locator('.edition--current .edition__name')).toHaveText('Adapted');
+  await expect(rows.first()).toHaveAttribute('href', '/books/frankenstein-en-c1');
 
   // The Parallel text row holds only other languages, named without level or kind, and says what a
   // companion translated from the original follows.
   const parallel = page.getByRole('region', {name: 'Parallel text'});
   await expect(parallel.locator('.lang-chip')).toHaveText(['Ukrainian']);
-  await expect(parallel.locator('.parallel__note')).toHaveText('Ukrainian follows the original text, not this adaptation.');
+  await expect(parallel.locator('.block__note')).toHaveText('Parallel text follows the original, not this adaptation.');
   await page.screenshot({path: testInfo.outputPath('book-editions.png'), animations: 'disabled'});
 });
 

@@ -167,7 +167,7 @@
                 </span>
               </span>
               <span class="progress-hairline"><i style="width: 100%"></i></span>
-              <small i18n class="continue-note">Read to the end</small>
+              <small class="continue-note"><ng-container i18n>Read to the end</ng-container> · <button i18n type="button" class="continue-note__link" (click)="openCertificate(book)">Certificate</button></small>
             </div>
           } @else {
             <a class="continue-card" [routerLink]="['/books', book.editionSlug]" [style.--book-color]="continueInk(book.workSlug, book.coverUrl)" [attr.aria-label]="bookAriaLabel(book)">
@@ -206,7 +206,7 @@
                 <span class="book-row__thumb" [style.--book-color]="bookColor(book.workSlug, book.coverUrl)">@if (book.coverUrl) { <img [src]="book.coverUrl" alt="" loading="lazy"> }</span>
                 <span class="book-row__title"><strong>{{ book.title }}</strong><small>{{ bylineFor(book) }}</small>@if (book.hook) { <em class="book-row__hook">{{ book.hook }}</em> }</span>
                 <span class="book-list__language">{{ languageName(book.language) }}@if (tile.also) { <small class="book-row__also">{{ tile.also }}</small> }</span>
-                <span class="book-row__level">{{ tile.levels }}</span>
+                <span class="book-row__level" [title]="tile.detail"><span class="level-chip" [class.level-chip--unrated]="!tile.level">@if (tile.level) { {{ tile.level }} } @else { <ng-container i18n>Not rated</ng-container> }</span><span class="book-row__kind">{{ tile.kind }}</span></span>
                 <span class="book-list__wide">{{ pagesLabel(book.wordCount) }}</span>
                 <span class="book-list__wide" [class.book-row__none]="!book.hasParallelTranslation">@if (book.hasParallelTranslation) { <ng-container i18n>Available</ng-container> } @else { — }</span>
               </a>
@@ -220,12 +220,14 @@
             @let book = tile.edition;
             <div class="book-context" tuiDropdownContext #dropdown="tuiDropdown" [tuiDropdown]="book.progressPercentage ? dropdownTemplate : null" (contextmenu)="onRightClick($event, book)">
               <a class="cover-book" [routerLink]="['/books', book.editionSlug]">
-                <span class="cover-book__plate"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover>@if (book.progressPercentage) { <span class="cover-book__progress"><i [style.width.%]="book.progressPercentage"></i></span> }</span>
+                <span class="cover-book__plate"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover>@if (book.progressPercentage) { <span class="cover-book__progress" [style.--book-color]="continueInk(book.workSlug, book.coverUrl)"><i [style.width.%]="book.progressPercentage"></i></span> }</span>
                 <span class="cover-book__text">
                   <strong>{{ book.title }}</strong>
                   <span class="cover-book__author">{{ book.author }}</span>
-                  <small class="cover-book__facts">@for (fact of tile.facts; track $index) { <span>{{ fact }}</span> }</small>
-                  @if (tile.also) { <small class="cover-book__also">{{ tile.also }}</small> }
+                  <!-- One line whatever the width: the length drops first, then the kind. All of it is in the tooltip and read aloud. -->
+                  <small class="cover-book__facts" aria-hidden="true" [title]="tile.detail"><span class="level-chip" [class.level-chip--unrated]="!tile.level">@if (tile.level) { {{ tile.level }} } @else { <ng-container i18n>Not rated</ng-container> }</span>@for (fact of tile.facts; track $index) { <span class="cover-book__fact">{{ fact }}</span> }</small>
+                  @if (tile.also) { <small class="cover-book__also" aria-hidden="true" [title]="tile.detail">{{ tile.also }}</small> }
+                  <span class="sr-only">{{ tile.detail }}</span>
                   @if (book.hook) { <span class="cover-book__hook">{{ book.hook }}</span> }
                 </span>
               </a>
@@ -268,7 +270,7 @@
   @if (isAuthenticated && privateBooks.length > 0) {
     <section class="book-shelf book-shelf--yours" aria-labelledby="my-books-heading">
       <div class="kicker-row">
-        <h2 id="my-books-heading" class="kicker"><ng-container i18n>Yours</ng-container> <span class="kicker__count">· {{ yoursCountLabel }}</span></h2>
+        <h2 id="my-books-heading" class="kicker"><ng-container i18n>Yours</ng-container>&ngsp;<span class="kicker__count">· {{ yoursCountLabel }}</span></h2>
         <span class="rule" aria-hidden="true"></span>
         <div class="view-toggle" role="group" aria-label="Your books view" i18n-aria-label><button i18n type="button" [class.active]="privateView === 'spines'" [attr.aria-pressed]="privateView === 'spines'" (click)="setPrivateView('spines')">Spines</button><button i18n type="button" [class.active]="privateView === 'covers'" [attr.aria-pressed]="privateView === 'covers'" (click)="setPrivateView('covers')">Covers</button></div>
       </div>

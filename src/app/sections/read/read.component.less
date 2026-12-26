@@ -1,16 +1,19 @@
 .read-container { align-items: stretch; flex-direction: column; justify-content: flex-start; gap: 1.75rem; padding: 1.35rem clamp(1rem, 4vw, 5rem) 4rem; }
 .read-header, .continue-section, .book-shelf, .notice-card, .requests-card { width: min(100%, 76rem); margin: 0 auto; }
 
-// The header is the page furniture: one label, one title, the counter and the import button in the
-// height of a single row, with the filter bar sitting inside the same block. No hero, no counter: the private cap
+// The header is the page furniture (G23): one title and the import button in the height of a single row, then the
+// filter bar, all on the page ground and on the same left edge as the covers. No hero, no counter: the private cap
 // is a shelf count, said on the Yours label.
-.read-header { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.35rem 1.5rem 1.15rem; border-radius: var(--radius-block); background: var(--nested-color); }
-.read-header__row { display: flex; align-items: flex-end; gap: 1rem; }
+.read-header { display: flex; flex-direction: column; gap: 1rem; }
+.read-header__row { display: flex; align-items: center; gap: 1rem; }
 .read-header__title { display: flex; flex-direction: column; gap: .15rem; }
-.read-header h1 { margin: 0; font-size: 1.65rem; font-weight: 600; line-height: 1.15; }
+.read-header h1 { margin: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.15; }
 .read-header__row .import-book-action { margin-left: auto; }
 .import-book-action, .solid-pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .55rem 1rem; border: 0; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; white-space: nowrap; }
-.import-book-action:hover, .solid-pill:hover { background: var(--brand-hover); }
+.import-book-action:hover { background: var(--brand-hover); }
+// The notice's own action (G8) is raspberry: the page's one primary is the import button above it.
+.solid-pill { background: var(--dark-raspberry); }
+.solid-pill:hover { background: var(--brand-primary); }
 .import-book-action.premium-gate { background: var(--premium-gradient); color: #FDF4F8; }
 
 // The filters, inside the header block: the search on a line of its own, then the choices as buttons that say
@@ -23,17 +26,24 @@
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.5rem; }
 .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .filter-row__label { margin-right: .2rem; color: var(--metadata-color); font-size: .75rem; font-weight: 500; white-space: nowrap; }
-.filter-chip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .8rem; white-space: nowrap; transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
+.filter-chip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .8125rem; white-space: nowrap; transition: background-color .12s ease, border-color .12s ease, color .12s ease; }
 .filter-chip:hover { border-color: color-mix(in srgb, var(--brand-margin) 35%, var(--control-border-color)); color: var(--text-color); }
 .filter-chip.active { border-color: color-mix(in srgb, var(--brand-margin) 55%, var(--card-color)); background: var(--state-selected); color: var(--brand-margin); font-weight: 600; }
 .filter-chip__count { margin-left: .4rem; color: var(--metadata-color); font-size: .7rem; font-weight: 400; }
 .filter-chip.active .filter-chip__count { color: inherit; opacity: .75; }
 .filter-clear { padding: 0 .35rem; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8rem; font-weight: 600; }
 .filter-clear:hover { text-decoration: underline; }
-.native-select select { min-height: 2rem; padding: 0 1.8rem 0 .8rem; border: 1px solid var(--control-border-color); border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .8rem; }
+// A list is a small-cornered field with a chevron, so it does not read as one more button beside the pills; set, it
+// takes the lit button's outline and fill.
+.native-select { position: relative; display: inline-flex; }
+.native-select::after { position: absolute; top: calc(50% - 5px); right: .85rem; width: 6px; height: 6px; border-right: 1.5px solid var(--metadata-color); border-bottom: 1.5px solid var(--metadata-color); content: ''; pointer-events: none; transform: rotate(45deg); }
+.native-select.active::after { border-color: var(--brand-margin); }
+.native-select select { min-height: 2rem; padding: 0 1.9rem 0 .75rem; appearance: none; border: 1px solid var(--control-border-color); border-radius: var(--radius-small); background: transparent; color: var(--text-color); cursor: pointer; font: inherit; font-size: .8125rem; text-overflow: ellipsis; }
+.native-select select:hover { border-color: color-mix(in srgb, var(--brand-margin) 35%, var(--control-border-color)); }
+.native-select option { background: var(--overlay-color); color: var(--text-color); }
 .native-select.active select { border-color: color-mix(in srgb, var(--brand-margin) 55%, var(--card-color)); background: var(--state-selected); color: var(--brand-margin); font-weight: 600; }
 // The order is not a filter: it sits with the view switch, on the line that counts the shelf.
-.sort-select select { max-width: 11rem; min-height: 1.75rem; border-color: var(--hairline-color); font-size: .74rem; }
+.sort-select select { max-width: 11rem; min-height: 1.875rem; border-color: var(--hairline-on-ground); font-size: .75rem; }
 
 // Kicker rows: a sentence-case section label, a rule, and whatever control the row owns. Section headers
 // with their own kickers were more structure than a page with three books deserves.
@@ -42,8 +52,8 @@
 .kicker__count { color: var(--metadata-color); font-weight: 500; letter-spacing: 0; }
 .rule { flex: 1; height: 1px; background: var(--hairline-color); }
 .view-toggle { display: flex; gap: .15rem; padding: .15rem; border-radius: 999px; background: var(--card-color); box-shadow: inset 0 0 0 1px var(--hairline-color); }
-.view-toggle button { padding: .25rem .7rem; border: 0; border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .7rem; font-weight: 600; }
-.view-toggle button.active { background: var(--state-selected); color: var(--brand-margin); }
+.view-toggle button { padding: .3125rem .8125rem; border: 0; border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .75rem; }
+.view-toggle button.active { background: var(--chat-selected-color); color: var(--brand-margin); font-weight: 600; }
 
 // Continue: two or three books lying flat, face out, with a hairline of progress at the foot.
 .continue-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
@@ -55,10 +65,12 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .progress-hairline i { display: block; height: 100%; border-radius: 2px; background: var(--book-color); }
 // A finished book (K4): no badge, ribbon or check mark; the full bar and the caption are the only marks. On hover
 // the cover dims to ink and two actions appear, Read again primary and Certificate outlined.
-.continue-note { color: var(--metadata-color); font-size: .72rem; }
+.continue-note { color: var(--metadata-color); font-size: .75rem; }
+.continue-note__link { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-weight: 500; }
+.continue-note__link:hover { text-decoration: underline; }
 .continue-card__actions { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem; padding: .6rem; background: rgba(44, 37, 48, .72); opacity: 0; transition: opacity 150ms ease; }
 .continue-card--finished:hover .continue-card__actions, .continue-card--finished:focus-within .continue-card__actions { opacity: 1; }
-.continue-card__action { display: block; padding: .45rem .5rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .68rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.continue-card__action { display: block; padding: .5rem .6rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .78125rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
 .continue-card__action--primary { border: 0; background: #fff; color: #2c2530; }
 .continue-card__action--outline { border: 1.5px solid rgba(255, 255, 255, .85); background: transparent; color: #fff; }
 .sheet.certificate-sheet { width: min(92vw, 46rem); max-height: calc(100vh - 6rem); overflow-y: auto; }
@@ -90,20 +102,27 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .cover-book { display: flex; min-width: 0; flex-direction: column; gap: 11px; color: var(--text-color); text-decoration: none; }
 .cover-book__plate { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); transition: transform .15s ease, box-shadow .15s ease; }
 .cover-book:hover .cover-book__plate, .cover-book:focus-visible .cover-book__plate { transform: translateY(-3px); box-shadow: var(--shadow-book-short); }
-.cover-book__progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .45); }
-.cover-book__progress i { display: block; height: 100%; background: #fff; }
+// The covers end in paper, so the bar is the book's own ink on a paper-dark track, as under a Continue cover.
+.cover-book__progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #e3dbd8; }
+.cover-book__progress i { display: block; height: 100%; background: var(--book-color); }
 // The same hairline on the reader's own books, along the foot of a cover or a spine.
 .private-progress { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .45); }
 .private-progress i { display: block; height: 100%; background: #fff; }
-.cover-book__text { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
-.cover-book strong { display: -webkit-box; overflow: hidden; font: 500 15.5px/1.3 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.cover-book__author { overflow: hidden; color: var(--subhead-color); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-// The facts wrap between themselves and never inside one: "Original C1" stays whole, and so does "115 pp".
-.cover-book__facts { display: flex; flex-wrap: wrap; gap: 0 .4em; margin-top: 1px; color: var(--metadata-color); font-size: 12px; line-height: 1.5; }
-.cover-book__facts span { white-space: nowrap; }
-.cover-book__facts span:not(:last-child)::after { content: '·'; margin-left: .4em; }
+.cover-book__text { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.cover-book strong { display: -webkit-box; overflow: hidden; font: 500 14.5px/1.3 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cover-book__author { overflow: hidden; color: var(--subhead-color); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+// One line on every card, so a row of cards keeps its line. A fact that does not fit wraps onto a second line that
+// is not shown, whole and with its dot: the length goes first, then the kind of text.
+.cover-book__facts { display: flex; height: 18px; flex-wrap: wrap; align-items: center; overflow: hidden; margin-top: 1px; color: var(--subhead-color); font-size: 12px; line-height: 18px; }
+.cover-book__fact { white-space: nowrap; }
+.cover-book__fact::before { content: '·'; margin: 0 .35em; }
+.level-chip + .cover-book__fact::before { content: ''; margin: 0 .5em 0 0; }
+.level-chip--unrated + .cover-book__fact::before { content: '·'; margin: 0 .35em; }
+// The level, as a card and a list row both show it: one level, or the range the work's editions reach.
+.level-chip { flex: 0 0 auto; padding: 0 6px; border-radius: 4px; background: var(--parallel-tint); color: var(--dark-raspberry); font-size: 11px; font-weight: 600; line-height: 17px; white-space: nowrap; }
+.level-chip--unrated { padding: 0; background: transparent; color: inherit; font-size: 12px; font-weight: 400; line-height: inherit; }
 // One work is one tile, so the languages it is also read in are said here and not shown as more covers.
-.cover-book__also { color: var(--metadata-color); font-size: 12px; line-height: 1.5; }
+.cover-book__also, .book-row__also { overflow: hidden; color: var(--metadata-color); font-size: 12px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 // The line that sells the book comes last, so a tile's title, author and facts stay where they are with or without it.
 .cover-book__hook { display: -webkit-box; overflow: hidden; margin-top: 4px; color: var(--subhead-color); font: italic 400 12.5px/1.45 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .cover-book:hover strong { color: var(--brand-margin); }
@@ -116,20 +135,22 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 
 // The list (G24): one card, a row a book, the whole row the link. The headers are labels, not sort controls.
 .book-list { overflow: hidden; border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
-.book-list__head, .book-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 150px 150px 90px 110px; gap: 0 20px; align-items: center; padding: 10px 24px; border-bottom: 1px solid var(--hairline-color); }
-.book-list__head { padding-block: 12px; color: var(--metadata-color); font-size: 12px; font-weight: 500; }
-.book-row { color: var(--text-color); font-size: 14px; text-decoration: none; }
+.book-list__head, .book-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 110px 150px 70px 90px; gap: 0 20px; align-items: center; padding: 10px 24px; border-bottom: 1px solid var(--hairline-color); }
+.book-list__head { padding-block: 12px; color: var(--subhead-color); font-size: 12px; font-weight: 500; }
+.book-row { color: var(--text-color); font-size: 13.5px; text-decoration: none; }
+.book-list__language { min-width: 0; }
 .book-list .book-context:last-child .book-row { border-bottom: 0; }
 .book-row:hover { background: var(--state-hover); }
 .book-row__thumb { display: block; width: 32px; height: 48px; overflow: hidden; border-radius: var(--radius-paper); background: var(--book-color); box-shadow: var(--shadow-book-short); }
 .book-row__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-row__title { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .book-row__title strong, .book-row__title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.book-row__title strong { font: 500 16px/1.3 var(--font-family-reading); }
-.book-row__title small { color: var(--subhead-color); font-size: 13px; }
+.book-row__title strong { font: 500 15.5px/1.3 var(--font-family-reading); }
+.book-row__title small { color: var(--subhead-color); font-size: 12.5px; }
 .book-row__hook { display: -webkit-box; overflow: hidden; color: var(--subhead-color); font: italic 400 12px/1.4 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.book-row__level { font-size: 13px; }
-.book-row__also { display: block; color: var(--metadata-color); font-size: 11.5px; line-height: 1.4; }
+.book-row__level { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.book-row__kind { color: var(--subhead-color); font-size: 12.5px; }
+.book-row__also { display: block; }
 .book-row__none { color: var(--metadata-color); }
 .private-cover { justify-content: space-between; height: 12.2rem; padding: .7rem .75rem; border-radius: var(--radius-paper); background: var(--book-color); color: #fff; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
 .private-cover .spine-title, .private-cover .spine-author { writing-mode: initial; transform: none; white-space: normal; }
@@ -159,8 +180,8 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 // The fulfilment notice and the request list, in the card grammar of the rest of the app.
 .notice-card, .requests-card { padding: 1.4rem 1.6rem; border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }
 .notice-card { display: flex; flex-direction: column; gap: 1.25rem; }
-.mono-kicker { margin: 0 0 .6rem; color: var(--metadata-color); font: .66rem/1.4 var(--font-family-ui); letter-spacing: .025rem; }
-.fulfilled h2 { margin: 0 0 .6rem; font-family: var(--font-family-reading); font-size: 1.35rem; font-weight: 600; line-height: 1.25; }
+.mono-kicker { margin: 0 0 .5rem; color: var(--metadata-color); font: .66rem/1.4 var(--font-family-ui); letter-spacing: .025rem; }
+.fulfilled h2 { margin: 0 0 .6rem; font-family: var(--font-family-reading); font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
 .fulfilled__copy { max-width: 60ch; margin: 0; color: var(--subhead-color); font-size: .86rem; line-height: 1.65; }
 .fulfilled__actions { display: flex; align-items: center; gap: .9rem; margin-top: .9rem; }
 .fulfilled__left { color: var(--metadata-color); font-size: .78rem; }
@@ -180,13 +201,11 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 // Under 720px the list is thumb, title and level: language, length and parallel text drop (G24).
 @media (max-width: 720px) {
   .book-list__head, .book-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 14px; padding-inline: 16px; }
-  .book-list__language, .book-list__wide { display: none; }
-  .book-row__level { max-width: 9rem; text-align: right; }
+  .book-list__language, .book-list__wide, .book-row__kind { display: none; }
   .cover-grid { gap: 24px 16px; }
 }
 @media (max-width: 600px) {
-  .read-header { padding: 1.1rem 1rem 1rem; }
-  .read-header__row { flex-wrap: wrap; align-items: flex-start; }
+  .read-header__row { flex-wrap: wrap; }
   .read-header__row .import-book-action { margin-left: auto; }
   // On a phone each row of choices is one line that scrolls sideways: the shelf stays within a thumb of the top.
   // No wrapping here: a column that may wrap sizes each strip to its own chips, and the widest pushed the page sideways.
@@ -196,7 +215,8 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
   .filter-group { position: relative; flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; }
   .filter-group::-webkit-scrollbar { display: none; }
   .filter-chip, .native-select { flex: 0 0 auto; }
-  .kicker-row { flex-wrap: wrap; }
+  .kicker-row { flex-wrap: wrap; gap: .5rem; }
+  .sort-select select { max-width: 8.5rem; }
   .cover-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .requests-list li { align-items: flex-start; flex-direction: column; }
 }

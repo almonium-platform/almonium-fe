@@ -10,7 +10,7 @@
     @if (plan.copyright; as hit) {
       <!-- The best hit is under copyright (W2): said once, plainly, with the private import as the way to read it. -->
       <article class="copyright-card">
-        <a class="outline-cover outline-cover--card catalog-row__spine" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
+        <a class="outline-cover outline-cover--card catalog-row__spine" [class.outline-cover--blank]="!unlock(hit)" [routerLink]="workLink(hit)" tabindex="-1" aria-hidden="true"></a>
         <div class="copyright-card__copy">
           <a class="catalog-row__link" [routerLink]="workLink(hit)">
             <h3 class="catalog-title">{{ hit.title }}</h3>
@@ -134,7 +134,7 @@
       <span i18n class="want-button want-button--adding" role="status">Adding…</span>
     } @else if (canAdd(hit) && !wanted.has(hit.id)) {
       <!-- A free text we can fetch (W10): any signed-in reader puts the original on the shelf. -->
-      <button i18n type="button" class="want-button" (click)="add(hit)">Add to the shelf</button>
+      <button i18n type="button" class="want-button want-button--add" (click)="add(hit)">Add to the shelf</button>
     } @else {
       @if (readersLabel(hit); as readers) { <span class="catalog-readers">{{ readers }}</span> }
       @if (wanted.has(hit.id)) {

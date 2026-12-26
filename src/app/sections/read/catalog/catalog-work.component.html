@@ -70,8 +70,8 @@
                   <h2 i18n id="work-block-title">The book didn’t arrive</h2>
                   <p>{{ arriving.error }}</p>
                   <div class="work-actions">
-                    <button i18n type="button" class="work-button work-button--outline" [disabled]="opening" (click)="readNow()">Try again</button>
-                    <ng-container *ngTemplateOutlet="wantButton" />
+                    <button i18n type="button" class="work-button" [disabled]="opening" (click)="readNow()">Try again</button>
+                    <ng-container *ngTemplateOutlet="wantButton; context: {outline: true}" />
                   </div>
                 </section>
               }
@@ -119,7 +119,7 @@
           @if (live?.state === 'ARRIVING' || (live?.state === 'READY' && chapters.length > 0)) {
             <!-- Contents (W19): grey rows from the tap, the chapters' own titles once the book is on the shelf. -->
             <section class="work-contents" aria-labelledby="work-contents-title">
-              <h2 i18n id="work-contents-title" class="section-label">Contents</h2>
+              <div class="work-divider"><h2 i18n id="work-contents-title" class="section-label">Contents</h2><span class="work-divider__rule" aria-hidden="true"></span></div>
               @if (live?.state === 'READY') {
                 <ol class="work-contents__list">
                   @for (group of groupChapters(chapters); track group.number) {
@@ -166,7 +166,7 @@
           @else { <p i18n>Import the EPUB and read it here privately. We estimate its level and prepare its vocabulary for you, the same as for a shelf book. Imported books have no parallel text.</p> }
           <div class="work-actions">
             <button i18n type="button" class="work-button" [class.work-button--outline]="kind === 'dated'" (click)="importCopy()">Import your copy</button>
-            <span i18n class="work-quiet">EPUB or plain text, up to 20 MB</span>
+            <span i18n class="work-quiet">EPUB or TEI XML, up to 50 MB</span>
           </div>
         </section>
       }
@@ -226,7 +226,7 @@
       </ol>
     }
     <div class="work-actions">
-      <ng-container *ngTemplateOutlet="wantButton" />
+      <ng-container *ngTemplateOutlet="wantButton; context: {outline: true}" />
       <a i18n class="work-link" routerLink="/read/wanted">See the queue</a>
     </div>
     @if (signIn) { <p class="work-note"><a i18n routerLink="/auth" [queryParams]="{returnUrl: '/works/' + work?.id}">Sign in to want this book.</a></p> }

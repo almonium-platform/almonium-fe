@@ -155,37 +155,35 @@
     </div>
   } @else {
     <section class="import-card">
-      <app-paywall></app-paywall>
-      <div class="import-intro">
-        <a i18n routerLink="/read" class="back-link">← Back to Read</a>
-        <p i18n class="eyebrow">Your private library</p>
-        <h1 i18n>Import a book you want to keep close.</h1>
-        <p i18n>The source and normalized text stay private to your account. EPUB and TEI P5 XML are supported. Title, author, and a description are read from the book itself; you confirm them once it is in.</p>
-      </div>
-
-      <div class="quota-card" [class.exhausted]="quota && !canImport">
-        <div>
-          <span i18n class="quota-label">Your shelf</span>
-          <strong>{{ quotaMessage }}</strong>
-          @if (quota && quota.limit > 0) { <span i18n>Deleting a book frees its place.</span> }
-        </div>
-        @if (quota && !canImport && quota.limit === 0) {
-          <button i18n type="button" class="secondary-action" (click)="openPaywall()">See Premium</button>
-        }
-      </div>
+      <header class="import-head">
+        <h1 i18n>Import a book</h1>
+        <p i18n>EPUB or TEI XML, up to 50 MB.</p>
+      </header>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
-        <label i18n class="file-input">Book file<input type="file" accept=".epub,.xml,application/epub+zip,application/xml,text/xml" (change)="selectFile($event)" required><span>{{ fileLabel }}</span></label>
-        <label><span i18n>Language</span> <span i18n class="optional">Optional — detected from the file</span><select formControlName="language"><option i18n value="">Detect from the file</option>@for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }</select></label>
+        <label class="file-input" [class.file-input--chosen]="selectedFile">
+          <input type="file" accept=".epub,.xml,application/epub+zip,application/xml,text/xml" aria-label="Book file" i18n-aria-label (change)="selectFile($event)" required>
+          <strong>{{ fileLabel }}</strong>
+          @if (!selectedFile) { <span i18n>or drop it here</span> }
+        </label>
+        <label class="import-language"><span><ng-container i18n>Language</ng-container>&ngsp;<span i18n class="optional">Optional, detected from the file</span></span><select formControlName="language"><option i18n value="">Detect from the file</option>@for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }</select></label>
+        <!-- The whole notice about what happens to the file, at the point of use (G22). -->
+        <p i18n class="import-notice">Only you can read this book. We read its title and author from the file for you to check, and prepare its vocabulary; we never publish or translate it.</p>
         @if (error) { <p class="error">{{ error }}</p> }
-        <button i18n class="primary-action" type="submit" [disabled]="submitting || quotaLoading || !canImport || !selectedFile">{submitting, select, true {Uploading…} other {Import book}}</button>
+        <div class="import-actions">
+          <button i18n class="import-submit" type="submit" [disabled]="submitting || quotaLoading || !canImport || !selectedFile">{submitting, select, true {Uploading…} other {Import}}</button>
+          <a i18n class="import-cancel" routerLink="/read">Cancel</a>
+        </div>
         @if (!quotaLoading && !canImport) {
-          <p class="blocked-note">{{ importBlockedNote }}</p>
+          <p class="blocked-note">{{ importBlockedNote }}@if (quota && quota.limit === 0) {&ngsp;<button i18n type="button" class="import-premium" (click)="openPaywall()">See Premium</button>}</p>
         } @else if (!selectedFile) {
           <p i18n class="blocked-note">Choose a file to import.</p>
         }
       </form>
+
+      @if (!quota || quota.limit !== 0) { <p class="import-quota">{{ quotaMessage }}</p> }
     </section>
+    <app-paywall></app-paywall>
   }
   @if (error && bookImport) { <p class="error error--floating" role="alert">{{ error }}</p> }
 </main>

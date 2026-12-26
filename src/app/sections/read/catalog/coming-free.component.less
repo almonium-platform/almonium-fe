@@ -1,50 +1,50 @@
-// Public Domain Day in the catalogue rows' grammar: a kicker with the countdown chip at its end, then plain rows
+// Public Domain Day in the catalogue rows' grammar: a kicker with the day count at its end, then plain rows
 // with a dashed outline where a cover would be, and "Tell me" where a want can be placed (W8).
 :host { display: block; width: min(100%, 76rem); margin: 0 auto; }
 
 .kicker-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .35rem; }
 .kicker { margin: 0; color: var(--subhead-color); font: 500 .8125rem/1.3 var(--font-family-ui); white-space: nowrap; }
 .rule { flex: 1; height: 1px; background: var(--hairline-color); }
-.coming-free__lede { margin: 0 0 .5rem; color: var(--metadata-color); font-size: .78rem; line-height: 1.5; }
+.coming-free__lede { margin: 0 0 .25rem; color: var(--metadata-color); font-size: .8125rem; line-height: 1.5; }
 
 .coming-free__rows { margin: 0; padding: 0; list-style: none; }
-.coming-free__row { display: flex; align-items: center; gap: .85rem; padding: .55rem .25rem; border-bottom: 1px solid var(--hairline-color); }
+.coming-free__row { display: flex; align-items: center; gap: .875rem; padding: .6875rem 0; border-bottom: 1px solid var(--hairline-color); }
 .coming-free__row:last-child { border-bottom: 0; }
 .outline-cover { flex: 0 0 30px; width: 30px; height: 40px; border: 1.5px dashed var(--control-border-color); border-radius: var(--radius-paper); }
 .coming-free__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .1rem; }
-.coming-free__title { overflow: hidden; color: var(--text-color); font-family: var(--font-family-reading); font-size: .92rem; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.coming-free__meta { overflow: hidden; color: var(--metadata-color); font-size: .74rem; text-overflow: ellipsis; white-space: nowrap; }
+.coming-free__title { overflow: hidden; color: var(--text-color); font-family: var(--font-family-reading); font-size: .875rem; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.coming-free__meta { overflow: hidden; color: var(--metadata-color); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
 .coming-free__aside { display: flex; flex: 0 0 auto; align-items: center; gap: .6rem; }
-.coming-free__readers { color: var(--metadata-color); font-size: .74rem; white-space: nowrap; }
+.coming-free__readers { color: var(--metadata-color); font-size: .75rem; white-space: nowrap; }
 
-.coming-free__more { margin-top: .5rem; padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; }
+.coming-free__more { margin-top: .5rem; padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
 .coming-free__more:hover { text-decoration: underline; }
 
 @media (max-width: 600px) {
+  // A title is read whole on a phone: it takes a second line beside the button instead of being cut.
+  .coming-free__title, .coming-free__meta { white-space: normal; }
   .coming-free__row { flex-wrap: wrap; }
-  .coming-free__aside { margin-left: calc(30px + .85rem); }
+  .coming-free__aside { margin-left: calc(30px + .875rem); }
 }
 
 .coming-free__note { color: var(--metadata-color); font-size: .74rem; }
 .coming-free__note a { color: var(--dark-raspberry); font-weight: 600; text-decoration: none; }
-.want-button { min-height: 2rem; padding: .3rem .9rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.want-button { min-height: 2rem; padding: .3125rem .8125rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .78125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .want-button:hover { background: var(--state-selected); }
 .want-button:disabled { cursor: wait; opacity: .6; }
-.want-button--wanted { border-color: color-mix(in srgb, var(--success-color) 45%, var(--card-color)); color: var(--success-color); }
-.want-button--read { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--card-color); }
+// A want that is on reads as filled, on the shelf's rail as on the Wanted page (W3, W8).
+.want-button--wanted, .want-button--wanted:hover { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
+.want-button--read { display: inline-flex; align-items: center; }
 
 .coming-free__spine { display: block; cursor: pointer; }
 .coming-free__link { display: flex; min-width: 0; flex-direction: column; color: inherit; text-decoration: none; cursor: pointer; }
 .coming-free__link:hover .coming-free__title, .coming-free__link:focus-visible .coming-free__title { color: var(--dark-raspberry); text-decoration: underline; }
 
-// The Wanted page's form (W3): rows as its other sections draw them, and a want that is on reads as filled.
+// The Wanted page's form (W3): rows as its other sections draw them.
 .coming-free--queue .kicker-row { margin-bottom: 0; }
 .coming-free--queue .coming-free__row { gap: .875rem; padding: .625rem 0; }
 .coming-free--queue .outline-cover { flex-basis: 30px; height: 45px; border-width: 1px; }
-.coming-free--queue .coming-free__title { font-size: .875rem; font-weight: 600; }
-.coming-free--queue .coming-free__meta { font-size: .75rem; }
-.coming-free--queue .want-button--wanted { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
-.coming-free--queue .coming-free__more { margin-top: .6875rem; font-size: .8125rem; font-weight: 500; }
+.coming-free--queue .coming-free__more { margin-top: .6875rem; }
 
 // By author on the Wanted page (W3): a name with its count and one button, then its titles indented, each with a
 // plain-text Tell me.

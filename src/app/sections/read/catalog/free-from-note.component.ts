@@ -33,6 +33,9 @@ import {FreeFromNote} from './public-domain-day';
     .free-note--chip .free-note__spark { display: inline; font-size: .65rem; }
     .free-note--since { color: var(--success-color); font-weight: 500; }
     :host-context(html[data-theme='dark']) .free-note--chip { background: color-mix(in srgb, var(--success-color) 18%, transparent); }
+    @media (prefers-color-scheme: dark) {
+      :host-context(html[data-theme='system']) .free-note--chip { background: color-mix(in srgb, var(--success-color) 18%, transparent); }
+    }
   `,
 })
 export class FreeFromNoteComponent {

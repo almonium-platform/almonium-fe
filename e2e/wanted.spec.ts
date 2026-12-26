@@ -283,9 +283,9 @@ test('a free reader wants a translation from the book page, and is told what Pre
   await expect(row.locator('.not-made__count')).toHaveText('5 readers');
   // A free reader is never offered Request; the Premium line shows once, under the rows.
   await expect(page.getByRole('button', {name: 'Request'})).toHaveCount(0);
-  await expect(page.locator('.parallel__note', {hasText: 'Premium members can have an edition made'})).toHaveCount(1);
+  await expect(page.locator('.block__note', {hasText: 'Premium members can have an edition made'})).toHaveCount(1);
   // The ladder's floor: the original is at the lowest level this book holds up at.
-  await expect(page.locator('.parallel__note', {hasText: 'is as simple as this book gets'})).toContainText('C1 is as simple as this book gets.');
+  await expect(page.locator('.block__note', {hasText: 'is as simple as this book gets'})).toContainText('C1 is as simple as this book gets.');
 
   await row.getByRole('button', {name: 'I want this'}).click();
   expect(JSON.parse(wants[0])).toEqual({catalogWorkId: dracula.id, language: 'UK'});
@@ -312,7 +312,7 @@ test('a member with requests left has the edition made: the sheet says what it c
   const row = page.locator('.not-made__row');
   await expect(row.locator('.not-made__title')).toHaveText('Ukrainian translation');
   // no Premium line for a member
-  await expect(page.locator('.parallel__note', {hasText: 'Premium members'})).toHaveCount(0);
+  await expect(page.locator('.block__note', {hasText: 'Premium members'})).toHaveCount(0);
   await row.getByRole('button', {name: 'Request'}).click();
   const sheet = page.locator('.sheet');
   await expect(sheet.locator('.sheet__title')).toHaveText('Have The Picture of Dorian Gray made in Ukrainian?');

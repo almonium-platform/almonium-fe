@@ -3,44 +3,51 @@
 :host { --amber-ink: #8a5a2a; --amber-ground: #f6ebdc; display: block; width: min(100%, 76rem); margin: 0 auto; }
 :host:empty { display: none; }
 :host-context(html[data-theme='dark']) { --amber-ink: #e2b98a; --amber-ground: rgba(138, 90, 42, .28); }
+@media (prefers-color-scheme: dark) {
+  :host-context(html[data-theme='system']) { --amber-ink: #e2b98a; --amber-ground: rgba(138, 90, 42, .28); }
+}
 
 .kicker-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; }
 .kicker { margin: 0; color: var(--subhead-color); font: 500 .8125rem/1.3 var(--font-family-ui); }
 .rule { flex: 1; height: 1px; background: var(--hairline-color); }
 
 .outline-cover { flex: 0 0 30px; width: 30px; height: 40px; border: 1.5px dashed var(--control-border-color); border-radius: var(--radius-paper); }
-.outline-cover--card { flex-basis: 54px; width: 54px; height: 72px; }
-.catalog-title { overflow: hidden; color: var(--text-color); font-family: var(--font-family-reading); font-size: .92rem; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.catalog-meta { overflow: hidden; color: var(--metadata-color); font-size: .74rem; text-overflow: ellipsis; white-space: nowrap; }
+.outline-cover--card { flex-basis: 64px; width: 64px; height: 88px; }
+// Dashed is an empty slot we will fill. A book we cannot offer gets a plain blank plate instead (W2).
+.outline-cover--blank { flex-basis: 48px; width: 48px; height: 66px; border: 1px solid var(--control-border-color); background: var(--page-ground); }
+.catalog-title { overflow: hidden; color: var(--text-color); font-family: var(--font-family-reading); font-size: .875rem; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-meta { overflow: hidden; color: var(--metadata-color); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
 
-.copyright-card { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; padding: 1rem 1.15rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-block); background: var(--card-color); }
-.copyright-card__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .3rem; }
-.copyright-card h3.catalog-title { margin: 0; font-size: 1.05rem; font-weight: 600; white-space: normal; }
-.copyright-card .catalog-meta { margin: 0; }
+.copyright-card { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; padding: 1.125rem 1.25rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-block); background: var(--card-color); }
+.copyright-card__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: .3rem; }
+.copyright-card h3.catalog-title { margin: 0; font-size: 1.0625rem; font-weight: 600; white-space: normal; }
+.copyright-card .catalog-meta { margin: 0; font-size: .8125rem; }
 .copyright-card__chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .2rem; }
-.copyright-chip { padding: .2rem .6rem; border-radius: 999px; background: var(--amber-ground); color: var(--amber-ink); font-size: .7rem; font-weight: 600; }
+.copyright-chip { padding: .2rem .6rem; border-radius: 999px; background: var(--amber-ground); color: var(--amber-ink); font-size: .6875rem; font-weight: 600; }
 .copyright-map { display: block; margin: -.25rem 0 1rem; }
-.copyright-card__text { max-width: 60ch; margin: .25rem 0 0; color: var(--subhead-color); font-size: .82rem; line-height: 1.6; }
+.copyright-card__text { max-width: 60ch; margin: .25rem 0 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; }
 
 .catalog-rows { margin: 0; padding: 0; list-style: none; }
-.catalog-row { display: flex; align-items: center; gap: .85rem; padding: .6rem .25rem; border-bottom: 1px solid var(--hairline-color); }
+.catalog-row { display: flex; align-items: center; gap: .875rem; padding: .75rem 0; border-bottom: 1px solid var(--hairline-color); }
 .catalog-row:last-child { border-bottom: 0; }
 .catalog-row__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .1rem; }
 .catalog-row__note { color: var(--metadata-color); font-size: .74rem; }
 .catalog-row__note a { color: var(--dark-raspberry); font-weight: 600; text-decoration: none; }
 .catalog-row__note a:hover { text-decoration: underline; }
 .catalog-row__action { display: flex; flex: 0 0 auto; align-items: center; gap: .6rem; }
-.catalog-readers { color: var(--metadata-color); font-size: .74rem; white-space: nowrap; }
+.catalog-readers { color: var(--metadata-color); font-size: .75rem; white-space: nowrap; }
 
-.want-button { min-height: 2rem; padding: .3rem .9rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.want-button { min-height: 2rem; padding: .375rem .9375rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .want-button:hover { background: var(--state-selected); }
 .want-button:disabled { cursor: wait; opacity: .6; }
-// Wanted is a state the reader can undo: the same pill, in green, and tapping it again takes the want back.
-.want-button--wanted { border-color: color-mix(in srgb, var(--success-color) 45%, var(--card-color)); color: var(--success-color); }
-.want-button--wanted:hover { background: color-mix(in srgb, var(--success-color) 10%, transparent); }
+// A want that is on reads as filled, here as on the Wanted page (W1, W3); tapping it again takes the want back.
+// Adding a book is the row's one committing action, so it is filled too (W10), and Read is the outline.
+.want-button--wanted, .want-button--wanted:hover { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
+.want-button--add { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
+.want-button--add:hover { border-color: var(--brand-primary); background: var(--brand-primary); }
 .catalog-muted { color: var(--metadata-color); font-size: .76rem; }
 
-.catalog-link { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; }
+.catalog-link { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
 .catalog-link:hover { text-decoration: underline; }
 .catalog-more { margin-top: .6rem; }
 
@@ -48,7 +55,9 @@
 
 @media (max-width: 600px) {
   .catalog-row { flex-wrap: wrap; }
-  .catalog-row__action { margin-left: calc(30px + .85rem); }
+  // The row's words take the line, so a title and its year are read whole; the action goes under them.
+  .catalog-row__copy { flex-basis: calc(100% - 30px - .875rem); }
+  .catalog-row__action { margin-left: calc(30px + .875rem); }
 }
 
 // Where the text would come from (W1): a quiet line under the title, and the other libraries folded away.
@@ -68,20 +77,20 @@ a.catalog-title:hover { color: var(--dark-raspberry); }
 // A series the search unfolded: one entry, a stack of outlines, opening onto its works in reading order.
 .catalog-series { border-bottom: 1px solid var(--hairline-color); }
 .catalog-series:last-child { border-bottom: 0; }
-.catalog-series__head { display: flex; width: 100%; align-items: center; gap: .85rem; padding: .6rem .25rem; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.catalog-series__head { display: flex; width: 100%; align-items: center; gap: .875rem; padding: .75rem 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; text-align: left; }
 .catalog-series__head:hover .catalog-title { color: var(--dark-raspberry); }
 .catalog-series__toggle { flex: 0 0 auto; }
 .catalog-series__books { margin: 0 0 .4rem 1.1rem; padding-left: .85rem; border-left: 1px solid var(--hairline-color); }
 .outline-cover--stack { box-shadow: 3px -3px 0 -1.5px var(--card-color), 3px -3px 0 0 var(--control-border-color); }
 .catalog-row__title-line { display: flex; min-width: 0; align-items: baseline; gap: .45rem; }
 .catalog-row__place { flex: 0 0 auto; min-width: 1.1rem; color: var(--metadata-color); font-size: .74rem; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-.want-button--read { display: inline-flex; align-items: center; border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--card-color); text-decoration: none; }
+.want-button--read { display: inline-flex; align-items: center; }
 
 // A catalogue row is a link (W1): spine, title and meta lead to the work's page. Hover turns the title plum and
 // underlines it; the pointer says so over the whole link area.
 .catalog-row__spine { display: block; cursor: pointer; }
 .catalog-row__link { display: flex; min-width: 0; flex-direction: column; gap: .1rem; color: inherit; text-decoration: none; cursor: pointer; }
-.catalog-row__link:hover .catalog-title, .catalog-row__link:focus-visible .catalog-title { color: var(--dark-raspberry); text-decoration: underline; }
+.catalog-row__link:hover .catalog-title, .catalog-row__link:focus-visible .catalog-title { color: var(--dark-raspberry); text-decoration: underline; text-underline-offset: 3px; }
 .catalog-row__spine:hover { border-color: var(--dark-raspberry); }
 
-.want-button--adding { display: inline-flex; align-items: center; border-style: dashed; color: var(--subhead-color); cursor: wait; }
+.want-button--adding, .want-button--adding:hover { display: inline-flex; align-items: center; padding-inline: .25rem; border-color: transparent; background: transparent; color: var(--metadata-color); cursor: wait; font-weight: 400; }

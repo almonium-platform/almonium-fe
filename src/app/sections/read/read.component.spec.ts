@@ -140,7 +140,8 @@ describe('ReadComponent', () => {
     setup({knownVisitor: true});
     expect(titles()).toEqual(['Amok', 'Walden']);
     const tile = host.querySelector('.cover-book')!;
-    expect([...tile.querySelectorAll('.cover-book__facts span')].map(fact => fact.textContent)).toEqual(['German', 'Original C1', 'Adapted B2', '280 pp']);
+    expect(tile.querySelector('.level-chip')?.textContent?.trim()).toBe('B2–C1');
+    expect([...tile.querySelectorAll('.cover-book__fact')].map(fact => fact.textContent)).toEqual(['German', 'Original', '280 pp']);
     expect(tile.querySelector('.cover-book__also')?.textContent).toBe('Also in English, French');
   });
 
@@ -149,6 +150,8 @@ describe('ReadComponent', () => {
     tap('English');
     expect(titles()).toEqual(['Amok and Other Stories', 'Walden']);
     expect(host.querySelector('.cover-book__also')).toBeNull();
+    // the language they picked is not repeated on every tile
+    expect([...host.querySelectorAll('.cover-book__fact')].map(fact => fact.textContent)).not.toContain('English');
     expect(stored['read_visitor_language']).toBe(LanguageCode.EN);
   });
 
@@ -257,6 +260,6 @@ describe('ReadComponent', () => {
     expect(host.querySelector('h1')?.textContent).toContain('Your books');
     expect(titles()).toEqual(['Amok and Other Stories', 'Walden']);
     expect(chip('Any language')).toBeUndefined();
-    expect([...host.querySelectorAll('.cover-book__facts')].map(facts => facts.textContent)).not.toContain('English');
+    expect([...host.querySelectorAll('.cover-book__fact')].map(fact => fact.textContent)).not.toContain('English');
   });
 });

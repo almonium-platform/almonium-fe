@@ -104,6 +104,17 @@ export function tileEditionsLabel(editions: readonly Book[]): string {
   return [...new Set(labels)].join(' · ');
 }
 
+/**
+ * The levels the work reaches on this shelf, as one short word for a card: "B2", or "B1–C1" from the easiest to the
+ * hardest. Null when nobody has judged any of its editions.
+ */
+export function tileLevelRange(editions: readonly Book[]): string | null {
+  const levels = [...new Set(editions.map(ratedLevel).filter(level => level !== null))]
+    .sort((a, b) => levelRank(a) - levelRank(b));
+  if (levels.length === 0) return null;
+  return levels.length === 1 ? levels[0] : `${levels[0]}–${levels[levels.length - 1]}`;
+}
+
 function kindOrder(edition: Pick<Book, 'editionType' | 'isTranslation'>): number {
   switch (editionKind(edition.editionType)) {
     case 'original': return 0;

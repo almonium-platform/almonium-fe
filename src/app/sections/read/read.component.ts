@@ -28,7 +28,8 @@ import {LanguageNameService} from '../../services/language-name.service';
 import {LanguageCode} from '../../models/language.enum';
 import {BookHue, bookColor, bookInk, dominantBookHue, hashedBookHue, hashedSpineWidth} from './book-hue';
 import {getErrorMessage} from '../../shared/http-error';
-import {TilePreferences, WorkTile, byTitle, groupIntoWorks, originalsFirst, recommendedOrder, tileEditionsLabel} from './work-tile';
+import {TilePreferences, WorkTile, byTitle, groupIntoWorks, originalsFirst, recommendedOrder, tileEditionsLabel, tileLevelRange} from './work-tile';
+import {editionKindWord} from './edition-kind';
 import {ReaderPositionStorage} from './reader/reader-position-storage.service';
 import {CertificateMomentComponent} from './certificate/certificate-moment.component';
 import {CatalogResultsComponent} from './catalog/catalog-results.component';
@@ -45,19 +46,23 @@ const DEFAULT_SORT = 'Recommended';
 const LANGUAGE_CHIPS = 7;
 /** How many genres are buttons; the rest are in a list beside them, as the smaller languages are. */
 const GENRE_CHIPS = 6;
-/** How many other languages a tile names before it counts the rest. */
-const ALSO_IN_NAMED = 3;
+/** How many other languages a tile names; more are counted, so the line under a cover is always one line. */
+const ALSO_IN_NAMED = 2;
 /** Placeholder covers while the first shelf is on its way: two rows of a desktop grid. */
 const SKELETON_TILES = 12;
 
 /** A tile with what it says under the cover worked out once, when the shelf changes, and not on every repaint. */
 interface ShelfTile extends WorkTile {
-  /** "Original C1", "Adapted B2": the editions in the language the tile opens. */
-  levels: string;
-  /** The facts under the author, each kept on one line: the language for a visitor, the levels, the length. */
+  /** "B2" or "B1–C1": the levels of the editions in the language the tile opens; null while nobody has judged them. */
+  level: string | null;
+  /** The facts after the level, the one to drop first last: the language, the kind of text, the length. */
   facts: string[];
-  /** "Also in German, Spanish": the other languages the work is read in; null on a one-language shelf. */
+  /** "Also in German, Spanish", "Also in 4 languages": where else the work is read; null on a one-language shelf. */
   also: string | null;
+  /** All of it in full, for a tooltip and a screen reader: every edition with its level, every language by name. */
+  detail: string;
+  /** "Original", "Adapted", "Translation": the text the tile opens. */
+  kind: string;
 }
 
 @Component({
@@ -365,22 +370,26 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** What a tile says under its cover. */
   private describe(tile: WorkTile): ShelfTile {
     const book = tile.edition;
-    const levels = tileEditionsLabel(tile.editions);
+    const language = this.languageName(book.language);
+    const pages = this.pagesLabel(book.wordCount);
+    const kind = editionKindWord(book.editionType);
+    const others = tile.alsoIn.map(code => this.languageName(code)).join(', ');
+    // a shelf in one language, the one a member learns or a visitor picked, need not say so on every tile
+    const saysLanguage = this.isAuthenticated ? !!this.currentLanguage && book.language !== this.currentLanguage : book.language !== this.language;
     return {
       ...tile,
-      levels,
-      // a shelf of one language (a member's, or the one a visitor chose) would say the same word on every tile
-      facts: [...(this.isAuthenticated || this.language ? [] : [this.languageName(book.language)]), ...levels.split(' · '), this.pagesLabel(book.wordCount)],
+      level: tileLevelRange(tile.editions),
+      kind,
+      facts: [...(saysLanguage ? [language] : []), kind, pages],
       also: this.alsoIn(tile.alsoIn),
+      detail: [language, tileEditionsLabel(tile.editions), pages, ...(others ? [$localize`Also in ${others}:languages:`] : [])].join(' · '),
     };
   }
 
   private alsoIn(languages: LanguageCode[]): string | null {
     if (languages.length === 0) return null;
-    const names = languages.map(code => this.languageName(code));
-    if (names.length <= ALSO_IN_NAMED) return $localize`Also in ${names.join(', ')}:languages:`;
-    const more = names.length - (ALSO_IN_NAMED - 1);
-    return $localize`Also in ${names.slice(0, ALSO_IN_NAMED - 1).join(', ')}:languages: and ${more}:count: more`;
+    if (languages.length > ALSO_IN_NAMED) return $localize`Also in ${languages.length}:count: languages`;
+    return $localize`Also in ${languages.map(code => this.languageName(code)).join(', ')}:languages:`;
   }
 
   private rememberedLanguage(): LanguageCode | '' {

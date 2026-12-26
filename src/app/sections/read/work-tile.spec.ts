@@ -1,7 +1,7 @@
 import {CEFRLevel} from '../../models/userinfo.model';
 import {LanguageCode} from '../../models/language.enum';
 import {Book} from './book.model';
-import {TilePreferences, byTitle, groupIntoWorks, originalsFirst, pickTileEdition, recommendedOrder, tileEditionsLabel} from './work-tile';
+import {TilePreferences, byTitle, groupIntoWorks, originalsFirst, pickTileEdition, recommendedOrder, tileEditionsLabel, tileLevelRange} from './work-tile';
 
 function edition(overrides: Partial<Book>): Book {
   return {
@@ -154,5 +154,13 @@ describe('a book nobody has rated yet (W21)', () => {
     const adapted = edition({id: 'a', editionSlug: 'hound-en-b2', workSlug: 'hound', cefrLevel: CEFRLevel.B2, editionType: 'adaptation'});
     const reader: TilePreferences = {lastOpenedRank: new Map(), selfLevel: CEFRLevel.C1, guest: false};
     expect(pickTileEdition([fresh, adapted], reader)).toBe(adapted);
+  });
+
+  it('says the levels a work reaches as one level or as a range, and nothing for a work nobody has rated', () => {
+    const b1 = edition({cefrLevel: CEFRLevel.B1, editionType: 'adaptation'});
+    expect(tileLevelRange([adapted])).toBe('B2');
+    expect(tileLevelRange([original, modernised])).toBe('C1');
+    expect(tileLevelRange([original, b1, adapted])).toBe('B1–C1');
+    expect(tileLevelRange([edition({levelProvisional: true})])).toBeNull();
   });
 });

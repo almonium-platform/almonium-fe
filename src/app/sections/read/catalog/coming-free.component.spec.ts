@@ -40,7 +40,7 @@ describe('ComingFreeComponent', () => {
   it('heads the list with the date and a countdown, and gives each row its readers but no button without a language', () => {
     const {host} = setup(of([hit('The Threepenny Opera', {readers: 4}), hit('Baal')]));
     expect(host.querySelector('h2')?.textContent).toContain(`Free on 1 January ${nextYear}`);
-    expect(host.querySelector('.kicker-row .free-note--chip')).not.toBeNull();
+    expect(host.querySelector('.kicker-row .coming-free__days')?.textContent).toMatch(/in \d+ days|tomorrow/);
     const rows = host.querySelectorAll('.coming-free__row');
     expect(rows.length).toBe(2);
     expect(rows[0].querySelector('.coming-free__meta')?.textContent).toBe('Bertolt Brecht · 1928');

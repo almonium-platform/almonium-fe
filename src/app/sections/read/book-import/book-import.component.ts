@@ -143,11 +143,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
     if (!this.quota) return $localize`Checking your import allowance…`;
     if (this.quota.limit < 0) return $localize`Unlimited imports`;
     if (this.quota.limit === 0) return $localize`Private import is part of Premium.`;
-    const remaining = Math.max(0, this.quota.limit - this.quota.used);
-    const limit = this.quota.limit;
-    return limit === 1
-      ? $localize`${remaining}:remaining: of 1 place on your shelf`
-      : $localize`${remaining}:remaining: of ${limit}:limit: places on your shelf`;
+    return $localize`${this.quota.used}:used: of ${this.quota.limit}:limit: on your shelf`;
   }
 
   protected readonly importFailedFallback = $localize`The processor could not import this file.`;
@@ -159,7 +155,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
   protected readonly deleteConfirmText = $localize`Delete`;
 
   protected get fileLabel(): string {
-    return this.selectedFile?.name ?? $localize`Choose an EPUB or TEI XML file`;
+    return this.selectedFile?.name ?? $localize`Choose a file`;
   }
 
   // --- The header (G10) ---

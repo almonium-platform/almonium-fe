@@ -143,7 +143,7 @@ test('a finished book on the shelf offers Read again and the certificate', async
   await page.goto('/read');
   const tile = page.locator('.continue-card--finished');
   await expect(tile).toHaveCount(1);
-  await expect(tile.locator('.continue-note')).toHaveText('Read to the end');
+  await expect(tile.locator('.continue-note')).toHaveText('Read to the end · Certificate');
   await expect(tile.locator('.progress-hairline i')).toHaveCSS('width', /px/);
   await expect(tile.locator('.continue-card__actions')).toHaveCSS('opacity', '0');
   await tile.hover();
@@ -152,7 +152,7 @@ test('a finished book on the shelf offers Read again and the certificate', async
   await page.screenshot({path: testInfo.outputPath('k4-finished-tile.png'), animations: 'disabled'});
 
   // Certificate opens the moment's sheet, without the final paragraph.
-  await tile.getByRole('button', {name: 'Certificate'}).click();
+  await tile.locator('.continue-card__actions').getByRole('button', {name: 'Certificate'}).click();
   const sheet = page.locator('.certificate-sheet');
   await expect(sheet.locator('app-certificate-card .title')).toHaveText('Winnie-the-Pooh');
   await expect(sheet.locator('.moment__end')).toHaveCount(0);

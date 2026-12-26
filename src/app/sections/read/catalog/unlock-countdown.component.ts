@@ -13,6 +13,7 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
   template: `
     @if (note; as note) {
       <div class="unlock" [class.unlock--date]="note.kind === 'date'">
+        <div class="unlock__when">
         @if (note.kind === 'live' && left; as left) {
           <span i18n class="unlock__label">Free to read in {{ country }} in</span>
           <div class="unlock__tiles" role="timer" [attr.aria-label]="timerLabel(left)">
@@ -30,6 +31,7 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
           @if (note.kind === 'live') { <ng-container i18n>On 1 January {{ note.year }}.</ng-container>&ngsp; }
           @if (freeIn.length > 0) { <ng-container i18n>It’s already free in {{ freeIn }}.</ng-container> }
         </span>
+        </div>
         <span class="unlock__actions">
           @if (wanted) {
             <button i18n type="button" class="want-button want-button--wanted" [attr.aria-pressed]="true" [disabled]="busy" (click)="toggled.emit()">✓ We’ll tell you on 1 January</button>
@@ -43,20 +45,29 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
   `,
   styles: `
     :host { display: contents; }
-    .unlock { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin-top: .35rem; }
-    .unlock__label { color: var(--subhead-color); font-size: .82rem; }
-    .unlock__tiles { display: flex; gap: .5rem; }
-    .unlock__tile { display: flex; min-width: 3.4rem; flex-direction: column; align-items: center; padding: .45rem .5rem .35rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-small); background: var(--state-selected); }
-    .unlock__number { color: var(--text-color); font-family: var(--font-family-reading); font-size: 1.35rem; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.1; }
-    .unlock__unit { color: var(--metadata-color); font-size: .64rem; letter-spacing: .04em; text-transform: uppercase; }
-    .unlock__note { max-width: 60ch; color: var(--subhead-color); font-size: .8rem; line-height: 1.55; }
-    .unlock__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: .15rem; }
-    .want-button { min-height: 2rem; padding: .3rem .9rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; white-space: nowrap; }
-    .want-button--solid { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--card-color); }
-    .want-button--solid:hover { filter: brightness(.9); }
-    .want-button--wanted { border-color: color-mix(in srgb, var(--success-color) 45%, var(--card-color)); color: var(--success-color); }
+    .unlock { display: flex; width: 100%; max-width: 32rem; flex-direction: column; align-items: flex-start; gap: 1.125rem; margin-top: .75rem; container-type: inline-size; }
+    /* The day on a grey block (W6): plain numbers in the reading face, the running one in raspberry. On the work's
+       own page (W17) the page has drawn the block already, buttons and all. */
+    .unlock__when { display: flex; box-sizing: border-box; width: 100%; flex-direction: column; gap: .875rem; padding: 1.25rem 1.375rem; border-radius: var(--radius-block); background: var(--page-ground); }
+    .unlock--date { gap: .75rem; }
+    .unlock--date .unlock__when { gap: .25rem; padding: 0; background: transparent; }
+    :host-context(.work-block) .unlock { max-width: none; margin-top: 0; }
+    :host-context(.work-block) .unlock__when { padding: 0; background: transparent; }
+    .unlock__label { color: var(--subhead-color); font-size: .8125rem; font-weight: 500; }
+    .unlock__tiles { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .625rem; }
+    .unlock__tile { display: flex; min-width: 0; flex-direction: column; gap: .125rem; }
+    .unlock__number { color: var(--text-color); font-family: var(--font-family-reading); font-size: 2.75rem; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.05; }
+    .unlock__tile:last-child .unlock__number { color: var(--dark-raspberry); }
+    .unlock__unit { color: var(--metadata-color); font-size: .75rem; }
+    .unlock__note { max-width: 60ch; color: var(--subhead-color); font-size: .8125rem; line-height: 1.55; }
+    .unlock__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.125rem; }
+    .want-button { padding: .5625rem 1.1875rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: 600 .875rem/1.3 var(--font-family-ui); white-space: nowrap; }
+    .want-button--solid { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
+    .want-button--solid:hover { border-color: var(--brand-primary); background: var(--brand-primary); }
+    .want-button--wanted:hover { background: var(--state-selected); }
     .want-button:disabled { cursor: wait; opacity: .6; }
-    .catalog-link { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; }
+    @container (max-width: 20rem) { .unlock__when { padding: 1rem; } .unlock__number { font-size: 1.75rem; } }
+    .catalog-link { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
     .catalog-link:hover { text-decoration: underline; }
   `,
 })
