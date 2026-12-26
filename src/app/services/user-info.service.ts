@@ -17,6 +17,7 @@ export class UserInfoService {
 
   private userInfoSubject = new BehaviorSubject<UserInfo | null>(null);
   private sessionVerified = false;
+  private serverSaidNobody = false;
   private streamChatTokenValue: string | null = null;
   private userInfoRequestVersion = 0;
   userInfo$ = this.userInfoSubject.asObservable();
@@ -60,6 +61,7 @@ export class UserInfoService {
 
         this.streamChatTokenValue = streamChatToken;
         this.sessionVerified = true;
+        this.serverSaidNobody = false;
         this.localStorageService.saveUserInfo(userInfo);
         this.userInfoSubject.next(userInfo);
       }),
@@ -77,6 +79,7 @@ export class UserInfoService {
           : undefined;
         if (status === 401 || status === 403) {
           this.clearUserInfo();
+          this.serverSaidNobody = true;
         }
         return of(null);
       })
@@ -97,12 +100,21 @@ export class UserInfoService {
     return this.userInfoSubject.getValue();
   }
 
+  /**
+   * The server was asked who this is and said nobody is signed in. A page open to visitors may then start as a
+   * visitor's without asking again; it says nothing while the question is unanswered or failed for another reason.
+   */
+  get knownVisitor(): boolean {
+    return this.serverSaidNobody && this.currentUserInfo === null;
+  }
+
   get streamChatToken(): string | null {
     return this.streamChatTokenValue;
   }
 
   setUserInfo(userInfoData: UserInfoDto): void {
     this.invalidatePendingUserInfoRequests();
+    this.serverSaidNobody = false;
     const {userInfo, streamChatToken} = parseUserInfoDto(userInfoData);
     this.streamChatTokenValue = streamChatToken;
     this.sessionVerified = true;

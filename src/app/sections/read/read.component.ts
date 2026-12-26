@@ -1,15 +1,16 @@
 import {logger} from "../../shared/logger";
 import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ReadService} from "./read.service";
-import {editionKind} from './edition-kind';
-import {Book, ratedLevel} from './book.model';
+import {Book, EditionSpelling, ratedLevel} from './book.model';
 import {putForward} from './quiet-books';
 import {Router, RouterLink} from "@angular/router";
 import {TargetLanguageDropdownService} from "../../services/target-language-dropdown.service";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
-import {TuiDataListDropdownManager, TuiSkeleton} from "@taiga-ui/kit/directives";
-import {BehaviorSubject, debounceTime, forkJoin, merge, of, Subject, take} from "rxjs";
-import {catchError, distinctUntilChanged, filter, finalize, switchMap, takeUntil, tap} from "rxjs/operators";
+import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
+import {BehaviorSubject, debounceTime, forkJoin, of, Subject, Subscription, take} from "rxjs";
+import {catchError, distinctUntilChanged, filter, finalize, map, switchMap, takeUntil, tap} from "rxjs/operators";
+import {LENGTH_BANDS, LanguageCount, LengthBand, ShelfFilter, TextKind, kindsOn, languageCounts, matchesTerm, pagesOf, passes, spellingChoices} from './shelf-filter';
+import {CoverArtService} from './book-cover/cover-art.service';
 import {CEFRLevel} from "../../models/userinfo.model";
 import {UserInfoService} from "../../services/user-info.service";
 import {SharedLucideIconsModule} from "../../shared/shared-lucide-icons.module";
@@ -39,6 +40,22 @@ type LibraryView = 'covers' | 'list';
 const LIBRARY_PAGE = 42;
 /** The sort the library opens on: by the reader's level when there is one, by title when there is not. */
 const DEFAULT_SORT = 'Recommended';
+/** How many languages a visitor is offered as buttons; the rest of the shelf's languages wait in a list beside them. */
+const LANGUAGE_CHIPS = 7;
+/** How many other languages a tile names before it counts the rest. */
+const ALSO_IN_NAMED = 3;
+/** Placeholder covers while the first shelf is on its way: two rows of a desktop grid. */
+const SKELETON_TILES = 12;
+
+/** A tile with what it says under the cover worked out once, when the shelf changes, and not on every repaint. */
+interface ShelfTile extends WorkTile {
+  /** "Original C1", "Adapted B2": the editions in the language the tile opens. */
+  levels: string;
+  /** The facts under the author, each kept on one line: the language for a visitor, the levels, the length. */
+  facts: string[];
+  /** "Also in German, Spanish": the other languages the work is read in; null on a one-language shelf. */
+  also: string | null;
+}
 
 @Component({
   selector: 'app-read',
@@ -50,7 +67,6 @@ const DEFAULT_SORT = 'Recommended';
     AsyncPipe,
     DatePipe,
     NgStyle,
-    TuiSkeleton,
     TuiDropdownContext,
     TuiDropdownDirective,
     TuiHint,
@@ -96,7 +112,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     }
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
-      if (this.shownCount < this.shelfTiles.length) {
+      if (this.shownCount < this.tiles.length) {
         this.shownCount += LIBRARY_PAGE;
         // Observing again reports afresh, in case the foot is still on screen after the new rows are drawn.
         observer.unobserve(element.nativeElement);
@@ -114,9 +130,17 @@ export class ReadComponent implements OnInit, OnDestroy {
   private shownCount = LIBRARY_PAGE;
 
   private readonly destroy$ = new Subject<void>();
+  private readonly coverArt = inject(CoverArtService);
+  /** The shelf being listened to: a visitor's, or a member's in the language they learn. */
+  private shelfSubscription: Subscription | null = null;
   filteredBooks: Book[] = [];
   protected allBooks: Book[] = [];
   protected continueReading: Book[] = [];
+  /** The library's tiles, worked out when the shelf or a filter changes. */
+  protected tiles: ShelfTile[] = [];
+  /** The first three books in progress that pass the filters. */
+  protected continueBooks: Book[] = [];
+  protected readonly skeletonTiles = Array.from({length: SKELETON_TILES}, (_, index) => index);
   protected isAuthenticated = false;
   protected isPremium = false;
   protected privateBooks: BookImport[] = [];
@@ -137,8 +161,6 @@ export class ReadComponent implements OnInit, OnDestroy {
   sortParameters: string[] = [DEFAULT_SORT, 'Newest first', 'Oldest first', 'Shortest first', 'Longest first', 'Level: low to high', 'Level: high to low'];
   sortControl = new FormControl<string>(DEFAULT_SORT);
 
-  cefrLevels: (CEFRLevel | 'Any level')[] = ['Any level', ...Object.values(CEFRLevel)];
-  cefrLevelControl = new FormControl<CEFRLevel | 'Any level'>('Any level');
   /** The sort keys stay English in the control; only the option text is translated. */
   private readonly sortLabels: Record<string, string> = {
     'Newest first': $localize`Newest first`,
@@ -151,17 +173,41 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   selectedBook: Book | null = null;
   parallelTranslationToggle = false;
-  protected readonly editionOptions = [
-    {value: 'all', label: $localize`All editions`},
-    {value: 'original', label: $localize`Originals`},
-    {value: 'adaptation', label: $localize`Adaptations`},
-    {value: 'translation', label: $localize`Translations`},
-    {value: 'machine_translation', label: $localize`AI translations`},
-    {value: 'human_translation', label: $localize`Human translations`},
-  ];
-  protected readonly editionControl = new FormControl('all', {nonNullable: true});
-  protected readonly languageControl = new FormControl<LanguageCode | ''>('', {nonNullable: true});
-  protected shelfLanguages: LanguageCode[] = [];
+  /** The kinds of text wanted; none chosen is every kind. One tap on Originals is "originals only". */
+  protected kinds = new Set<TextKind>();
+  protected kindChoices: TextKind[] = [];
+  private readonly kindLabels: Record<TextKind, string> = {
+    original: $localize`Originals`,
+    adapted: $localize`Adapted`,
+    translation: $localize`AI translations`,
+  };
+  private readonly kindHints: Record<TextKind, string> = {
+    original: $localize`As the author wrote it.`,
+    adapted: $localize`Rewritten to an easier level, the story kept.`,
+    translation: $localize`Translated into this language by AI.`,
+  };
+  protected spelling: EditionSpelling | null = null;
+  protected spellingOptions: EditionSpelling[] = [];
+  private readonly spellingLabels: Partial<Record<EditionSpelling, string>> = {
+    'en-GB': $localize`British`,
+    'en-US': $localize`American`,
+    'pt-BR': $localize`Brazilian`,
+    'pt-PT': $localize`European`,
+    'de-1996': $localize`Today’s spelling`,
+    'de-1901': $localize`Before the 1996 reform`,
+  };
+  protected length: LengthBand | null = null;
+  protected readonly lengthChoices = LENGTH_BANDS;
+  private readonly lengthLabels: Record<LengthBand, string> = {
+    short: $localize`Under 100 pages`,
+    medium: $localize`100–300 pages`,
+    long: $localize`Over 300 pages`,
+  };
+  /** The language a visitor reads in; empty for every language. Remembered on this device. */
+  protected language: LanguageCode | '' = '';
+  /** The shelf's languages for a visitor: the fullest as buttons, the rest in a list beside them. */
+  protected languageChips: LanguageCount[] = [];
+  protected moreLanguages: LanguageCount[] = [];
   protected libraryView: LibraryView = this.localStorageService.getItem<string>('read_library_view') === 'list' ? 'list' : 'covers';
   protected privateView: ShelfViewMode = this.localStorageService.getItem<ShelfViewMode>('read_private_view') ?? 'spines';
 
@@ -169,75 +215,166 @@ export class ReadComponent implements OnInit, OnDestroy {
   loading$ = this.loadingSubject$.asObservable();
 
   ngOnInit() {
-    this.userInfoService.loadUserInfo().pipe(take(1)).subscribe(user => {
-      this.isAuthenticated = user !== null;
-      this.isPremium = user?.premium ?? false;
-      this.refreshBooks();
-      if (this.isAuthenticated) {
-        this.loadPrivateLibrary();
-        this.loadRequests();
+    // the covers are asked for beside the shelf, not after it
+    this.coverArt.warm();
+    this.searchFromLink();
+    const known = this.userInfoService.currentUserInfo;
+    if (known) {
+      this.enterAs(known.premium);
+    } else {
+      // Nobody is known to be signed in, so the public shelf is asked for at once and not after the answer to
+      // "who is this". When the server has already said nobody, that question is not asked a second time.
+      this.language = this.rememberedLanguage();
+      this.fetchPublicBooks();
+      if (!this.userInfoService.knownVisitor) {
+        this.userInfoService.loadUserInfo().pipe(take(1), takeUntil(this.destroy$)).subscribe(user => {
+          if (user) this.enterAs(user.premium);
+        });
       }
-    });
+    }
     this.targetLanguageDropdownService.currentLanguage$.pipe(takeUntil(this.destroy$)).subscribe(language => {
       this.currentLanguage = language;
       this.currentLanguageName = this.languageNameService.getLanguageName(language);
     });
-    this.searchFromLink();
     this.listenToBookSearch();
     this.listenToSortChanges();
-    merge(this.cefrLevelControl.valueChanges, this.editionControl.valueChanges, this.languageControl.valueChanges)
-      .pipe(takeUntil(this.destroy$)).subscribe(() => this.applyFiltersAndSort());
+  }
+
+  /** A member's page: their shelf in the language they learn, their own books and what they asked for. */
+  private enterAs(premium: boolean): void {
+    this.isAuthenticated = true;
+    this.isPremium = premium;
+    this.language = '';
+    this.fetchBooksOnLanguageChange();
+    this.loadPrivateLibrary();
+    this.loadRequests();
   }
 
   ngOnDestroy() {
     this.shelfEndObserver?.disconnect();
+    this.shelfSubscription?.unsubscribe();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-  // Re-run the filter/sort logic every time a toggle changes
-  private applyFiltersAndSort() {
-    let books = this.allBooks;
+  /** What narrows the shelf, as the filter module reads it. */
+  private get shelfFilter(): ShelfFilter {
+    return {
+      language: this.isAuthenticated ? '' : this.language,
+      kinds: this.kinds,
+      spelling: this.spelling,
+      length: this.length,
+      parallel: this.parallelTranslationToggle,
+      term: this.searchTerm,
+    };
+  }
 
-    const language = this.languageControl.value;
-    if (language) books = books.filter(book => book.language === language);
+  /**
+   * Works out the shelf: the editions that pass the filters, then one tile per work, in the chosen order. It runs
+   * when the shelf arrives and when a filter or the order changes, and never on a repaint. A shelf that only
+   * arrived again (the server's answer after the kept one) leaves the reader where they had scrolled to.
+   */
+  private applyFiltersAndSort(arrivedAgain = false) {
+    const shelfFilter = this.shelfFilter;
+    let books = this.allBooks.filter(book => passes(book, shelfFilter));
     // a visitor who has asked for nothing is not shown a quiet language; a signed-in reader's shelf is
     // already the language they learn
-    if (!this.isAuthenticated) books = putForward(books, Boolean(language || this.searchTerm));
+    if (!this.isAuthenticated) books = putForward(books, Boolean(shelfFilter.language || shelfFilter.term));
 
-    const type = this.editionControl.value;
-    if (type !== 'all') {
-      books = books.filter(book => type === 'translation'
-        ? editionKind(book.editionType) === 'translation'
-        : book.editionType === type);
-    }
-    const term = this.searchTerm;
-    if (term) {
-      books = books.filter(book => this.matchesSearch(book.title, book.author)
-        || book.otherTitles?.some(title => title.toLowerCase().includes(term)));
-    }
-
-    if (this.cefrLevelControl.value !== 'Any level') {
-      books = books.filter(book => {
-        // with a level chosen an unrated book is left out, because we cannot say it fits (W21)
-        if (!ratedLevel(book)) return false;
-        const bookLevel = this.cefrLevelToNumber(book.cefrLevel);
-        const selectedLevelNum = this.cefrLevelToNumber(this.cefrLevelControl.value ?? CEFRLevel.B1);
-
-        return selectedLevelNum === bookLevel;
-      });
-    }
-
-    if (this.parallelTranslationToggle) {
-      books = books.filter(book => book.hasParallelTranslation);
-    }
-
-    books = [...books];
-    this.sortBooks(books);
-
-    // Apply the filtered books to the component
     this.filteredBooks = books;
-    this.shownCount = LIBRARY_PAGE;
+    this.continueBooks = this.continueReading.filter(book => books.includes(book)).slice(0, 3);
+    this.tiles = groupIntoWorks(books, this.tilePreferences)
+      .sort((a, b) => this.compareBooks(a.edition, b.edition))
+      .map(tile => this.describe(tile));
+    if (!arrivedAgain) this.shownCount = LIBRARY_PAGE;
+  }
+
+  /** What the shelf offers to choose from, read off the books on it; a choice the shelf lost is let go. */
+  private readShelfChoices(): void {
+    const counts = languageCounts(this.allBooks);
+    this.languageChips = counts.slice(0, LANGUAGE_CHIPS);
+    this.moreLanguages = counts.slice(LANGUAGE_CHIPS)
+      .sort((a, b) => this.languageName(a.language).localeCompare(this.languageName(b.language)));
+    if (this.language && !counts.some(count => count.language === this.language)) this.language = '';
+
+    const shelfLanguage = this.isAuthenticated ? this.currentLanguage : this.language;
+    const inLanguage = shelfLanguage ? this.allBooks.filter(book => book.language === shelfLanguage) : this.allBooks;
+    this.kindChoices = kindsOn(inLanguage);
+    for (const kind of [...this.kinds]) if (!this.kindChoices.includes(kind)) this.kinds.delete(kind);
+    this.spellingOptions = spellingChoices(this.allBooks, shelfLanguage);
+    if (this.spelling && !this.spellingOptions.includes(this.spelling)) this.spelling = null;
+  }
+
+  /** What a tile says under its cover. */
+  private describe(tile: WorkTile): ShelfTile {
+    const book = tile.edition;
+    const levels = tileEditionsLabel(tile.editions);
+    return {
+      ...tile,
+      levels,
+      // a shelf of one language (a member's, or the one a visitor chose) would say the same word on every tile
+      facts: [...(this.isAuthenticated || this.language ? [] : [this.languageName(book.language)]), ...levels.split(' · '), this.pagesLabel(book.wordCount)],
+      also: this.alsoIn(tile.alsoIn),
+    };
+  }
+
+  private alsoIn(languages: LanguageCode[]): string | null {
+    if (languages.length === 0) return null;
+    const names = languages.map(code => this.languageName(code));
+    if (names.length <= ALSO_IN_NAMED) return $localize`Also in ${names.join(', ')}:languages:`;
+    const more = names.length - (ALSO_IN_NAMED - 1);
+    return $localize`Also in ${names.slice(0, ALSO_IN_NAMED - 1).join(', ')}:languages: and ${more}:count: more`;
+  }
+
+  private rememberedLanguage(): LanguageCode | '' {
+    const kept = this.localStorageService.getItem<string>('read_visitor_language');
+    return Object.values(LanguageCode).find(code => code === kept) ?? '';
+  }
+
+  protected chooseLanguage(language: LanguageCode | ''): void {
+    this.language = language;
+    this.localStorageService.saveItem('read_visitor_language', language);
+    this.readShelfChoices();
+    this.applyFiltersAndSort();
+  }
+
+  /** The list of smaller languages shows the chosen one, or its own name when the choice is a button or nothing. */
+  protected get listedLanguage(): LanguageCode | '' {
+    return this.moreLanguages.some(count => count.language === this.language) ? this.language : '';
+  }
+
+  protected toggleKind(kind: TextKind): void {
+    if (this.kinds.has(kind)) this.kinds.delete(kind);
+    else this.kinds.add(kind);
+    // every kind chosen is the same shelf as none chosen, and none chosen reads as it is
+    if (this.kinds.size === this.kindChoices.length) this.kinds.clear();
+    this.applyFiltersAndSort();
+  }
+
+  protected chooseSpelling(spelling: EditionSpelling): void {
+    this.spelling = this.spelling === spelling ? null : spelling;
+    this.applyFiltersAndSort();
+  }
+
+  protected chooseLength(length: LengthBand): void {
+    this.length = this.length === length ? null : length;
+    this.applyFiltersAndSort();
+  }
+
+  protected kindLabel(kind: TextKind): string {
+    return this.kindLabels[kind];
+  }
+
+  protected kindHint(kind: TextKind): string {
+    return this.kindHints[kind];
+  }
+
+  protected spellingLabel(spelling: EditionSpelling): string {
+    return this.spellingLabels[spelling] ?? spelling;
+  }
+
+  protected lengthLabel(length: LengthBand): string {
+    return this.lengthLabels[length];
   }
 
   /** `/read?q=…` opens the library already searched: the landing's own search and its covers hand over this way. */
@@ -251,8 +388,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   }
 
   private matchesSearch(title: string, author: string | null): boolean {
-    const term = this.searchTerm;
-    return title.toLowerCase().includes(term) || (author ?? '').toLowerCase().includes(term);
+    return matchesTerm({title, author: author ?? '', hook: null}, this.searchTerm);
   }
 
   private listenToSortChanges() {
@@ -274,10 +410,11 @@ export class ReadComponent implements OnInit, OnDestroy {
   }
 
   private fetchBooksOnLanguageChange() {
-    this.filteredBooks = [];
-    this.targetLanguageDropdownService.currentLanguage$
+    this.shelfSubscription?.unsubscribe();
+    this.shelfSubscription = this.targetLanguageDropdownService.currentLanguage$
       .pipe(
-        tap(() => this.loadingSubject$.next(true)), // Set loading true when language changes *before* fetching
+        // The loading row is for a shelf that has to be waited for: one kept from the visit before arrives at once.
+        tap(() => this.loadingSubject$.next(true)),
         switchMap(language => {
           return this.readService.getBooksForLang(language, true)
             .pipe(
@@ -289,36 +426,39 @@ export class ReadComponent implements OnInit, OnDestroy {
                   continueReading: [],
                 });
               }),
+              map((view, index) => ({view, arrivedAgain: index > 0})),
               finalize(() => this.loadingSubject$.next(false))
             );
         }),
         takeUntil(this.destroy$)
       )
-      .subscribe(view => {
-        // This subscribe now only handles the *result* of the fetch operation
+      .subscribe(({view, arrivedAgain}) => {
+        this.loadingSubject$.next(false);
         this.allBooks = [...view.continueReading, ...view.available, ...view.favorites];
-        this.filteredBooks = this.allBooks;
         this.continueReading = view.continueReading;
-        this.applyFiltersAndSort();
+        this.readShelfChoices();
+        this.applyFiltersAndSort(arrivedAgain);
         this.sampleCoverHues(this.allBooks);
       });
   }
 
   private fetchPublicBooks() {
     this.loadingSubject$.next(true);
-    this.readService.getBooks().pipe(
+    this.shelfSubscription?.unsubscribe();
+    this.shelfSubscription = this.readService.getBooks().pipe(
       catchError(error => {
         logger.error('Error fetching public books:', error);
         return of([] as Book[]);
       }),
+      map((books, index) => ({books, arrivedAgain: index > 0})),
       finalize(() => this.loadingSubject$.next(false)),
       takeUntil(this.destroy$),
-    ).subscribe(books => {
+    ).subscribe(({books, arrivedAgain}) => {
+      this.loadingSubject$.next(false);
       this.allBooks = books;
-      this.shelfLanguages = [...new Set(books.map(book => book.language))]
-        .sort((a, b) => this.languageName(a).localeCompare(this.languageName(b)));
       this.continueReading = [];
-      this.applyFiltersAndSort();
+      this.readShelfChoices();
+      this.applyFiltersAndSort(arrivedAgain);
       this.sampleCoverHues(books);
     });
   }
@@ -334,11 +474,6 @@ export class ReadComponent implements OnInit, OnDestroy {
         if (hue !== null) this.sampledHues.set(book.workSlug, hue);
       });
     }
-  }
-
-  private refreshBooks() {
-    if (this.isAuthenticated) this.fetchBooksOnLanguageChange();
-    else this.fetchPublicBooks();
   }
 
   protected startImport(): void {
@@ -380,43 +515,41 @@ export class ReadComponent implements OnInit, OnDestroy {
       : $localize`${remaining}:remaining: requests left this month.`;
   }
 
-  protected levelLabel(level: CEFRLevel | 'Any level'): string {
-    return level === 'Any level' ? $localize`Any level` : level;
-  }
-
   protected languageName(code: LanguageCode): string {
     return this.languageNameService.getLanguageName(code);
   }
 
   protected pagesLabel(wordCount: number): string {
-    const pages = Math.max(1, Math.ceil(wordCount / 250));
-    return $localize`${pages}:pages: pp`;
+    return $localize`${pagesOf(wordCount)}:pages: pp`;
   }
 
   protected bookAriaLabel(book: {title: string; author: string | null}): string {
     return book.author ? $localize`${book.title}:title: by ${book.author}:author:` : book.title;
   }
 
-  /** Whether anything besides the search narrows the shelf: only then is there something to clear. */
+  /**
+   * Whether anything besides the search narrows the shelf: only then is there something to clear. A visitor's
+   * language is not one of them: it is the shelf they chose to stand at, and clearing the filters leaves them there.
+   */
   protected get filtersSet(): boolean {
-    return this.filterParts.length > 0;
+    return this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle;
   }
 
-  /** Name the filters that narrowed the shelf. */
+  /** Name what narrowed the shelf. */
   protected get emptyFilterMessage(): string {
     return $localize`Nothing ${this.filterParts.join(' ')}:filters:.`;
   }
 
   private get filterParts(): string[] {
-    const level = this.cefrLevelControl.value;
     const parts: string[] = [];
-    if (level && level !== 'Any level') parts.push($localize`at ${level}:level:`);
-    if (this.parallelTranslationToggle) parts.push($localize`with parallel text`);
-    if (this.languageControl.value) parts.push($localize`in ${this.languageName(this.languageControl.value)}:language:`);
-    if (this.editionControl.value !== 'all') {
-      const option = this.editionOptions.find(item => item.value === this.editionControl.value);
-      if (option) parts.push($localize`under “${option.label}:edition:”`);
+    if (!this.isAuthenticated && this.language) parts.push($localize`in ${this.languageName(this.language)}:language:`);
+    if (this.kinds.size > 0) {
+      const kinds = this.kindChoices.filter(kind => this.kinds.has(kind)).map(kind => this.kindLabel(kind)).join(', ');
+      parts.push($localize`under “${kinds}:kinds:”`);
     }
+    if (this.spelling) parts.push($localize`in ${this.spellingLabel(this.spelling)}:spelling: spelling`);
+    if (this.length) parts.push($localize`of ${this.lengthLabel(this.length).toLowerCase()}:length:`);
+    if (this.parallelTranslationToggle) parts.push($localize`with parallel text`);
     return parts;
   }
 
@@ -482,10 +615,6 @@ export class ReadComponent implements OnInit, OnDestroy {
   protected get emptySearchTerm(): string | null {
     const term = this.titleFormControl.value?.trim() ?? '';
     return term.length > 0 ? term : null;
-  }
-
-  private sortBooks(books: Book[]) {
-    books.sort((a, b) => this.compareBooks(a, b));
   }
 
   /**
@@ -567,7 +696,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.localStorageService.saveItem('read_private_view', view);
   }
 
-  protected shownTiles(tiles: WorkTile[]): WorkTile[] {
+  protected shownTiles(tiles: ShelfTile[]): ShelfTile[] {
     return tiles.slice(0, this.shownCount);
   }
 
@@ -585,27 +714,12 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.popupTemplateStateService.close();
   }
 
-  protected get continueBooks(): Book[] {
-    return this.continueReading.filter(book => this.filteredBooks.includes(book)).slice(0, 3);
-  }
-
   /**
-   * One tile per work (G14): the editions that passed the filters, grouped by work after the filter so a
-   * level filter never hides a work with an edition at that level, then ordered by the edition each tile
-   * opens. Continue is a shortcut, not a partition (G3): an open book still stands here, so a one-book
-   * account never sees an empty Library.
-   */
-  protected get shelfTiles(): WorkTile[] {
-    return groupIntoWorks(this.filteredBooks, this.tilePreferences).sort((a, b) => this.compareBooks(a.edition, b.edition));
-  }
-
-  /**
-   * What decides which edition a tile opens: the level filter, then the edition last opened (the server's
-   * reading order first, then a place kept on this device), then the level closest at or below the
-   * reader's own, then the lowest. A guest gets the original, or the lowest.
+   * What decides which edition a tile opens: the edition last opened (the server's reading order first, then a
+   * place kept on this device), then the level closest at or below the reader's own, then the lowest. A guest
+   * gets the original, or the lowest.
    */
   private get tilePreferences(): TilePreferences {
-    const level = this.cefrLevelControl.value;
     const lastOpenedRank = new Map<string, number>();
     this.continueReading.forEach((book, index) => lastOpenedRank.set(book.editionSlug, index));
     for (const book of this.filteredBooks) {
@@ -614,25 +728,10 @@ export class ReadComponent implements OnInit, OnDestroy {
       }
     }
     return {
-      levelFilter: level && level !== 'Any level' ? level : null,
       lastOpenedRank,
       selfLevel: this.selfLevel,
       guest: !this.isAuthenticated,
     };
-  }
-
-  /**
-   * The line under a cover (G23): language, then the levels the work's editions reach on this shelf with the one
-   * honest word for each kind ("Original C1 · Adapted B2", G17), then length.
-   */
-  protected metaFor(tile: WorkTile): string {
-    const book = tile.edition;
-    return [this.languageName(book.language), tileEditionsLabel(tile.editions), this.pagesLabel(book.wordCount)].join(' · ');
-  }
-
-  /** The list's Level cell: the same edition label the cover carries. */
-  protected levelsFor(tile: WorkTile): string {
-    return tileEditionsLabel(tile.editions);
   }
 
   /** The list's second line (G24): the author, and how far in only once the book has been started. */
@@ -660,10 +759,10 @@ export class ReadComponent implements OnInit, OnDestroy {
   }
 
   protected clearFilters(): void {
-    this.titleFormControl.setValue('');
-    this.cefrLevelControl.setValue('Any level', {emitEvent: false});
-    this.editionControl.reset('all', {emitEvent: false});
-    this.languageControl.reset('', {emitEvent: false});
+    this.titleFormControl.setValue('', {emitEvent: false});
+    this.kinds.clear();
+    this.spelling = null;
+    this.length = null;
     this.parallelTranslationToggle = false;
     this.applyFiltersAndSort();
   }

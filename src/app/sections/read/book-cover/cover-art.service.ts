@@ -44,6 +44,11 @@ export class CoverArtService {
     return `${AppConstants.PUBLIC_URL}/covers/${encodeURIComponent(workSlug)}/image`;
   }
 
+  /** Ask now, beside the shelf, and not when the first cover is drawn after it. */
+  warm(): void {
+    this.load();
+  }
+
   private load(): void {
     if (this.requested) return;
     this.requested = true;

@@ -4,26 +4,28 @@ import {Book, levelLabel, ratedLevel} from './book.model';
 import {editionKind, editionKindLabel} from './edition-kind';
 
 /**
- * One tile per work (G14). The list endpoint stays flat and per edition; the client groups editions by
- * workSlug after the filter has run, so a level filter never hides a work that has an edition at that level.
- * The tile shows one edition's title, level and progress, and that edition is what it opens.
+ * One tile per work (G14). The list endpoint stays flat and per edition; the client groups editions by work after
+ * the filter has run, so a filter never hides a work that has an edition passing it. The tile shows one edition's
+ * title, level and progress, and that edition is what it opens. A work is one tile whatever languages it is read
+ * in: a visitor browsing every language used to meet Amok five times in a row.
  */
 export interface WorkTile {
-  /** The work and its language: a work is one tile per shelf, and a shelf is per language. */
+  /** The work. */
   key: string;
   edition: Book;
+  /** The editions in the language of the one the tile opens: what its level line speaks of. */
   editions: Book[];
+  /** The other languages the work passed the filter in, the fullest shelf first; empty on a one-language shelf. */
+  alsoIn: LanguageCode[];
 }
 
 /** What decides which edition a tile opens, in the order the spec lists them. */
 export interface TilePreferences {
-  /** The level filter, when one is set: the tile then opens the edition at that level. */
-  levelFilter: CEFRLevel | null;
   /** Rank of recently opened editions by slug, lower is more recent; anything absent was never opened. */
   lastOpenedRank: ReadonlyMap<string, number>;
   /** The reader's self-reported level in the shelf's language; null for a guest. */
   selfLevel: CEFRLevel | null;
-  /** A guest has no level, no history and no filter to speak for them: the original, otherwise the lowest. */
+  /** A guest has no level and no history to speak for them: the original, otherwise the lowest. */
   guest: boolean;
 }
 
@@ -42,24 +44,28 @@ function editionRank(edition: Pick<Book, 'cefrLevel' | 'levelProvisional'>): num
   return level ? levelRank(level) : UNRATED;
 }
 
-export function workKey(book: Pick<Book, 'workSlug' | 'language'>): string {
-  return `${book.workSlug}|${book.language}`;
-}
-
 export function groupIntoWorks(books: readonly Book[], preferences: TilePreferences): WorkTile[] {
   const groups = new Map<string, Book[]>();
+  const shelfSize = new Map<LanguageCode, number>();
   for (const book of books) {
-    const key = workKey(book);
-    const editions = groups.get(key);
+    const editions = groups.get(book.workSlug);
     if (editions) editions.push(book);
-    else groups.set(key, [book]);
+    else groups.set(book.workSlug, [book]);
+    shelfSize.set(book.language, (shelfSize.get(book.language) ?? 0) + 1);
   }
-  return [...groups].map(([key, editions]) => ({key, editions, edition: pickTileEdition(editions, preferences)}));
+  return [...groups].map(([key, all]) => {
+    const edition = pickTileEdition(all, preferences);
+    const alsoIn = [...new Set(all.map(book => book.language))]
+      .filter(language => language !== edition.language)
+      .sort((a, b) => shelfSize.get(b)! - shelfSize.get(a)! || a.localeCompare(b));
+    return {key, edition, editions: all.filter(book => book.language === edition.language), alsoIn};
+  });
 }
 
 /**
- * Which edition a tile opens: the level filter if one is set; the edition the reader last opened; the closest
- * level at or below their self-reported level; the lowest level. A guest gets the original, or the lowest.
+ * Which edition a tile opens: the edition the reader last opened; the closest level at or below their
+ * self-reported level; the lowest level. A guest gets the original, or the lowest. Whoever narrows the shelf to
+ * one kind of text has already decided: only editions of that kind reach here.
  */
 export function pickTileEdition(editions: readonly Book[], preferences: TilePreferences): Book {
   if (editions.length === 1) return editions[0];
@@ -68,10 +74,6 @@ export function pickTileEdition(editions: readonly Book[], preferences: TilePref
 
   if (preferences.guest) {
     return byLevel.find(edition => editionKind(edition.editionType) === 'original') ?? lowest;
-  }
-  if (preferences.levelFilter) {
-    const filtered = byLevel.find(edition => ratedLevel(edition) === preferences.levelFilter);
-    if (filtered) return filtered;
   }
   const opened = byLevel
     .filter(edition => preferences.lastOpenedRank.has(edition.editionSlug))

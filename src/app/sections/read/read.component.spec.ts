@@ -1,0 +1,197 @@
+import {CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component} from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
+import {provideRouter} from '@angular/router';
+import {TuiRoot} from '@taiga-ui/core/components';
+import {provideTaiga} from '@taiga-ui/core/utils';
+import {NEVER, Observable, of} from 'rxjs';
+import {LanguageCode} from '../../models/language.enum';
+import {CEFRLevel} from '../../models/userinfo.model';
+import {LanguageNameService} from '../../services/language-name.service';
+import {LocalStorageService} from '../../services/local-storage.service';
+import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
+import {UserInfoService} from '../../services/user-info.service';
+import {PopupTemplateStateService} from '../../shared/modals/popup-template/popup-template-state.service';
+import {PaywallComponent} from '../../shared/paywall/paywall.component';
+import {BookCoverComponent} from './book-cover/book-cover.component';
+import {CoverArtService} from './book-cover/cover-art.service';
+import {Book, BookshelfView} from './book.model';
+import {CatalogResultsComponent} from './catalog/catalog-results.component';
+import {ComingFreeComponent} from './catalog/coming-free.component';
+import {CertificateMomentComponent} from './certificate/certificate-moment.component';
+import {ReadComponent} from './read.component';
+import {ReadService} from './read.service';
+import {ReaderPositionStorage} from './reader/reader-position-storage.service';
+
+function edition(overrides: Partial<Book>): Book {
+  return {
+    id: '01989f47-4c2a-7a10-9e5b-751983624a25',
+    editionSlug: 'amok-de-original',
+    workSlug: 'amok',
+    title: 'Amok',
+    author: 'Stefan Zweig',
+    description: '',
+    hook: 'A doctor hires himself out for a shameful price',
+    whyRead: null,
+    publicationYear: 1922,
+    coverUrl: null,
+    wordCount: 70000,
+    language: LanguageCode.DE,
+    cefrLevel: CEFRLevel.C1,
+    progressPercentage: null,
+    currentChapter: null, place: null,
+    chapterCount: null,
+    isTranslation: false,
+    hasParallelTranslation: false,
+    hasTranslation: true,
+    languageVariants: [],
+    favorite: false,
+    editionType: 'original',
+    spelling: 'de-1996',
+    ...overrides,
+  };
+}
+
+const amok = edition({});
+const amokAdapted = edition({editionSlug: 'amok-de-b2', editionType: 'adaptation', cefrLevel: CEFRLevel.B2});
+const amokEnglish = edition({editionSlug: 'amok-en', title: 'Amok and Other Stories', language: LanguageCode.EN, editionType: 'machine_translation', isTranslation: true, spelling: 'en-GB'});
+const amokFrench = edition({editionSlug: 'amok-fr', title: 'Amok : nouvelles d’une passion', language: LanguageCode.FR, editionType: 'machine_translation', isTranslation: true, spelling: undefined});
+const walden = edition({editionSlug: 'walden-en', workSlug: 'walden', title: 'Walden', author: 'Henry David Thoreau', hook: 'Two years alone by a pond', language: LanguageCode.EN, spelling: 'en-US', wordCount: 20000});
+const SHELF = [amok, amokAdapted, amokEnglish, amokFrench, walden];
+
+/** The page as it stands in the app: inside the root that gives its context menus and hints somewhere to open. */
+@Component({
+  imports: [TuiRoot, ReadComponent],
+  template: '<tui-root><app-read /></tui-root>',
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+class ReadPageHost {}
+
+describe('ReadComponent', () => {
+  let fixture: ComponentFixture<ReadPageHost>;
+  let page: ReadComponent;
+  let host: HTMLElement;
+  let getBooks: jasmine.Spy;
+  let getBooksForLang: jasmine.Spy;
+  let loadUserInfo: jasmine.Spy;
+  let stored: Record<string, unknown>;
+
+  function setup(options: {
+    user?: {premium: boolean; learners: unknown[]} | null;
+    knownVisitor?: boolean;
+    books?: Observable<Book[]>;
+    memberShelf?: Observable<BookshelfView>;
+    whoIsThis?: Observable<unknown>;
+  } = {}) {
+    stored = {};
+    getBooks = jasmine.createSpy('getBooks').and.returnValue(options.books ?? of(SHELF));
+    getBooksForLang = jasmine.createSpy('getBooksForLang')
+      .and.returnValue(options.memberShelf ?? of({continueReading: [], available: [walden, amokEnglish], favorites: []}));
+    loadUserInfo = jasmine.createSpy('loadUserInfo').and.returnValue(options.whoIsThis ?? of(null));
+    TestBed.configureTestingModule({
+      imports: [ReadPageHost],
+      providers: [
+        provideRouter([]),
+        provideTaiga(),
+        {provide: ReadService, useValue: {
+          getBooks, getBooksForLang,
+          getBookImports: () => of([]), getBookImportQuota: () => of(null),
+          getTranslationOrders: () => of([]), getTranslationRequestQuota: () => of(null),
+        }},
+        {provide: UserInfoService, useValue: {currentUserInfo: options.user ?? null, knownVisitor: options.knownVisitor ?? false, loadUserInfo}},
+        {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: of(LanguageCode.EN)}},
+        {provide: CoverArtService, useValue: {warm: jasmine.createSpy('warm'), for: () => null, imageUrl: () => ''}},
+        {provide: LanguageNameService, useValue: {getLanguageName: (code: LanguageCode) => ({DE: 'German', EN: 'English', FR: 'French'} as Record<string, string>)[code] ?? code}},
+        {provide: LocalStorageService, useValue: {getItem: (key: string) => stored[key] ?? null, saveItem: (key: string, value: unknown) => stored[key] = value}},
+        {provide: ReaderPositionStorage, useValue: {get: () => null}},
+        {provide: PopupTemplateStateService, useValue: {open: () => undefined, close: () => undefined}},
+      ],
+    });
+    // The page is under test, not what stands on it: the covers, the paywall and the catalogue rows have their own specs.
+    TestBed.overrideComponent(ReadComponent, {
+      remove: {imports: [BookCoverComponent, PaywallComponent, CertificateMomentComponent, CatalogResultsComponent, ComingFreeComponent]},
+      add: {schemas: [CUSTOM_ELEMENTS_SCHEMA]},
+    });
+    fixture = TestBed.createComponent(ReadPageHost);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    page = fixture.debugElement.query(By.directive(ReadComponent)).componentInstance as ReadComponent;
+  }
+
+  const titles = () => [...host.querySelectorAll('.cover-book strong')].map(title => title.textContent);
+  const chip = (label: string) => [...host.querySelectorAll<HTMLButtonElement>('.filter-chip')]
+    .find(button => button.textContent?.trim().startsWith(label))!;
+  const tap = (label: string) => { chip(label).click(); fixture.detectChanges(); };
+
+  it('asks for the public shelf without asking who the visitor is, once the server has said nobody', () => {
+    setup({knownVisitor: true});
+    expect(getBooks).toHaveBeenCalledTimes(1);
+    expect(loadUserInfo).not.toHaveBeenCalled();
+    expect(host.querySelector('h1')?.textContent).toContain('Library');
+  });
+
+  it('shows the public shelf while the question of who this is has no answer yet', () => {
+    setup({whoIsThis: NEVER});
+    expect(loadUserInfo).toHaveBeenCalledTimes(1);
+    expect(titles()).toEqual(['Amok', 'Walden']);
+  });
+
+  it('shows a work once to a visitor, in its original, and names the languages it is also read in', () => {
+    setup({knownVisitor: true});
+    expect(titles()).toEqual(['Amok', 'Walden']);
+    const tile = host.querySelector('.cover-book')!;
+    expect([...tile.querySelectorAll('.cover-book__facts span')].map(fact => fact.textContent)).toEqual(['German', 'Original C1', 'Adapted B2', '280 pp']);
+    expect(tile.querySelector('.cover-book__also')?.textContent).toBe('Also in English, French');
+  });
+
+  it('stands a visitor at the shelf of the language they choose, and remembers it', () => {
+    setup({knownVisitor: true});
+    tap('English');
+    expect(titles()).toEqual(['Amok and Other Stories', 'Walden']);
+    expect(host.querySelector('.cover-book__also')).toBeNull();
+    expect(stored['read_visitor_language']).toBe(LanguageCode.EN);
+  });
+
+  it('keeps only what the author wrote for "Originals", and leaves AI translations out with "Adapted" beside it', () => {
+    setup({knownVisitor: true});
+    tap('English');
+    tap('Originals');
+    expect(titles()).toEqual(['Walden']);
+    tap('English');
+    tap('Any language');
+    tap('Adapted');
+    expect(titles()).toEqual(['Amok', 'Walden']);
+    expect(host.querySelector('.cover-book__also')).toBeNull();
+  });
+
+  it('offers a spelling only for a language that has two on the shelf', () => {
+    setup({knownVisitor: true});
+    expect(chip('British')).toBeUndefined();
+    tap('English');
+    tap('American');
+    expect(titles()).toEqual(['Walden']);
+  });
+
+  it('offers no level to choose and no human translations', () => {
+    setup({knownVisitor: true});
+    expect(host.querySelector('.filters')?.textContent).not.toContain('Any level');
+    expect(host.querySelector('.filters')?.textContent).not.toContain('Human');
+  });
+
+  it('finds a book by a word about it', () => {
+    setup({knownVisitor: true});
+    page.titleFormControl.setValue('pond', {emitEvent: false});
+    tap('Under 100 pages');
+    expect(titles()).toEqual(['Walden']);
+  });
+
+  it('gives a member the shelf of the language they learn, with no language to choose', () => {
+    setup({user: {premium: false, learners: []}});
+    expect(getBooks).not.toHaveBeenCalled();
+    expect(getBooksForLang).toHaveBeenCalledOnceWith(LanguageCode.EN, true);
+    expect(host.querySelector('h1')?.textContent).toContain('Your books');
+    expect(titles()).toEqual(['Amok and Other Stories', 'Walden']);
+    expect(chip('Any language')).toBeUndefined();
+    expect([...host.querySelectorAll('.cover-book__facts')].map(facts => facts.textContent)).not.toContain('English');
+  });
+});

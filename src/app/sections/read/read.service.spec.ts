@@ -2,6 +2,7 @@ import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
 import {AppConstants} from '../../app.constants';
+import {UserInfoService} from '../../services/user-info.service';
 import {ReadService} from './read.service';
 
 describe('ReadService', () => {
@@ -35,6 +36,62 @@ describe('ReadService', () => {
     service.getChapterVocabulary({importId}, 0).subscribe();
     http.expectOne(url).flush({...words, status: 'ready'});
     service.getChapterVocabulary({importId}, 0).subscribe();
+  });
+
+  describe('a shelf seen before', () => {
+    const book = (title: string) => ({
+      id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'emma-en-original', workSlug: 'emma', title, author: 'Jane Austen',
+      description: null, hook: null, publicationYear: 1815, coverUrl: null, wordCount: 160000, language: 'EN', cefrLevel: 'C1',
+      editionType: 'original', progressPercentage: null, currentChapter: null, chapterCount: 55, place: null,
+      hasTranslation: false, hasParallelTranslation: false, isTranslation: false, levelProvisional: false, otherTitles: [],
+    });
+    const titles = (seen: {title: string}[][]) => seen.map(shelf => shelf.map(item => item.title));
+
+    it('is given at once on the next visit, and the server\'s answer after it', () => {
+      service.getBooks().subscribe();
+      http.expectOne(AppConstants.PUBLIC_BOOKS_URL).flush([book('Emma')]);
+
+      const seen: {title: string}[][] = [];
+      service.getBooks().subscribe(shelf => seen.push(shelf));
+      expect(titles(seen)).toEqual([['Emma']]);
+      http.expectOne(AppConstants.PUBLIC_BOOKS_URL).flush([book('Emma'), book('Persuasion')]);
+      expect(titles(seen)).toEqual([['Emma'], ['Emma', 'Persuasion']]);
+    });
+
+    it('stays when the server cannot be reached, where a first visit is told of the failure', () => {
+      let failed = false;
+      service.getBooks().subscribe({error: () => failed = true});
+      http.expectOne(AppConstants.PUBLIC_BOOKS_URL).flush(null, {status: 503, statusText: 'Unavailable'});
+      expect(failed).toBeTrue();
+
+      service.getBooks().subscribe();
+      http.expectOne(AppConstants.PUBLIC_BOOKS_URL).flush([book('Emma')]);
+      const seen: {title: string}[][] = [];
+      failed = false;
+      service.getBooks().subscribe({next: shelf => seen.push(shelf), error: () => failed = true});
+      http.expectOne(AppConstants.PUBLIC_BOOKS_URL).flush(null, {status: 503, statusText: 'Unavailable'});
+      expect(titles(seen)).toEqual([['Emma']]);
+      expect(failed).toBeFalse();
+    });
+
+    it('is a member\'s own, kept per language and let go when they sign out', () => {
+      const url = `${AppConstants.BOOKS_URL}/language/EN?includeTranslations=true`;
+      const shelf = {continueReading: [], available: [book('Emma')], favorites: []};
+      service.getBooksForLang('EN', true).subscribe();
+      http.expectOne(url).flush(shelf);
+
+      let emissions = 0;
+      service.getBooksForLang('EN', true).subscribe(() => emissions++);
+      expect(emissions).toBe(1);
+      http.expectOne(url).flush(shelf);
+      expect(emissions).toBe(2);
+
+      TestBed.inject(UserInfoService).clearUserInfo();
+      emissions = 0;
+      service.getBooksForLang('EN', true).subscribe(() => emissions++);
+      expect(emissions).toBe(0);
+      http.expectOne(url).flush(shelf);
+    });
   });
 
   it('keeps the place of an upload under the upload, and of a library book with its chapter', () => {

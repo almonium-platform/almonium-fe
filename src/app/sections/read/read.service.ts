@@ -28,15 +28,16 @@ import {
   parseTranslationOrders,
   parseTranslationRequestQuota,
 } from './translation-order.model';
-import {Observable} from "rxjs";
+import {concat, EMPTY, Observable, of} from "rxjs";
 import {expectRecord} from '../../shared/runtime-validation';
 import {parseSessionUrlResponse} from '../../models/plan.model';
 import {BookChapter, parseBookChapters} from './book-chapter.model';
 import {BookSource, bookSourceUrl, ProgressTarget, progressUrl} from './book-source';
 import {xsrfToken} from '../../authentication/auth/xsrf-interceptor';
+import {UserInfoService} from '../../services/user-info.service';
 import {ChapterVocabulary, parseChapterVocabulary} from './chapter-vocabulary.model';
 import {BookCertificate, parseBookCertificate} from './certificate/certificate.model';
-import {map, shareReplay, tap} from 'rxjs/operators';
+import {catchError, map, shareReplay, tap} from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -45,12 +46,30 @@ export class ReadService {
   private http = inject(HttpClient);
   /** The chapter-end list and the rail ask for the same chapter; one request serves both. */
   private readonly vocabularyCache = new Map<string, Observable<ChapterVocabulary>>();
+  private publicShelf: Book[] | null = null;
+  private readonly memberShelves = new Map<string, BookshelfView>();
+
+  constructor() {
+    // A kept shelf carries its reader's progress: whoever signs out takes theirs along.
+    inject(UserInfoService).userInfo$.subscribe(user => {
+      if (!user) this.memberShelves.clear();
+    });
+  }
 
 
-  // --- Existing Methods (Keep As Is) ---
+  /**
+   * The public shelf. The first visit waits for the server; every later one is given the shelf of the visit
+   * before at once and the server's answer after it, so coming back from a book never shows an empty page.
+   * The browser keeps the answer too and the server says "unchanged" in a few bytes, so the second emission is
+   * cheap. An answer that fails after the kept shelf was shown is dropped: the kept shelf stays.
+   */
   getBooks(): Observable<Book[]> {
-    const url = `${AppConstants.PUBLIC_BOOKS_URL}`;
-    return this.http.get<unknown>(url, {withCredentials: true}).pipe(map(parseBooks));
+    const fresh = this.http.get<unknown>(AppConstants.PUBLIC_BOOKS_URL, {withCredentials: true}).pipe(
+      map(parseBooks),
+      tap(books => this.publicShelf = books),
+    );
+    const kept = this.publicShelf;
+    return kept ? concat(of(kept), fresh.pipe(catchError(() => EMPTY))) : fresh;
   }
 
   getPublicBook(editionSlug: string): Observable<Book> {
@@ -146,11 +165,19 @@ export class ReadService {
     return this.http.delete<void>(`${AppConstants.BOOK_IMPORTS_URL}/${id}/suggestion`, {withCredentials: true});
   }
 
+  /** A member's shelf in one language: the one of the visit before at once, like the public shelf, then the server's. */
   getBooksForLang(language: string, includeTranslations: boolean): Observable<BookshelfView> {
     const url = `${AppConstants.BOOKS_URL}/language/${language}`;
     const params = new HttpParams().set('includeTranslations', includeTranslations.toString());
-    return this.http.get<unknown>(url, {params, withCredentials: true}).pipe(map(parseBookshelfView));
+    const key = `${language}|${includeTranslations}`;
+    const fresh = this.http.get<unknown>(url, {params, withCredentials: true}).pipe(
+      map(parseBookshelfView),
+      tap(shelf => this.memberShelves.set(key, shelf)),
+    );
+    const kept = this.memberShelves.get(key);
+    return kept ? concat(of(kept), fresh.pipe(catchError(() => EMPTY))) : fresh;
   }
+
 
   getParallelText(id1: string, language: string): Observable<HttpResponse<ArrayBuffer>> {
     const url = `${AppConstants.BOOKS_URL}/${id1}/parallel/${language}`;

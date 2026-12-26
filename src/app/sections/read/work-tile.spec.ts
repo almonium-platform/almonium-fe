@@ -37,21 +37,26 @@ const modernised = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a29', editionS
 const ukrainian = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a27', editionSlug: 'frankenstein-uk-b2', language: LanguageCode.UK, cefrLevel: CEFRLevel.B2, editionType: 'machine_translation', isTranslation: true, title: 'Франкенштейн, або Сучасний Прометей', author: 'Мері Шеллі'});
 const other = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a28', editionSlug: 'lisova-pisnya-uk', workSlug: 'lisova-pisnya', language: LanguageCode.UK, cefrLevel: CEFRLevel.C1});
 
-const member: TilePreferences = {levelFilter: null, lastOpenedRank: new Map(), selfLevel: CEFRLevel.B2, guest: false};
+const member: TilePreferences = {lastOpenedRank: new Map(), selfLevel: CEFRLevel.B2, guest: false};
 
 describe('work tiles', () => {
-  it('shows a work once per language, never once per edition', () => {
+  it('shows a work once, never once per edition or once per language', () => {
     const tiles = groupIntoWorks([original, adapted, ukrainian, other], member);
-    expect(tiles.map(tile => tile.key)).toEqual(['frankenstein|EN', 'frankenstein|UK', 'lisova-pisnya|UK']);
-    expect(tiles[0].editions.length).toBe(2);
+    expect(tiles.map(tile => tile.key)).toEqual(['frankenstein', 'lisova-pisnya']);
   });
 
-  it('opens the edition at the level filter when one is set', () => {
-    expect(pickTileEdition([original, adapted], {...member, levelFilter: CEFRLevel.C1})).toBe(original);
-    expect(pickTileEdition([original, adapted], {...member, levelFilter: CEFRLevel.B2})).toBe(adapted);
+  it('speaks of the editions in the language it opens and names the other languages beside them', () => {
+    const [tile] = groupIntoWorks([original, adapted, ukrainian, other], {...member, guest: true});
+    expect(tile.edition).toBe(original);
+    expect(tile.editions).toEqual([original, adapted]);
+    expect(tile.alsoIn).toEqual([LanguageCode.UK]);
   });
 
-  it('otherwise opens the edition the reader last opened', () => {
+  it('names no other language on a shelf of one', () => {
+    expect(groupIntoWorks([original, adapted], member)[0].alsoIn).toEqual([]);
+  });
+
+  it('opens the edition the reader last opened', () => {
     const lastOpenedRank = new Map([[original.editionSlug, 0], [adapted.editionSlug, 1]]);
     expect(pickTileEdition([original, adapted], {...member, lastOpenedRank})).toBe(original);
   });
@@ -64,7 +69,7 @@ describe('work tiles', () => {
   });
 
   it('opens the original for a guest, or the lowest level when the shelf language has none', () => {
-    const guest: TilePreferences = {levelFilter: null, lastOpenedRank: new Map(), selfLevel: null, guest: true};
+    const guest: TilePreferences = {lastOpenedRank: new Map(), selfLevel: null, guest: true};
     expect(pickTileEdition([adapted, original], guest)).toBe(original);
     const adaptedC1 = edition({...adapted, editionSlug: 'frankenstein-en-c1-adapted', cefrLevel: CEFRLevel.C1});
     expect(pickTileEdition([adaptedC1, adapted], guest)).toBe(adapted);
@@ -94,13 +99,10 @@ describe('the tile caption', () => {
 
 
 describe('multiple adaptation levels', () => {
-  it('preserves every available level and opens the specifically filtered edition', () => {
+  it('preserves every available level', () => {
     const levels = [CEFRLevel.A1, CEFRLevel.A2, CEFRLevel.B1, CEFRLevel.B2, CEFRLevel.C1, CEFRLevel.C2];
     const variants = levels.map(level => edition({id: level, editionSlug: `book-${level}`, cefrLevel: level, editionType: 'adaptation'}));
     expect(tileEditionsLabel(variants)).toBe('Adapted A1 · Adapted A2 · Adapted B1 · Adapted B2 · Adapted C1 · Adapted C2');
-    for (const level of levels) {
-      expect(pickTileEdition(variants, {...member, levelFilter: level}).editionSlug).toBe(`book-${level}`);
-    }
   });
 });
 
@@ -150,8 +152,7 @@ describe('a book nobody has rated yet (W21)', () => {
 
   it('is not the edition a tile opens for a reader at its stand-in level when a rated one exists', () => {
     const adapted = edition({id: 'a', editionSlug: 'hound-en-b2', workSlug: 'hound', cefrLevel: CEFRLevel.B2, editionType: 'adaptation'});
-    const reader: TilePreferences = {levelFilter: null, lastOpenedRank: new Map(), selfLevel: CEFRLevel.C1, guest: false};
+    const reader: TilePreferences = {lastOpenedRank: new Map(), selfLevel: CEFRLevel.C1, guest: false};
     expect(pickTileEdition([fresh, adapted], reader)).toBe(adapted);
-    expect(pickTileEdition([fresh, adapted], {...reader, levelFilter: CEFRLevel.C1})).toBe(adapted);
   });
 });

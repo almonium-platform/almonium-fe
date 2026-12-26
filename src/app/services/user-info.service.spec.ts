@@ -94,6 +94,26 @@ describe('UserInfoService', () => {
     expect(localStorage.clearUserInfo.calls.count()).toBe(1);
   });
 
+  it('knows a visitor only once the server has said nobody is signed in', async () => {
+    expect(service.knownVisitor).toBeFalse();
+
+    const resultPromise = firstValueFrom(service.loadUserInfo());
+    httpTesting.expectOne(AppConstants.ME_URL).flush({}, {status: 401, statusText: 'Unauthorized'});
+    await resultPromise;
+    expect(service.knownVisitor).toBeTrue();
+
+    service.setUserInfo(serverUser);
+    expect(service.knownVisitor).toBeFalse();
+  });
+
+  it('does not call an unanswered question a visitor', async () => {
+    const resultPromise = firstValueFrom(service.loadUserInfo());
+    httpTesting.expectOne(AppConstants.ME_URL).flush({}, {status: 503, statusText: 'Unavailable'});
+    await resultPromise;
+
+    expect(service.knownVisitor).toBeFalse();
+  });
+
   it('keeps the Stream token in memory and out of persisted user info', async () => {
     const resultPromise = firstValueFrom(service.fetchUserInfoFromServer());
     httpTesting.expectOne(AppConstants.ME_URL).flush(serverUser);

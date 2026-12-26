@@ -22,33 +22,64 @@
 
   <header class="read-header">
     <div class="read-header__row">
-      <div class="read-header__title"><h1 i18n>Your books</h1></div>
+      <div class="read-header__title"><h1>@if (isAuthenticated) { <ng-container i18n>Your books</ng-container> } @else { <ng-container i18n>Library</ng-container> }</h1></div>
       <button type="button" class="import-book-action" [class.premium-gate]="isAuthenticated && !isPremium" (click)="startImport()">
         <lucide-icon [name]="isAuthenticated && !isPremium ? 'lock' : 'plus'" size="16"></lucide-icon>
         {{ importActionLabel() }}
       </button>
     </div>
 
-    <div class="filter-bar" role="search" aria-label="Book filters" i18n-aria-label>
-      <label class="search-field"><lucide-icon name="search" size="15" aria-hidden="true"></lucide-icon><input [formControl]="titleFormControl" type="search" placeholder="Title or author" i18n-placeholder aria-label="Title or author" i18n-aria-label /></label>
-      <label class="native-select"><span i18n class="sr-only">Level</span><select [formControl]="cefrLevelControl">@for (level of cefrLevels; track level) { <option [value]="level">{{ levelLabel(level) }}</option> }</select></label>
-      <label class="native-select sort-select"><span i18n class="sr-only">Sort order</span><select [formControl]="sortControl">@for (sort of sortParameters; track sort) { <option [value]="sort">{{ sortLabel(sort) }}</option> }</select></label>
-      <label class="native-select">
-        <span i18n class="sr-only">Edition type</span>
-        <select [formControl]="editionControl">
-          @for (option of editionOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
-        </select>
-      </label>
-      @if (!isAuthenticated && shelfLanguages.length > 1) {
-        <label class="native-select">
-          <span i18n class="sr-only">Reading language</span>
-          <select [formControl]="languageControl">
-            <option value="" i18n>All languages</option>
-            @for (code of shelfLanguages; track code) { <option [value]="code">{{ languageName(code) }}</option> }
-          </select>
-        </label>
+    <div class="filters" role="search" aria-label="Book filters" i18n-aria-label>
+      <label class="search-field"><lucide-icon name="search" size="16" aria-hidden="true"></lucide-icon><input [formControl]="titleFormControl" type="search" placeholder="Title, author, or a word about the book" i18n-placeholder aria-label="Title, author, or a word about the book" i18n-aria-label /></label>
+
+      <!-- A visitor chooses the language to read in; a member's shelf is already the language they learn. -->
+      @if (!isAuthenticated && languageChips.length > 1) {
+        <div class="filter-group filter-group--languages" role="group" aria-label="Reading language" i18n-aria-label>
+          <span i18n class="filter-row__label">Read in</span>
+          <button i18n type="button" class="filter-chip" [class.active]="!language" [attr.aria-pressed]="!language" (click)="chooseLanguage('')">Any language</button>
+          @for (choice of languageChips; track choice.language) {
+            <button type="button" class="filter-chip" [class.active]="language === choice.language" [attr.aria-pressed]="language === choice.language" (click)="chooseLanguage(choice.language)">{{ languageName(choice.language) }}<span class="filter-chip__count">{{ choice.works }}</span></button>
+          }
+          @if (moreLanguages.length > 0) {
+            <label class="native-select" [class.active]="listedLanguage">
+              <span i18n class="sr-only">More languages</span>
+              <select #more [value]="listedLanguage" (change)="chooseLanguage($any(more.value))">
+                <option value="" i18n>More languages</option>
+                @for (choice of moreLanguages; track choice.language) { <option [value]="choice.language" [selected]="language === choice.language">{{ languageName(choice.language) }} · {{ choice.works }}</option> }
+              </select>
+            </label>
+          }
+        </div>
       }
-      <button i18n type="button" class="filter-chip" [class.active]="parallelTranslationToggle" [attr.aria-pressed]="parallelTranslationToggle" (click)="onParallelTranslationChange(!parallelTranslationToggle)" [tuiHint]="parallelHint" tuiHintDirection="bottom" [tuiHintAppearance]="'dark'">Parallel text</button>
+
+      <div class="filter-row">
+        @if (kindChoices.length > 1) {
+          <div class="filter-group" role="group" aria-label="Kind of text" i18n-aria-label>
+            <span i18n class="filter-row__label">Text</span>
+            @for (kind of kindChoices; track kind) {
+              <button type="button" class="filter-chip" [class.active]="kinds.has(kind)" [attr.aria-pressed]="kinds.has(kind)" (click)="toggleKind(kind)" [tuiHint]="kindHint(kind)" tuiHintDirection="bottom" [tuiHintAppearance]="'dark'">{{ kindLabel(kind) }}</button>
+            }
+          </div>
+        }
+        @if (spellingOptions.length > 0) {
+          <div class="filter-group" role="group" aria-label="Spelling" i18n-aria-label>
+            <span i18n class="filter-row__label">Spelling</span>
+            @for (option of spellingOptions; track option) {
+              <button type="button" class="filter-chip" [class.active]="spelling === option" [attr.aria-pressed]="spelling === option" (click)="chooseSpelling(option)">{{ spellingLabel(option) }}</button>
+            }
+          </div>
+        }
+        <div class="filter-group" role="group" aria-label="Length" i18n-aria-label>
+          <span i18n class="filter-row__label">Length</span>
+          @for (band of lengthChoices; track band) {
+            <button type="button" class="filter-chip" [class.active]="length === band" [attr.aria-pressed]="length === band" (click)="chooseLength(band)">{{ lengthLabel(band) }}</button>
+          }
+        </div>
+        <div class="filter-group">
+          <button i18n type="button" class="filter-chip" [class.active]="parallelTranslationToggle" [attr.aria-pressed]="parallelTranslationToggle" (click)="onParallelTranslationChange(!parallelTranslationToggle)" [tuiHint]="parallelHint" tuiHintDirection="bottom" [tuiHintAppearance]="'dark'">Parallel text</button>
+          @if (filtersSet) { <button i18n type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+        </div>
+      </div>
     </div>
   </header>
 
@@ -99,13 +130,18 @@
   }
 
   <section class="book-shelf book-shelf--library" aria-labelledby="library-heading">
-    @let tiles = shelfTiles;
     <div class="kicker-row">
-      <h2 id="library-heading" class="kicker"><ng-container i18n>Library</ng-container>@if (tiles.length > 0) {&ngsp;<span class="kicker__count">· {{ tiles.length }}</span> }</h2>
+      <h2 id="library-heading" class="kicker">@if (isAuthenticated) { <ng-container i18n>Library</ng-container>@if (tiles.length > 0) {&ngsp;<span class="kicker__count">· {{ tiles.length }}</span> } } @else if (tiles.length > 0) { <ng-container i18n>{tiles.length, plural, =1 {1 book} other {{{ tiles.length }} books}}</ng-container> }</h2>
       <span class="rule" aria-hidden="true"></span>
+      <label class="native-select sort-select"><span i18n class="sr-only">Sort order</span><select [formControl]="sortControl">@for (sort of sortParameters; track sort) { <option [value]="sort">{{ sortLabel(sort) }}</option> }</select></label>
       <div class="view-toggle" role="group" aria-label="Library view" i18n-aria-label><button i18n type="button" [class.active]="libraryView === 'covers'" [attr.aria-pressed]="libraryView === 'covers'" (click)="setLibraryView('covers')">Covers</button><button i18n type="button" [class.active]="libraryView === 'list'" [attr.aria-pressed]="libraryView === 'list'" (click)="setLibraryView('list')">List</button></div>
     </div>
-    @if (loading$ | async) { <div i18n class="loading-row" [tuiSkeleton]="true">Loading library</div> }
+    @if (loading$ | async) {
+      <!-- The first shelf of a visit is waited for under covers the size of the ones that will stand there. -->
+      <div class="cover-grid cover-grid--waiting" role="status" aria-label="Loading library" i18n-aria-label>
+        @for (tile of skeletonTiles; track tile) { <span class="cover-book cover-book--waiting"><span class="cover-book__plate"></span><span class="cover-book__line"></span><span class="cover-book__line cover-book__line--short"></span></span> }
+      </div>
+    }
     @else if (tiles.length > 0) {
       <!-- One tile per work (G14): the title, level and progress are the edition the tile opens. -->
       @if (libraryView === 'list') {
@@ -118,8 +154,8 @@
               <a class="book-row" [routerLink]="['/books', book.editionSlug]">
                 <span class="book-row__thumb" [style.--book-color]="bookColor(book.workSlug, book.coverUrl)">@if (book.coverUrl) { <img [src]="book.coverUrl" alt="" loading="lazy"> }</span>
                 <span class="book-row__title"><strong>{{ book.title }}</strong><small>{{ bylineFor(book) }}</small>@if (book.hook) { <em class="book-row__hook">{{ book.hook }}</em> }</span>
-                <span class="book-list__language">{{ languageName(book.language) }}</span>
-                <span class="book-row__level">{{ levelsFor(tile) }}</span>
+                <span class="book-list__language">{{ languageName(book.language) }}@if (tile.also) { <small class="book-row__also">{{ tile.also }}</small> }</span>
+                <span class="book-row__level">{{ tile.levels }}</span>
                 <span class="book-list__wide">{{ pagesLabel(book.wordCount) }}</span>
                 <span class="book-list__wide" [class.book-row__none]="!book.hasParallelTranslation">@if (book.hasParallelTranslation) { <ng-container i18n>Available</ng-container> } @else { — }</span>
               </a>
@@ -134,7 +170,13 @@
             <div class="book-context" tuiDropdownContext #dropdown="tuiDropdown" [tuiDropdown]="book.progressPercentage ? dropdownTemplate : null" (contextmenu)="onRightClick($event, book)">
               <a class="cover-book" [routerLink]="['/books', book.editionSlug]">
                 <span class="cover-book__plate"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover>@if (book.progressPercentage) { <span class="cover-book__progress"><i [style.width.%]="book.progressPercentage"></i></span> }</span>
-                <span class="cover-book__text"><strong>{{ book.title }}</strong><span class="cover-book__author">{{ book.author }}</span><small>{{ metaFor(tile) }}</small>@if (book.hook) { <span class="cover-book__hook">{{ book.hook }}</span> }</span>
+                <span class="cover-book__text">
+                  <strong>{{ book.title }}</strong>
+                  <span class="cover-book__author">{{ book.author }}</span>
+                  <small class="cover-book__facts">@for (fact of tile.facts; track $index) { <span>{{ fact }}</span> }</small>
+                  @if (tile.also) { <small class="cover-book__also">{{ tile.also }}</small> }
+                  @if (book.hook) { <span class="cover-book__hook">{{ book.hook }}</span> }
+                </span>
               </a>
             </div>
           }
