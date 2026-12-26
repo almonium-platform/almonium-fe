@@ -25,7 +25,6 @@ declare const gtag: (command: 'config', measurementId: string, config: {page_pat
   selector: 'app-root',
   imports: [RouterOutlet, TuiRoot, PopupTemplateComponent, NavbarWrapperComponent, DowngradePickComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.less',
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{provide: SANITIZE_STYLE, useClass: NgDompurifySanitizer}]
 })

@@ -68,7 +68,7 @@
   --chat-incoming-bubble-color: var(--card-color);
   --chat-own-bubble-color: var(--dark-raspberry);
   --chat-own-ink: #FFF8F5;
-  --chat-unread-fill: var(--chat-accent-color);
+  --chat-unread-fill: var(--dark-raspberry);
   --chat-unread-ink: var(--on-brand-color);
   // The plate an avatar carries with it. Generated portraits are dark line work on
   // transparency, so the ground under them is a property of the avatar, not of the theme:
@@ -157,6 +157,8 @@
   // written `font: inherit` takes it from there.
   --tui-typography-family-text: var(--font-family-ui);
   --tui-typography-family-display: var(--font-family-ui);
+  // The same leak in ink: Taiga's primary text is a navy off the palette.
+  --tui-text-primary: var(--text-color);
 
   // Gradients
   --premium-gradient: linear-gradient(135deg, var(--brand-premium), var(--brand-primary));
@@ -288,6 +290,9 @@
   --tui-background-accent-1: var(--brand-primary);
   --tui-background-accent-1-hover: var(--brand-hover);
   --tui-background-accent-1-pressed: var(--brand-pressed);
+  // The member's colours one step up: the light pair sinks into the dark ground, and every label on it is cream.
+  --premium-gradient: linear-gradient(135deg, #B24A76, #7B3FA4);
+  --avatar-gradient: linear-gradient(135deg, #B24A76, #7B3FA4);
   --tui-text-action: #CBA3E0;
   --tui-text-action-hover: var(--brand-hover);
   --box-shadow: 0 0 0 1px var(--hairline-color);

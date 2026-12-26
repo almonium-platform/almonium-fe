@@ -53,6 +53,13 @@ html, body {
   color: var(--text-color);
 }
 
+/* Taiga paints its root white, through a border image that lies over any background: a page without a container of its
+   own would show that instead of the ground. */
+body tui-root {
+  background: var(--page-ground);
+  border-image: none;
+}
+
 input, textarea, select {
   color: var(--text-color);
   background-color: var(--nested-color);
