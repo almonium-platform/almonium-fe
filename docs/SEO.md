@@ -49,6 +49,15 @@ chapters always in one file),
 published headwords. The backend checks Lexicon every five minutes. Allow
 time after a restart for the dictionary maps to appear.
 
+Since 26 December 2026 the index gives each file a `<lastmod>`: the newest
+date of a page in it. This is the signal that brings a search engine back to
+a file that changed; without it Google re-read all 54 files at its own pace.
+A dictionary page's date is its entry's last change in Lexicon. A book and
+its chapters share the date their text last differed in the backend's own
+copy (`book_text_copy.changed_at`), which stays put when Studio is merely
+asked again. Pages with no known date (the public pages, summaries, the
+dictionary directories, a book not copied yet) carry none rather than a guess.
+
 Every dictionary page links to Discover opened on its word
 (`/discover/de?text=Haus`). `robots.txt` closes those addresses
 (`Disallow: /discover*?text=`, 24 December 2026): there is one for every
@@ -166,8 +175,10 @@ noindex, so a page that must leave search is unblocked, not blocked.
 - Done 2026-11-27: one bulk processor call and an hourly in-memory build. At 475
   books the per-book calls took ~130 s and timed out on staging and production;
   the request now takes under 10 ms and the rebuild ~0.4 s.
-- `<lastmod>` needs a real `updatedAt` on `Book`; do not fake it (Google ignores
-  sitemaps whose lastmod is always "now").
+- Done 2026-12-26: `<lastmod>` on books, chapters and every file in the index
+  (see "Dictionary" above). Summaries still have no date: Studio's summary
+  index sends none. Do not fake one (Google ignores sitemaps whose lastmod is
+  always "now").
 - Split the book file further before it reaches 50,000 URLs.
 
 ### 5. Hybrid SSR for `/books/**` (L) — backlog 2.1
