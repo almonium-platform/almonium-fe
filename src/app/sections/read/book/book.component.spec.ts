@@ -48,7 +48,7 @@ describe('BookComponent', () => {
           getEditionOffer: () => of({sold: options.sold ?? true, premiumGift: options.gift ?? false}),
           purchaseEdition,
         }},
-        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$5', maxWords: 120000} : options.price)}},
+        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$5'} : options.price)}},
         {provide: WantedService, useValue: {editionWants: () => of(null)}},
         {provide: UserInfoService, useValue: {currentUserInfo: {premium: options.premium ?? false, fluentLangs: [LanguageCode.FR]}}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
@@ -101,12 +101,12 @@ describe('BookComponent', () => {
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'edition-purchase');
   });
 
-  it('sells nothing without a price, where this reader may not pay, for a book too long, or to a member with a request left', () => {
+  it('sells nothing without a price, where this reader may not pay, or to a member with a request left; a long book is sold like any other', () => {
     expect(setupReader({price: null}).host.querySelector('.not-made__button--buy')).toBeNull();
     TestBed.resetTestingModule();
     expect(setupReader({sold: false}).host.querySelector('.not-made__button--buy')).toBeNull();
     TestBed.resetTestingModule();
-    expect(setupReader({shown: {...book, wordCount: 160000}}).host.querySelector('.not-made__button--buy')).toBeNull();
+    expect(setupReader({shown: {...book, wordCount: 560000}}).host.querySelector('.not-made__button--buy')?.textContent).toContain('$5');
     TestBed.resetTestingModule();
     const member = setupReader({premium: true}).host;
     expect(member.querySelector('.not-made__button--buy')).toBeNull();

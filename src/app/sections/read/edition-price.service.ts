@@ -3,14 +3,12 @@ import {HttpClient} from '@angular/common/http';
 import {initializePaddle} from '@paddle/paddle-js';
 import {Observable, catchError, defer, from, map, of, shareReplay, switchMap} from 'rxjs';
 import {AppConstants} from '../../app.constants';
-import {expectEnum, expectNumber, expectRecord, expectString} from '../../shared/runtime-validation';
+import {expectEnum, expectRecord, expectString} from '../../shared/runtime-validation';
 
-/** What having one missing edition made costs this visitor, and which books it is offered for. */
+/** What having one missing edition made costs this visitor. */
 export interface EditionPrice {
   /** As Paddle will charge it where the visitor is, tax included, with no empty cents: "$5". */
   price: string;
-  /** An original longer than this is not offered. */
-  maxWords: number;
 }
 
 /**
@@ -34,7 +32,7 @@ export class EditionPriceService {
         const priceId = config.editionPriceId;
         if (!priceId) return of(null);
         return from(quote(config.clientToken, config.environment, priceId)).pipe(
-          map(price => price ? {price, maxWords: config.editionMaxWords} : null),
+          map(price => price ? {price} : null),
         );
       }),
       catchError(() => of(null)),
@@ -62,7 +60,6 @@ interface EditionConfig {
   clientToken: string;
   environment: 'sandbox' | 'production';
   editionPriceId: string | null;
-  editionMaxWords: number;
 }
 
 function parseEditionConfig(value: unknown): EditionConfig {
@@ -72,6 +69,5 @@ function parseEditionConfig(value: unknown): EditionConfig {
     clientToken: expectString(config['clientToken'], 'billing config.clientToken'),
     environment: expectEnum(config['environment'], ['sandbox', 'production'], 'billing config.environment'),
     editionPriceId: priceId === null || priceId === undefined ? null : expectString(priceId, 'billing config.editionPriceId'),
-    editionMaxWords: priceId === null || priceId === undefined ? 0 : expectNumber(config['editionMaxWords'], 'billing config.editionMaxWords'),
   };
 }

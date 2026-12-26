@@ -514,8 +514,8 @@ export class BookComponent implements OnInit, OnDestroy {
     const asked = [...this.askedHere, ...this.paidHere];
     const canRequest = this.premium && this.quota !== null && !this.atRequestCap;
     const offer = this.editionPrice;
-    // Sold for an original of a known length the studio makes without asking anybody.
-    const price = offer && book.wordCount > 0 && book.wordCount <= offer.maxWords ? offer.price : null;
+    // Sold for a book of any length: the backend asks the studio whether it can make the pair before it takes money.
+    const price = offer?.price ?? null;
     return this.fluentLanguages
       .filter(code => code !== book.language && !available.includes(code) && !asked.includes(code))
       .map(code => {
