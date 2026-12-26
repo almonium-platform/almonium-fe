@@ -26,7 +26,7 @@ describe('BookComponent', () => {
     hasParallelTranslation: false, hasTranslation: false, languageVariants: [], favorite: false,
   };
 
-  /** A signed-in reader who reads French, on a book that is not in French, where an edition costs $4.99. */
+  /** A signed-in reader who reads French, on a book that is not in French, where an edition costs $5. */
   function setupReader(options: {shown?: Book; price?: EditionPrice | null; orders?: TranslationOrder[]; made?: string; premium?: boolean; gift?: boolean; sold?: boolean} = {}) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
@@ -48,7 +48,7 @@ describe('BookComponent', () => {
           getEditionOffer: () => of({sold: options.sold ?? true, premiumGift: options.gift ?? false}),
           purchaseEdition,
         }},
-        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$4.99', maxWords: 120000} : options.price)}},
+        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$5', maxWords: 120000} : options.price)}},
         {provide: WantedService, useValue: {editionWants: () => of(null)}},
         {provide: UserInfoService, useValue: {currentUserInfo: {premium: options.premium ?? false, fluentLangs: [LanguageCode.FR]}}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
@@ -95,7 +95,7 @@ describe('BookComponent', () => {
   it('offers a reader the edition the book lacks for the price Paddle states, and asks before taking them to pay', () => {
     const {host, popupOpen} = setupReader();
     const buy = host.querySelector<HTMLButtonElement>('.not-made__button--buy')!;
-    expect(buy.textContent).toContain('Have it made · $4.99');
+    expect(buy.textContent).toContain('Have it made · $5');
     expect(host.textContent).toContain('Or pay once for the one you want, with no subscription.');
     buy.click();
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'edition-purchase');

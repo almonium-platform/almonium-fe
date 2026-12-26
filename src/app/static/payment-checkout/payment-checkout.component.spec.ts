@@ -13,9 +13,9 @@ describe('payment checkout', () => {
   });
 
   it('describes a single payment as one, with nothing that renews', () => {
-    const summary = buildSummary({currency_code: 'USD', totals: {total: '5.99'}, items: [{billing_cycle: null, product: {name: 'Almonium Edition'}}]});
+    const summary = buildSummary({currency_code: 'USD', totals: {total: '5.00'}, items: [{billing_cycle: null, product: {name: 'Almonium Edition'}}]});
     expect(summary?.oneOff).toBeTrue();
-    expect(summary?.chargedNow).toContain('5.99');
+    expect(summary?.chargedNow).toContain('5.00');
     expect(summary?.billed).toBe('Once. Nothing renews.');
     expect(summary?.renews).toBeNull();
   });
