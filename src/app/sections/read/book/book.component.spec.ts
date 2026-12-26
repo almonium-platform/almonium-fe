@@ -251,16 +251,35 @@ describe('BookComponent', () => {
         {id: 'de', editionSlug: 'dracula-de', language: LanguageCode.DE, editionType: 'machine_translation', cefrLevel: 'C1', vocabulary: counted(29000, 14)},
       ],
     }));
-    const rows = Array.from(host.querySelectorAll('.vocabulary__row'), row => Array.from(row.querySelectorAll('span'), cell => cell.textContent?.trim()).filter(Boolean));
-    expect(rows).toEqual([['Original · C1', '30,000+'], ['Adapted · B1', '3,100']]);
-    expect(host.querySelector('.vocabulary__row--current')?.textContent).toContain('Original');
+    const rows = Array.from(host.querySelectorAll('.edition'), row => Array.from(row.querySelectorAll('span'), cell => cell.textContent?.trim()).filter(Boolean));
+    expect(rows).toEqual([['Original', 'C1', '30,000+'], ['Adapted', 'B1', '3,100']]);
+    expect(host.querySelector('.edition--current')?.textContent).toContain('Original');
     expect(host.textContent).toContain('you know 95% of the text, not counting names');
     expect(host.textContent).toContain('161,100 words · 6,500 different ones · about 18 words a sentence');
   });
 
   it('leaves the section out until the words are counted', () => {
     const {host} = setup(() => of(book));
-    expect(host.querySelector('.vocabulary')).toBeNull();
+    expect(host.querySelector('.editions')).toBeNull();
+  });
+
+  it('says once that the parallel text follows the original, and names a language only where the others do not', () => {
+    const variant = (id: string, language: LanguageCode, sourceEditionSlug: string | null, editionType = 'machine_translation') => ({id, editionSlug: `dracula-${id}`, language, editionType, cefrLevel: 'B1', aligned: true, sourceEditionSlug});
+    const adapted = {...book, editionType: 'adaptation' as Book['editionType']};
+    const own = [
+      {...variant(book.id, LanguageCode.EN, 'dracula-original', 'adaptation'), editionSlug: book.editionSlug},
+      variant('original', LanguageCode.EN, null, 'original'),
+    ];
+    const note = (others: object[]) => {
+      TestBed.resetTestingModule();
+      const {host} = setup(() => of({...adapted, languageVariants: [...own, ...others]} as Book));
+      return Array.from(host.querySelectorAll('[aria-labelledby="parallel-heading"] .block__note'), line => line.textContent?.trim());
+    };
+    expect(note([variant('de', LanguageCode.DE, 'dracula-original'), variant('es', LanguageCode.ES, 'dracula-original')]))
+      .toEqual(['Parallel text follows the original, not this adaptation.']);
+    expect(note([variant('de', LanguageCode.DE, 'dracula-original'), variant('es', LanguageCode.ES, book.editionSlug)]))
+      .toEqual(['German follows the original text, not this adaptation.']);
+    expect(note([variant('de', LanguageCode.DE, book.editionSlug), variant('es', LanguageCode.ES, 'dracula-original')])).toEqual([]);
   });
 
   it('labels untitled chapters by reading order and keeps supplied titles', () => {

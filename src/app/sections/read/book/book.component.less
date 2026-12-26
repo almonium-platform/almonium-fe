@@ -1,79 +1,88 @@
-// The book header (G6): a small cover, the title in the reading face, one meta line, a few neutral
-// pills, then the parallel-text row. The whole record fits in one card.
-.book-page { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
-.book-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--box-shadow); }
+// The book page. The book is the object, so it has the card: its cover, what it is, the actions, why to read it, and
+// the choices of edition and language. What follows is a list, and lists sit on the page.
+.book-page { flex-direction: column; align-items: center; justify-content: flex-start; padding: clamp(1rem, 3vw, 2.5rem) 1.25rem 4rem; }
+.book-card, .book-foot { width: min(100%, 50rem); }
+.book-card { display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(1.25rem, 4vw, 2.25rem); border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--box-shadow); }
+.book-foot { display: flex; flex-direction: column; gap: 1.5rem; padding: 2.25rem clamp(1.25rem, 4vw, 2.25rem) 0; }
 
-.book-head { display: flex; align-items: flex-start; gap: 1rem; }
-.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); }
-.book-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .25rem; }
-.book-title { margin: 0; font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
+.book-head { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); grid-template-areas: "cover copy" "cover actions"; grid-template-rows: auto 1fr; column-gap: 2rem; row-gap: 1.25rem; }
+.book-thumb { display: block; grid-area: cover; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book); }
+.book-head__copy { display: flex; grid-area: copy; min-width: 0; flex-direction: column; gap: .35rem; }
+.book-title { margin: 0; font-family: var(--font-family-reading); font-size: 2.125rem; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
 // A translation names the original once, quietly, under its own title.
-.book-original-title { margin: 0; color: var(--metadata-color); font-family: var(--font-family-reading); font-size: .95rem; line-height: 1.25; }
-.book-meta { margin: 0; color: var(--subhead-color); font-size: .82rem; }
-.book-pills { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .35rem; }
-.pill { padding: .25rem .65rem; border-radius: 999px; background: var(--nested-color); color: var(--subhead-color); font-size: .7rem; }
+.book-original-title { margin: 0; color: var(--subhead-color); font-family: var(--font-family-reading); font-size: 1.0625rem; font-style: italic; line-height: 1.3; }
+.book-meta { margin: 0; color: var(--subhead-color); font-size: .9375rem; }
+.book-pills { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.pill { padding: .2rem .65rem; border-radius: 999px; background: var(--nested-color); color: var(--subhead-color); font-size: .8125rem; line-height: 1.4; }
 // What we did to the text, said once under the chips.
-.book-note { margin: .2rem 0 0; color: var(--metadata-color); font-size: .74rem; line-height: 1.5; }
+.book-note { margin: .2rem 0 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.5; }
 // The level is a chip, never part of the title.
-.pill--level { background: var(--state-selected); color: var(--dark-raspberry); font-weight: 600; letter-spacing: .04em; }
-.book-head__actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: .5rem; }
-.book-head__primary { display: flex; align-items: center; gap: .5rem; }
-// The reader's own language under the main action: an outline, so "Start reading" stays the one solid button.
-.own-language { display: inline-flex; align-items: center; min-height: 2.25rem; padding: .45rem 1rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.own-language:hover { background: var(--state-selected); }
-.read-action { min-height: 2.5rem; padding: .55rem 1.1rem; border: 0; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); cursor: pointer; font: inherit; font-size: .84rem; font-weight: 600; white-space: nowrap; }
-.read-action:hover { background: var(--brand-hover); }
-.bookmark { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--metadata-color); cursor: pointer; }
+.pill--level { background: var(--parallel-tint); color: var(--dark-raspberry); font-weight: 600; }
+.book-head__actions { display: flex; grid-area: actions; flex-wrap: wrap; align-items: center; align-self: end; gap: .6rem; }
+.read-action, .own-language { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: .6rem 1.4rem; border-radius: 999px; cursor: pointer; font: 600 .9375rem/1.2 var(--font-family-ui); text-decoration: none; white-space: nowrap; }
+.read-action { border: 0; background: var(--brand-primary); color: var(--on-brand-color); transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+.read-action:hover { background: var(--brand-hover); box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-primary) 28%, transparent); transform: translateY(-1px); }
+.read-action:active { background: var(--brand-pressed); box-shadow: none; transform: translateY(1px); }
+// The reader's own language beside the main action: an outline, so "Start reading" stays the one solid button.
+.own-language { border: 1px solid var(--control-border-color); background: transparent; color: var(--dark-raspberry); }
+.own-language:hover { border-color: var(--dark-raspberry); background: var(--state-selected); }
+.bookmark { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--subhead-color); cursor: pointer; }
 .bookmark:hover { background: var(--state-hover); color: var(--brand-margin); }
 .bookmark--on { color: var(--brand-margin); }
 
 // The pitch: one lead line in the reading face, and under it the paragraph that says why to read the book.
 .book-pitch { display: flex; flex-direction: column; gap: .5rem; }
-.book-hook { max-width: 65ch; margin: 0; font-family: var(--font-family-reading); font-size: 1.1rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
-.book-description { max-width: 65ch; margin: 0; color: var(--subhead-color); font-size: .9rem; line-height: 1.65; white-space: pre-line; }
+.book-hook { max-width: 62ch; margin: 0; font-family: var(--font-family-reading); font-size: 1.25rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.book-description { max-width: 65ch; margin: 0; color: var(--subhead-color); font-size: .9375rem; line-height: 1.65; white-space: pre-line; }
 .hairline { display: block; height: 1px; background: var(--hairline-color); }
 
-.parallel { display: flex; flex-direction: column; gap: .6rem; }
-.parallel .section-label { margin: 0; }
+.block { display: flex; flex-direction: column; gap: .7rem; }
+.block .section-label { margin: 0; }
+.block__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-right: .85rem; }
+.block__aside { color: var(--subhead-color); font-size: .8125rem; }
+.block__note + .block__note { margin-top: -.4rem; }
+.block__note { max-width: 65ch; margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.55; }
+
+// One row an edition: what it is, its level, and the words it asks for against the edition that asks for the most.
+.editions { display: flex; flex-direction: column; gap: .15rem; margin: 0 -.85rem; padding: 0; list-style: none; }
+.edition { display: grid; grid-template-columns: minmax(6.5rem, 11rem) 2rem minmax(0, 1fr) 4rem; min-height: 2.75rem; align-items: center; column-gap: 1rem; padding: .45rem .85rem; border-radius: var(--radius-small); color: var(--subhead-color); font-size: .9375rem; text-decoration: none; }
+.edition:hover { background: var(--state-hover); }
+.edition--current, .edition--current:hover { background: var(--state-selected); color: var(--dark-raspberry); font-weight: 600; }
+.edition__progress { display: block; font-size: .8125rem; font-weight: 400; }
+.edition__level { font-size: .8125rem; font-weight: 600; }
+.edition__track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--hairline-color); }
+.edition__track--empty { visibility: hidden; }
+.edition__bar { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--brand-primary) 40%, var(--card-color)); }
+.edition--current .edition__bar { background: var(--brand-primary); }
+.edition__words { color: var(--text-color); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+
 .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .chip-row__empty { margin: 0; color: var(--metadata-color); font-size: .82rem; }
-.lang-chip { position: relative; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.1rem; padding: .4rem .95rem; border: 1px solid transparent; border-radius: 999px; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 500; text-decoration: none; }
-// A started edition's chip carries its own hairline of progress (G15), never a percentage.
-// The faint full track behind the fill makes it read as a meter, not as an underline of the label.
-.lang-chip__track { position: absolute; right: .95rem; bottom: 5px; left: .95rem; display: block; height: 2px; overflow: hidden; border-radius: 1px; background: color-mix(in srgb, currentColor 18%, transparent); }
-.lang-chip__hairline { display: block; height: 100%; max-width: 100%; border-radius: inherit; background: currentColor; opacity: .7; }
-.lang-chip--solid .lang-chip__track { background: color-mix(in srgb, currentColor 30%, transparent); }
-.lang-chip--solid .lang-chip__hairline { opacity: 1; }
-.lang-chip--solid { background: var(--dark-raspberry); color: #fff; font-weight: 600; }
-.lang-chip--outline { border-color: var(--hairline-color); background: transparent; color: var(--subhead-color); }
+.lang-chip { position: relative; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: .4rem 1rem; border: 1px solid transparent; border-radius: 999px; cursor: pointer; font: 500 .875rem/1.2 var(--font-family-ui); text-decoration: none; }
+.lang-chip--solid { background: var(--dark-raspberry); color: var(--on-brand-color); font-weight: 600; }
+.lang-chip--outline { border-color: var(--control-border-color); background: transparent; color: var(--subhead-color); }
 .lang-chip--outline:hover { border-color: var(--control-border-color); color: var(--text-color); }
-.lang-chip--dashed { border-style: dashed; border-color: color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); background: transparent; color: var(--dark-raspberry); }
-.lang-chip--dashed:hover { background: var(--state-selected); }
-.lang-chip--dashed span { font-size: 1rem; line-height: 1; }
-.lang-chip--other { color: var(--subhead-color); border-color: var(--control-border-color); }
-.lang-chip--other:hover { color: var(--dark-raspberry); }
 .lang-chip--asked { border-color: color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); background: var(--state-selected); color: var(--dark-raspberry); }
 .lang-chip--asked small { color: var(--metadata-color); font-size: .66rem; font-weight: 500; }
 .lang-chip:disabled { cursor: wait; opacity: .6; }
-.parallel__note { margin: 0; color: var(--metadata-color); font-size: .78rem; line-height: 1.55; }
 
 // The contents (J1): number, title, one-line description and the level in mono, never a badge.
-.contents { display: flex; flex-direction: column; gap: .6rem; padding-top: 1.25rem; border-top: 1px solid var(--hairline-color); }
+.contents { display: flex; flex-direction: column; gap: .75rem; }
 .contents__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.contents__head .section-label { margin: 0; }
-.contents__range { color: var(--metadata-color); font-family: var(--font-family-ui); font-size: .7rem; white-space: nowrap; }
-.contents__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.contents__list li + li { border-top: 1px solid var(--hairline-color); }
+.contents__heading { margin: 0; font: 600 1.25rem/1.25 var(--font-family-reading); }
+.contents__range { color: var(--subhead-color); font-size: .8125rem; white-space: nowrap; }
+.contents__list { display: flex; flex-direction: column; margin: 0 -.85rem; padding: 0; list-style: none; }
+.contents__list li + li { border-top: 1px solid var(--ground-hairline-color); }
 .contents__gap { padding: .2rem 0 .2rem .35rem; color: var(--metadata-color); letter-spacing: .2em; }
-.contents__row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto auto; grid-template-areas: "number title continue level" "number description continue level"; align-items: baseline; column-gap: .75rem; padding: .55rem .35rem; border-radius: var(--radius-small); color: inherit; text-decoration: none; }
+.contents__row { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto auto; grid-template-areas: "number title continue level" "number description continue level"; align-items: baseline; column-gap: .85rem; row-gap: .1rem; padding: .8rem .85rem; border-radius: var(--radius-small); color: inherit; text-decoration: none; }
 .contents__row:hover { background: var(--state-hover); }
 .contents__row--continue { background: var(--state-selected); }
-.contents__number { grid-area: number; color: var(--metadata-color); font-family: var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums; font-size: .72rem; font-weight: 500; text-align: right; }
-.contents__title { grid-area: title; overflow: hidden; font-family: var(--font-family-reading); font-size: .95rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.contents__description { grid-area: description; overflow: hidden; color: var(--subhead-color); font-size: .78rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.contents__number { grid-area: number; color: var(--metadata-color); font-family: var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums; font-size: .8125rem; font-weight: 500; }
+.contents__title { grid-area: title; overflow: hidden; font-family: var(--font-family-reading); font-size: 1.0625rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.contents__description { grid-area: description; overflow: hidden; color: var(--subhead-color); font-size: .8125rem; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .contents__description--pending { color: var(--metadata-color); font-style: italic; }
 .contents__continue { grid-area: continue; padding: .15rem .55rem; border-radius: 999px; background: var(--dark-raspberry); color: #fff; font-size: .75rem; font-weight: 500; }
-.contents__level { grid-area: level; min-width: 1.5rem; color: var(--subhead-color); font-family: var(--font-family-ui); font-weight: 500; letter-spacing: .03em; font-size: .69rem; text-align: right; }
+.contents__level { grid-area: level; min-width: 1.5rem; color: var(--subhead-color); font-family: var(--font-family-ui); font-weight: 500; font-size: .8125rem; text-align: right; }
 .contents__row--parts { width: 100%; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left; }
 .contents__parts { display: inline-flex; grid-area: continue; align-items: center; gap: .2rem; color: var(--dark-raspberry); font-size: .75rem; white-space: nowrap; }
 .contents__parts lucide-icon { display: inline-flex; transition: transform 180ms ease; }
@@ -90,9 +99,9 @@
 .contents__all:hover { text-decoration: underline; }
 
 // The report button: a quiet line at the foot of the card, never a flag or a warning.
-.rights-line { margin: 0; text-align: right; }
-.rights-line__link { padding: 0; border: 0; background: transparent; color: var(--metadata-color); cursor: pointer; font: inherit; font-size: .74rem; }
-.rights-line__link:hover { color: var(--subhead-color); text-decoration: underline; }
+.rights-line { margin: 0; }
+.rights-line__link { padding: 0; border: 0; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .8125rem; }
+.rights-line__link:hover { color: var(--text-color); text-decoration: underline; }
 
 .skeleton-block { border-radius: var(--radius-small); }
 .skeleton-title { width: 60%; height: 1.75rem; margin-bottom: .5rem; }
@@ -117,12 +126,16 @@
 .sheet__primary:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: wait; }
 .sheet__quiet { border: 0; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .82rem; }
 
-@media (max-width: 560px) {
-  .book-head { flex-wrap: wrap; }
-  .book-head__actions { width: 100%; }
+@media (max-width: 640px) {
+  .book-head { grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-areas: "cover copy" "actions actions"; grid-template-rows: auto; column-gap: 1.1rem; }
+  .book-thumb { align-self: start; }
+  .book-title { font-size: 1.625rem; }
+  .read-action { flex: 1; }
+  .contents__description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .edition { grid-template-columns: minmax(0, 1fr) 2rem 5rem 3.5rem; column-gap: .75rem; }
 }
 
-.book-unchecked { margin: 0; color: var(--metadata-color); font-size: .8125rem; line-height: 1.6; }
+.book-unchecked { margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; }
 
 // Editions not made yet (W11): one row a language, the count and the one action at its end.
 .not-made { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }

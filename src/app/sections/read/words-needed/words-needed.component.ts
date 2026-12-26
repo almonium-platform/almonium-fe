@@ -40,12 +40,16 @@ export class WordsNeededComponent {
 
   /** The text itself in one line: its length, how many different words, how long its sentences run. */
   protected get textFacts(): string {
-    const counted = this.current?.vocabulary;
-    if (!counted) return '';
-    const words = roundWords(counted.words).toLocaleString();
-    const headwords = roundWords(counted.headwords).toLocaleString();
-    const facts = [$localize`${words}:words: words`, $localize`${headwords}:headwords: different ones`];
-    if (counted.sentenceWords !== null) facts.push($localize`about ${Math.round(counted.sentenceWords)}:count: words a sentence`);
-    return facts.join(' · ');
+    return textFacts(this.current?.vocabulary);
   }
+}
+
+/** A counted text in one line: its length, how many different words, how long its sentences run. */
+export function textFacts(counted: VocabularyProfile | undefined): string {
+  if (!counted) return '';
+  const words = roundWords(counted.words).toLocaleString();
+  const headwords = roundWords(counted.headwords).toLocaleString();
+  const facts = [$localize`${words}:words: words`, $localize`${headwords}:headwords: different ones`];
+  if (counted.sentenceWords !== null) facts.push($localize`about ${Math.round(counted.sentenceWords)}:count: words a sentence`);
+  return facts.join(' · ');
 }

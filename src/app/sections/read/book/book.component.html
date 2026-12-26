@@ -61,14 +61,7 @@
           @if (spellingNote; as note) { <p class="book-note">{{ note }}</p> }
         </div>
         <div class="book-head__actions">
-          <div class="book-head__primary">
-            @if (authenticated) {
-              <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
-                <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
-              </button>
-            }
-            <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
-          </div>
+          <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
           <!-- The reader's own language, one tap away: the pair opened, or the missing edition made. -->
           @if (ownLanguageAction; as own) {
             @if (own.editionSlug) {
@@ -76,6 +69,11 @@
             } @else if (own.row; as row) {
               <button type="button" class="own-language" (click)="haveOwnLanguageMade(row)">{{ own.label }}</button>
             }
+          }
+          @if (authenticated) {
+            <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
+              <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
+            </button>
           }
         </div>
       </header>
@@ -96,26 +94,36 @@
 
       <span class="hairline" aria-hidden="true"></span>
 
-      @if (editionChips.length > 0) {
-        <!-- The Edition row (G15): kind · level, this one solid, a started one carrying its own progress track. -->
-        <section class="parallel" aria-labelledby="edition-heading">
-          <h2 i18n id="edition-heading" class="section-label">Edition</h2>
-          <div class="chip-row">
-            @for (chip of editionChips; track chip.editionSlug) {
-              @if (chip.selected) {
-                <span class="lang-chip lang-chip--solid" aria-current="page">{{ chip.label }}@if (chip.progress; as progress) { <i class="lang-chip__track" aria-hidden="true"><i class="lang-chip__hairline" [style.width.%]="progress"></i></i> }</span>
-              } @else {
-                <a class="lang-chip lang-chip--outline" [routerLink]="['/books', chip.editionSlug]">{{ chip.label }}@if (chip.progress; as progress) { <i class="lang-chip__track" aria-hidden="true"><i class="lang-chip__hairline" [style.width.%]="progress"></i></i> }</a>
-              }
-            }
+      @if (editionRows.length > 0) {
+        <!-- One list to choose an edition from: what it is, its level, and the vocabulary it asks for. The bars compare
+             the editions with each other, so an only edition has its figure and no bar. -->
+        <section class="block" aria-labelledby="edition-heading">
+          <div class="block__head">
+            @if (editionRows.length > 1) { <h2 i18n id="edition-heading" class="section-label">Edition</h2> }
+            @else { <h2 i18n id="edition-heading" class="section-label">Words you need</h2> }
+            @if (editionRows.length > 1 && wordsCounted) { <span i18n class="block__aside">Words you need</span> }
           </div>
-          @if (editionNote; as note) { <p class="parallel__note">{{ note }}</p> }
+          <ul class="editions">
+            @for (row of editionRows; track row.editionSlug) {
+              <li>
+                <a class="edition" [class.edition--current]="row.selected" [routerLink]="['/books', row.editionSlug]" [attr.aria-current]="row.selected ? 'page' : null">
+                  <span class="edition__name">{{ row.kind }}@if (row.progress; as progress) {&ngsp;<small i18n class="edition__progress">{{ progress }}% read</small> }</span>
+                  <span class="edition__level">{{ row.level }}</span>
+                  <span class="edition__track" [class.edition__track--empty]="row.width === null || editionRows.length === 1" aria-hidden="true"><i class="edition__bar" [style.width.%]="row.width ?? 0"></i></span>
+                  <span class="edition__words">{{ row.words }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+          @if (editionNote; as note) { <p class="block__note">{{ note }}</p> }
+          @if (wordsCounted) {
+            <p class="block__note"><ng-container i18n>With that many of the most common {{ bookLanguage }} words you know {{ knownPercent }}% of the text, not counting names.</ng-container></p>
+            <p class="block__note">{{ textFacts }}</p>
+          }
         </section>
       }
 
-      <app-words-needed [editions]="countedEditions" [currentId]="book.id" />
-
-      <section class="parallel" aria-labelledby="parallel-heading">
+      <section class="block" aria-labelledby="parallel-heading">
         <h2 i18n id="parallel-heading" class="section-label">Parallel text</h2>
         <div class="chip-row">
           @for (chip of languageChips; track chip.editionSlug ?? chip.code ?? 'other') {
@@ -136,12 +144,12 @@
           }
           @if (languageChips.length === 0) { <p i18n class="chip-row__empty">No parallel text for this book yet.</p> }
         </div>
-        @for (note of alignmentNotes; track note) { <p class="parallel__note">{{ note }}</p> }
+        @if (alignmentNote; as note) { <p class="block__note">{{ note }}</p> }
       </section>
 
       @if (notMade.length > 0 || ladderLimit) {
         <!-- Editions the book does not have (W11, W12): want one for free, or, as a member, have it made. -->
-        <section class="parallel" aria-labelledby="not-made-heading">
+        <section class="block" aria-labelledby="not-made-heading">
           @if (notMade.length > 0) {
             <h2 i18n id="not-made-heading" class="section-label">Not made yet</h2>
             <ul class="not-made">
@@ -163,17 +171,30 @@
               }
             </ul>
           }
-          @if (ladderLimit; as limit) { <p class="parallel__note">{{ limit }}</p> }
+          @if (ladderLimit; as limit) { <p class="block__note">{{ limit }}</p> }
           @if (!premium && notMade.length > 0) {
-            <p class="parallel__note"><ng-container i18n>Premium members can have an edition made. It joins the shelf for everyone.</ng-container>&ngsp;<a i18n class="not-made__premium" routerLink="/pricing">See Premium</a>@if (offersPurchase) { <ng-container i18n>&ngsp;Or pay once for the one you want, with no subscription.</ng-container> }</p>
+            <p class="block__note"><ng-container i18n>Premium members can have an edition made. It joins the shelf for everyone.</ng-container>&ngsp;<a i18n class="not-made__premium" routerLink="/pricing">See Premium</a>@if (offersPurchase) { <ng-container i18n>&ngsp;Or pay once for the one you want, with no subscription.</ng-container> }</p>
           }
         </section>
       }
+    } @else {
+      <header class="book-head">
+        <div class="book-thumb skeleton-block" [tuiSkeleton]="true"></div>
+        <div class="book-head__copy">
+          <div class="skeleton-block skeleton-title" [tuiSkeleton]="true"></div>
+          <div class="skeleton-block skeleton-meta" [tuiSkeleton]="true"></div>
+        </div>
+      </header>
+    }
+  </article>
 
+  @if (book) {
+    <!-- A list is not an object: the contents sit on the page, under the book's card. -->
+    <div class="book-foot">
       @if (chapters.length > 0) {
         <section class="contents" aria-labelledby="contents-heading">
           <div class="contents__head">
-            <h2 i18n id="contents-heading" class="section-label">Contents</h2>
+            <h2 i18n id="contents-heading" class="contents__heading">Contents</h2>
             <span class="contents__range"><ng-container i18n>{chapterGroups.length, plural, =1 {1 section} other {{{chapterGroups.length}} sections}}</ng-container>@if (levelRange; as range) { · <ng-container i18n>estimated {{ range }}</ng-container> }</span>
           </div>
           <ol class="contents__list">
@@ -225,16 +246,8 @@
       }
 
       <p class="rights-line"><button i18n type="button" class="rights-line__link" (click)="openRightsReport()">Report a problem with this book’s rights</button></p>
-    } @else {
-      <header class="book-head">
-        <div class="book-thumb skeleton-block" [tuiSkeleton]="true"></div>
-        <div class="book-head__copy">
-          <div class="skeleton-block skeleton-title" [tuiSkeleton]="true"></div>
-          <div class="skeleton-block skeleton-meta" [tuiSkeleton]="true"></div>
-        </div>
-      </header>
-    }
-  </article>
+    </div>
+  }
 </div>
 }
 

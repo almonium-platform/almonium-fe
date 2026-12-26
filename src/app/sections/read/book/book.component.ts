@@ -25,7 +25,8 @@ import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
 import {ownLanguage} from '../own-language';
 import {levelRank} from '../work-tile';
-import {CountedText, WordsNeededComponent} from '../words-needed/words-needed.component';
+import {textFacts} from '../words-needed/words-needed.component';
+import {compareVocabulary, KNOWN_PERCENT} from '../vocabulary-profile';
 import {CoverArtService} from '../book-cover/cover-art.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
@@ -77,20 +78,24 @@ interface LanguageChip {
   state: ChipState;
 }
 
-/** An edition of the work in the reading language (G15): kind · level, and the hairline of a started one. */
-interface EditionChip {
+/** An edition of the work in the reading language: what it is, its level, and the vocabulary it asks for. */
+interface EditionRow {
   editionSlug: string;
-  label: string;
+  kind: string;
+  level: string;
   selected: boolean;
   /** Percent read, when this reader has started the edition; null otherwise. */
   progress: number | null;
+  /** The words it asks for, rounded; empty until they are counted. */
+  words: string;
+  /** That figure against the edition that asks for the most; null until it is counted. */
+  width: number | null;
 }
 
 @Component({
   selector: 'app-book',
   imports: [
     BookCoverComponent,
-    WordsNeededComponent,
     TuiHintDirective,
     SharedLucideIconsModule,
     TuiSkeleton,
@@ -413,21 +418,40 @@ export class BookComponent implements OnInit, OnDestroy {
     return this.languageNameService.getLanguageName(code);
   }
 
+  protected readonly knownPercent = KNOWN_PERCENT;
+
   /**
-   * The Edition row (G15): the work's editions in the reading language, the original first and the rest by
-   * level, this one solid, the others one tap away. It shows only when there are two or more; a
-   * single-edition work has no row.
+   * The work's editions in the reading language, the original first and the rest by level, with the words each
+   * asks of a reader: the choice and the reason for it in one list. An only edition is listed for its figure,
+   * and not at all until it has one.
    */
-  protected get editionChips(): EditionChip[] {
+  protected get editionRows(): EditionRow[] {
     const book = this.book;
+    if (!book) return [];
     const editions = this.sameLanguageEditions;
-    if (!book || editions.length < 2) return [];
-    return editions.map(edition => ({
-      editionSlug: edition.editionSlug,
-      label: this.editionLabel(edition),
-      selected: edition.id === book.id,
-      progress: this.editionProgress(edition),
-    }));
+    const counted = new Map((compareVocabulary(editions) ?? []).map(row => [row.edition.id, row]));
+    if (editions.length < 2 && counted.size === 0) return [];
+    return editions.map(edition => {
+      const row = counted.get(edition.id);
+      return {
+        editionSlug: edition.editionSlug,
+        kind: editionKindLabel(edition.editionType, edition.literaryRegister),
+        level: edition.cefrLevel ?? '',
+        selected: edition.id === book.id,
+        progress: this.editionProgress(edition),
+        words: row ? `${row.words.toLocaleString()}${row.beyond ? '+' : ''}` : '',
+        width: row?.width ?? null,
+      };
+    });
+  }
+
+  protected get wordsCounted(): boolean {
+    return this.editionRows.some(row => row.words !== '');
+  }
+
+  protected get textFacts(): string {
+    const book = this.book;
+    return textFacts(book?.vocabulary ?? book?.languageVariants.find(variant => variant.id === book.id)?.vocabulary);
   }
 
   /** The work's editions in this book's language, the original first and then by level. */
@@ -441,13 +465,6 @@ export class BookComponent implements OnInit, OnDestroy {
 
   private editionLabel(edition: BookLanguageVariant): string {
     return [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' · ');
-  }
-
-  /** The editions in this language, for the words each asks of a reader: the reason an adapted one exists, in figures. */
-  protected get countedEditions(): CountedText[] {
-    const book = this.book;
-    if (!book?.vocabulary) return [];
-    return this.sameLanguageEditions.map(edition => ({...edition, label: this.editionLabel(edition)}));
   }
 
   /** Editorial's one sentence about the edition being read, under its chip; nothing when editorial wrote none. */
@@ -603,25 +620,31 @@ export class BookComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Alignment follows the source (G15): a companion translated from another edition of the work lines up
-   * with that one, not with this text. The language exists, only the pairing is loose, so this is a grey
-   * line rather than a dashed chip.
+   * Alignment follows the source (G15): a companion translated from another edition of the work lines up with
+   * that one, not with this text. The language exists, only the pairing is loose, so this is one quiet line for
+   * the whole row (L11); a language is named only when the others do line up (L12), and then it is the one that
+   * opens by default.
    */
-  protected get alignmentNotes(): string[] {
+  protected get alignmentNote(): string | null {
     const book = this.book;
-    if (!book) return [];
-    const thisKind = editionKind(book.languageVariants.find(variant => variant.id === book.id)?.editionType);
-    const sameLanguageSlugs = new Set(book.languageVariants.filter(variant => variant.language === book.language).map(variant => variant.editionSlug));
-    const notes: string[] = [];
-    for (const companion of this.companions) {
-      const source = companion.sourceEditionSlug;
-      if (!source || source === book.editionSlug || !sameLanguageSlugs.has(source)) continue;
-      const name = this.languageName(companion.language);
-      notes.push(thisKind === 'adapted'
-        ? $localize`${name}:language: follows the original text, not this adaptation.`
-        : $localize`${name}:language: follows another edition of this book, not this one.`);
+    if (!book) return null;
+    const companions = this.companions;
+    const sameLanguageSlugs = new Set(this.sameLanguageEditions.map(variant => variant.editionSlug));
+    const loose = companions.filter(({sourceEditionSlug: source}) => !!source && source !== book.editionSlug && sameLanguageSlugs.has(source));
+    if (loose.length === 0) return null;
+    const adapted = editionKind(book.languageVariants.find(variant => variant.id === book.id)?.editionType) === 'adapted';
+    if (loose.length === companions.length) {
+      return adapted
+        ? $localize`Parallel text follows the original, not this adaptation.`
+        : $localize`Parallel text follows another edition of this book, not this one.`;
     }
-    return notes;
+    const open = this.languageChips.find(chip => chip.state === 'reading');
+    const named = loose.find(companion => companion.editionSlug === open?.editionSlug);
+    if (!named) return null;
+    const name = this.languageName(named.language);
+    return adapted
+      ? $localize`${name}:language: follows the original text, not this adaptation.`
+      : $localize`${name}:language: follows another edition of this book, not this one.`;
   }
 
   // --- The request sheet (W13) ---
