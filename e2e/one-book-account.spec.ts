@@ -62,15 +62,18 @@ test('filters that empty the shelf leave one line with Clear filters; a catalogu
   const library = page.locator('.book-shelf--library');
   await expect(library.locator('.cover-book')).toHaveCount(1);
 
-  await page.locator('.filter-bar select').first().selectOption('C1');
+  // No level to choose: the shelf holds B1 to C2, and the list used to offer A1 and A2.
+  await expect(page.locator('.filters')).not.toContainText('Any level');
+  const short = page.getByRole('button', {name: 'Under 100 pages'});
+  await short.click();
   await page.getByRole('button', {name: 'Parallel text'}).click();
   const empty = library.locator('.ask-line--empty');
-  await expect(empty).toHaveText('Nothing at C1 with parallel text. Clear filters');
+  await expect(empty).toHaveText('Nothing of under 100 pages with parallel text. Clear filters');
   await expect(library.locator('.kicker')).toHaveText('Library');
   await page.screenshot({path: testInfo.outputPath('g18-empty-filters.png'), animations: 'disabled'});
   await empty.getByRole('button', {name: 'Clear filters'}).click();
   await expect(library.locator('.cover-book')).toHaveCount(1);
-  await expect(page.getByRole('combobox', {name: 'Edition type'})).toHaveValue('all');
+  await expect(short).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a shelf language with no books yet shows Almo searching and one ask line, not the foot line twice', async ({page}, testInfo) => {
@@ -99,14 +102,15 @@ test('a started translation obeys the same filters as the rest of the library', 
   const adaptation = {...book, id: user.id, editionSlug: 'novel-b1', progressPercentage: null, cefrLevel: 'B1'};
   await routeSignedIn(page, {continueReading: [started], available: [adaptation]});
   await page.goto('/read');
-  const type = page.getByRole('combobox', {name: 'Edition type'});
-  await expect(type).toHaveValue('all');
+  const adapted = page.getByRole('button', {name: 'Adapted', exact: true});
+  await expect(adapted).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.continue-card')).toHaveCount(1);
-  await type.selectOption('adaptation');
+  await adapted.click();
   await expect(page.locator('.continue-card')).toHaveCount(0);
   await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/novel-b1');
-  await type.selectOption('translation');
-  await page.locator('.filter-bar input').fill('le roman');
+  await adapted.click();
+  await page.getByRole('button', {name: 'AI translations'}).click();
+  await page.locator('.search-field input').fill('le roman');
   await page.getByRole('button', {name: 'Parallel text'}).click();
   await expect(page.locator('.continue-card')).toHaveCount(1);
   await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/frankenstein-en-b2');

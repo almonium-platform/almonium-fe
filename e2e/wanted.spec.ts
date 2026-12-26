@@ -73,7 +73,7 @@ test('a guest searching for a book the shelf lacks sees the catalogue row, and i
   // The Wanted page is for members: a guest's shelf has no foot line.
   await expect(shelf.locator('.ask-line')).toHaveCount(0);
 
-  await page.getByPlaceholder('Title or author').fill('Dracula');
+  await page.getByPlaceholder('Title, author, or a word about the book').fill('Dracula');
   await expect(shelf.locator('.ask-line--empty')).toHaveText('Nothing on the shelf for ‘Dracula’.');
   const row = page.locator('.catalog-row');
   await expect(row).toContainText('Dracula');
@@ -91,7 +91,7 @@ test('a member wants a book from search, hears its place in line, and finds it o
   await library.locator('.shelf-end').scrollIntoViewIfNeeded();
   await expect(library.locator('.ask-line')).toHaveText('Missing a classic? Search for it and want it. Wanted');
 
-  await page.getByPlaceholder('Title or author').fill('Dracula');
+  await page.getByPlaceholder('Title, author, or a word about the book').fill('Dracula');
   const row = page.locator('.catalog-row');
   await row.getByRole('button', {name: 'I want this'}).click();
   expect(JSON.parse(wants[0])).toEqual({catalogWorkId: dracula.id, language: 'EN'});
@@ -246,15 +246,12 @@ test('a member adds an original from its search row: Adding…, then Read, and a
   });
 
   await page.goto('/read');
-  // W21: the level slot of a book added as it arrived says so, and a chosen level leaves it out.
+  // W21: the level slot of a book added as it arrived says so, never the stand-in level the server sends.
   const tiles = page.locator('.book-shelf--library .cover-book');
-  await expect(tiles.filter({hasText: 'Kim'}).locator('small')).toContainText('Not rated');
-  await expect(tiles.filter({hasText: 'Kim'}).locator('small')).not.toContainText('C1');
-  await page.locator('.filter-bar select').first().selectOption('C1');
-  await expect(tiles.filter({hasText: 'Kim'})).toHaveCount(0);
-  await page.locator('.filter-bar select').first().selectOption('Any level');
+  await expect(tiles.filter({hasText: 'Kim'}).locator('.cover-book__facts')).toContainText('Not rated');
+  await expect(tiles.filter({hasText: 'Kim'}).locator('.cover-book__facts')).not.toContainText('C1');
 
-  await page.locator('.filter-bar input').fill('hound');
+  await page.locator('.search-field input').fill('hound');
   const row = page.locator('.catalog-row').filter({hasText: 'The Hound of the Baskervilles'});
   await row.getByRole('button', {name: 'Add to the shelf'}).click();
   await expect(row.locator('.want-button--adding')).toHaveText('Adding…');

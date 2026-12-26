@@ -187,7 +187,8 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
   .read-header__row { flex-wrap: wrap; align-items: flex-start; }
   .read-header__row .import-book-action { margin-left: auto; }
   // On a phone each row of choices is one line that scrolls sideways: the shelf stays within a thumb of the top.
-  .filter-row { flex-direction: column; align-items: stretch; gap: .6rem; }
+  // No wrapping here: a column that may wrap sizes each strip to its own chips, and the widest pushed the page sideways.
+  .filter-row { flex-flow: column nowrap; align-items: stretch; gap: .6rem; }
   .filter-group { flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; }
   .filter-group::-webkit-scrollbar { display: none; }
   .filter-chip, .native-select { flex: 0 0 auto; }

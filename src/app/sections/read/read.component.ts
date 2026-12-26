@@ -176,16 +176,8 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** The kinds of text wanted; none chosen is every kind. One tap on Originals is "originals only". */
   protected kinds = new Set<TextKind>();
   protected kindChoices: TextKind[] = [];
-  private readonly kindLabels: Record<TextKind, string> = {
-    original: $localize`Originals`,
-    adapted: $localize`Adapted`,
-    translation: $localize`AI translations`,
-  };
-  private readonly kindHints: Record<TextKind, string> = {
-    original: $localize`As the author wrote it.`,
-    adapted: $localize`Rewritten to an easier level, the story kept.`,
-    translation: $localize`Translated into this language by AI.`,
-  };
+  /** Whether a translator's work stands on the shelf beside the AI's: the button is then named for both. */
+  private humanTranslations = false;
   protected spelling: EditionSpelling | null = null;
   protected spellingOptions: EditionSpelling[] = [];
   private readonly spellingLabels: Partial<Record<EditionSpelling, string>> = {
@@ -300,6 +292,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     const shelfLanguage = this.isAuthenticated ? this.currentLanguage : this.language;
     const inLanguage = shelfLanguage ? this.allBooks.filter(book => book.language === shelfLanguage) : this.allBooks;
     this.kindChoices = kindsOn(inLanguage);
+    this.humanTranslations = inLanguage.some(book => book.editionType === 'human_translation');
     for (const kind of [...this.kinds]) if (!this.kindChoices.includes(kind)) this.kinds.delete(kind);
     this.spellingOptions = spellingChoices(this.allBooks, shelfLanguage);
     if (this.spelling && !this.spellingOptions.includes(this.spelling)) this.spelling = null;
@@ -361,12 +354,21 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.applyFiltersAndSort();
   }
 
+  /** The shelf's translations are the AI's, and the button says so; with a translator's among them it says "Translations". */
   protected kindLabel(kind: TextKind): string {
-    return this.kindLabels[kind];
+    switch (kind) {
+      case 'original': return $localize`Originals`;
+      case 'adapted': return $localize`Adapted`;
+      case 'translation': return this.humanTranslations ? $localize`Translations` : $localize`AI translations`;
+    }
   }
 
   protected kindHint(kind: TextKind): string {
-    return this.kindHints[kind];
+    switch (kind) {
+      case 'original': return $localize`As the author wrote it.`;
+      case 'adapted': return $localize`Rewritten to an easier level, the story kept.`;
+      case 'translation': return this.humanTranslations ? $localize`Translated into this language.` : $localize`Translated into this language by AI.`;
+    }
   }
 
   protected spellingLabel(spelling: EditionSpelling): string {

@@ -13,7 +13,7 @@ const variants = [
   {id: ukrainian.id, aligned: true, editionSlug: ukrainian.editionSlug, language: 'UK', editionType: 'machine_translation', cefrLevel: 'B2', sourceEditionSlug: original.editionSlug},
 ];
 
-test('the library shows a work once per language and a guest tile opens the original', async ({page}, testInfo) => {
+test('the library shows a work once, whatever languages it is read in, and a guest tile opens the original', async ({page}, testInfo) => {
   await page.addInitScript(() => localStorage.setItem('read_library_view', JSON.stringify('covers')));
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
@@ -22,38 +22,52 @@ test('the library shows a work once per language and a guest tile opens the orig
   });
 
   await page.goto('/read');
+  await expect(page.getByRole('heading', {level: 1})).toHaveText('Library');
   const shelf = page.locator('.book-shelf').last();
-  await expect(shelf.locator('.kicker__count')).toHaveText('· 3');
+  await expect(shelf.locator('.kicker')).toHaveText('2 books');
   const tiles = shelf.locator('.cover-book');
-  await expect(tiles).toHaveCount(3);
+  await expect(tiles).toHaveCount(2);
 
   // A guest has no level to sort by, so the default order is the alphabet and the select says so.
   await expect(page.locator('.sort-select option').first()).toHaveText('Title: A to Z');
-  await expect(tiles.locator('.cover-book__text strong')).toHaveText([original.title, lisova.title, ukrainian.title]);
+  await expect(tiles.locator('.cover-book__text strong')).toHaveText([original.title, lisova.title]);
 
-  // Four editions, three tiles: the English tile is one, and it opens the original for a guest.
+  // Four editions, two tiles: Frankenstein is one, it opens the original for a guest, and its Ukrainian
+  // translation is named under it instead of standing beside it as a second cover.
   const english = tiles.filter({hasText: 'Mary Shelley'});
   await expect(english).toHaveCount(1);
   await expect(english).toHaveAttribute('href', '/books/frankenstein-en-c1');
   await expect(english.locator('.cover-book__author')).toHaveText('Mary Shelley');
-  await expect(english.locator('small')).toHaveText('English · Original C1 · Adapted B2 · 311 pp');
-
-  // The translated edition is titled in its own language, and the caption names the kind and level of each edition.
-  const translated = tiles.filter({hasText: 'Франкенштейн'});
-  await expect(translated.locator('small')).toHaveText('Ukrainian · AI translation B2 · 255 pp');
-  await expect(tiles.filter({hasText: 'Лісова пісня'}).locator('small')).toHaveText('Ukrainian · Original C1 · 120 pp');
+  await expect(english.locator('.cover-book__facts span')).toHaveText(['English', 'Original C1', 'Adapted B2', '311 pp']);
+  await expect(english.locator('.cover-book__also')).toHaveText('Also in Ukrainian');
+  await expect(tiles.filter({hasText: 'Лісова пісня'}).locator('.cover-book__facts span')).toHaveText(['Ukrainian', 'Original C1', '120 pp']);
   await page.screenshot({path: testInfo.outputPath('library-works.png'), animations: 'disabled'});
 
-  // The level filter changes which edition the same tile opens; it never adds a tile.
-  await page.locator('.filter-bar select').first().selectOption('B2');
+  // Choosing a language stands the visitor at that shelf: the translation is titled in its own language, the
+  // caption names the kind and level of each edition, and the language is not repeated on every tile.
+  await page.getByRole('button', {name: /^Ukrainian/}).click();
   await expect(tiles).toHaveCount(2);
+  const translated = tiles.filter({hasText: 'Франкенштейн'});
+  await expect(translated).toHaveAttribute('href', '/books/frankenstein-uk-b2');
+  await expect(translated.locator('.cover-book__facts span')).toHaveText(['AI translation B2', '255 pp']);
+  await expect(translated.locator('.cover-book__also')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('read_visitor_language'))).toBe('"UK"');
+  // "Originals" is one tap, and leaves only what its author wrote in that language.
+  await page.getByRole('button', {name: 'Originals'}).click();
+  await expect(tiles.locator('.cover-book__text strong')).toHaveText([lisova.title]);
+  await page.getByRole('button', {name: 'Originals'}).click();
+  await page.getByRole('button', {name: 'Any language'}).click();
+
+  // A kind of text changes which edition the same tile opens; it never adds a tile.
+  await page.getByRole('button', {name: 'Adapted', exact: true}).click();
+  await expect(tiles).toHaveCount(1);
   await expect(tiles.filter({hasText: 'Mary Shelley'})).toHaveAttribute('href', '/books/frankenstein-en-b2');
-  await expect(tiles.filter({hasText: 'Mary Shelley'}).locator('small')).toHaveText('English · Adapted B2 · 306 pp');
+  await expect(tiles.filter({hasText: 'Mary Shelley'}).locator('.cover-book__facts span')).toHaveText(['English', 'Adapted B2', '306 pp']);
 
   // The list (G24) is the same shelf in the same order: one row a book, and the whole row is the link.
   await page.getByRole('group', {name: 'Library view'}).getByRole('button', {name: 'List'}).click();
   const rows = shelf.locator('.book-row');
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(1);
   const row = rows.filter({hasText: 'Mary Shelley'});
   await expect(row).toHaveAttribute('href', '/books/frankenstein-en-b2');
   await expect(row.locator('span:not(.book-row__thumb):not(.book-row__title)')).toHaveText(['English', 'Adapted B2', '306 pp', 'Available']);
@@ -72,7 +86,7 @@ test('the covers grid wraps instead of scrolling sideways, and draws 42 works at
     await page.setViewportSize({width, height: 900});
     await page.goto('/read');
     const shelf = page.locator('.book-shelf--library');
-    await expect(shelf.locator('.kicker__count')).toHaveText('· 100');
+    await expect(shelf.locator('.kicker')).toHaveText('100 books');
     await expect(shelf.locator('.cover-book')).toHaveCount(42);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (width === 390) {
@@ -117,32 +131,38 @@ test('the book page lists same-language editions in an Edition row and other lan
   await page.screenshot({path: testInfo.outputPath('book-editions.png'), animations: 'disabled'});
 });
 
-test('guests can find a translation by another title and select its exact edition', async ({page}) => {
+test('guests can find a translation by another title and narrow the shelf to a kind of text', async ({page}) => {
   const ai = {...ukrainian, otherTitles: [original.title, 'Frankenstein ou le Prométhée moderne']};
   const human = {...ai, id: '01989f47-4c2a-7a10-9e5b-751983624a29', editionType: 'human_translation', editionSlug: 'human-uk', hasParallelTranslation: false};
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, route => new URL(route.request().url()).pathname.endsWith('/public/books')
     ? route.fulfill({json: [original, adapted, ai, human]})
     : route.fulfill({status: 401, json: {}}));
   await page.goto('/read');
-  const type = page.getByRole('combobox', {name: 'Edition type'});
-  const language = page.getByRole('combobox', {name: 'Reading language'});
   const results = page.locator('.cover-book');
-  await type.selectOption('adaptation');
+  const adaptedOnly = page.getByRole('button', {name: 'Adapted', exact: true});
+  // With a translator's work on the shelf beside the AI's, the button is named for both.
+  const translations = page.getByRole('button', {name: 'Translations', exact: true});
+  await adaptedOnly.click();
   await expect(results).toHaveAttribute('href', '/books/frankenstein-en-b2');
-  await type.selectOption('translation');
-  await language.selectOption('UK');
-  await page.locator('.filter-bar input').fill('FRANKENSTEIN OU');
+  await adaptedOnly.click();
+  await translations.click();
+  await page.getByRole('button', {name: /^Ukrainian/}).click();
+  await page.locator('.search-field input').fill('FRANKENSTEIN OU');
   await expect(results).toContainText('AI translation B2');
   await expect(results).toContainText('Human translation B2');
-  await type.selectOption('human_translation');
-  await expect(results).toHaveAttribute('href', '/books/human-uk');
+  // No list offers human translations alone any more: the shelf has none of its own.
+  await expect(page.locator('.filters')).not.toContainText('Human');
   await page.getByRole('button', {name: 'Parallel text'}).click();
-  await expect(results).toHaveCount(0);
-  await type.selectOption('machine_translation');
   await expect(results).toHaveAttribute('href', '/books/frankenstein-uk-b2');
-  await type.selectOption('original');
+  await expect(results).not.toContainText('Human translation');
+  // Clearing the filters leaves the visitor at the shelf of the language they chose.
   await page.getByRole('button', {name: 'Clear filters'}).click();
-  await expect(type).toHaveValue('all');
-  await expect(language).toHaveValue('');
-  await expect(results).toHaveCount(2);
+  await expect(page.getByRole('button', {name: /^Ukrainian/})).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.search-field input')).toHaveValue('');
+  await expect(results).toHaveCount(1);
+  // Every Ukrainian text here is a translation, so that shelf offers no choice of kind at all.
+  await expect(translations).toHaveCount(0);
+  await page.getByRole('button', {name: 'Any language'}).click();
+  await expect(translations).toHaveAttribute('aria-pressed', 'false');
+  await expect(results).toHaveAttribute('href', '/books/frankenstein-en-c1');
 });
