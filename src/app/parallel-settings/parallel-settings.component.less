@@ -41,7 +41,7 @@
 .mode--active strong { color: var(--brand-primary); }
 .mode__text { display: flex; flex-direction: column; gap: .125rem; }
 .mode strong { font-size: .875rem; font-weight: 600; }
-.mode small { color: var(--subhead-color); font-size: .78rem; line-height: 1.45; }
+.mode small { color: var(--subhead-color); font-size: .8125rem; line-height: 1.45; }
 
 // The diagrams: grey lines, one plum pair or ink lines with thin grey ones under them.
 .diagram { display: flex; width: 100%; gap: .375rem; }
@@ -89,7 +89,7 @@
 
 .pairs__text { display: flex; min-width: 0; flex-direction: column; gap: .0625rem; }
 .pairs__name { font-size: .8125rem; font-weight: 500; }
-.pairs__hint { color: var(--metadata-color); font-size: .75rem; line-height: 1.4; }
+.pairs__hint { color: var(--subhead-color); font-size: .75rem; line-height: 1.4; }
 
 // A 36×22 switch: plum on, the control border grey off.
 .switch {
@@ -120,7 +120,7 @@
 
 @media (prefers-reduced-motion: reduce) { .pairs, .switch, .switch__knob { transition: none; } }
 
-.picker__note { margin: -.25rem 0 0; padding: 0 .75rem; color: var(--subhead-color); font-size: .78rem; line-height: 1.45; }
+.picker__note { margin: -.25rem 0 0; padding: 0 .75rem; color: var(--subhead-color); font-size: .8125rem; line-height: 1.45; }
 .picker__rule { height: 1px; background: var(--hairline-color); }
 
 .companion-line {
@@ -129,8 +129,8 @@
   justify-content: space-between;
   gap: .75rem;
   padding: 0 .75rem;
-  color: var(--metadata-color);
-  font-size: .78rem;
+  color: var(--subhead-color);
+  font-size: .8125rem;
 }
 
 .companion-line__change {
@@ -159,8 +159,7 @@
 .picker__grip { width: 2.375rem; height: 4px; align-self: center; border-radius: 999px; background: var(--control-border-color); }
 .picker__eyebrow { color: var(--brand-ink); font: 600 1.0625rem/1.3 var(--font-family-reading); }
 .picker--sheet .mode { grid-template-columns: 3.5rem 1fr; gap: .875rem; padding: .875rem .75rem; }
-.picker--sheet .mode strong { font-size: .94rem; }
-.picker--sheet .mode small { font-size: .8rem; }
+.picker--sheet .mode strong { font-size: .9375rem; }
 .picker--sheet .mode--active { background: var(--card-color); box-shadow: var(--box-shadow); }
 .picker--sheet .picker__rule { background: var(--hairline-on-ground); }
 
@@ -186,9 +185,11 @@
 
 .edition--active { background: var(--card-color); box-shadow: var(--box-shadow); }
 .edition__text { display: flex; min-width: 0; flex-direction: column; gap: .0625rem; }
-.edition__name { font-size: .9rem; font-weight: 500; }
-.edition__kind { color: var(--metadata-color); font-size: .78rem; }
-.edition__code { flex-shrink: 0; color: var(--metadata-color); font-family: var(--font-family-ui); font-weight: 500; letter-spacing: .03em; font-size: .69rem; }
+.edition__name { font-size: .9375rem; font-weight: 500; }
+.edition__kind { color: var(--subhead-color); font-size: .8125rem; }
+// The kind is a line of its own here, not the end of a sentence.
+.edition__kind::first-letter { text-transform: uppercase; }
+.edition__code { flex-shrink: 0; color: var(--metadata-color); font-family: var(--font-family-ui); font-weight: 500; letter-spacing: .03em; font-size: .6875rem; }
 .edition--active .edition__code { color: var(--dark-raspberry); }
 .edition--swap {
   min-height: 2.75rem;
@@ -198,4 +199,4 @@
   font-weight: 600;
 }
 
-.edition--alone { color: var(--subhead-color); font-size: .9rem; }
+.edition--alone { color: var(--subhead-color); font-size: .9375rem; }

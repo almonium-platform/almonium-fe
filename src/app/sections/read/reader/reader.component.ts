@@ -188,6 +188,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   @ViewChild('contentsSheet', {read: ElementRef}) private contentsSheet?: ElementRef<HTMLElement>;
   @ViewChild('contentsToggle', {read: ElementRef}) private contentsToggle?: ElementRef<HTMLElement>;
   @ViewChild('glossNote') private glossNoteRef?: ElementRef<HTMLElement>;
+  @ViewChild('selectionPill') private selectionPillRef?: ElementRef<HTMLElement>;
   @ViewChild('appearancePanel', {read: ElementRef}) private appearancePanel?: ElementRef<HTMLElement>;
   @ViewChild('appearanceToggle', {read: ElementRef}) private appearanceToggle?: ElementRef<HTMLElement>;
 
@@ -330,6 +331,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected selectedLookupText = '';
   private selectedLookupContext = '';
   private selectedLookupLanguage?: LanguageCode;
+  /** The stretch of text the pill (N7) is placed against. */
+  private selectedLookupRange: Range | null = null;
   /** A word named in the URL (the auth sheet returning to it) opens its card once the book is known. */
   private pendingWord: WordCardRequest | null = null;
   /**
@@ -341,6 +344,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private passageLook: string | null = null;
   /** Where the look opened the page, to tell reading on from looking around the sentence. */
   private passageLookTop = 0;
+  /** The sentence found; it is measured from, because the text above it still grows when the page's fonts arrive. */
+  private passageLookRange: Range | null = null;
 
   // --- Where to open ---
   /** The place kept on this device, applied once to the chapter it names. */
@@ -604,7 +609,15 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private endPassageLook(): void {
     if (this.passageLook === null) return;
     this.passageLook = null;
+    this.passageLookRange = null;
     clearPassageHighlight();
+  }
+
+  /** How far down the page the sentence stands, or how far the page is scrolled when the chapter does not hold it. */
+  private lookOffset(wrapper: HTMLElement): number {
+    return this.passageLookRange
+      ? wrapper.getBoundingClientRect().top - this.passageLookRange.getBoundingClientRect().top
+      : wrapper.scrollTop;
   }
 
   // --- Chapter pages ---
@@ -848,6 +861,17 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.wordCard = null;
     this.railFromWords = false;
     this.cdRef.markForCheck();
+  }
+
+  /** On a phone the contents, the words and the companion picker are sheets with the page dimmed behind them. */
+  protected get sheetOverPage(): boolean {
+    return this.isPhone
+      && ((this.contentsOpen && this.hasContents) || this.parallelSettingsOpen || this.railView === 'words' || this.railFromWords);
+  }
+
+  /** A tap on the dimmed page; the contents and the picker close on any click outside them already. */
+  protected dismissSheets(): void {
+    if (this.railView !== 'none') this.closeRail();
   }
 
   protected backToWords(): void {
@@ -1120,8 +1144,32 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.selectedLookupText = text;
       this.selectedLookupContext = context;
       this.selectedLookupLanguage = language;
+      this.selectedLookupRange = range.cloneRange();
+      this.cdRef.detectChanges();
+      this.placeSelectionPill();
     }
     this.cdRef.markForCheck();
+  }
+
+  /**
+   * The pill (N7) sits 6px under the selection's last line from its left edge, or over its first line when the
+   * view has no room below, and never leaves the text column. It scrolls with the text it belongs to.
+   */
+  private placeSelectionPill(): void {
+    const pill = this.selectionPillRef?.nativeElement;
+    const wrapper = this.readerContentWrapperRef?.nativeElement;
+    const column = this.readerContentRef?.nativeElement.getBoundingClientRect();
+    const lines = Array.from(this.selectedLookupRange?.getClientRects() ?? []).filter(line => line.width > 0);
+    if (!pill || !wrapper || !column || lines.length === 0) return;
+    const bottom = Math.max(...lines.map(line => line.bottom));
+    const top = Math.min(...lines.map(line => line.top));
+    const start = Math.min(...lines.filter(line => bottom - line.bottom < line.height / 2).map(line => line.left));
+    const origin = (pill.offsetParent ?? wrapper).getBoundingClientRect();
+    const gap = 6;
+    const below = bottom + gap + pill.offsetHeight <= wrapper.getBoundingClientRect().bottom;
+    const left = Math.max(column.left, Math.min(start, column.right - pill.offsetWidth));
+    pill.style.top = `${(below ? bottom + gap : top - gap - pill.offsetHeight) - origin.top}px`;
+    pill.style.left = `${left - origin.left}px`;
   }
 
   /** The language the card translates into: the pair being read, else the reader's first other fluent language. */
@@ -1146,6 +1194,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected dismissLookupSelection(): void {
     this.selectedLookupText = '';
     this.selectedLookupContext = '';
+    this.selectedLookupRange = null;
     window.getSelection()?.removeAllRanges();
     this.cdRef.markForCheck();
   }
@@ -1272,6 +1321,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       const top = wrapper.scrollTop + passage.getBoundingClientRect().top - wrapper.getBoundingClientRect().top;
       this.setScrollTop(top - wrapper.clientHeight / 3);
       highlightPassage(passage);
+      this.passageLookRange = passage;
     } else if (position?.chapter === this.currentKey) {
       const resolvable = position.presentation === this.presentation ? position : {...position, anchor: null};
       const targetScrollTop = this.readerDom.scrollTopForPosition(wrapper, content, resolvable);
@@ -1284,7 +1334,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     } else {
       this.setScrollTop(0);
     }
-    this.passageLookTop = wrapper.scrollTop;
+    this.passageLookTop = this.lookOffset(wrapper);
     this.initialScrollApplied = true;
     this.updateScrollState();
     this.dropPassageFromAddress();
@@ -1365,6 +1415,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   @HostListener('window:resize')
   protected onWindowResize(): void {
     if (this.activeGloss) this.placeGloss();
+    if (this.selectedLookupText) this.placeSelectionPill();
     this.resizeSubject.next();
   }
 
@@ -1406,7 +1457,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     // reader has scrolled a whole page on from where it opened.
     if (this.passageLook !== null) {
       const wrapper = this.readerContentWrapperRef.nativeElement;
-      const pagesAway = wrapper.clientHeight > 0 ? Math.abs(wrapper.scrollTop - this.passageLookTop) / wrapper.clientHeight : 0;
+      const pagesAway = wrapper.clientHeight > 0 ? Math.abs(this.lookOffset(wrapper) - this.passageLookTop) / wrapper.clientHeight : 0;
       if (!this.initialScrollApplied || pagesAway < 1) return;
       this.endPassageLook();
     }
@@ -1593,6 +1644,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         } else if (this.appearanceOpen) {
           this.closeAppearance();
           handled = true;
+        } else if (this.selectedLookupText) {
+          this.dismissLookupSelection();
+          handled = true;
         } else if (this.parallelSettingsOpen) {
           this.closeParallelSettings();
           handled = true;
@@ -1643,6 +1697,14 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     // A reader note closes on any click outside it; a click on another mark opens that one instead.
     if (this.activeGloss && !this.glossNoteRef?.nativeElement.contains(target)) {
       this.closeGloss(false);
+    }
+    // The pill belongs to its selection: it goes with it, or with a click anywhere but the text.
+    if (this.selectedLookupText && !this.selectionPillRef?.nativeElement.contains(target)
+      && (window.getSelection()?.isCollapsed || !this.readerContentRef?.nativeElement.contains(target))) {
+      this.selectedLookupText = '';
+      this.selectedLookupContext = '';
+      this.selectedLookupRange = null;
+      this.cdRef.markForCheck();
     }
     // The picker closes on any click outside it and outside what opens it.
     if (this.parallelSettingsOpen

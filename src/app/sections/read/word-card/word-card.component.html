@@ -1,5 +1,7 @@
 <article class="plate" aria-live="polite">
   <button type="button" class="plate__close" aria-label="Close the word card" i18n-aria-label (click)="closed.emit()">×</button>
+  <!-- What the rail puts first: the way back to the list the word came from (J4). -->
+  <ng-content />
   <header class="plate__head">
     <span class="plate__kicker">{{ languageLabel }}</span>
     @if (frequencyBand) { <span class="plate__band">{{ frequencyBand }}</span> }
@@ -60,7 +62,7 @@
   @if (contextParts.length > 0) {
     <section class="plate__context">
       <span i18n class="plate__context-kicker">Where you met it</span>
-      <blockquote>„@for (part of contextParts; track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}“</blockquote>
+      <blockquote [attr.lang]="language.toLowerCase()"><q>@for (part of contextParts; track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</q></blockquote>
       @if (lookup?.resolutionStatus === 'matched') {
         <span class="plate__source" i18n>Contextual meaning shown first</span>
       } @else if (lookup?.resolutionStatus === 'unmatched') {

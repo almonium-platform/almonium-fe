@@ -113,7 +113,7 @@
         <div class="reader-column">
           <!-- The chapter header (J2): four lines, then the text starts under the hairline. -->
           <header class="chapter-head">
-            <a class="chapter-head__book" [routerLink]="bookLink">{{ bookTitle }}@if (bookAuthor) {<span class="chapter-head__dot" aria-hidden="true"> · </span>{{ bookAuthor }}}</a>
+            <a class="chapter-head__book" [routerLink]="bookLink"><span class="chapter-head__name">{{ bookTitle }}</span>@if (bookAuthor) {<span class="chapter-head__dot" aria-hidden="true"> · </span>{{ bookAuthor }}}</a>
             <!-- The chapter ornament (1d): the branch hairline, only here at a chapter start. -->
             <svg class="chapter-head__ornament" viewBox="0 0 520 40" fill="none" aria-hidden="true" focusable="false">
               <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -178,7 +178,7 @@
 
           <!-- A reader note (J12): under its phrase, never over it; a short sheet on a phone (J13). -->
           @if (activeGloss; as gloss) {
-            <aside #glossNote class="gloss-note" role="note" aria-label="Reader note" i18n-aria-label
+            <aside #glossNote class="gloss-note" [class.gloss-note--character]="gloss.character" role="note" aria-label="Reader note" i18n-aria-label
                    (touchstart)="onGlossTouchStart($event)" (touchend)="onGlossTouchEnd($event)">
               <span class="gloss-note__handle" aria-hidden="true"></span>
               <div class="gloss-note__top">
@@ -197,6 +197,14 @@
               @if (gloss.headword; as headword) {
                 <button type="button" class="gloss-note__look-up" (click)="lookUpGloss(gloss)" i18n>Look up “{{ headword }}”</button>
               }
+            </aside>
+          }
+
+          <!-- A longer selection (N7): the pill sits under it, or above it when there is no room below. -->
+          @if (selectedLookupText) {
+            <aside #selectionPill class="selection-lookup" aria-live="polite">
+              <button i18n type="button" (click)="openSelectionInDiscover()">Look up</button>
+              <button type="button" class="dismiss" aria-label="Dismiss word lookup" i18n-aria-label (click)="dismissLookupSelection()">×</button>
             </aside>
           }
 
@@ -237,6 +245,11 @@
       </div>
     </div>
 
+    <!-- Behind a phone's sheets the page is dimmed (J9, J10, L7); a tap on it puts them away. -->
+    @if (sheetOverPage) {
+      <div class="sheet-scrim" aria-hidden="true" (click)="dismissSheets()"></div>
+    }
+
     @if (contentsOpen && isNarrow && hasContents) {
       <nav #contentsSheet class="content-map content-map--sheet" aria-label="Contents" i18n-aria-label>
         <ng-container *ngTemplateOutlet="contentsRows"></ng-container>
@@ -247,9 +260,6 @@
     @if (railView !== 'none') {
       <aside class="reader-rail">
         @if (railView === 'card' && wordCard; as card) {
-          @if (railFromWords) {
-            <button i18n type="button" class="reader-rail__back" (click)="backToWords()"><lucide-icon name="arrow-left" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon> Words</button>
-          }
           @let other = card.language && card.language !== cardLanguage;
           <app-word-card [entry]="card.entry" [senseId]="card.senseId" [context]="card.context" [highlight]="card.highlight" [autoSave]="card.autoSave"
                          [language]="card.language ?? cardLanguage" [translationLanguage]="card.language === cardTranslationLanguage ? cardLanguage : cardTranslationLanguage"
@@ -258,7 +268,11 @@
                          [sourceImportId]="other || bookSlug ? null : bookId"
                          [sourceChapter]="other && !sharedChapters ? null : currentChapter?.key ?? null"
                          [bookSlug]="other ? companionSlug : bookSlug" [level]="other ? companionEdition?.cefrLevel ?? null : bookLevel"
-                         (closed)="closeRail()" (savedEntry)="onWordSaved($event)"></app-word-card>
+                         (closed)="closeRail()" (savedEntry)="onWordSaved($event)">
+            @if (railFromWords) {
+              <button i18n type="button" class="reader-rail__back" (click)="backToWords()"><lucide-icon name="arrow-left" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon> Words</button>
+            }
+          </app-word-card>
         } @else if (source) {
           <app-chapter-vocabulary variant="rail" [source]="source" [sequence]="currentKey" [chapters]="chapterList" [savedEntries]="savedEntries" (wordPicked)="openWordFromList($event)" (closed)="closeRail()" />
         }
@@ -282,13 +296,6 @@
           (editionPicked)="selectOption($event); closeParallelSettings()"
           (otherEditionsToggled)="toggleOtherEditionTranslations()"></app-parallel-settings>
       </div>
-    }
-    @if (selectedLookupText) {
-      <aside class="selection-lookup" aria-live="polite">
-        <span><strong>{{ selectedLookupText }}</strong><small i18n>Keep it with this sentence in Discover</small></span>
-        <button i18n type="button" (click)="openSelectionInDiscover()">Look up</button>
-        <button type="button" class="dismiss" aria-label="Dismiss word lookup" i18n-aria-label (click)="dismissLookupSelection()">×</button>
-      </aside>
     }
   }
 
@@ -324,11 +331,7 @@
           (mouseleave)="clearScrollHoldTimers()"
           (touchcancel)="clearScrollHoldTimers()"
           title="Previous Page (Click) / Scroll Up (Hold)" i18n-title>
-          <lucide-icon name="circle-chevron-left"
-                       size="28"
-                       [strokeWidth]=1
-                       [absoluteStrokeWidth]="true"
-          ></lucide-icon>
+          <span class="bar-step"><lucide-icon name="chevron-left" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon></span>
         </app-button>
         <div class="slider-chapter-area">
           <input type="range"
@@ -351,11 +354,7 @@
           (mouseleave)="clearScrollHoldTimers()"
           (touchcancel)="clearScrollHoldTimers()"
           title="Next Page (Click) / Scroll Down (Hold)" i18n-title>
-          <lucide-icon name="circle-chevron-right" size="28"
-                       strokeWidth="1.5"
-                       [absoluteStrokeWidth]="true"
-          >
-          </lucide-icon>
+          <span class="bar-step"><lucide-icon name="chevron-right" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon></span>
         </app-button>
         <span class="bar-rule" aria-hidden="true"></span>
         @if (parallelVersions.length > 0) {
@@ -377,7 +376,7 @@
               <tui-data-list
                 role="menu"
                 tuiDataListDropdownManager
-                class="context-menu"
+                class="context-menu companion-menu"
               >
                 <tui-opt-group label="Companion editions" i18n-label>
                   @if (hasOtherEditionTranslations) {

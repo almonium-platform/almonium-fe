@@ -16,7 +16,7 @@
 
   &:hover { background: var(--state-hover); }
   &:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 2px; }
-  &.is-on { background: var(--state-selected); color: var(--dark-raspberry); }
+  &.is-on { background: var(--state-selected); color: var(--brand-primary); }
 }
 
 .code { font: 500 .75rem/1 var(--font-family-ui); }
@@ -34,4 +34,11 @@ i.indent { width: 60%; margin-left: 5px; }
 @media (max-width: 640px) {
   .companion { padding: 0 .625rem; }
   .word { display: none; }
+}
+
+// On a phone it is its own white pill beside the others (J8, L6): a disc while no companion is open.
+@media (max-width: 599px) {
+  .companion { height: 2.5rem; border: 1px solid var(--control-border-color); background: var(--card-color); }
+  .companion.is-on { background: linear-gradient(var(--state-selected), var(--state-selected)), var(--card-color); }
+  .companion:not(:has(.code)) { width: 2.5rem; justify-content: center; padding: 0; }
 }

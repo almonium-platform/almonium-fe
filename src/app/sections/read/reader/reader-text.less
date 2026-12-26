@@ -34,18 +34,13 @@
     }
 
     p {
-      // The paragraph gap follows the size (G25).
+      // The gap alone parts two paragraphs and follows the size (G25); no first line is indented (J2, L2, G25).
       margin-bottom: 0.85em;
-      text-indent: 1.5em;
-
-      &:first-child {
-        text-indent: 0;
-      }
     }
 
     // A scene break: the place inside a chapter where the story moves on in time or place.
     // Three centred marks with room around them, never a bare gap, which is lost at the top
-    // or bottom of a screen. The paragraph after it starts flush, as after a heading.
+    // or bottom of a screen.
     hr {
       overflow: visible;
       height: auto;
@@ -64,10 +59,6 @@
       &.dots::after {
         content: '.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.\00a0\00a0.';
       }
-
-      + p {
-        text-indent: 0;
-      }
     }
 
     .poem {
@@ -76,7 +67,6 @@
       line-height: 1.4;
       white-space: pre-wrap;
       overflow-x: auto;
-      text-indent: 0;
       margin-left: 10%;
       font-size: 90%;
 
@@ -91,10 +81,6 @@
       padding-top: .5rem;
       padding-right: .8rem;
       font-size: 3em;
-    }
-
-    .pfirst {
-      text-indent: 0;
     }
 
     h2 {
@@ -163,7 +149,6 @@
         grid-template-rows: 0fr;
         margin: .3em 0 .45em;
         transition: grid-template-rows 160ms ease;
-        text-indent: 0;
 
         &.is-open { grid-template-rows: 1fr; }
         > * { min-height: 0; overflow: hidden; }
@@ -187,7 +172,7 @@
 
     ::ng-deep {
       .companion-run { color: var(--companion-ink); font-size: calc(var(--reader-size) - 3px); }
-      .companion-paragraph { color: var(--companion-ink); font-size: calc(var(--reader-size) - 3px); text-indent: 0; }
+      .companion-paragraph { color: var(--companion-ink); font-size: calc(var(--reader-size) - 3px); }
       // The pair is already adjacent, so the selection needs no rule here.
       .is-aligned-current { background: linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat; }
     }
@@ -215,8 +200,6 @@
       }
 
       .sbs-cell { min-width: 0; overflow-wrap: break-word; }
-      .sbs-cell--companion { text-indent: 0; }
-      p.sbs-cell { text-indent: 0; }
       h3.sbs-cell { text-align: left; }
 
     }
@@ -271,10 +254,14 @@
   &__handle { display: none; }
   &__top { display: flex; justify-content: space-between; align-items: center; }
   &__label { color: var(--dark-raspberry); font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
-  &__close { margin: -.5rem -.5rem -.5rem 0; padding: .25rem .5rem; border: 0; background: none; color: var(--metadata-color); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+  &__close { margin: -.5rem -.5rem -.5rem 0; padding: .25rem .5rem; border: 0; background: none; color: var(--metadata-color); font-size: 1rem; line-height: 1; cursor: pointer; }
   &__close:hover { color: var(--text-color); }
   &__quote { font-family: var(--font-family-reading); font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--brand-ink); }
-  &__body { margin: 0; font-size: 14.5px; line-height: 1.55; text-wrap: pretty; }
+  &__body { margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+  // A character's card (N1) is read, not looked up: a larger name and the sentence in the reading face.
+  &--character &__quote { font-size: 25px; line-height: 1.2; }
+  &--character &__body { padding-top: .75rem; border-top: 1px solid var(--hairline-color); color: var(--brand-ink); font-family: var(--font-family-reading); }
+  &--character &__look-up { align-self: stretch; margin-top: .375rem; padding-top: .75rem; border-top: 1px solid var(--hairline-color); text-align: left; }
   &__look-up { align-self: flex-start; padding: .25rem 0 0; border: 0; background: none; color: var(--dark-raspberry); font: 500 13px/1.4 var(--font-family-ui); cursor: pointer; }
   &__look-up:hover { text-decoration: underline; }
 }
@@ -293,8 +280,7 @@
     &__handle { display: block; align-self: center; width: 38px; height: 4px; margin-bottom: .25rem; border-radius: 9999px; background: var(--control-border-color); }
     &__close { display: none; }
     &__quote { font-size: 20px; }
-    &__body { font-size: 15.5px; }
-    &__look-up { align-self: stretch; height: 44px; margin-top: .375rem; padding: 0; border: 1px solid var(--control-border-color); border-radius: 9999px; color: var(--text-color); font-size: 14.5px; }
+    &__look-up, &--character &__look-up { align-self: stretch; height: 44px; margin-top: .375rem; padding: 0; border: 1px solid var(--control-border-color); border-radius: 9999px; color: var(--text-color); font-size: 15px; text-align: center; }
     &__look-up:hover { text-decoration: none; background: var(--state-hover); }
   }
 }

@@ -12,9 +12,9 @@ button:disabled { cursor: default; }
   width: 22rem;
   max-width: calc(100vw - 2rem);
   padding: 1.125rem 1.125rem .875rem;
-  border: 1px solid var(--hairline-on-ground);
+  border: 1px solid var(--hairline-color);
   border-radius: var(--radius-sheet);
-  background: var(--card-color);
+  background: var(--overlay-color);
   box-shadow: var(--overlay-shadow, 0 4px 8px rgba(0, 0, 0, .15));
   color: var(--reader-text-color);
   font-family: var(--font-family-ui);
@@ -35,7 +35,7 @@ button:disabled { cursor: default; }
 .appearance--sheet { transition: transform 180ms ease; }
 .appearance--sheet.is-dragged { transition: none; }
 @media (prefers-reduced-motion: reduce) { .appearance--sheet { transition: none; } }
-hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--hairline-on-ground); }
+hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--hairline-color); }
 
 .themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .theme { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--subhead-color); }
@@ -51,11 +51,13 @@ hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--hairline-
 .theme.is-on .theme-label { font-weight: 600; }
 
 .fonts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.font { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px 8px; border: 1.5px solid var(--hairline-on-ground); border-radius: var(--radius-block); background: var(--page-ground); color: var(--reader-text-color); }
+.font { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px 8px; border: 1.5px solid var(--hairline-color); border-radius: var(--radius-block); background: var(--nested-color); color: var(--reader-text-color); }
 .font-sample { font-size: 22px; line-height: 1.1; }
 .font-label { color: var(--subhead-color); font-size: 11px; }
-.font.is-on { border-color: var(--brand-primary); background: var(--card-color); }
-.font.is-on, .font.is-on .font-label { color: var(--dark-raspberry); }
+// What is picked is lifted off the well it sits in, in every page theme (G27).
+.font.is-on, .segment.is-on { background: linear-gradient(var(--state-selected), var(--state-selected)), var(--overlay-color); color: var(--brand-primary); }
+.font.is-on { border-color: var(--brand-primary); }
+.font.is-on .font-label { color: inherit; }
 
 .size { display: flex; align-items: center; gap: 12px; }
 .size-button { display: flex; flex: 0 0 36px; width: 36px; height: 36px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: var(--nested-color); color: var(--reader-text-color); font-family: var(--font-family-reading); }
@@ -74,7 +76,7 @@ hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--hairline-
 .segments { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-small); background: var(--nested-color); }
 .segment { display: flex; flex: 1; height: 34px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--subhead-color); }
 .segment--lines { flex-direction: column; }
-.segment.is-on { background: var(--card-color); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); color: var(--dark-raspberry); }
+.segment.is-on { box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 .segment i { display: block; height: 1.5px; background: currentColor; }
 .segment--lines i { width: 18px; }
 .column-glyph { display: flex; width: 24px; height: 18px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-inline: 1.5px solid currentColor; }

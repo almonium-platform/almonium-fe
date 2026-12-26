@@ -1,5 +1,17 @@
 @import (reference) '../../../../styles/variables.less';
 
+// The bar a phone sheet is held by.
+.sheet-grip() {
+  display: block;
+  width: 2.375rem;
+  height: 4px;
+  flex: 0 0 auto;
+  align-self: center;
+  border-radius: 999px;
+  background: var(--control-border-color);
+  content: '';
+}
+
 // --- The chapter header (J2) ---
 .chapter-head {
   display: flex;
@@ -13,18 +25,20 @@
 
 .chapter-head__book {
   color: var(--subhead-color);
-  font-size: .82rem;
+  font-size: .8125rem;
   text-decoration: none;
 
+  .chapter-head__name { color: var(--dark-raspberry); font-weight: 500; }
   .chapter-head__dot { color: var(--metadata-color); white-space: pre; }
-  &:hover { color: var(--brand-margin); text-decoration: underline; }
+  &:hover .chapter-head__name { text-decoration: underline; }
 }
 
 // 400x31 is 0.77 of the 520x40 drawing, which keeps its strokes about 1px; it shrinks with a narrow column.
 .chapter-head__ornament { display: block; width: min(400px, 100%); height: auto; aspect-ratio: 520 / 40; margin: .55rem 0 calc(.875rem - .3rem); color: var(--brand-raspberry); }
 .chapter-head__place { color: var(--dark-raspberry); font-family: var(--font-family-ui); font-size: .72rem; }
-.chapter-head__title { margin: .3rem 0 0; font-family: var(--font-family-reading); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 600; line-height: 1.15; }
-.chapter-head__description { margin: .4rem 0 0; color: var(--subhead-color); font-size: .92rem; line-height: 1.6; }
+// 40px on a desktop, 32px on a phone (J2, J8).
+.chapter-head__title { margin: .075rem 0 0; color: var(--brand-ink); font-family: var(--font-family-reading); font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -.3px; line-height: 1.1; }
+.chapter-head__description { max-width: 60ch; margin: .575rem 0 0; color: var(--subhead-color); font-size: .9375rem; line-height: 1.6; }
 .chapter-head__description span + span::before { content: ' '; }
 .chapter-head__description--lines span { display: block; }
 .chapter-head__description--lines span + span::before { content: none; }
@@ -36,7 +50,7 @@
   gap: .6rem;
   margin: .6rem 0 0;
   color: var(--subhead-color);
-  font-size: .82rem;
+  font-size: .8125rem;
   white-space: nowrap;
 }
 
@@ -52,7 +66,7 @@
   background: transparent;
   color: var(--dark-raspberry);
   cursor: pointer;
-  font: 500 .8rem/1.2 var(--font-family-ui);
+  font: 500 .8125rem/1.2 var(--font-family-ui);
 
   &:hover { text-decoration: underline; }
   &:focus-visible { border-radius: .25rem; outline: 2px solid var(--brand-margin); outline-offset: 2px; }
@@ -73,50 +87,62 @@
 }
 
 .chapter-end__nav {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 1rem;
-  padding-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-top: 1.625rem;
   border-top: 1px solid var(--hairline-on-ground);
 }
 
+// Two links on the page, not two cards: previous is a name, next is the decision the reader is making.
 .chapter-end__link {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: .3rem;
-  padding: .9rem 1rem;
-  border: 1px solid var(--hairline-on-ground);
-  border-radius: var(--radius-block);
-  color: inherit;
+  gap: .1875rem;
+  border-radius: var(--radius-small);
+  color: var(--subhead-color);
   text-decoration: none;
 
-  small { color: var(--metadata-color); font-family: var(--font-family-ui); font-size: .69rem; font-weight: 500; }
-  span { font-family: var(--font-family-reading); font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
-  em { color: var(--subhead-color); font-size: .82rem; font-style: normal; line-height: 1.5; }
-  &:hover { border-color: var(--control-border-color); background: var(--state-hover); }
+  small { font-size: .75rem; }
+  span { font-family: var(--font-family-reading); font-size: .9375rem; line-height: 1.3; }
+  em { font-size: .8125rem; font-style: normal; line-height: 1.5; }
+  &:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  &:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 4px; }
 }
 
-.chapter-end__link--next { align-items: flex-end; border-color: color-mix(in srgb, var(--dark-raspberry) 35%, var(--card-color)); text-align: right; }
+.chapter-end__link--next {
+  max-width: 23.75rem;
+  align-items: flex-end;
+  gap: .3125rem;
+  text-align: right;
+
+  small { color: var(--dark-raspberry); font-size: .6875rem; }
+  span { color: var(--brand-ink); font-size: 1.375rem; font-weight: 600; }
+}
 
 .chapter-end__account {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem;
+  padding: .875rem 1.125rem;
   border-radius: var(--radius-block);
   background: var(--float-color);
   box-shadow: var(--box-shadow);
 
-  p { margin: 0; color: var(--subhead-color); font-size: .86rem; line-height: 1.5; }
-  button { flex: 0 0 auto; min-height: 2.5rem; padding: .55rem 1.1rem; border: 0; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); cursor: pointer; font: inherit; font-size: .84rem; font-weight: 600; white-space: nowrap; }
+  p { margin: 0; color: var(--text-color); font-size: .8125rem; line-height: 1.5; }
+  button { flex: 0 0 auto; padding: .5rem 1rem; border: 0; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); cursor: pointer; font: 600 .8125rem/1.25rem var(--font-family-ui); white-space: nowrap; }
   button:hover { background: var(--brand-hover); }
 }
 
-@media (max-width: 560px) {
-  .chapter-end__nav { grid-template-columns: 1fr; }
+// On a phone (J11) the next chapter reads from the left like the words above it, and the ask is a full-width button.
+@media (max-width: 599px) {
+  .chapter-end__nav { flex-direction: column; align-items: flex-start; }
   .chapter-end__link--next { align-items: flex-start; text-align: left; }
-  .chapter-end__account { flex-direction: column; align-items: flex-start; }
+  .chapter-end__account { flex-direction: column; align-items: stretch; gap: .75rem; text-align: center; }
+  .chapter-end__account button { min-height: 2.875rem; font-size: .9375rem; }
 }
 
 // --- The contents (J5): a rail beside the text, or a sheet over it on a narrow screen ---
@@ -138,33 +164,35 @@
   .contents-tabs, .content-map__heading { flex-shrink: 0; }
 }
 
-.content-map__heading { margin-bottom: .35rem; color: var(--subhead-color); font: 500 .8125rem/1.3 var(--font-family-ui); }
+.content-map__heading { margin-bottom: .35rem; padding-left: .5rem; color: var(--subhead-color); font: 500 .8125rem/1.3 var(--font-family-ui); }
 
 .content-map__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: .6rem;
-  padding: .35rem .5rem;
+  padding: .4rem .5rem;
   border-radius: var(--radius-small);
-  color: var(--subhead-color);
-  font-size: .8rem;
+  color: var(--text-color);
+  font-size: .8125rem;
   line-height: 1.3;
   text-decoration: none;
   transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
 
-  &:hover, &:focus-visible { background: var(--state-hover); color: var(--text-color); outline: none; }
+  &:hover, &:focus-visible { background: var(--state-hover); outline: none; }
   // The current row is the one white pill on the cream ground.
-  &.is-current { background: var(--float-color); box-shadow: var(--box-shadow); color: var(--text-color); }
+  &.is-current { padding-block: .55rem .6rem; background: var(--float-color); box-shadow: var(--box-shadow); }
+  &.is-current .content-map__name { color: var(--brand-ink); font-weight: 600; }
+  &.is-current .content-map__level { color: var(--subhead-color); }
 }
 
 .content-map__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.content-map__level { color: var(--metadata-color); font-family: var(--font-family-ui); font-weight: 500; letter-spacing: .03em; font-size: .68rem; }
+.content-map__level { color: var(--metadata-color); font-size: .6875rem; }
 
 // A chapter in parts opens in place; its parts step in under it.
 .content-map__row--parts { width: 100%; border: 0; background: transparent; cursor: pointer; font-family: inherit; text-align: left; }
 .content-map__row--part { padding-left: 1.35rem; }
-.content-map__count { display: inline-flex; align-items: center; gap: .15rem; color: var(--metadata-color); font-size: .68rem; }
+.content-map__count { display: inline-flex; align-items: center; gap: .15rem; color: var(--metadata-color); font-size: .6875rem; }
 .content-map__count lucide-icon { display: inline-flex; transition: transform 180ms ease; }
 .content-map__row--parts[aria-expanded='true'] .content-map__count lucide-icon { transform: rotate(90deg); }
 
@@ -176,8 +204,8 @@
   grid-template-rows: 0fr;
   margin-top: 0;
   color: var(--subhead-color);
-  font-size: .74rem;
-  line-height: 1.45;
+  font-size: .75rem;
+  line-height: 1.5;
   opacity: 0;
   visibility: hidden;
   transition: grid-template-rows 220ms ease, margin-top 220ms ease, opacity 160ms ease, visibility 0s linear 220ms;
@@ -199,7 +227,8 @@
 
 .content-map--sheet {
   position: absolute;
-  z-index: 7;
+  z-index: 8;
+  top: auto;
   bottom: 4.6rem;
   left: 1rem;
   width: min(calc(100% - 2rem), 22rem);
@@ -210,8 +239,49 @@
   box-shadow: var(--overlay-shadow);
 }
 
-// Inside the white sheet the current row sits on the tint instead.
-.content-map--sheet .content-map__row.is-current { background: var(--state-selected); box-shadow: none; }
+// Inside the white sheet the current row sits on the page's own cream instead (J5).
+.content-map--sheet .content-map__row.is-current { background: var(--nested-color); box-shadow: none; }
+
+// On a phone the contents are a sheet from the bottom edge (J9): cream, 44px rows between hairlines, and the
+// current chapter raised as a white card.
+@media (max-width: 599px) {
+  .content-map--sheet {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 78%;
+    gap: .5rem;
+    padding: .625rem .375rem calc(1.625rem + env(safe-area-inset-bottom));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--page-ground);
+
+    &::before { .sheet-grip(); }
+    .content-map__heading, .contents-tabs { margin-left: .875rem; padding-left: 0; }
+    .contents-tabs { padding-left: .2rem; }
+    .contents-list--cast { padding: 0 .875rem; }
+
+    .content-map__row {
+      width: calc(100% - 1.75rem);
+      min-height: 2.75rem;
+      margin: 0 .875rem;
+      padding: .7rem 0;
+      border-bottom: 1px solid var(--hairline-on-ground);
+      border-radius: 0;
+      font-size: .9375rem;
+    }
+    .content-map__row--part { padding-left: .875rem; }
+    .content-map__row.is-current {
+      width: 100%;
+      margin: .25rem 0;
+      padding: .75rem .875rem;
+      border-bottom: 0;
+      border-radius: var(--radius-block);
+      background: var(--float-color);
+      box-shadow: var(--box-shadow);
+    }
+    .content-map__description { font-size: .8125rem; }
+  }
+}
 
 // A text nobody has checked yet (W22): one grey line above the first paragraph of chapter one.
 .chapter-head__unchecked { margin: .6rem 0 0; color: var(--metadata-color); font-size: .8125rem; line-height: 1.5; }
@@ -231,9 +301,9 @@
     border-radius: inherit;
     background: transparent;
     color: var(--subhead-color);
-    font: 500 .8rem/1.35 var(--font-family-ui);
+    font: 400 .8125rem/1.35 var(--font-family-ui);
     cursor: pointer;
-    &[aria-pressed="true"] { background: var(--state-selected); color: var(--brand-ink); font-weight: 600; }
+    &[aria-pressed="true"] { background: var(--state-selected); color: var(--brand-primary); font-weight: 600; }
   }
 }
 
@@ -244,18 +314,18 @@
     align-items: center;
     gap: .65rem;
     color: var(--subhead-color);
-    font: 500 .8rem/1.4 var(--font-family-ui);
+    font: 500 .8125rem/1.4 var(--font-family-ui);
     margin: 1rem 0 .2rem;
     &::after { content: ''; flex: 1; border-top: 1px solid var(--hairline-on-ground); }
   }
 }
 
 .cast-person {
-  padding: .7rem 0;
+  padding: .625rem 0;
   font: .95rem/1.45 var(--font-family-reading);
   color: var(--text-color);
   & + & { border-top: 1px solid var(--hairline-on-ground); }
-  strong { font-weight: 600; }
-  em { margin-left: .4rem; color: var(--subhead-color); font-size: .8rem; }
-  p { margin: .2rem 0 0; color: var(--subhead-color); font: .83rem/1.45 var(--font-family-ui); }
+  strong { color: var(--brand-ink); font-weight: 500; }
+  em { margin-left: .4rem; color: var(--metadata-color); font-size: .8125rem; }
+  p { margin: .125rem 0 0; color: var(--subhead-color); font: .8125rem/1.5 var(--font-family-ui); }
 }
