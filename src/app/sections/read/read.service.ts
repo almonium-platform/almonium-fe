@@ -193,11 +193,16 @@ export class ReadService {
     return this.http.post(url, {}, {withCredentials: true});
   }
 
-  /** Whether paying for a missing edition would bring this reader a month of Premium: only the first one does. */
-  getEditionGift(): Observable<boolean> {
+  /**
+   * What paying for a missing edition means for this reader: whether they may pay here at all (staging sells to
+   * its operators alone), and whether the payment would bring a month of Premium, which only the first one does.
+   */
+  getEditionOffer(): Observable<{sold: boolean; premiumGift: boolean}> {
     const url = `${AppConstants.BOOKS_URL}/purchases/offer`;
-    return this.http.get<unknown>(url, {withCredentials: true})
-      .pipe(map(value => expectRecord(value, 'editionOffer')['premiumGift'] === true));
+    return this.http.get<unknown>(url, {withCredentials: true}).pipe(map(value => {
+      const offer = expectRecord(value, 'editionOffer');
+      return {sold: offer['sold'] === true, premiumGift: offer['premiumGift'] === true};
+    }));
   }
 
   /** Opens the single payment that has this book made in this language; the answer is the checkout page. */

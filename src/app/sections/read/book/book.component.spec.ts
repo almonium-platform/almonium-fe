@@ -27,7 +27,7 @@ describe('BookComponent', () => {
   };
 
   /** A signed-in reader who reads French, on a book that is not in French, where an edition costs $4.99. */
-  function setupReader(options: {shown?: Book; price?: EditionPrice | null; orders?: TranslationOrder[]; made?: string; premium?: boolean; gift?: boolean} = {}) {
+  function setupReader(options: {shown?: Book; price?: EditionPrice | null; orders?: TranslationOrder[]; made?: string; premium?: boolean; gift?: boolean; sold?: boolean} = {}) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
     const purchaseEdition = jasmine.createSpy('purchaseEdition').and.returnValue(of('https://almonium.com/payment/checkout?_ptxn=txn_1'));
@@ -45,7 +45,7 @@ describe('BookComponent', () => {
           getChapters: () => of([]),
           getTranslationOrders: () => of(options.orders ?? []),
           getTranslationRequestQuota: () => of({limit: options.premium ? 3 : 1, used: 0, periodStartsAt: '2026-12-01T00:00:00Z', periodEndsAt: '2027-01-01T00:00:00Z'}),
-          getEditionGift: () => of(options.gift ?? false),
+          getEditionOffer: () => of({sold: options.sold ?? true, premiumGift: options.gift ?? false}),
           purchaseEdition,
         }},
         {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$4.99', maxWords: 120000} : options.price)}},
@@ -101,8 +101,10 @@ describe('BookComponent', () => {
     expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'edition-purchase');
   });
 
-  it('sells nothing without a price, for a book too long, or to a member with a request left', () => {
+  it('sells nothing without a price, where this reader may not pay, for a book too long, or to a member with a request left', () => {
     expect(setupReader({price: null}).host.querySelector('.not-made__button--buy')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(setupReader({sold: false}).host.querySelector('.not-made__button--buy')).toBeNull();
     TestBed.resetTestingModule();
     expect(setupReader({shown: {...book, wordCount: 160000}}).host.querySelector('.not-made__button--buy')).toBeNull();
     TestBed.resetTestingModule();

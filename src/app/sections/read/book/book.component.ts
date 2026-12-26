@@ -257,10 +257,10 @@ export class BookComponent implements OnInit, OnDestroy {
   private loadEditionOffer(): void {
     forkJoin({
       price: this.editionPriceService.price$,
-      gift: this.readService.getEditionGift().pipe(catchError(() => of(false))),
-    }).pipe(takeUntil(this.destroy$)).subscribe(({price, gift}) => {
-      this.editionPrice = price;
-      this.editionGift = gift;
+      offer: this.readService.getEditionOffer().pipe(catchError(() => of({sold: false, premiumGift: false}))),
+    }).pipe(takeUntil(this.destroy$)).subscribe(({price, offer}) => {
+      this.editionPrice = offer.sold ? price : null;
+      this.editionGift = offer.premiumGift;
       this.cdr.detectChanges();
     });
   }

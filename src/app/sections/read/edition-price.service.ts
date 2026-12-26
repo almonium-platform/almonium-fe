@@ -24,7 +24,7 @@ export interface EditionPrice {
 export class EditionPriceService {
   private readonly http = inject(HttpClient);
 
-  /** Null where editions are not sold, or where Paddle could not say what one costs here. */
+  /** Null where no edition price is configured, or where Paddle could not say what one costs here. */
   readonly price$: Observable<EditionPrice | null> = defer(() => this.load()).pipe(shareReplay(1));
 
   private load(): Observable<EditionPrice | null> {
