@@ -219,7 +219,7 @@ describe('CatalogResultsComponent', () => {
     it('counts the protected best hit down when it frees up next 1 January', fakeAsync(() => {
       const {host, type} = setup({pooh: of([hit('Winnie-the-Pooh', 'UNDER_COPYRIGHT', {freeFrom: thisYear + 1})])});
       type('pooh');
-      const chip = host.querySelector('.copyright-card .free-note--chip');
+      const chip = host.querySelector('.copyright-card .free-note--soon');
       expect(chip?.textContent).toContain(freeIn(daysUntilNewYear(thisYear + 1, new Date())));
     }));
 
@@ -244,7 +244,7 @@ describe('CatalogResultsComponent', () => {
       ])});
       type('brecht');
       const rows = host.querySelectorAll('.catalog-row');
-      expect(rows[0].querySelector('.free-note--since')?.textContent).toContain('Free since 1 January');
+      expect(rows[0].querySelector('.free-note')?.textContent).toContain('Free since 1 January');
       expect(rows[1].querySelector('.free-note')).toBeNull();
       expect(rows[2].querySelector('.free-note')).toBeNull();
     }));

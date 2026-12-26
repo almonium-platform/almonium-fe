@@ -46,7 +46,7 @@ describe('ComingFreeComponent', () => {
     expect(rows[0].querySelector('.coming-free__meta')?.textContent).toBe('Bertolt Brecht · 1928');
     expect(rows[0].querySelector('.coming-free__readers')?.textContent).toBe('4 readers');
     expect(rows[1].querySelector('.coming-free__readers')).toBeNull();
-    expect(rows[0].querySelector('.free-note--chip')).toBeNull();
+    expect(rows[0].querySelector('.free-note--soon')).toBeNull();
     expect(rows[0].querySelector('.free-note')?.textContent).toMatch(/Free (in \d+ days|tomorrow)/);
     expect(host.querySelector('.coming-free__rows button')).toBeNull();
   });

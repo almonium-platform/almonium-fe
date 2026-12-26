@@ -146,7 +146,7 @@ describe('WantedComponent', () => {
       // the date and the day count sit once in the divider and never repeat on the rows (W3)
       expect(section.querySelector('h2')?.textContent).toContain('Free in Germany on 1 January');
       expect(section.querySelector('.coming-free__days')?.textContent).toContain('in 84 days');
-      expect(section.querySelector('.free-note--chip')).toBeNull();
+      expect(section.querySelector('.free-note--soon')).toBeNull();
       expect(section.querySelector('.coming-free__lede')).toBeNull();
       const dated = section.querySelector('.coming-free__row')!;
       expect(dated.textContent).toContain('Winnie-the-Pooh');
