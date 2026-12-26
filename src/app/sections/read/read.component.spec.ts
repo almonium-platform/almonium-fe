@@ -185,6 +185,58 @@ describe('ReadComponent', () => {
     expect(titles()).toEqual(['Walden']);
   });
 
+  it('offers nothing about subjects while no work has been described', () => {
+    setup({knownVisitor: true});
+    expect(host.querySelector('.filter-group--genres')).toBeNull();
+    expect(host.querySelector('.filter-group--about')).toBeNull();
+    expect(host.querySelector('.shelf-credit')).toBeNull();
+  });
+
+  it('narrows the shelf to a genre, and to where and when a story is set, offering only names with a book under them', () => {
+    const told = [
+      {...amok, subjects: ['FBC', 'FYC', '1FMN', '3MPBF', 'FXM']},
+      {...amokEnglish, subjects: ['FBC', 'FYC', '1FMN', '3MPBF', 'FXM']},
+      {...walden, subjects: ['DNL', '1KBB-US-NAM', '3MNQ', 'FXE']},
+    ];
+    setup({knownVisitor: true, books: of(told)});
+    const genres = [...host.querySelectorAll('.filter-group--genres .filter-chip')].map(button => button.textContent?.trim());
+    expect(genres).toEqual(['Literary fiction1', 'Memoirs & essays1', 'Novellas1']);
+    const options = (label: string) => [...host.querySelectorAll<HTMLLabelElement>('.filter-group--about label')]
+      .find(choice => choice.textContent?.includes(label))!.querySelector('select')!;
+    expect([...options('Theme').options].map(option => option.textContent?.trim())).toEqual(['Any theme', 'Inner life · 1', 'Nature & animals · 1']);
+    expect([...options('Where').options].map(option => option.textContent?.trim())).toEqual(['Set anywhere', 'Indonesia · 1', 'United States · 1']);
+    expect([...options('When').options].map(option => option.textContent?.trim())).toEqual(['Set in any time', '19th century · 1', '20th century · 1']);
+    expect(host.querySelector('.shelf-credit a')?.getAttribute('href')).toBe('https://www.editeur.org/151/Thema');
+
+    tap('Novellas');
+    expect(titles()).toEqual(['Amok']);
+    tap('Novellas');
+    expect(titles()).toEqual(['Amok', 'Walden']);
+
+    const places = options('Where');
+    places.value = 'US';
+    places.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(titles()).toEqual(['Walden']);
+
+    // a name the chosen language's shelf has no book under is let go with the language
+    tap('German');
+    expect(titles()).toEqual(['Amok']);
+    expect([...options('Where').options].map(option => option.textContent?.trim())).toEqual(['Set anywhere', 'Indonesia · 1']);
+  });
+
+  it('says what was chosen when nothing is left under it, and clears it', () => {
+    const told = [{...amok, subjects: ['FBC', '1FMN']}, {...walden, subjects: ['DNL', '1KBB']}];
+    setup({knownVisitor: true, books: of(told)});
+    tap('Literary fiction');
+    tap('Under 100 pages');
+    expect(titles()).toEqual([]);
+    expect(host.textContent).toContain('Literary fiction');
+    [...host.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.includes('Clear filters'))!.click();
+    fixture.detectChanges();
+    expect(chip('Literary fiction').getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('gives a member the shelf of the language they learn, with no language to choose', () => {
     setup({user: {premium: false, learners: []}});
     expect(getBooks).not.toHaveBeenCalled();

@@ -166,3 +166,47 @@ test('guests can find a translation by another title and narrow the shelf to a k
   await expect(translations).toHaveAttribute('aria-pressed', 'false');
   await expect(results).toHaveAttribute('href', '/books/frankenstein-en-c1');
 });
+
+test('a guest narrows the library by genre, and by where and when a story is set, on a phone too', async ({page}, testInfo) => {
+  // What the works are about, in Thema's codes as the server sends them: every edition of a work carries the same.
+  const monster = ['FKC', 'FLC', '1DFH', '1DFG', '3ML', 'FYD', 'FXN'];
+  const forest = ['DD', 'FN', '1DTN', 'FXD', 'FXE'];
+  const shelf = [{...original, subjects: monster}, {...adapted, subjects: monster}, {...ukrainian, subjects: monster}, {...lisova, subjects: forest}];
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, route => new URL(route.request().url()).pathname.endsWith('/public/books')
+    ? route.fulfill({json: shelf})
+    : route.fulfill({status: 401, json: {}}));
+  await page.goto('/read');
+  const titles = page.locator('.cover-book .cover-book__text strong');
+  await expect(titles).toHaveCount(2);
+
+  // Only names with a book under them are offered, each with the works it holds: three editions of Frankenstein are one work.
+  const genres = page.getByRole('group', {name: 'Genre'});
+  await expect(genres.getByRole('button')).toHaveText([/^Fairy tales & myths\s*1$/, /^Horror & ghost stories\s*1$/, /^Letters & diaries\s*1$/, /^Plays\s*1$/, /^Science fiction\s*1$/]);
+  await genres.getByRole('button', {name: /^Plays/}).click();
+  await expect(titles).toHaveText([lisova.title]);
+  await genres.getByRole('button', {name: /^Plays/}).click();
+  await expect(titles).toHaveCount(2);
+
+  const places = page.getByLabel('Where the story is set');
+  await expect(places.locator('option')).toHaveText(['Set anywhere', 'Germany · 1', 'Switzerland · 1', 'Ukraine · 1']);
+  await places.selectOption({label: 'Switzerland · 1'});
+  await expect(titles).toHaveText([original.title]);
+  await expect(page.getByLabel('When the story is set').locator('option')).toHaveText(['Set in any time', '18th century · 1']);
+  await page.getByLabel('Theme').selectOption({label: 'Love · 1'});
+  await expect(page.locator('.ask-line--empty')).toContainText('Nothing under “Love” set in Switzerland.');
+  await page.getByRole('button', {name: 'Clear filters'}).first().click();
+  await expect(titles).toHaveCount(2);
+
+  // A word the shelf files a book under finds it, as its title does.
+  await page.locator('.search-field input').fill('horror');
+  await expect(titles).toHaveText([original.title]);
+  await page.locator('.search-field input').fill('');
+
+  // The list the codes come from is named, as its licence asks.
+  await expect(page.locator('.shelf-credit a')).toHaveAttribute('href', 'https://www.editeur.org/151/Thema');
+
+  await page.setViewportSize({width: 390, height: 844});
+  await expect(titles).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await page.screenshot({path: testInfo.outputPath('library-subjects-phone.png'), animations: 'disabled'});
+});

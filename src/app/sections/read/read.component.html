@@ -52,7 +52,58 @@
         </div>
       }
 
+      <!-- What the book is about. Nothing is offered until works have been described, and only names with a book under them. -->
+      @if (genreChips.length > 0) {
+        <div class="filter-group filter-group--genres" role="group" aria-label="Genre" i18n-aria-label>
+          <span i18n class="filter-row__label">Genre</span>
+          @for (choice of genreChips; track choice.key) {
+            <button type="button" class="filter-chip" [class.active]="genre === choice.key" [attr.aria-pressed]="genre === choice.key" (click)="chooseGenre(choice.key)">{{ choice.label }}<span class="filter-chip__count">{{ choice.works }}</span></button>
+          }
+          @if (moreGenres.length > 0) {
+            <label class="native-select" [class.active]="listedGenre">
+              <span i18n class="sr-only">More genres</span>
+              <select #genres [value]="listedGenre" (change)="chooseGenre($any(genres.value))">
+                <option value="" i18n>More genres</option>
+                @for (choice of moreGenres; track choice.key) { <option [value]="choice.key" [selected]="genre === choice.key">{{ choice.label }} · {{ choice.works }}</option> }
+              </select>
+            </label>
+          }
+        </div>
+      }
+
       <div class="filter-row">
+        @if (themeChoices.length > 0 || placeChoices.length > 0 || periodChoices.length > 0) {
+          <div class="filter-group filter-group--about" role="group" aria-label="What the story is about" i18n-aria-label>
+            <span i18n class="filter-row__label">Story</span>
+            @if (themeChoices.length > 0) {
+              <label class="native-select" [class.active]="theme">
+                <span i18n class="sr-only">Theme</span>
+                <select #themes [value]="theme ?? ''" (change)="chooseTheme($any(themes.value))">
+                  <option value="" i18n>Any theme</option>
+                  @for (choice of themeChoices; track choice.key) { <option [value]="choice.key" [selected]="theme === choice.key">{{ choice.label }} · {{ choice.works }}</option> }
+                </select>
+              </label>
+            }
+            @if (placeChoices.length > 0) {
+              <label class="native-select" [class.active]="place">
+                <span i18n class="sr-only">Where the story is set</span>
+                <select #places [value]="place ?? ''" (change)="choosePlace($any(places.value))">
+                  <option value="" i18n>Set anywhere</option>
+                  @for (choice of placeChoices; track choice.key) { <option [value]="choice.key" [selected]="place === choice.key">{{ choice.label }} · {{ choice.works }}</option> }
+                </select>
+              </label>
+            }
+            @if (periodChoices.length > 0) {
+              <label class="native-select" [class.active]="period">
+                <span i18n class="sr-only">When the story is set</span>
+                <select #periods [value]="period ?? ''" (change)="choosePeriod($any(periods.value))">
+                  <option value="" i18n>Set in any time</option>
+                  @for (choice of periodChoices; track choice.key) { <option [value]="choice.key" [selected]="period === choice.key">{{ choice.label }} · {{ choice.works }}</option> }
+                </select>
+              </label>
+            }
+          </div>
+        }
         @if (kindChoices.length > 1) {
           <div class="filter-group" role="group" aria-label="Kind of text" i18n-aria-label>
             <span i18n class="filter-row__label">Text</span>
@@ -197,6 +248,10 @@
     }
     @if (tiles.length > 0) {
       <span #shelfEnd class="shelf-end" aria-hidden="true"></span>
+      @if (genreChips.length > 0) {
+        <!-- The subject list is EDItEUR's, and its licence asks that it be named where it is used. -->
+        <p i18n class="shelf-credit">Genres, themes and settings are read from each book’s subject codes in <a href="https://www.editeur.org/151/Thema" target="_blank" rel="noopener">Thema</a>, the subject list of EDItEUR.</p>
+      }
       <!-- The foot of the shelf (W3): the way to the Wanted page, for a member who has scrolled this far. -->
       @if (shelfEndReached && isAuthenticated) {
         <p class="ask-line"><ng-container i18n>Missing a classic? Search for it and want it.</ng-container>&ngsp;<a i18n class="ask-line__verb" routerLink="/read/wanted">Wanted</a></p>

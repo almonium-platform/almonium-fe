@@ -60,6 +60,9 @@ describe('book API runtime validation', () => {
   });
 
   it('reads the line and the paragraph that sell a book, and takes a server that sends neither for none', () => {
+    expect(parseBook({...book, subjects: ['FKC', '1DDU-GB-ESL']}).subjects).toEqual(['FKC', '1DDU-GB-ESL']);
+    expect('subjects' in parseBook({...book, subjects: []})).toBeFalse();
+    expect('subjects' in parseBook(book)).toBeFalse();
     const pitched = parseBook({...book, hook: 'The novel that shamed an empire.', whyRead: ' A clerk sells his name. It is still funny. '});
     expect(pitched.hook).toBe('The novel that shamed an empire.');
     expect(pitched.whyRead).toBe('A clerk sells his name. It is still funny.');

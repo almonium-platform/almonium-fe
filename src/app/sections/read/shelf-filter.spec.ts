@@ -32,7 +32,7 @@ function edition(overrides: Partial<Book>): Book {
   };
 }
 
-const everything: ShelfFilter = {language: '', kinds: new Set(), spelling: null, length: null, parallel: false, term: ''};
+const everything: ShelfFilter = {language: '', kinds: new Set(), spelling: null, length: null, parallel: false, about: {genre: null, theme: null, place: null, period: null}, term: ''};
 const original = edition({});
 const adapted = edition({editionSlug: 'emma-en-b2', editionType: 'adaptation', cefrLevel: CEFRLevel.B2, wordCount: 60000});
 const german = edition({editionSlug: 'emma-de', language: LanguageCode.DE, editionType: 'machine_translation', isTranslation: true, spelling: 'de-1996'});
@@ -79,6 +79,25 @@ describe('the shelf filter', () => {
     expect(passes(titled, {...everything, term: 'kunst'})).toBeTrue();
     expect(passes(titled, {...everything, term: 'matchmaker'})).toBeTrue();
     expect(passes(titled, {...everything, term: 'pond'})).toBeFalse();
+  });
+
+  it('keeps only the books under the genre, theme, country and century chosen', () => {
+    const ghost = edition({workSlug: 'a-christmas-carol', title: 'A Christmas Carol', subjects: ['FKC', '1DDU-GB-ESL', '3MNBL', 'FXS', 'FYC']});
+    const untold = edition({});
+    const chosen = (choice: Partial<ShelfFilter['about']>) => ({...everything, about: {...everything.about, ...choice}});
+    expect([ghost, untold].filter(book => passes(book, chosen({genre: 'horror'})))).toEqual([ghost]);
+    expect(passes(ghost, chosen({genre: 'horror', theme: 'society', place: 'GB', period: '19th'}))).toBeTrue();
+    expect(passes(ghost, chosen({genre: 'horror', place: 'FR'}))).toBeFalse();
+    expect(passes(ghost, chosen({genre: 'crime'}))).toBeFalse();
+  });
+
+  it('finds a book by the shelf\'s name for what it is about', () => {
+    const ghost = edition({title: 'A Christmas Carol', hook: null, subjects: ['FKC', '1DDU-GB-ESL', 'FYC']});
+    expect(passes(ghost, {...everything, term: 'ghost'})).toBeTrue();
+    expect(passes(ghost, {...everything, term: 'novella'})).toBeTrue();
+    expect(passes(ghost, {...everything, term: 'united kingdom'})).toBeTrue();
+    expect(passes(ghost, {...everything, term: 'crime'})).toBeFalse();
+    expect(passes(edition({hook: null}), {...everything, term: 'ghost'})).toBeFalse();
   });
 
   it('does not search what a book is about for one or two letters', () => {

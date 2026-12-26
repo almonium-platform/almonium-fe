@@ -33,6 +33,11 @@ export interface Book {
   /** One line that gives a reader a reason to open the book, in the interface language; null until one is written. */
   hook: string | null;
   /**
+   * What the work is about, in the codes of the Thema subject list, the most telling first: its genre, themes and
+   * form, and where and when it is set (`shelf-subjects.ts` reads them). Absent until the work has been described.
+   */
+  subjects?: string[];
+  /**
    * What the book is about and why it is worth reading, in the interface language, where `description` is in the
    * book's own. Only the book page is sent it; null on the shelves and until one is written.
    */
@@ -154,6 +159,9 @@ export function parseBook(value: unknown, path = 'book'): Book {
       ? ''
       : expectString(data['description'], `${path}.description`),
     hook: parsePitch(data['hook']),
+    ...(Array.isArray(data['subjects']) && data['subjects'].length > 0 ? {
+      subjects: data['subjects'].map((code, i) => expectString(code, `${path}.subjects[${i}]`)),
+    } : {}),
     whyRead: parsePitch(data['whyRead']),
     publicationYear: expectNumber(data['publicationYear'], `${path}.publicationYear`),
     coverUrl: data['coverUrl'] === null

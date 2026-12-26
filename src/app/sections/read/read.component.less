@@ -142,6 +142,8 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 
 // The foot of the shelf (G18): one quiet line, centred, grey with the verb in plum. Never a tile.
 .shelf-end { display: block; height: 1px; }
+.shelf-credit { margin: 1.6rem 0 0; color: var(--metadata-color); font-size: .72rem; text-align: center; }
+.shelf-credit a { color: inherit; text-decoration: underline; }
 .ask-line { margin: .9rem 0 0; color: var(--metadata-color); font-size: .82rem; text-align: center; }
 .ask-line--empty { min-height: 5.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin: 0; padding: 1rem; border: 1px solid var(--border-color); border-radius: .9rem; }
 .ask-line__verb { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; }
@@ -189,7 +191,9 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
   // On a phone each row of choices is one line that scrolls sideways: the shelf stays within a thumb of the top.
   // No wrapping here: a column that may wrap sizes each strip to its own chips, and the widest pushed the page sideways.
   .filter-row { flex-flow: column nowrap; align-items: stretch; gap: .6rem; }
-  .filter-group { flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; }
+  // Positioned, so the strip is what holds its lists' hidden labels: left to the page, a label at the far end of a
+  // long strip is laid out past the screen's edge and the whole page scrolls sideways to reach it.
+  .filter-group { position: relative; flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; }
   .filter-group::-webkit-scrollbar { display: none; }
   .filter-chip, .native-select { flex: 0 0 auto; }
   .kicker-row { flex-wrap: wrap; }

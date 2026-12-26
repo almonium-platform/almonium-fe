@@ -10,6 +10,7 @@ import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {BehaviorSubject, debounceTime, forkJoin, of, Subject, Subscription, take} from "rxjs";
 import {catchError, distinctUntilChanged, filter, finalize, map, switchMap, takeUntil, tap} from "rxjs/operators";
 import {LENGTH_BANDS, LanguageCount, LengthBand, ShelfFilter, TextKind, kindsOn, languageCounts, matchesTerm, pagesOf, passes, spellingChoices} from './shelf-filter';
+import {GENRES, PERIODS, SubjectCount, THEMES, placeCounts, placeName, subjectCounts} from './shelf-subjects';
 import {CoverArtService} from './book-cover/cover-art.service';
 import {CEFRLevel} from "../../models/userinfo.model";
 import {UserInfoService} from "../../services/user-info.service";
@@ -42,6 +43,8 @@ const LIBRARY_PAGE = 42;
 const DEFAULT_SORT = 'Recommended';
 /** How many languages a visitor is offered as buttons; the rest of the shelf's languages wait in a list beside them. */
 const LANGUAGE_CHIPS = 7;
+/** How many genres are buttons; the rest are in a list beside them, as the smaller languages are. */
+const GENRE_CHIPS = 6;
 /** How many other languages a tile names before it counts the rest. */
 const ALSO_IN_NAMED = 3;
 /** Placeholder covers while the first shelf is on its way: two rows of a desktop grid. */
@@ -195,6 +198,20 @@ export class ReadComponent implements OnInit, OnDestroy {
     medium: $localize`100–300 pages`,
     long: $localize`Over 300 pages`,
   };
+  /**
+   * What the book is to be about: a genre, a theme, the country its story is set in, the century. The choices are
+   * read off the shelf, so a name with no book under it is never offered, and none are offered until works have
+   * been described.
+   */
+  protected genre: string | null = null;
+  protected theme: string | null = null;
+  protected place: string | null = null;
+  protected period: string | null = null;
+  protected genreChips: SubjectCount[] = [];
+  protected moreGenres: SubjectCount[] = [];
+  protected themeChoices: SubjectCount[] = [];
+  protected placeChoices: SubjectCount[] = [];
+  protected periodChoices: SubjectCount[] = [];
   /** The language a visitor reads in; empty for every language. Remembered on this device. */
   protected language: LanguageCode | '' = '';
   /** The shelf's languages for a visitor: the fullest as buttons, the rest in a list beside them. */
@@ -257,6 +274,7 @@ export class ReadComponent implements OnInit, OnDestroy {
       spelling: this.spelling,
       length: this.length,
       parallel: this.parallelTranslationToggle,
+      about: {genre: this.genre, theme: this.theme, place: this.place, period: this.period},
       term: this.searchTerm,
     };
   }
@@ -296,6 +314,49 @@ export class ReadComponent implements OnInit, OnDestroy {
     for (const kind of [...this.kinds]) if (!this.kindChoices.includes(kind)) this.kinds.delete(kind);
     this.spellingOptions = spellingChoices(this.allBooks, shelfLanguage);
     if (this.spelling && !this.spellingOptions.includes(this.spelling)) this.spelling = null;
+
+    const genres = subjectCounts(inLanguage, GENRES);
+    this.genreChips = genres.slice(0, GENRE_CHIPS);
+    this.moreGenres = genres.slice(GENRE_CHIPS).sort((a, b) => a.label.localeCompare(b.label));
+    this.themeChoices = subjectCounts(inLanguage, THEMES);
+    this.placeChoices = placeCounts(inLanguage, place => placeName(place));
+    // centuries are offered in their own order, not the fullest first
+    const centuries = subjectCounts(inLanguage, PERIODS);
+    this.periodChoices = PERIODS.flatMap(period => centuries.filter(count => count.key === period.key));
+    if (this.genre && !genres.some(count => count.key === this.genre)) this.genre = null;
+    if (this.theme && !this.themeChoices.some(count => count.key === this.theme)) this.theme = null;
+    if (this.place && !this.placeChoices.some(count => count.key === this.place)) this.place = null;
+    if (this.period && !this.periodChoices.some(count => count.key === this.period)) this.period = null;
+  }
+
+  /** One genre at a time: a second tap on the chosen one lets it go. */
+  protected chooseGenre(key: string): void {
+    this.genre = key && this.genre !== key ? key : null;
+    this.applyFiltersAndSort();
+  }
+
+  /** The list of smaller genres shows the chosen one, or its own name when the choice is a button or nothing. */
+  protected get listedGenre(): string {
+    return this.moreGenres.some(count => count.key === this.genre) ? this.genre ?? '' : '';
+  }
+
+  protected chooseTheme(key: string): void {
+    this.theme = key || null;
+    this.applyFiltersAndSort();
+  }
+
+  protected choosePlace(key: string): void {
+    this.place = key || null;
+    this.applyFiltersAndSort();
+  }
+
+  protected choosePeriod(key: string): void {
+    this.period = key || null;
+    this.applyFiltersAndSort();
+  }
+
+  private chosen(choices: readonly SubjectCount[], key: string | null): string | null {
+    return choices.find(count => count.key === key)?.label ?? null;
   }
 
   /** What a tile says under its cover. */
@@ -534,7 +595,8 @@ export class ReadComponent implements OnInit, OnDestroy {
    * language is not one of them: it is the shelf they chose to stand at, and clearing the filters leaves them there.
    */
   protected get filtersSet(): boolean {
-    return this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle;
+    return this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle
+      || this.genre !== null || this.theme !== null || this.place !== null || this.period !== null;
   }
 
   /** Name what narrowed the shelf. */
@@ -545,10 +607,18 @@ export class ReadComponent implements OnInit, OnDestroy {
   private get filterParts(): string[] {
     const parts: string[] = [];
     if (!this.isAuthenticated && this.language) parts.push($localize`in ${this.languageName(this.language)}:language:`);
-    if (this.kinds.size > 0) {
-      const kinds = this.kindChoices.filter(kind => this.kinds.has(kind)).map(kind => this.kindLabel(kind)).join(', ');
-      parts.push($localize`under “${kinds}:kinds:”`);
+    const about = [
+      this.chosen([...this.genreChips, ...this.moreGenres], this.genre),
+      this.chosen(this.themeChoices, this.theme),
+    ].filter((label): label is string => label !== null);
+    if (this.kinds.size > 0 || about.length > 0) {
+      const kinds = this.kindChoices.filter(kind => this.kinds.has(kind)).map(kind => this.kindLabel(kind));
+      parts.push($localize`under “${[...about, ...kinds].join(', ')}:kinds:”`);
     }
+    const place = this.chosen(this.placeChoices, this.place);
+    if (place) parts.push($localize`set in ${place}:place:`);
+    const period = this.chosen(this.periodChoices, this.period);
+    if (period) parts.push($localize`in the time “${period}:period:”`);
     if (this.spelling) parts.push($localize`in ${this.spellingLabel(this.spelling)}:spelling: spelling`);
     if (this.length) parts.push($localize`of ${this.lengthLabel(this.length).toLowerCase()}:length:`);
     if (this.parallelTranslationToggle) parts.push($localize`with parallel text`);
@@ -766,6 +836,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.spelling = null;
     this.length = null;
     this.parallelTranslationToggle = false;
+    this.genre = this.theme = this.place = this.period = null;
     this.applyFiltersAndSort();
   }
 

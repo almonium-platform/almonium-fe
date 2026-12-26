@@ -1,5 +1,6 @@
 import {LanguageCode} from '../../models/language.enum';
 import {Book, EditionSpelling} from './book.model';
+import {SubjectChoice, about, subjectWords} from './shelf-subjects';
 
 /**
  * What narrows the shelf. Every part is asked of an edition, before editions are grouped into works, so a work
@@ -15,6 +16,8 @@ export interface ShelfFilter {
   length: LengthBand | null;
   /** Only books that can be read beside a translation. */
   parallel: boolean;
+  /** What the book is to be about: a genre, a theme, where and when it is set; each null for any. */
+  about: SubjectChoice;
   /** What was typed, trimmed and lower-cased. */
   term: string;
 }
@@ -64,6 +67,7 @@ export function passes(book: Book, filter: ShelfFilter): boolean {
   if (filter.spelling && book.spelling !== filter.spelling) return false;
   if (filter.length && lengthBand(book.wordCount) !== filter.length) return false;
   if (filter.parallel && !book.hasParallelTranslation) return false;
+  if (!about(book.subjects, filter.about)) return false;
   return !filter.term || matchesTerm(book, filter.term);
 }
 
@@ -72,12 +76,14 @@ const HOOK_TERM_LENGTH = 3;
 
 /**
  * Whether a book answers what was typed: its title, its author, the titles its other editions carry, or, for a
- * word of three letters or more, the line that says what the book is about.
+ * word of three letters or more, the line that says what the book is about or one of the shelf's names for it
+ * ("horror", "short stories", "France").
  */
-export function matchesTerm(book: Pick<Book, 'title' | 'author' | 'otherTitles' | 'hook'>, term: string): boolean {
+export function matchesTerm(book: Pick<Book, 'title' | 'author' | 'otherTitles' | 'hook' | 'subjects'>, term: string): boolean {
   if (book.title.toLowerCase().includes(term) || (book.author ?? '').toLowerCase().includes(term)) return true;
   if (book.otherTitles?.some(title => title.toLowerCase().includes(term))) return true;
-  return term.length >= HOOK_TERM_LENGTH && (book.hook ?? '').toLowerCase().includes(term);
+  if (term.length < HOOK_TERM_LENGTH) return false;
+  return (book.hook ?? '').toLowerCase().includes(term) || subjectWords(book.subjects).includes(term);
 }
 
 /** The kinds of text the shelf holds, in the order they are offered: a kind with no book is not a choice. */
