@@ -24,8 +24,13 @@
               <div><dt i18n>Renews</dt><dd>{{ summary.renews }}</dd></div>
             }
           </dl>
-          <p i18n class="guarantee">14-day money-back guarantee</p>
-          <p i18n class="footnote">Your founding-member price remains available while your subscription stays active.</p>
+          @if (summary.oneOff) {
+            <p i18n class="guarantee">Refunded in full if we can’t make it</p>
+            <p i18n class="footnote">We start as soon as the payment goes through and email you when the edition is ready. It then joins the shelf for everyone.</p>
+          } @else {
+            <p i18n class="guarantee">14-day money-back guarantee</p>
+            <p i18n class="footnote">Your founding-member price remains available while your subscription stays active.</p>
+          }
         } @else if (!failed) {
           <p i18n class="loading">Loading your order…</p>
         }

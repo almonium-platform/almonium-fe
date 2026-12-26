@@ -11,6 +11,9 @@ import {AppHttpError} from '../../../shared/app-http-error';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {BookChapter} from '../book-chapter.model';
+import {EditionPrice, EditionPriceService} from '../edition-price.service';
+import {TranslationOrder, TranslationOrderStatus} from '../translation-order.model';
+import {WantedService} from '../wanted/wanted.service';
 import {Book} from '../book.model';
 import {ReadService} from '../read.service';
 import {BookComponent} from './book.component';
@@ -23,6 +26,50 @@ describe('BookComponent', () => {
     hasParallelTranslation: false, hasTranslation: false, languageVariants: [], favorite: false,
   };
 
+  /** A signed-in reader who reads French, on a book that is not in French, where an edition costs $4.99. */
+  function setupReader(options: {shown?: Book; price?: EditionPrice | null; orders?: TranslationOrder[]; made?: string; premium?: boolean; gift?: boolean} = {}) {
+    const open = jasmine.createSpy('open').and.returnValue(of(undefined));
+    const popupOpen = jasmine.createSpy('popupOpen');
+    const purchaseEdition = jasmine.createSpy('purchaseEdition').and.returnValue(of('https://almonium.com/payment/checkout?_ptxn=txn_1'));
+    const shown = options.shown ?? {...book, wordCount: 98000};
+    TestBed.configureTestingModule({
+      imports: [BookComponent],
+      providers: [
+        provideRouter([]),
+        {provide: ActivatedRoute, useValue: {
+          paramMap: of(convertToParamMap({slug: shown.editionSlug})),
+          snapshot: {queryParamMap: convertToParamMap(options.made ? {made: options.made} : {})},
+        }},
+        {provide: ReadService, useValue: {
+          getPublicBook: () => of(shown),
+          getChapters: () => of([]),
+          getTranslationOrders: () => of(options.orders ?? []),
+          getTranslationRequestQuota: () => of({limit: options.premium ? 3 : 1, used: 0, periodStartsAt: '2026-12-01T00:00:00Z', periodEndsAt: '2027-01-01T00:00:00Z'}),
+          getEditionGift: () => of(options.gift ?? false),
+          purchaseEdition,
+        }},
+        {provide: EditionPriceService, useValue: {price$: of(options.price === undefined ? {price: '$4.99', maxWords: 120000} : options.price)}},
+        {provide: WantedService, useValue: {editionWants: () => of(null)}},
+        {provide: UserInfoService, useValue: {currentUserInfo: {premium: options.premium ?? false, fluentLangs: [LanguageCode.FR]}}},
+        {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
+        {provide: PageSeoService, useValue: {describe: () => undefined, clear: () => undefined}},
+        {provide: PopupTemplateStateService, useValue: {open: popupOpen, close: () => undefined}},
+        {provide: TuiNotificationService, useValue: {open}},
+      ],
+    });
+    const fixture = TestBed.createComponent(BookComponent);
+    fixture.detectChanges();
+    return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen, purchaseEdition};
+  }
+
+  function paidOrder(): TranslationOrder {
+    return {
+      id: '01989f47-4c2a-7a10-9e5b-7519836240aa', bookId: book.id, bookTitle: book.title, bookAuthor: book.author,
+      bookEditionSlug: book.editionSlug, language: LanguageCode.FR, status: TranslationOrderStatus.ASKED,
+      fulfilledBookId: null, fulfilledEditionSlug: null, createdAt: '2026-12-26T10:00:00Z', seenAt: null, paid: true,
+    };
+  }
+
   function setup(getPublicBook: () => Observable<Book>, chapters: BookChapter[] = []) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
@@ -31,7 +78,7 @@ describe('BookComponent', () => {
       imports: [BookComponent],
       providers: [
         provideRouter([]),
-        {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug}))}},
+        {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug})), snapshot: {queryParamMap: convertToParamMap({})}}},
         {provide: ReadService, useValue: {getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
@@ -44,6 +91,40 @@ describe('BookComponent', () => {
     fixture.detectChanges();
     return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen, described};
   }
+
+  it('offers a reader the edition the book lacks for the price Paddle states, and asks before taking them to pay', () => {
+    const {host, popupOpen} = setupReader();
+    const buy = host.querySelector<HTMLButtonElement>('.not-made__button--buy')!;
+    expect(buy.textContent).toContain('Have it made · $4.99');
+    expect(host.textContent).toContain('Or pay once for the one you want, with no subscription.');
+    buy.click();
+    expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'edition-purchase');
+  });
+
+  it('sells nothing without a price, for a book too long, or to a member with a request left', () => {
+    expect(setupReader({price: null}).host.querySelector('.not-made__button--buy')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(setupReader({shown: {...book, wordCount: 160000}}).host.querySelector('.not-made__button--buy')).toBeNull();
+    TestBed.resetTestingModule();
+    const member = setupReader({premium: true}).host;
+    expect(member.querySelector('.not-made__button--buy')).toBeNull();
+    expect(member.querySelector('.not-made__button')?.textContent).toContain('Request');
+  });
+
+  it('shows an edition the reader paid for as being made, with nothing left to buy or withdraw', () => {
+    const {host} = setupReader({orders: [paidOrder()]});
+    const chip = host.querySelector('.lang-chip--asked')!;
+    expect(chip.tagName).toBe('SPAN');
+    expect(chip.textContent).toContain('paid, being made');
+    expect(host.querySelector('.not-made__button--buy')).toBeNull();
+  });
+
+  it('says the payment arrived on the way back from checkout, before our own records do', () => {
+    const {host, open} = setupReader({made: 'FR'});
+    expect(open.calls.mostRecent().args[0]).toContain('Payment received.');
+    expect(host.querySelector('.lang-chip--asked')?.textContent).toContain('paid, being made');
+    expect(host.querySelector('.not-made__button--buy')).toBeNull();
+  });
 
   it('shows a book its country may not open as a plain page, not an error toast', () => {
     const blocked = new AppHttpError(new HttpErrorResponse({status: 451, error: {success: false, message: 'This book isn’t available in your country.'}}));

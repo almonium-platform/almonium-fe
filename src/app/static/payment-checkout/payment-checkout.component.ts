@@ -22,12 +22,14 @@ interface PaddleCheckoutConfig {
   environment: Environments;
 }
 
-interface CheckoutSummary {
+export interface CheckoutSummary {
   planLabel: string;
   chargedNow: string;
   billed: string;
   equivalent: string | null;
   renews: string | null;
+  /** A single payment that renews nothing: one edition made on request, not a membership. */
+  oneOff: boolean;
 }
 
 /**
@@ -71,6 +73,7 @@ export class PaymentCheckoutComponent implements AfterViewInit {
       this.fail($localize`This checkout link is missing its transaction.`);
       return;
     }
+    const successUrl = `${environment.feUrl}${successPath(new URLSearchParams(window.location.search).get('next'))}`;
     // Take the parameter out of the URL before Paddle loads. Paddle opens a checkout of its own the moment it sees
     // `_ptxn`, and that open races the one below: both claim the same frame target, the loser tears it out of the
     // page, and the winner has nothing to render into. Removing it leaves exactly one open - ours.
@@ -102,7 +105,7 @@ export class PaymentCheckoutComponent implements AfterViewInit {
             frameStyle: 'width: 100%; min-width: 312px; background-color: transparent; border: none;',
             variant: 'one-page',
             showAddDiscounts: false,
-            successUrl: `${environment.feUrl}/payment/success`,
+            successUrl,
           },
         });
       });
@@ -145,10 +148,20 @@ export class PaymentCheckoutComponent implements AfterViewInit {
   }
 }
 
+/**
+ * Where a paid checkout goes. A membership ends on the welcome page. A single payment for an edition names the
+ * book page it came from, and only a book page is accepted: the parameter is the visitor's to write, and a
+ * checkout must not be a way to send somebody anywhere else.
+ */
+export function successPath(next: string | null): string {
+  return next && /^\/books\/[a-z0-9-]+\?made=[A-Z_]{2,8}$/.test(next) ? next : '/payment/success';
+}
+
 /** Keeps the transaction out of history too: a back-navigation should not reopen a checkout that was completed. */
 function stripTransactionFromUrl(): void {
   const url = new URL(window.location.href);
   url.searchParams.delete('_ptxn');
+  url.searchParams.delete('next');
   window.history.replaceState({}, '', url.toString());
 }
 
@@ -168,7 +181,7 @@ function parsePaddleCheckoutConfig(value: unknown): PaddleCheckoutConfig {
  * Paddle's checkout payload is not ours to validate strictly — a missing field means one fewer row, never a thrown
  * error on a page someone is trying to pay on.
  */
-function buildSummary(data: unknown): CheckoutSummary | null {
+export function buildSummary(data: unknown): CheckoutSummary | null {
   if (typeof data !== 'object' || data === null) return null;
   const payload = data as Record<string, unknown>;
   const currency = typeof payload['currency_code'] === 'string' ? payload['currency_code'] : 'USD';
@@ -183,6 +196,16 @@ function buildSummary(data: unknown): CheckoutSummary | null {
   const productName = asRecord(item?.['product'])?.['name'];
 
   const charged = formatMoney(total, currency);
+  if (item && !cycle) {
+    return {
+      planLabel: $localize`One edition, made for you`,
+      chargedNow: charged,
+      billed: $localize`Once. Nothing renews.`,
+      equivalent: null,
+      renews: null,
+      oneOff: true,
+    };
+  }
   return {
     planLabel: [typeof productName === 'string' ? productName : $localize`Membership`, cadenceWord(interval)]
       .filter(Boolean)
@@ -192,6 +215,7 @@ function buildSummary(data: unknown): CheckoutSummary | null {
     // Arithmetic on the figure above, and labelled as such. It is never the price.
     equivalent: interval === 'year' ? $localize`Equivalent to ${formatMoney(total / 12, currency)}:amount:/month` : null,
     renews: interval ? formatDate(addInterval(new Date(), interval, frequency)) : null,
+    oneOff: false,
   };
 }
 

@@ -8,6 +8,7 @@ import {TuiHintDirective} from "@taiga-ui/core/portals";
 import {ReadService} from "../read.service";
 import {EditionWants, readersLabel} from "../wanted/wanted.model";
 import {WantedService} from "../wanted/wanted.service";
+import {EditionPrice, EditionPriceService} from "../edition-price.service";
 import {Book, BookLanguageVariant} from "../book.model";
 import {LanguageCode} from "../../../models/language.enum";
 import {TranslationOrder, TranslationOrderStatus, TranslationRequestQuota} from "../translation-order.model";
@@ -43,7 +44,7 @@ interface ContentsRow {
 }
 
 /** `other` is the one dashed chip that stands for every language not on the reader's fluent list. */
-type ChipState = 'reading' | 'available' | 'asked';
+type ChipState = 'reading' | 'available' | 'asked' | 'paid';
 
 /** One edition this book does not have yet, in a language the reader reads (W11). */
 interface NotMadeRow {
@@ -52,6 +53,8 @@ interface NotMadeRow {
   readers: number | null;
   wanted: boolean;
   action: 'request' | 'want';
+  /** What having it made now costs this reader, when that is offered for this book; null hides the offer. */
+  price: string | null;
 }
 
 interface LanguageChip {
@@ -92,6 +95,7 @@ export class BookComponent implements OnInit, OnDestroy {
   private languageNameService = inject(LanguageNameService);
   private readService = inject(ReadService);
   private wantedService = inject(WantedService);
+  private editionPriceService = inject(EditionPriceService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private userInfoService = inject(UserInfoService);
@@ -106,6 +110,7 @@ export class BookComponent implements OnInit, OnDestroy {
   }
 
   @ViewChild('requestSheet', {static: true}) private requestSheet!: TemplateRef<unknown>;
+  @ViewChild('buySheet', {static: true}) private buySheet!: TemplateRef<unknown>;
   @ViewChild('rightsSheet', {static: true}) private rightsSheet!: TemplateRef<unknown>;
 
   private readonly destroy$ = new Subject<void>();
@@ -125,6 +130,14 @@ export class BookComponent implements OnInit, OnDestroy {
   protected withdrawing: LanguageCode | null = null;
   protected orderLoading = false;
   protected sheetLanguage: LanguageCode | null = null;
+  /** What having a missing edition made costs here; null where it is not sold or Paddle did not say. */
+  private editionPrice: EditionPrice | null = null;
+  /** The reader's first payment comes with a month of Premium. */
+  protected editionGift = false;
+  protected buyLanguage: LanguageCode | null = null;
+  protected buying = false;
+  /** Languages paid for on the way back from checkout, before the payment has reached our own records. */
+  private justPaid: LanguageCode[] = [];
   protected bookLoading = true;
   /** The book answered 451: still under copyright in the reader's country. */
   protected unavailable = false;
@@ -176,6 +189,7 @@ export class BookComponent implements OnInit, OnDestroy {
           this.loadEditionWants();
           this.bookLanguage = this.languageNameService.getLanguageName(book.language);
           logger.debug(`Successfully loaded book: ${book.title}`);
+          this.welcomeBackFromCheckout();
           this.loadRequests();
           this.loadChapters(book.editionSlug);
           this.cdr.detectChanges();
@@ -236,6 +250,33 @@ export class BookComponent implements OnInit, OnDestroy {
       this.quota = quota;
       this.cdr.detectChanges();
     });
+    this.loadEditionOffer();
+  }
+
+  /** What having a missing edition made costs this reader, and whether the first one brings a month of Premium. */
+  private loadEditionOffer(): void {
+    forkJoin({
+      price: this.editionPriceService.price$,
+      gift: this.readService.getEditionGift().pipe(catchError(() => of(false))),
+    }).pipe(takeUntil(this.destroy$)).subscribe(({price, gift}) => {
+      this.editionPrice = price;
+      this.editionGift = gift;
+      this.cdr.detectChanges();
+    });
+  }
+
+  /** Back from checkout: the payment is made, and the edition is on its way before our records say so. */
+  private welcomeBackFromCheckout(): void {
+    const made = this.activatedRoute.snapshot.queryParamMap.get('made');
+    if (!made) return;
+    const language = (Object.values(LanguageCode) as string[]).includes(made) ? made as LanguageCode : null;
+    void this.router.navigate([], {relativeTo: this.activatedRoute, queryParams: {made: null}, queryParamsHandling: 'merge', replaceUrl: true});
+    if (!language) return;
+    this.justPaid = [language];
+    this.alertService.open(
+      $localize`Payment received. We’re making the ${this.languageName(language)}:language: translation and will email you when it’s ready.`,
+      {appearance: 'positive', autoClose: 9000},
+    ).subscribe();
   }
 
   /** Chapter information is optional: without it the page still reads and opens. */
@@ -308,6 +349,15 @@ export class BookComponent implements OnInit, OnDestroy {
     return this.orders
       .filter(order => order.bookId === originalId && order.status === TranslationOrderStatus.ASKED)
       .map(order => order.language);
+  }
+
+  /** The languages this reader paid to have this book made in, and which are being made. */
+  private get paidHere(): LanguageCode[] {
+    const originalId = this.originalBookId;
+    const paid = this.orders
+      .filter(order => order.bookId === originalId && order.status === TranslationOrderStatus.ASKED && order.paid)
+      .map(order => order.language);
+    return [...new Set([...paid, ...this.justPaid])];
   }
 
   /**
@@ -426,9 +476,13 @@ export class BookComponent implements OnInit, OnDestroy {
       state: variant.language === defaultPair ? 'reading' : 'available',
     }));
     if (!this.authenticated) return chips;
-    const asked = this.askedHere;
-    for (const code of asked) {
-      chips.push({code, name: this.languageName(code), state: 'asked'});
+    const paid = this.paidHere;
+    const shown = chips.map(chip => chip.code);
+    for (const code of paid) {
+      if (!shown.includes(code)) chips.push({code, name: this.languageName(code), state: 'paid'});
+    }
+    for (const code of this.askedHere) {
+      if (!paid.includes(code)) chips.push({code, name: this.languageName(code), state: 'asked'});
     }
     return chips;
   }
@@ -442,8 +496,11 @@ export class BookComponent implements OnInit, OnDestroy {
     const book = this.book;
     if (!book || !this.authenticated) return [];
     const available = book.languageVariants.map(variant => variant.language);
-    const asked = this.askedHere;
+    const asked = [...this.askedHere, ...this.paidHere];
     const canRequest = this.premium && this.quota !== null && !this.atRequestCap;
+    const offer = this.editionPrice;
+    // Sold for an original of a known length the studio makes without asking anybody.
+    const price = offer && book.wordCount > 0 && book.wordCount <= offer.maxWords ? offer.price : null;
     return this.fluentLanguages
       .filter(code => code !== book.language && !available.includes(code) && !asked.includes(code))
       .map(code => {
@@ -455,8 +512,15 @@ export class BookComponent implements OnInit, OnDestroy {
           wanted: want?.wantedByMe ?? false,
           // a want is taken back with the same button, so a wanted row stays a want even with requests left
           action: canRequest && !want?.wantedByMe ? 'request' : 'want',
+          // a member with a request left has it made as part of the plan; nobody is sold what they already have
+          price: canRequest ? null : price,
         };
       });
+  }
+
+  /** Whether any row here can be paid for, which the note under the list then says. */
+  protected get offersPurchase(): boolean {
+    return this.notMade.some(row => row.price !== null);
   }
 
   protected readersLabel(row: NotMadeRow): string | null {
@@ -535,6 +599,40 @@ export class BookComponent implements OnInit, OnDestroy {
   protected closeSheet(): void {
     this.popupTemplateStateService.close();
     this.sheetLanguage = null;
+    this.buyLanguage = null;
+  }
+
+  // --- Paying once to have an edition made ---
+
+  /** The price a row was shown with, kept for the sheet so the two never disagree. */
+  protected buyPrice: string | null = null;
+
+  protected openBuySheet(row: NotMadeRow): void {
+    if (!row.price) return;
+    this.buyLanguage = row.code;
+    this.buyPrice = row.price;
+    this.popupTemplateStateService.open(this.buySheet, 'edition-purchase');
+  }
+
+  /** Paddle takes the money on its own page; the way back says which language was paid for. */
+  protected confirmPurchase(): void {
+    const language = this.buyLanguage;
+    const id = this.originalBookId;
+    if (!language || !id || this.buying) return;
+    this.buying = true;
+    this.readService.purchaseEdition(id, language).subscribe({
+      next: checkoutUrl => {
+        const url = new URL(checkoutUrl);
+        url.searchParams.set('next', `/books/${this.bookSlug}?made=${language}`);
+        window.location.href = url.toString();
+      },
+      error: error => {
+        this.buying = false;
+        logger.error('Failed to open the edition payment:', error);
+        this.alertService.open(getErrorMessage(error, $localize`Couldn’t open the payment`), {appearance: 'negative'}).subscribe();
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   protected get atRequestCap(): boolean {

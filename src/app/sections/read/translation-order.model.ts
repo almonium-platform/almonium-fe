@@ -34,6 +34,8 @@ export interface TranslationOrder {
   createdAt: string;
   /** When the reader saw the fulfilment notice; null keeps the notice on the Read page. */
   seenAt: string | null;
+  /** The reader paid to have this edition made: it is being made now and cannot be withdrawn. */
+  paid: boolean;
 }
 
 /** The caller's monthly allowance: `limit` below zero means unlimited. */
@@ -65,6 +67,7 @@ export function parseTranslationOrder(value: unknown, path = 'translationOrder')
     fulfilledEditionSlug: nullableString(data['fulfilledEditionSlug'], `${path}.fulfilledEditionSlug`),
     createdAt: expectString(data['createdAt'], `${path}.createdAt`),
     seenAt: nullableString(data['seenAt'], `${path}.seenAt`),
+    paid: data['paid'] === true,
   };
 }
 

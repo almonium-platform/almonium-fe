@@ -29,6 +29,8 @@ import {
   parseTranslationRequestQuota,
 } from './translation-order.model';
 import {Observable} from "rxjs";
+import {expectRecord} from '../../shared/runtime-validation';
+import {parseSessionUrlResponse} from '../../models/plan.model';
 import {BookChapter, parseBookChapters} from './book-chapter.model';
 import {BookSource, bookSourceUrl, ProgressTarget, progressUrl} from './book-source';
 import {xsrfToken} from '../../authentication/auth/xsrf-interceptor';
@@ -189,6 +191,20 @@ export class ReadService {
   orderTranslation(bookId: string, language: string): Observable<unknown> {
     const url = `${AppConstants.BOOKS_URL}/${bookId}/language/${language}/orders`;
     return this.http.post(url, {}, {withCredentials: true});
+  }
+
+  /** Whether paying for a missing edition would bring this reader a month of Premium: only the first one does. */
+  getEditionGift(): Observable<boolean> {
+    const url = `${AppConstants.BOOKS_URL}/purchases/offer`;
+    return this.http.get<unknown>(url, {withCredentials: true})
+      .pipe(map(value => expectRecord(value, 'editionOffer')['premiumGift'] === true));
+  }
+
+  /** Opens the single payment that has this book made in this language; the answer is the checkout page. */
+  purchaseEdition(bookId: string, language: string): Observable<string> {
+    const url = `${AppConstants.BOOKS_URL}/${bookId}/language/${language}/purchase`;
+    return this.http.post<unknown>(url, {}, {withCredentials: true})
+      .pipe(map(value => parseSessionUrlResponse(value).sessionUrl));
   }
 
   cancelTranslationOrder(bookId: string, language: string): Observable<unknown> {

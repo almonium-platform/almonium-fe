@@ -12,6 +12,21 @@
   </div>
 </ng-template>
 
+<!-- Paying once to have an edition made: what it costs here, what comes back, and what happens if it cannot be made. -->
+<ng-template #buySheet>
+  <div class="sheet">
+    @if (buyLanguage; as language) {
+      <h2 class="sheet__title" i18n>Have <em>{{ book?.title }}</em> made in {{ languageName(language) }} for {{ buyPrice }}?</h2>
+      <p class="sheet__copy" i18n>One payment, no subscription. We start as soon as it’s paid and email you when it’s ready; it then goes on the shelf for everyone. If we can’t make it, you get your money back.</p>
+      @if (editionGift) { <p class="sheet__note" i18n>Your first one comes with a month of Premium.</p> }
+      <div class="sheet__actions">
+        <button type="button" class="sheet__primary" [disabled]="buying" (click)="confirmPurchase()">@if (buying) { <ng-container i18n>Opening the payment…</ng-container> } @else { <ng-container i18n>Pay {{ buyPrice }}</ng-container> }</button>
+        <button i18n type="button" class="sheet__quiet" (click)="closeSheet()">Not now</button>
+      </div>
+    }
+  </div>
+</ng-template>
+
 <ng-template #rightsSheet>
   @if (book) {
     <app-rights-report [editionSlug]="book.editionSlug" [bookTitle]="book.title" [guest]="!authenticated" [hasCover]="hasCoverArt" (closed)="closeRightsReport()" />
@@ -97,6 +112,9 @@
               @case ('available') {
                 <a class="lang-chip lang-chip--outline" [routerLink]="['/reader', bookSlug]" [queryParams]="{parallel: chip.editionSlug}">{{ chip.name }}</a>
               }
+              @case ('paid') {
+                <span class="lang-chip lang-chip--asked">{{ chip.name }}<small i18n>paid, being made</small></span>
+              }
               @case ('asked') {
                 <button type="button" class="lang-chip lang-chip--asked" [disabled]="withdrawing === chip.code" (click)="chip.code && cancelOrder(chip.code)" [tuiHint]="askedHint" tuiHintDirection="bottom" [tuiHintAppearance]="'dark'">{{ chip.name }}<small i18n>asked</small></button>
               }
@@ -124,13 +142,16 @@
                   } @else {
                     <button i18n type="button" class="not-made__button" [attr.aria-pressed]="false" [disabled]="wantBusy === row.code" (click)="toggleEditionWant(row)">I want this</button>
                   }
+                  @if (row.price; as price) {
+                    <button i18n type="button" class="not-made__button not-made__button--buy" (click)="openBuySheet(row)">Have it made · {{ price }}</button>
+                  }
                 </li>
               }
             </ul>
           }
           @if (ladderLimit; as limit) { <p class="parallel__note">{{ limit }}</p> }
           @if (!premium && notMade.length > 0) {
-            <p class="parallel__note"><ng-container i18n>Premium members can have an edition made. It joins the shelf for everyone.</ng-container>&ngsp;<a i18n class="not-made__premium" routerLink="/pricing">See Premium</a></p>
+            <p class="parallel__note"><ng-container i18n>Premium members can have an edition made. It joins the shelf for everyone.</ng-container>&ngsp;<a i18n class="not-made__premium" routerLink="/pricing">See Premium</a>@if (offersPurchase) { <ng-container i18n>&ngsp;Or pay once for the one you want, with no subscription.</ng-container> }</p>
           }
         </section>
       }
