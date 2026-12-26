@@ -113,6 +113,34 @@ describe('BookComponent', () => {
     expect(member.querySelector('.not-made__button')?.textContent).toContain('Request');
   });
 
+  it('puts the reader’s own language under the main action: the pair opened, or the missing edition made', () => {
+    const french = {id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'dracula-fr', language: LanguageCode.FR, aligned: true, editionType: 'translation'};
+    const made = setupReader({shown: {...book, wordCount: 98000, languageVariants: [french] as unknown as Book['languageVariants']}}).host;
+    const open = made.querySelector<HTMLAnchorElement>('a.own-language')!;
+    expect(open.textContent).toContain('Read with');
+    expect(open.getAttribute('href')).toBe('/reader/dracula-original-en?parallel=dracula-fr');
+    TestBed.resetTestingModule();
+
+    const {host, popupOpen} = setupReader();
+    const buy = host.querySelector<HTMLButtonElement>('button.own-language')!;
+    expect(buy.textContent).toContain('· $5');
+    buy.click();
+    expect(popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'edition-purchase');
+    TestBed.resetTestingModule();
+
+    const member = setupReader({premium: true});
+    member.host.querySelector<HTMLButtonElement>('button.own-language')!.click();
+    expect(member.popupOpen).toHaveBeenCalledOnceWith(jasmine.anything(), 'translation-request');
+  });
+
+  it('shows no such button where nothing can be done but wait or want, or to a guest', () => {
+    expect(setupReader({price: null}).host.querySelector('.own-language')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(setupReader({orders: [paidOrder()]}).host.querySelector('.own-language')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(setup(() => of(book)).host.querySelector('.own-language')).toBeNull();
+  });
+
   it('shows an edition the reader paid for as being made, with nothing left to buy or withdraw', () => {
     const {host} = setupReader({orders: [paidOrder()]});
     const chip = host.querySelector('.lang-chip--asked')!;

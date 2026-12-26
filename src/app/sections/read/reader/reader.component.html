@@ -413,6 +413,12 @@
             </ng-template>
           </div>
         }
+        @if (missingOwnLanguage && bookSlug && !isPhone) {
+          <!-- No edition in the reader's own language: the book page is where one is asked for or paid for. -->
+          <a class="bar-toggle bar-toggle--link" [routerLink]="bookLink" title="Have this book made in your language" i18n-title>
+            <lucide-icon name="plus" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon>{{ missingOwnLanguageName }}
+          </a>
+        }
         <button #appearanceToggle type="button" class="bar-aa" [class.is-on]="appearanceOpen" [attr.aria-expanded]="appearanceOpen" aria-label="Text appearance" i18n-aria-label title="Text appearance" i18n-title (click)="toggleAppearance()">{{ 'Aa' }}</button>
       </div>
       <!-- The appearance panel (G25): anchored above Aa, undimmed, so the page behind it is the preview. -->

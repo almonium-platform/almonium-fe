@@ -57,12 +57,22 @@
           @if (spellingNote; as note) { <p class="book-note">{{ note }}</p> }
         </div>
         <div class="book-head__actions">
-          @if (authenticated) {
-            <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
-              <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
-            </button>
+          <div class="book-head__primary">
+            @if (authenticated) {
+              <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
+                <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
+              </button>
+            }
+            <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
+          </div>
+          <!-- The reader's own language, one tap away: the pair opened, or the missing edition made. -->
+          @if (ownLanguageAction; as own) {
+            @if (own.editionSlug) {
+              <a class="own-language" [routerLink]="['/reader', bookSlug]" [queryParams]="{parallel: own.editionSlug}">{{ own.label }}</a>
+            } @else if (own.row; as row) {
+              <button type="button" class="own-language" (click)="haveOwnLanguageMade(row)">{{ own.label }}</button>
+            }
           }
-          <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
         </div>
       </header>
 

@@ -36,6 +36,7 @@ import {isUuid} from '../../../shared/runtime-validation';
 import {UserInfoService} from '../../../services/user-info.service';
 import {ProfileSettingsService} from '../../settings/profile/profile-settings.service';
 import {LanguageNameService} from '../../../services/language-name.service';
+import {ownLanguage} from '../own-language';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {CardService} from '../../../services/card.service';
 import {BookHtmlPipe} from './book-html.pipe';
@@ -290,6 +291,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   // --- Parallel Text ---
   protected parallelVersions: BookLanguageVariant[] = [];
+  /** The reader's own language, when this book has no edition in it: the bar then leads to where one is made. */
+  protected missingOwnLanguage: LanguageCode | null = null;
   protected primaryEdition: BookLanguageVariant | undefined;
   protected includeOtherEditionTranslations = true;
   protected isParallelViewActive = false;
@@ -452,6 +455,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.unavailable = false;
     this.parallelError = null;
     this.parallelVersions = [];
+    this.missingOwnLanguage = null;
     this.primaryEdition = undefined;
     this.includeOtherEditionTranslations = true;
     this.selectedLookupText = '';
@@ -493,6 +497,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         this.primaryEdition = book.languageVariants.find(variant => variant.id === book.id);
         // Companions are other-language editions only; switching within the language is the book page's Edition row.
         this.parallelVersions = book.languageVariants.filter(variant => variant.aligned && variant.id !== book.id && variant.language !== book.language);
+        this.missingOwnLanguage = this.ownLanguageMissingFrom(book);
         this.trackProgress = this.signedIn;
         this.startCountingReadingTime(book.language);
         this.initialPosition = this.progressTracker.startBook(this.bookKey, this.trackProgress ? {bookId: book.id} : null);
@@ -645,6 +650,17 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected displayTitle(chapter: ChapterPage): string {
     const place = chapterPlace(this.chapterGroups, page => page.key === chapter.key);
     return place ? placeTitle(place) : chapter.title;
+  }
+
+  private ownLanguageMissingFrom(book: {language: LanguageCode; languageVariants: BookLanguageVariant[]}): LanguageCode | null {
+    const user = this.userInfoService.currentUserInfo;
+    if (!user) return null;
+    const code = ownLanguage(user.fluentLangs, user.uiLang, book.language);
+    return code && !book.languageVariants.some(variant => variant.language === code) ? code : null;
+  }
+
+  protected get missingOwnLanguageName(): string {
+    return this.missingOwnLanguage ? this.languageNames.getLanguageName(this.missingOwnLanguage) : '';
   }
 
   protected get bookLink(): string[] {

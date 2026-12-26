@@ -23,6 +23,7 @@ import {BookChapter, chapterLevelRange} from '../book-chapter.model';
 import {ChapterGroup, groupBookChapters, groupLevel, groupTitle, partLabel} from '../chapter-outline';
 import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {editionKind, editionKindLabel} from '../edition-kind';
+import {ownLanguage} from '../own-language';
 import {levelRank} from '../work-tile';
 import {CountedText, WordsNeededComponent} from '../words-needed/words-needed.component';
 import {CoverArtService} from '../book-cover/cover-art.service';
@@ -55,6 +56,18 @@ interface NotMadeRow {
   action: 'request' | 'want';
   /** What having it made now costs this reader, when that is offered for this book; null hides the offer. */
   price: string | null;
+}
+
+/**
+ * The button under "Start reading": this book beside the reader's own language. It opens the pair when the
+ * edition exists; when it does not, it has the edition made, as part of the plan or for the price shown.
+ */
+interface OwnLanguageAction {
+  label: string;
+  /** The edition to open beside this one; null when it has yet to be made. */
+  editionSlug: string | null;
+  /** The row of "Not made yet" this button stands for, when the edition has yet to be made. */
+  row: NotMadeRow | null;
 }
 
 interface LanguageChip {
@@ -121,6 +134,7 @@ export class BookComponent implements OnInit, OnDestroy {
   protected book: Book | null = null;
   protected bookLanguage = "";
   private fluentLanguages: LanguageCode[] = [];
+  private interfaceLanguage: string | null = null;
   /** Who wants this work in the languages it is not in yet, and what a want is placed against. */
   private editionWants: EditionWants | null = null;
   protected wantBusy: LanguageCode | null = null;
@@ -153,6 +167,7 @@ export class BookComponent implements OnInit, OnDestroy {
     this.authenticated = user !== null;
     this.premium = user?.premium ?? false;
     this.fluentLanguages = user?.fluentLangs ?? [];
+    this.interfaceLanguage = user?.uiLang ?? null;
     this.activatedRoute.paramMap
       .pipe(
         map(params => params.get('slug')),
@@ -516,6 +531,30 @@ export class BookComponent implements OnInit, OnDestroy {
           price: canRequest ? null : price,
         };
       });
+  }
+
+  /**
+   * One button for the reader's own language, so nobody has to find it among the chips and rows below. Nothing
+   * is shown where the only thing left is to wait (asked, paid) or to say "I want this".
+   */
+  protected get ownLanguageAction(): OwnLanguageAction | null {
+    const book = this.book;
+    if (!book || !this.authenticated) return null;
+    const code = ownLanguage(this.fluentLanguages, this.interfaceLanguage, book.language);
+    if (!code) return null;
+    const name = this.languageName(code);
+    const companion = this.companions.find(variant => variant.language === code);
+    if (companion) return {label: $localize`Read with ${name}:language:`, editionSlug: companion.editionSlug, row: null};
+    const row = this.notMade.find(item => item.code === code);
+    if (!row) return null;
+    if (row.action === 'request') return {label: $localize`Have it made in ${name}:language:`, editionSlug: null, row};
+    if (row.price) return {label: $localize`Have it made in ${name}:language: · ${row.price}:price:`, editionSlug: null, row};
+    return null;
+  }
+
+  protected haveOwnLanguageMade(row: NotMadeRow): void {
+    if (row.action === 'request') this.openRequestSheet(row.code);
+    else this.openBuySheet(row);
   }
 
   /** Whether any row here can be paid for, which the note under the list then says. */
