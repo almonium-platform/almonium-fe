@@ -333,7 +333,7 @@ export function parseWorkPage(value: unknown): WorkPage {
 }
 
 /** The libraries whose files the processor fetches while a reader waits; a text from elsewhere can only be wanted. */
-const FETCHED_LIBRARIES: ReadonlySet<string> = new Set(['GUTENBERG', 'STANDARD_EBOOKS', 'WOLNE_LEKTURY', 'WIKISOURCE']);
+const FETCHED_LIBRARIES: ReadonlySet<string> = new Set(['GUTENBERG', 'STANDARD_EBOOKS', 'WOLNE_LEKTURY', 'ELTEC', 'WIKISOURCE']);
 
 /**
  * Whether a search row may offer "Add to the shelf" (W10): a wantable work with a known year and a free text of the
