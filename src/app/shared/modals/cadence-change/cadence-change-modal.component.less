@@ -28,7 +28,7 @@
   width: min(100%, 25rem);
   gap: .75rem;
   padding: 1.75rem;
-  border-radius: 28px;
+  border-radius: var(--radius-sheet);
   background: var(--overlay-color);
   box-shadow: var(--overlay-shadow);
   color: var(--text-color);
@@ -58,7 +58,7 @@ h2 {
   gap: .5rem;
   margin: .35rem 0 0;
   padding: .9rem 1rem;
-  border-radius: 18px;
+  border-radius: var(--radius-block);
   background: var(--nested-color);
 }
 
@@ -120,7 +120,7 @@ button:disabled { cursor: wait; opacity: .65; }
 }
 
 @media (max-width: 640px) {
-  .cadence-surface { padding: 1.25rem; border-radius: 22px; }
+  .cadence-surface { padding: 1.25rem; border-radius: var(--radius-sheet); }
   .actions { align-items: stretch; flex-direction: column-reverse; }
   .cancel { width: 100%; }
 }

@@ -42,7 +42,7 @@ import {SharedLinkStatus} from '../shared-link.model';
     }
 
     .deleted {
-      border-radius: 1rem;
+      border-radius: var(--radius-block);
       background: var(--card-color);
       box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
       padding: 1.875rem 1.625rem 2rem;

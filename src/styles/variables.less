@@ -38,7 +38,7 @@
   --idle-speaker-color: #c4b8c2; // the stroke of a speaker with nothing to play
   --on-brand-color: #fff;
   --shadow-color: rgba(44, 37, 48, .16);
-  --overlay-shadow: 0 16px 40px var(--shadow-color);
+  --overlay-shadow: 0 1px 2px rgba(44, 37, 48, .08), 0 5px 12px rgba(44, 37, 48, .08), 0 16px 40px var(--shadow-color);
   --scrim: rgba(43, 43, 43, .78);
   --state-hover: rgba(44, 37, 48, .04);
   --state-pressed: rgba(44, 37, 48, .08);
@@ -129,8 +129,9 @@
   --gray-bg: #f1f1f1;
   --gray: #d9d9d9;
   --violet: #9A49D2;
-  --success-color: #16BA7F;
-  --success-bg-color: #E7F8F2;
+  // Pine (design "Success Colour", 1c): 5.5:1 on white, so it may carry text.
+  --success-color: #2F7468;
+  --success-bg-color: #E4F0EC;
   /*
    * 10: the three states where a message did not land. A failed bubble inverts rather than
    * fading - 55% plum under cream text fails contrast twice over - so the fill is the card and
@@ -152,6 +153,10 @@
   --tui-text-action: var(--dark-raspberry);
   --tui-text-action-hover: var(--lavender);
   --tui-radius-l: 3rem;
+  // Taiga sets its own family (Manrope, which is not shipped) on the app's root, and everything
+  // written `font: inherit` takes it from there.
+  --tui-typography-family-text: var(--font-family-ui);
+  --tui-typography-family-display: var(--font-family-ui);
 
   // Gradients
   --premium-gradient: linear-gradient(135deg, var(--brand-premium), var(--brand-primary));
@@ -161,10 +166,23 @@
   --font-family-ui: 'IBM Plex Sans', sans-serif;
   --font-family: var(--font-family-ui);
   // Other
+  // Shape (design "Paper and Shadows"). The interface is round, on four steps: small for badges,
+  // menu rows and inner tiles; block for cards and settings blocks; sheet for popovers, plan cards
+  // and modals; and the pill (999px) for actions. Paper is for what is literally a book, a card or
+  // a page: covers, review cards, page excerpts. Marks under 20px keep their own small corner.
+  --radius-small: .5rem;
+  --radius-block: 1rem;
+  --radius-sheet: 1.5rem;
+  --radius-paper: .25rem;
   // One radius for every self-contained card surface, so a floating container that
   // hosts one can match it instead of peeking out from behind its rounder corners.
-  --card-radius: 1.375rem;
+  --card-radius: var(--radius-sheet);
+  // Flat interface blocks keep a very light shadow. Paper is lit from the top left and its shadow
+  // says how thick it is: a sheet, a book on a shelf, a book on its own.
   --box-shadow: 0 1px 3px 0 rgba(44, 37, 48, .1), 0 1px 2px -1px rgba(44, 37, 48, .1);
+  --shadow-sheet: 0 1px 1px rgba(44, 37, 48, .1), 1px 2px 5px rgba(44, 37, 48, .07), 3px 8px 18px rgba(44, 37, 48, .09);
+  --shadow-book-short: 1px 1px 1px rgba(44, 37, 48, .14), 2px 3px 6px rgba(44, 37, 48, .13), 3px 7px 14px rgba(44, 37, 48, .12);
+  --shadow-book: 1px 1px 1px rgba(44, 37, 48, .16), 3px 4px 8px rgba(44, 37, 48, .15), 7px 14px 26px rgba(44, 37, 48, .18);
   --header-height: 4.33rem; /* 69px */
 }
 
@@ -243,8 +261,8 @@
   --danger-bg-color: #2A1A22;
   --danger-text-color: #FF8FA3;
   --warning-color: #F0A184;
-  --success-color: #3DD69B;
-  --success-bg-color: #12332A;
+  --success-color: #7CC7B6;
+  --success-bg-color: #15302B;
   --info-light-blue: var(--nested-color);
   --chat-accent-color: var(--brand-primary);
   --chat-bg-color: var(--page-ground);
@@ -273,6 +291,10 @@
   --tui-text-action: #CBA3E0;
   --tui-text-action-hover: var(--brand-hover);
   --box-shadow: 0 0 0 1px var(--hairline-color);
+  // A shadow barely shows on this ground, so a faint light edge does the job.
+  --shadow-sheet: 0 0 0 1px var(--hairline-color);
+  --shadow-book-short: 0 0 0 1px rgba(241, 234, 239, .1), 2px 3px 8px rgba(0, 0, 0, .4);
+  --shadow-book: 0 0 0 1px rgba(241, 234, 239, .1), 4px 8px 20px rgba(0, 0, 0, .5);
   color-scheme: dark;
 }
 

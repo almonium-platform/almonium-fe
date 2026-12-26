@@ -25,7 +25,7 @@ form {
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: var(--radius-sheet);
   box-shadow: var(--overlay-shadow);
 }
 
@@ -60,7 +60,7 @@ button[tuiButton] {
     padding: 0.5rem 1rem; /* Adjust padding to your preference */
     color: var(--dark-raspberry);
     opacity: 0.7; /* Reduced opacity for inactive spans */
-    border-radius: 20px; /* Add border-radius for better contour */
+    border-radius: var(--radius-block); /* Add border-radius for better contour */
     transition: all 0.3s ease; /* Smooth transition for hover/active state */
     border: 1px solid transparent; /* Add a transparent border for effect */
     margin: 0 1rem; /* Add horizontal margin to create gap between buttons */
@@ -197,7 +197,7 @@ button[tuiButton] {
   margin: 0 0 18px;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-block);
   background: var(--main-bg-color);
   color: var(--text-color);
   cursor: pointer;
@@ -252,7 +252,7 @@ button[tuiButton] {
 }
 
 .modal-container {
-  border-radius: 35px;
+  border-radius: var(--radius-sheet);
   background-color: var(--main-bg-color);
   max-width: 500px;
   position: relative;

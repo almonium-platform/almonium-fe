@@ -19,7 +19,7 @@
 .vocab__list li + li { border-top: 1px solid var(--hairline-on-ground); }
 .vocab--rail .vocab__list li + li { border-top-color: var(--hairline-color); }
 // The hover tint hangs past the text on both sides, so the text stays on the column's edge.
-.vocab__row { display: grid; width: calc(100% + 1.5rem); grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr); gap: .25rem .9rem; margin: 0 -.75rem; padding: .75rem .75rem; border: 0; border-radius: .75rem; background: transparent; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+.vocab__row { display: grid; width: calc(100% + 1.5rem); grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr); gap: .25rem .9rem; margin: 0 -.75rem; padding: .75rem .75rem; border: 0; border-radius: var(--radius-block); background: transparent; color: inherit; cursor: pointer; font: inherit; text-align: left; }
 .vocab__row:hover, .vocab__row:focus-visible { background: var(--state-hover); outline: none; }
 .vocab__row:focus-visible { box-shadow: 0 0 0 2px var(--brand-margin); }
 .vocab__word { display: flex; min-width: 0; flex-direction: column; gap: .15rem; }
@@ -32,7 +32,7 @@
 .vocab__more:hover { text-decoration: underline; }
 
 // The rail (J4): the same frame as the word card, its list scrolling inside it.
-.vocab--rail { flex: 1 1 auto; min-height: 0; padding: 1.4rem 1.5rem 1.2rem; border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--overlay-shadow); }
+.vocab--rail { flex: 1 1 auto; min-height: 0; padding: 1.4rem 1.5rem 1.2rem; border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--overlay-shadow); }
 // The header stays; the list scrolls inside the plate, so the frame and its shadow stay whole.
 // The scrolling list carries the gutters the rows hang into, so the scroll box does not clip the hover tint.
 .vocab--rail .vocab__list { flex: 1 1 auto; min-height: 0; margin: 0 -.75rem; padding: 0 .75rem; overflow-y: auto; scrollbar-width: thin; }

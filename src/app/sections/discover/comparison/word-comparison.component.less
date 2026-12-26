@@ -3,9 +3,9 @@
 :host { display: block; margin-top: 34px; }
 p, h2 { margin: 0; }
 button, a { min-height: 0; }
-.comparison { display: flex; flex-direction: column; gap: 18px; padding: 30px 22px 22px; border-radius: 28px; background: var(--card-color);
+.comparison { display: flex; flex-direction: column; gap: 18px; padding: 30px 22px 22px; border-radius: var(--radius-sheet); background: var(--card-color);
   box-shadow: var(--box-shadow); }
-.comparison.missing { gap: 6px; padding: 22px 26px; border-radius: 20px; }
+.comparison.missing { gap: 6px; padding: 22px 26px; border-radius: var(--radius-block); }
 .comparison.missing a { align-self: flex-start; color: var(--brand-primary); font-weight: 600; text-decoration: none; }
 .comparison.missing a:hover, .comparison.missing a:focus-visible { text-decoration: underline; }
 
@@ -40,7 +40,7 @@ button, a { min-height: 0; }
 .language::before { content: "·"; margin-right: 8px; }
 .lead-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .lead { font: 500 18px/1.4 var(--font-family-reading); text-wrap: pretty; }
-.cefr { padding: 2px 6px; border-radius: 5px; background: var(--chat-selected-color); color: var(--brand-primary); font: 10.5px var(--font-family-ui); white-space: nowrap; }
+.cefr { padding: 2px 6px; border-radius: var(--radius-small); background: var(--chat-selected-color); color: var(--brand-primary); font: 10.5px var(--font-family-ui); white-space: nowrap; }
 .sub { color: var(--subhead-color); font-size: 14.5px; line-height: 1.5; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
 .keep, .kept { display: flex; align-items: center; gap: 6px; border-radius: 9999px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -53,7 +53,7 @@ button, a { min-height: 0; }
 button:disabled { cursor: not-allowed; opacity: .58; }
 // The word's sense list, opened in place under "Sense 1 of 5".
 .sense-list { display: flex; flex-direction: column; gap: 2px; margin: 4px -10px 0; }
-.sense-list button { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border: 0; border-radius: 12px; background: transparent;
+.sense-list button { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border: 0; border-radius: var(--radius-block); background: transparent;
   color: var(--subhead-color); cursor: pointer; text-align: left; font: inherit; }
 .sense-list button:hover { background: var(--nested-color); }
 .sense-list button.selected { background: var(--chat-selected-color); color: var(--text-color); }
@@ -63,7 +63,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .sense-list .of { margin-left: 6px; color: var(--brand-margin); font: italic 13px var(--font-family-reading); white-space: nowrap; }
 
 // The one written piece: the difference in words, on a tint, the two headwords set apart.
-.summary { padding: 18px 22px; border-radius: 16px; background: var(--chat-selected-color); font: 19px/1.5 var(--font-family-reading); text-wrap: pretty; }
+.summary { padding: 18px 22px; border-radius: var(--radius-block); background: var(--chat-selected-color); font: 19px/1.5 var(--font-family-reading); text-wrap: pretty; }
 .summary .word { color: var(--brand-primary); font-weight: 600; }
 .ask { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 16px; }
 .ask a { color: var(--brand-primary); font-size: 14px; font-weight: 600; text-decoration: none; }
@@ -73,7 +73,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   background: var(--card-color); color: var(--brand-primary); cursor: pointer; font-size: 14px; font-weight: 600; }
 .explain:hover { border-color: var(--brand-primary); }
 .explain:disabled { cursor: progress; opacity: .7; }
-.explain .ai { padding: 1px 5px; border-radius: 5px; background: var(--chat-selected-color); font: 10.5px/1.5 var(--font-family-ui); }
+.explain .ai { padding: 1px 5px; border-radius: var(--radius-small); background: var(--chat-selected-color); font: 10.5px/1.5 var(--font-family-ui); }
 .error { padding: 0 16px; color: var(--danger-text-color); font-size: 13px; }
 
 // The rows the two differ in.
@@ -113,7 +113,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .apart-row:hover .headword, .apart-row:focus-visible .headword { text-decoration: underline; }
 
 @media (max-width: 720px) {
-  .comparison { padding: 22px 8px 16px; border-radius: 20px; }
+  .comparison { padding: 22px 8px 16px; border-radius: var(--radius-block); }
   .comparison.apart { padding: 22px 18px 16px; }
   .words { column-gap: 16px; padding: 0 10px; }
   .headword { font-size: 30px; }

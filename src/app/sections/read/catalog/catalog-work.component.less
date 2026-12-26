@@ -4,11 +4,11 @@
 :host-context(html[data-theme='dark']) { --amber-ink: #e2b98a; --amber-ground: rgba(138, 90, 42, .28); }
 
 .work-page { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
-.work-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.375rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+.work-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.375rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .work-head { display: flex; align-items: flex-start; gap: 1.125rem; }
 // A blank plate where a cover would be for a book we cannot offer; a dashed spine for one we will hold.
-.work-cover { flex: 0 0 4.75rem; width: 4.75rem; height: 6.625rem; border: 1px solid var(--control-border-color); border-radius: .5rem; background: var(--page-ground); }
+.work-cover { flex: 0 0 4.75rem; width: 4.75rem; height: 6.625rem; border: 1px solid var(--control-border-color); border-radius: var(--radius-paper); background: var(--page-ground); }
 .work-cover--dashed { border: 1.5px dashed var(--control-border-color); background: transparent; }
 .work-cover--solid { border: 0; background: var(--brand-margin); }
 .work-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: .3125rem; }
@@ -20,7 +20,7 @@
 .work-chip--neutral { background: var(--nested-color); color: var(--subhead-color); }
 
 // The grey block stands where Start reading would, first thing under the header.
-.work-block { display: flex; flex-direction: column; gap: .625rem; padding: 1.25rem 1.375rem; border-radius: 1.25rem; background: var(--page-ground); }
+.work-block { display: flex; flex-direction: column; gap: .625rem; padding: 1.25rem 1.375rem; border-radius: var(--radius-block); background: var(--page-ground); }
 .work-block h2 { margin: 0; color: var(--text-color); font: 600 1.25rem/1.25 var(--font-family-reading); }
 .work-block p { margin: 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.6; text-wrap: pretty; }
 .work-block .work-block__sentence { color: var(--text-color); font: 500 1.0625rem/1.4 var(--font-family-reading); }
@@ -68,7 +68,7 @@
 .work-divider__rule { flex: 1; height: 1px; background: var(--hairline-color); }
 .work-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .work-shelf__book { display: flex; flex-direction: column; gap: .3125rem; color: var(--text-color); text-decoration: none; }
-.work-shelf__cover { display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.work-shelf__cover { display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); }
 .work-shelf__title { font: 600 .8125rem/1.25 var(--font-family-reading); }
 .work-shelf__book:hover .work-shelf__title { color: var(--dark-raspberry); text-decoration: underline; }
 .work-shelf__meta { color: var(--metadata-color); font-size: .6875rem; }

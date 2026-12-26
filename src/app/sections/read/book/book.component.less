@@ -1,10 +1,10 @@
 // The book header (G6): a small cover, the title in the reading face, one meta line, a few neutral
 // pills, then the parallel-text row. The whole record fits in one card.
 .book-page { align-items: flex-start; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem) 1.25rem 4rem; }
-.book-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+.book-card { display: flex; width: min(100%, 40rem); flex-direction: column; gap: 1.25rem; padding: clamp(1.4rem, 4vw, 1.75rem) clamp(1.4rem, 4vw, 1.9rem); border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .book-head { display: flex; align-items: flex-start; gap: 1rem; }
-.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: .5rem; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
+.book-thumb { display: block; flex: 0 0 4rem; width: 4rem; height: 5.75rem; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); }
 .book-head__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .25rem; }
 .book-title { margin: 0; font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
 // A translation names the original once, quietly, under its own title.
@@ -65,7 +65,7 @@
 .contents__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .contents__list li + li { border-top: 1px solid var(--hairline-color); }
 .contents__gap { padding: .2rem 0 .2rem .35rem; color: var(--metadata-color); letter-spacing: .2em; }
-.contents__row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto auto; grid-template-areas: "number title continue level" "number description continue level"; align-items: baseline; column-gap: .75rem; padding: .55rem .35rem; border-radius: .5rem; color: inherit; text-decoration: none; }
+.contents__row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto auto; grid-template-areas: "number title continue level" "number description continue level"; align-items: baseline; column-gap: .75rem; padding: .55rem .35rem; border-radius: var(--radius-small); color: inherit; text-decoration: none; }
 .contents__row:hover { background: var(--state-hover); }
 .contents__row--continue { background: var(--state-selected); }
 .contents__number { grid-area: number; color: var(--metadata-color); font-family: var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums; font-size: .72rem; font-weight: 500; text-align: right; }
@@ -81,7 +81,7 @@
 // The parts of a long chapter: ours, not the author's, so they sit under its title and carry no number of their own.
 .contents__part-list { margin: 0; padding: 0 0 .5rem 2.75rem; list-style: none; }
 .contents__part-list li + li { border-top: 0; }
-.contents__part { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: .75rem; padding: .35rem; border-radius: .5rem; color: inherit; font-size: .78rem; line-height: 1.45; text-decoration: none; }
+.contents__part { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: .75rem; padding: .35rem; border-radius: var(--radius-small); color: inherit; font-size: .78rem; line-height: 1.45; text-decoration: none; }
 .contents__part:hover { background: var(--state-hover); }
 .contents__part--continue { background: var(--state-selected); }
 .contents__part-name { min-width: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -94,24 +94,24 @@
 .rights-line__link { padding: 0; border: 0; background: transparent; color: var(--metadata-color); cursor: pointer; font: inherit; font-size: .74rem; }
 .rights-line__link:hover { color: var(--subhead-color); text-decoration: underline; }
 
-.skeleton-block { border-radius: .5rem; }
+.skeleton-block { border-radius: var(--radius-small); }
 .skeleton-title { width: 60%; height: 1.75rem; margin-bottom: .5rem; }
 .skeleton-meta { width: 40%; height: 1rem; }
 
 // The ask (G7), inside the shared popup shell.
-.sheet { display: flex; width: min(88vw, 21rem); flex-direction: column; gap: .85rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: 1.375rem; background: var(--overlay-color); color: var(--text-color); }
+.sheet { display: flex; width: min(88vw, 21rem); flex-direction: column; gap: .85rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: var(--radius-sheet); background: var(--overlay-color); color: var(--text-color); }
 .sheet__title { margin: 0; font-family: var(--font-family-reading); font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
 .sheet__copy { margin: 0; color: var(--subhead-color); font-size: .82rem; line-height: 1.6; }
-.sheet__note { margin: 0; padding: .7rem .9rem; border-radius: .75rem; background: var(--nested-color); color: var(--subhead-color); font-size: .76rem; line-height: 1.5; }
-.sheet__row { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .7rem .9rem; border: 1px solid var(--hairline-color); border-radius: .75rem; }
+.sheet__note { margin: 0; padding: .7rem .9rem; border-radius: var(--radius-block); background: var(--nested-color); color: var(--subhead-color); font-size: .76rem; line-height: 1.5; }
+.sheet__row { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .7rem .9rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-block); }
 .sheet__row-copy { display: flex; flex-direction: column; gap: .15rem; }
 .sheet__row-copy strong { font-size: .82rem; font-weight: 500; }
 .sheet__row-copy small { color: var(--metadata-color); font: .66rem/1.4 var(--font-family-ui); }
 .sheet__link { border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .76rem; font-weight: 500; }
 .sheet__link:disabled { color: var(--disabled-label-color); cursor: wait; }
-.sheet__upsell { margin: 0; padding: .7rem .9rem; border-radius: .75rem; background: var(--premium-gradient); color: #fff; font-size: .76rem; line-height: 1.5; }
+.sheet__upsell { margin: 0; padding: .7rem .9rem; border-radius: var(--radius-block); background: var(--premium-gradient); color: #fff; font-size: .76rem; line-height: 1.5; }
 .sheet__picker { display: flex; flex-direction: column; gap: .4rem; color: var(--subhead-color); font-size: .76rem; font-weight: 600; }
-.sheet__picker select { min-height: 2.6rem; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: .75rem; background: var(--nested-color); color: var(--text-color); font: inherit; font-size: .88rem; font-weight: 400; }
+.sheet__picker select { min-height: 2.6rem; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: var(--radius-block); background: var(--nested-color); color: var(--text-color); font: inherit; font-size: .88rem; font-weight: 400; }
 .sheet__actions { display: flex; align-items: center; gap: .75rem; margin-top: .15rem; }
 .sheet__primary { min-height: 2.6rem; padding: .6rem 1.25rem; border: 0; border-radius: 999px; background: var(--dark-raspberry); color: #fff; cursor: pointer; font: inherit; font-size: .84rem; font-weight: 600; }
 .sheet__primary:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: wait; }

@@ -1,6 +1,6 @@
 :host { display: block; width: 100%; color: var(--text-color); }
 .paper, .message { width: min(46rem, 100%); margin: clamp(1rem, 4vw, 3rem) auto 5rem; padding: clamp(1.25rem, 5vw, 3.25rem); box-sizing: border-box; }
-.paper { border-radius: 1.75rem; background: var(--card-color); box-shadow: var(--box-shadow); }
+.paper { border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--box-shadow); }
 a { color: var(--dark-raspberry); font-size: .88rem; font-weight: 600; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: .24em; }
 .back { display: inline-block; margin-bottom: 1.6rem; }
@@ -15,12 +15,12 @@ h3 { font-size: 1.25rem; scroll-margin-top: 6rem; }
 p { font-size: 1.14rem; line-height: 1.66; }
 .byline, .intro, .row, .spoilers { color: var(--subhead-color); font: inherit; }
 .byline, .intro { margin: .65rem 0 1rem; line-height: 1.5; }
-.cover { display: block; flex: 0 0 auto; width: clamp(4.5rem, 14vw, 6.8rem); aspect-ratio: .7; border-radius: .4rem; overflow: hidden; box-shadow: 0 .2rem .55rem #29202e2b; }
+.cover { display: block; flex: 0 0 auto; width: clamp(4.5rem, 14vw, 6.8rem); aspect-ratio: .7; border-radius: var(--radius-paper); overflow: hidden; box-shadow: var(--shadow-book-short); }
 .short, .contents { flex-wrap: wrap; gap: .65rem; }
-.short { background: var(--nested-color); padding: 1.25rem; border-radius: 1rem; }
+.short { background: var(--nested-color); padding: 1.25rem; border-radius: var(--radius-block); }
 .spoilers { font-size: .8rem; }
 .contents { margin: 2.3rem 0 .25rem; }
-select { width: 10.5rem; border: 1px solid var(--hairline-color); padding: .6rem; color: var(--dark-raspberry); border-radius: .75rem; background: var(--card-color); font: inherit; font-size: .85rem; cursor: pointer; }
+select { width: 10.5rem; border: 1px solid var(--hairline-color); padding: .6rem; color: var(--dark-raspberry); border-radius: var(--radius-block); background: var(--card-color); font: inherit; font-size: .85rem; cursor: pointer; }
 .chapter, .row { padding: 1.5rem 0; border-bottom: 1px solid var(--hairline-color); }
 .chapter p { margin: .65rem 0 .85rem; }
 .chapter:last-child { margin-bottom: 1.5rem; }

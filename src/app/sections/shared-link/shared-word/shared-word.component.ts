@@ -67,7 +67,7 @@ import {SharedExample, SharedWord} from '../shared-link.model';
       flex-direction: column;
       gap: 1rem;
       padding: 1.75rem 1.875rem;
-      border-radius: 1.25rem;
+      border-radius: var(--radius-block);
       background: var(--card-color);
       box-shadow: 0 1px 3px rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
     }
@@ -107,7 +107,7 @@ import {SharedExample, SharedWord} from '../shared-link.model';
     .language-badge {
       align-self: flex-start;
       padding: .25rem .5625rem;
-      border-radius: .4375rem;
+      border-radius: var(--radius-small);
       background: var(--language-badge-fill, #5c5580);
       color: #F1EAEF;
       font: 500 .6875rem/1 var(--font-family-ui);

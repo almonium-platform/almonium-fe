@@ -24,8 +24,8 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .placeholder { position: absolute; top: 0; left: 0; overflow: hidden; max-width: 100%; padding-bottom: 14px; color: var(--metadata-color); pointer-events: none;
   font: 400 36px/45px var(--font-family-reading); white-space: nowrap; text-overflow: ellipsis; }
 .chip { position: absolute; z-index: 2; display: flex; align-items: center; gap: 2px; padding: 3px; transform: translate(-50%, calc(-100% - 6px));
-  border: 1px solid var(--disabled-fill-color); border-radius: 10px; background: var(--card-color); box-shadow: 0 4px 14px rgba(44, 37, 48, .1); white-space: nowrap; }
-.chip button { min-height: 0; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--subhead-color); cursor: pointer;
+  border: 1px solid var(--disabled-fill-color); border-radius: var(--radius-small); background: var(--card-color); box-shadow: 0 4px 14px rgba(44, 37, 48, .1); white-space: nowrap; }
+.chip button { min-height: 0; padding: 6px 8px; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--subhead-color); cursor: pointer;
   font: 400 18px/1 var(--font-family-reading); }
 .chip button.applied { background: var(--brand-primary); color: var(--on-brand-color); }
 .chip .arrow { padding: 0 6px 0 4px; color: var(--metadata-color); font: 500 10.5px/1 var(--font-family-ui); }
@@ -44,7 +44,7 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 // While a word is typed (design 1a): rows from the lexicon, most frequent first, then a line on what ↵ does.
 .suggestions { flex: 1; min-width: 0; margin-top: -8px; }
 .suggestions ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.suggestions button { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 0; padding: 10px 12px; border: 0; border-radius: 12px;
+.suggestions button { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 0; padding: 10px 12px; border: 0; border-radius: var(--radius-block);
   background: transparent; color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .suggestions li.active button { background: var(--chat-selected-color); }
 .suggestions .headword { flex: 0 1 auto; min-width: min(190px, 45%); overflow-wrap: anywhere; font: 600 18px/1.3 var(--font-family-reading); color: var(--text-color); }
@@ -64,8 +64,8 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
   border-radius: 999px; background: var(--card-color); color: var(--text-color); cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .token svg { color: var(--subhead-color); }
 .language-menu { max-height: min(55vh, 28rem); overflow-y: auto; position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: 300px; margin: 0; padding: 6px; list-style: none;
-  border: 1px solid var(--hairline-color); border-radius: 16px; background: var(--overlay-color); box-shadow: 0 12px 32px var(--shadow-color); }
-.language-menu button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 0; padding: 9px 12px; border: 0; border-radius: 10px;
+  border: 1px solid var(--hairline-color); border-radius: var(--radius-block); background: var(--overlay-color); box-shadow: 0 12px 32px var(--shadow-color); }
+.language-menu button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 0; padding: 9px 12px; border: 0; border-radius: var(--radius-small);
   background: transparent; color: var(--text-color); cursor: pointer; text-align: left; }
 .language-menu button:hover { background: var(--nested-color); }
 .language-menu button.current { background: var(--chat-selected-color); color: var(--brand-primary); }
@@ -78,7 +78,7 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .correction-action { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer; font: 600 .9rem/1.4 inherit; }
 .correction-action:hover, .correction-action:focus-visible { text-decoration: underline; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.preview-tag { padding: 2px 8px; border: 1px dashed var(--control-border-color); border-radius: 6px; color: var(--metadata-color);
+.preview-tag { padding: 2px 8px; border: 1px dashed var(--control-border-color); border-radius: var(--radius-small); color: var(--metadata-color);
   font: 500 .68rem/1.5 var(--font-family-ui); text-transform: uppercase; letter-spacing: .06em; cursor: help; }
 .sentence + .sentence { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hairline-color); }
 .translation { margin-bottom: .6rem; color: var(--subhead-color); font-size: .95rem; line-height: 1.55; }
@@ -93,17 +93,17 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 .sentence-card, .word-sheet { background: var(--card-color); box-shadow: var(--box-shadow); }
 button, a { min-height: 44px; }
 button:disabled { cursor: not-allowed; opacity: .58; }
-.sentence-card { margin-top: 1rem; padding: 1.4rem; border-radius: 20px; }
+.sentence-card { margin-top: 1rem; padding: 1.4rem; border-radius: var(--radius-block); }
 .sentence-copy { white-space: pre-wrap; margin-bottom: .6rem; }
 .sentence-copy button { min-height: 36px; padding: .25rem 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-color); cursor: pointer; font: 1.16rem/1.4 var(--font-family-reading); }
 .sentence-copy button:hover, .sentence-copy button.active { border-bottom-color: var(--brand-margin); color: var(--brand-margin); }
 .sentence-card small { color: var(--metadata-color); }
-.loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 14px; background: var(--card-color); box-shadow: var(--box-shadow); }
+.loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); }
 .unfold-mark { width: 1.2em; height: 1.2em; margin-right: .55rem; vertical-align: -.25em; }
 .error { background: var(--danger-bg-color); color: var(--danger-text-color); }
 // The word sheet (design 5a): a headline with its frequency mark, a speaker per pronunciation, then plain rows
 // grouped by part of speech, three at first; Keep sits on the selected row.
-.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: 28px; }
+.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: var(--radius-sheet); }
 .entry-header { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
 .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .headline h2 { margin: 0; font: 600 56px/1 var(--font-family-reading); overflow-wrap: anywhere; }
@@ -123,7 +123,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .pronunciations { display: grid; justify-content: start; align-items: center; gap: 6px 9px; margin: 0; }
 .pronunciations.by-meaning { gap: 0; }
 .pronunciations .head, .pronunciations .accent { display: contents; }
-.pronunciations .band { align-self: stretch; border-radius: 12px; background: var(--chat-selected-color); }
+.pronunciations .band { align-self: stretch; border-radius: var(--radius-block); background: var(--chat-selected-color); }
 .pronunciations .column-head { padding: 6px 14px 4px; color: var(--brand-margin); font: italic 600 15px var(--font-family-reading); }
 .pronunciations .column-head.in-cell { display: none; padding: 0 0 4px; }
 .pronunciations .numbers { margin-left: 3px; color: var(--metadata-color); font: normal 400 11px var(--font-family-ui); }
@@ -132,7 +132,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .pronunciations.by-meaning .variety { padding-right: 9px; }
 .pronunciations .voice-line { display: flex; align-items: center; gap: 9px 14px; white-space: nowrap; }
 .pronunciations .alternative { display: flex; align-items: center; gap: 9px 14px; }
-.pronunciations .voice { display: flex; align-items: center; gap: 9px; border-radius: 10px; }
+.pronunciations .voice { display: flex; align-items: center; gap: 9px; border-radius: var(--radius-small); }
 .pronunciations .voice:has(.reading-context) { flex-wrap: wrap; }
 .pronunciations .reading-context { order: 1; flex-basis: 100%; white-space: normal; color: var(--subhead-color); }
 .pronunciations .voice-line:has(.reading-context) { flex-wrap: wrap; }
@@ -175,7 +175,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .word-facts .of { color: var(--metadata-color); font-size: 12.5px; }
 .word-facts a, .said-with a { min-height: 0; color: var(--brand-primary); font: 14.5px var(--font-family-reading); text-decoration: none; }
 .word-facts a:hover, .word-facts a:focus-visible, .said-with a:hover, .said-with a:focus-visible { text-decoration: underline; }
-.sense { display: flex; align-items: flex-start; gap: 16px; padding: 14px 16px; border-radius: 16px; cursor: pointer; }
+.sense { display: flex; align-items: flex-start; gap: 16px; padding: 14px 16px; border-radius: var(--radius-block); cursor: pointer; }
 .sense:hover { background: var(--nested-color); }
 .sense.selected, .sense.lit { background: var(--chat-selected-color); }
 .sense .number { flex: 0 0 28px; padding-top: 2px; color: var(--metadata-color); font: 600 17px var(--font-family-reading); text-align: right; }
@@ -183,7 +183,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .sense .body { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; }
 .lead-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
 .lead { font: 500 18px/1.4 var(--font-family-reading); text-wrap: pretty; }
-.cefr { padding: 2px 6px; border-radius: 5px; background: var(--chat-selected-color); color: var(--brand-primary); font: 10.5px var(--font-family-ui); }
+.cefr { padding: 2px 6px; border-radius: var(--radius-small); background: var(--chat-selected-color); color: var(--brand-primary); font: 10.5px var(--font-family-ui); }
 .sub { color: var(--subhead-color); font-size: 14.5px; line-height: 1.5; }
 .sub.note { font-size: 13.5px; }
 .marks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 12.5px; }
@@ -197,7 +197,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .said-with { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 14px; line-height: 1.5; }
 .said-with .antonym { display: inline-flex; align-items: baseline; gap: 4px; }
 .said-with .label { color: var(--metadata-color); font-size: 12.5px; }
-.said-with .frame { padding: 1px 7px; border-radius: 6px; background: var(--nested-color); font: 13px var(--font-family-ui); }
+.said-with .frame { padding: 1px 7px; border-radius: var(--radius-small); background: var(--nested-color); font: 13px var(--font-family-ui); }
 .sense.selected .said-with .frame, .sense.lit .said-with .frame, .sense:hover .said-with .frame { background: var(--card-color); }
 .said-with .collocation { font: 14.5px var(--font-family-reading); }
 .said-with .collocation + .collocation::before { content: "·"; margin-right: 10px; color: var(--metadata-color); }
@@ -224,7 +224,7 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .more button { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .more span { color: var(--metadata-color); font-size: 13px; }
 .word-sheet .message { margin: 0 16px; }
-.empty-sense { display: flex; flex-direction: column; gap: .3rem; margin: 0 16px; padding: 1rem; border-radius: 14px; background: var(--nested-color); }
+.empty-sense { display: flex; flex-direction: column; gap: .3rem; margin: 0 16px; padding: 1rem; border-radius: var(--radius-block); background: var(--nested-color); }
 .empty-sense span { color: var(--subhead-color); font-size: .92rem; line-height: 1.5; }
 .empty-sense .did-you-mean { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin-top: .25rem; }
 .quick-translation { margin: 0 16px .75rem; }
@@ -247,7 +247,7 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var
   .suggestions button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
   .suggestions .availability { grid-area: 1 / 2; }
   .suggestions .gloss { grid-column: 1 / -1; }
-  .word-sheet { padding: 24px 8px 12px; border-radius: 20px; }
+  .word-sheet { padding: 24px 8px 12px; border-radius: var(--radius-block); }
   .entry-header { padding: 0 10px; }
   .headline h2 { font-size: 40px; }
   .sense { gap: 10px; padding: 12px 10px; }
@@ -265,7 +265,7 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var
   .pronunciations .accent { display: flex; flex-direction: column; gap: 4px; }
   .pronunciations .accent.folded { display: none; }
   .pronunciations .variety, .pronunciations.by-meaning .variety { padding: 0; line-height: 1.4; }
-  .pronunciations.by-meaning .cell { padding: 10px 12px; border-radius: 12px; }
+  .pronunciations.by-meaning .cell { padding: 10px 12px; border-radius: var(--radius-block); }
   .pronunciations .cell.lit { background: var(--chat-selected-color); }
   .pronunciations .column-head.in-cell { display: block; }
   .other-accents { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 0; padding: 14px 0 0;
@@ -274,7 +274,7 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var
 }
 
 .group.linked-group { scroll-margin-top: 5rem; }
-.linked-group > .part-of-speech { color: var(--brand-primary); background: var(--chat-selected-color); border-radius: 4px; }
+.linked-group > .part-of-speech { color: var(--brand-primary); background: var(--chat-selected-color); border-radius: var(--radius-small); }
 
 .resolve-context {
   display: block;

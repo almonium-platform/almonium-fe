@@ -46,7 +46,7 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
     .unlock { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin-top: .35rem; }
     .unlock__label { color: var(--subhead-color); font-size: .82rem; }
     .unlock__tiles { display: flex; gap: .5rem; }
-    .unlock__tile { display: flex; min-width: 3.4rem; flex-direction: column; align-items: center; padding: .45rem .5rem .35rem; border: 1px solid var(--hairline-color); border-radius: .6rem; background: var(--state-selected); }
+    .unlock__tile { display: flex; min-width: 3.4rem; flex-direction: column; align-items: center; padding: .45rem .5rem .35rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-small); background: var(--state-selected); }
     .unlock__number { color: var(--text-color); font-family: var(--font-family-reading); font-size: 1.35rem; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.1; }
     .unlock__unit { color: var(--metadata-color); font-size: .64rem; letter-spacing: .04em; text-transform: uppercase; }
     .unlock__note { max-width: 60ch; color: var(--subhead-color); font-size: .8rem; line-height: 1.55; }

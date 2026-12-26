@@ -33,7 +33,7 @@ dl { display: flex; flex-direction: column; gap: 16px; margin: 0; }
 dl > div { display: flex; flex-direction: column; gap: 3px; }
 dt { font-size: 15px; font-weight: 600; }
 dd { margin: 0; color: var(--copy); font-size: 14.5px; line-height: 1.55; }
-.response { display: flex; flex: 1.35; min-width: min(380px, 100%); flex-direction: column; margin: 0; overflow: hidden; border-radius: 22px; background: #2c2530; }
+.response { display: flex; flex: 1.35; min-width: min(380px, 100%); flex-direction: column; margin: 0; overflow: hidden; border-radius: var(--radius-sheet); background: #2c2530; }
 .response figcaption { border-bottom: 1px solid #453d49; padding: 14px 22px; color: #c9c0cc; font: 12.5px var(--font-family-ui); overflow-wrap: anywhere; }
 .response figcaption b, .response .key { color: #c9a8c4; font-weight: 400; }
 .response pre { margin: 0; padding: 20px 22px 24px; color: #e9e2ea; font: 12.5px/1.65 var(--font-family-ui); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -45,11 +45,11 @@ table { width: 100%; min-width: 1000px; border-collapse: separate; border-spacin
 thead td { width: 128px; }
 thead th { padding: 16px 14px 14px; color: var(--ink); font-size: 14.5px; font-weight: 600; text-align: left; vertical-align: top; }
 thead th small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; font-weight: 400; }
-thead th.ours { width: 24%; border-radius: 16px 16px 0 0; background: #f4eef6; color: var(--plum); }
+thead th.ours { width: 24%; border-radius: var(--radius-block) var(--radius-block) 0 0; background: #f4eef6; color: var(--plum); }
 tbody th { border-top: 1px solid #e4dcd9; padding: 14px 14px 14px 0; font-size: 13px; font-weight: 600; line-height: 1.45; text-align: left; vertical-align: top; }
 tbody td { border-top: 1px solid #e4dcd9; padding: 14px; color: var(--copy); font-size: 13.5px; line-height: 1.5; vertical-align: top; text-wrap: pretty; }
 tbody td.ours { border-top-color: #e2d3ea; background: #f4eef6; color: var(--ink); }
-tbody tr:last-child td.ours { border-radius: 0 0 16px 16px; }
+tbody tr:last-child td.ours { border-radius: 0 0 var(--radius-block) var(--radius-block); }
 
 .coverage { gap: 56px; padding-block: 88px; }
 .coverage .shape { gap: 14px; }
@@ -64,7 +64,7 @@ tbody tr:last-child td.ours { border-radius: 0 0 16px 16px; }
 
 .pricing { display: flex; flex-direction: column; gap: 30px; }
 .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-.tiers article { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e4dcd9; border-radius: 18px; padding: 22px; }
+.tiers article { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e4dcd9; border-radius: var(--radius-block); padding: 22px; }
 .tier-name { color: var(--berry); font-size: 14px; font-weight: 600; }
 .tier-price { color: var(--ink); font: 600 28px/1.1 var(--font-family-reading); font-variant-numeric: lining-nums; }
 .tier-price small { color: var(--copy); font: 400 14px var(--font-family-ui); }

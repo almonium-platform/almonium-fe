@@ -431,7 +431,7 @@
 
 /* The pill itself, to the mock's measurements. */
 ::ng-deep .str-chat__message .str-chat__message-bubble {
-  border-radius: 1rem;
+  border-radius: var(--radius-block);
 
   .str-chat__message-text {
     font-size: .875rem;
@@ -533,7 +533,7 @@
   .str-chat__message:not(.str-chat__message--system) {
     background: var(--card-color);
     border: 1px solid var(--hairline-color);
-    border-radius: .875rem;
+    border-radius: var(--radius-block);
     padding: .95rem 1.05rem .7rem;
     width: 100%;
   }

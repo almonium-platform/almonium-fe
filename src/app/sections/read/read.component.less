@@ -4,7 +4,7 @@
 // The header is the page furniture: one label, one title, the counter and the import button in the
 // height of a single row, with the filter bar sitting inside the same block. No hero, no counter: the private cap
 // is a shelf count, said on the Yours label.
-.read-header { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.35rem 1.5rem 1.15rem; border-radius: 1.25rem; background: var(--nested-color); }
+.read-header { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.35rem 1.5rem 1.15rem; border-radius: var(--radius-block); background: var(--nested-color); }
 .read-header__row { display: flex; align-items: flex-end; gap: 1rem; }
 .read-header__title { display: flex; flex-direction: column; gap: .15rem; }
 .read-header h1 { margin: 0; font-size: 1.65rem; font-weight: 600; line-height: 1.15; }
@@ -16,7 +16,7 @@
 // The filters, inside the header block: the search on a line of its own, then the choices as buttons that say
 // their state by being lit. Nothing chosen is the whole shelf, so an untouched bar is a quiet one.
 .filters { display: flex; flex-direction: column; gap: .8rem; }
-.search-field { display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: 0 1rem; border-radius: 1rem; background: var(--card-color); box-shadow: var(--box-shadow); color: var(--metadata-color); }
+.search-field { display: flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: 0 1rem; border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); color: var(--metadata-color); }
 .search-field:focus-within { box-shadow: var(--box-shadow), 0 0 0 2px color-mix(in srgb, var(--brand-margin) 45%, transparent); }
 .search-field input { width: 100%; min-height: 2.4rem; border: 0; background: transparent; color: var(--text-color); font: inherit; font-size: .92rem; outline: none; }
 .search-field input::placeholder { color: var(--metadata-color); }
@@ -49,7 +49,7 @@
 .continue-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
 // Book Covers 3a: the Library cover at 156 x 234, the progress 8px under it, nothing on the cover.
 .continue-card { display: flex; width: 9.75rem; flex-direction: column; gap: .5rem; color: inherit; text-decoration: none; }
-.continue-cover { position: relative; display: block; height: 14.625rem; overflow: hidden; border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.continue-cover { position: relative; display: block; height: 14.625rem; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book); }
 a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .progress-hairline { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--hairline-on-ground); }
 .progress-hairline i { display: block; height: 100%; border-radius: 2px; background: var(--book-color); }
@@ -69,7 +69,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .shelf { display: flex; align-items: end; gap: 5px; min-height: 184px; padding: 4.75rem 1rem 1.5rem; overflow-x: auto; background: linear-gradient(var(--control-border-color), var(--control-border-color)) left 0 bottom calc(1.5rem - 5px) / 100% 3px no-repeat; }
 .book-context { flex: 0 0 auto; }
 .shelf-book { position: relative; display: flex; flex-direction: column; color: #fff; text-decoration: none; }
-.book-spine { justify-content: flex-start; width: var(--spine-width); height: var(--spine-height); padding: 8px 5px; overflow: visible; border-radius: 4px 4px 2px 2px; background: var(--book-color); box-shadow: 0 2px 5px rgba(44, 37, 48, .16); transition: transform .15s ease, box-shadow .15s ease; }
+.book-spine { justify-content: flex-start; width: var(--spine-width); height: var(--spine-height); padding: 8px 5px; overflow: visible; border-radius: var(--radius-small) var(--radius-small) 2px 2px; background: var(--book-color); box-shadow: 0 2px 5px rgba(44, 37, 48, .16); transition: transform .15s ease, box-shadow .15s ease; }
 .book-spine:hover, .book-spine:focus-visible { transform: translateY(-8px); box-shadow: 0 6px 14px rgba(44, 37, 48, .28); }
 .spine-title, .spine-author { overflow: hidden; writing-mode: vertical-rl; transform: rotate(180deg); text-overflow: ellipsis; white-space: nowrap; }
 .spine-title { font-family: var(--font-family-reading); font-size: .78rem; font-weight: 500; }
@@ -88,8 +88,8 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .cover-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 34px 24px; }
 .cover-grid .book-context { min-width: 0; }
 .cover-book { display: flex; min-width: 0; flex-direction: column; gap: 11px; color: var(--text-color); text-decoration: none; }
-.cover-book__plate { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); transition: transform .15s ease, box-shadow .15s ease; }
-.cover-book:hover .cover-book__plate, .cover-book:focus-visible .cover-book__plate { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, .28); }
+.cover-book__plate { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); transition: transform .15s ease, box-shadow .15s ease; }
+.cover-book:hover .cover-book__plate, .cover-book:focus-visible .cover-book__plate { transform: translateY(-3px); box-shadow: var(--shadow-book-short); }
 .cover-book__progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .45); }
 .cover-book__progress i { display: block; height: 100%; background: #fff; }
 // The same hairline on the reader's own books, along the foot of a cover or a spine.
@@ -108,7 +108,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .cover-book__hook { display: -webkit-box; overflow: hidden; margin-top: 4px; color: var(--subhead-color); font: italic 400 12.5px/1.45 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .cover-book:hover strong { color: var(--brand-margin); }
 // Waiting for the first shelf: plates and two lines where the covers and their titles will stand.
-.cover-book--waiting .cover-book__plate { background: var(--nested-color); box-shadow: none; animation: shelf-waiting 1.4s ease-in-out infinite; }
+.cover-book--waiting .cover-book__plate { background: var(--nested-color); box-shadow: var(--shadow-book-short); animation: shelf-waiting 1.4s ease-in-out infinite; }
 .cover-book__line { display: block; width: 85%; height: 11px; border-radius: 4px; background: var(--nested-color); animation: shelf-waiting 1.4s ease-in-out infinite; }
 .cover-book__line--short { width: 55%; }
 @keyframes shelf-waiting { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
@@ -121,7 +121,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .book-row { color: var(--text-color); font-size: 14px; text-decoration: none; }
 .book-list .book-context:last-child .book-row { border-bottom: 0; }
 .book-row:hover { background: var(--state-hover); }
-.book-row__thumb { display: block; width: 32px; height: 48px; overflow: hidden; border-radius: 2px; background: var(--book-color); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.book-row__thumb { display: block; width: 32px; height: 48px; overflow: hidden; border-radius: var(--radius-paper); background: var(--book-color); box-shadow: var(--shadow-book-short); }
 .book-row__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-row__title { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .book-row__title strong, .book-row__title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -131,10 +131,10 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .book-row__level { font-size: 13px; }
 .book-row__also { display: block; color: var(--metadata-color); font-size: 11.5px; line-height: 1.4; }
 .book-row__none { color: var(--metadata-color); }
-.private-cover { justify-content: space-between; height: 12.2rem; padding: .7rem .75rem; border-radius: .45rem; background: var(--book-color); color: #fff; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
+.private-cover { justify-content: space-between; height: 12.2rem; padding: .7rem .75rem; border-radius: var(--radius-paper); background: var(--book-color); color: #fff; box-shadow: 0 2px 6px rgba(44, 37, 48, .18); }
 .private-cover .spine-title, .private-cover .spine-author { writing-mode: initial; transform: none; white-space: normal; }
 .private-cover .spine-title { font-size: .9rem; line-height: 1.25; }
-.private-cover .spine-status { position: static; margin-top: .4rem; border-radius: 3px; }
+.private-cover .spine-status { position: static; margin-top: .4rem; border-radius: var(--radius-paper); }
 // An upload's own cover lies over the typographic one; the status chip stays readable on top of it.
 .private-cover { position: relative; overflow: hidden; }
 .private-cover__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -145,7 +145,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .shelf-credit { margin: 1.6rem 0 0; color: var(--metadata-color); font-size: .72rem; text-align: center; }
 .shelf-credit a { color: inherit; text-decoration: underline; }
 .ask-line { margin: .9rem 0 0; color: var(--metadata-color); font-size: .82rem; text-align: center; }
-.ask-line--empty { min-height: 5.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin: 0; padding: 1rem; border: 1px solid var(--border-color); border-radius: .9rem; }
+.ask-line--empty { min-height: 5.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin: 0; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-block); }
 .ask-line__verb { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; }
 .ask-line__verb:hover { text-decoration: underline; }
 // A catalogue with nothing for this language (G21): Almo's searching pose where the grid would be, and one line under it.
@@ -154,7 +154,7 @@ a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .almo-empty .ask-line { margin: 0; }
 
 // The certificate sheet, in the shared popup shell.
-.sheet { display: flex; width: min(88vw, 22rem); flex-direction: column; gap: .85rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: 1.375rem; background: var(--overlay-color); color: var(--text-color); }
+.sheet { display: flex; width: min(88vw, 22rem); flex-direction: column; gap: .85rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: var(--radius-sheet); background: var(--overlay-color); color: var(--text-color); }
 
 // The fulfilment notice and the request list, in the card grammar of the rest of the app.
 .notice-card, .requests-card { padding: 1.4rem 1.6rem; border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }

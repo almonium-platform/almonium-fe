@@ -102,7 +102,7 @@
 .crest-face,
 .crest-layer {
   border: 1.5px solid var(--crest-color);
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   height: 34px;
   left: 0;
   position: absolute;
@@ -187,7 +187,7 @@
 .language-popover {
   background: var(--overlay-color);
   border: 1px solid var(--hairline-color);
-  border-radius: 14px;
+  border-radius: var(--radius-block);
   box-shadow: var(--overlay-shadow);
   display: flex;
   flex-direction: column;
@@ -214,7 +214,7 @@
   align-items: center;
   background: var(--nested-color);
   border: 1.5px solid var(--crest-color);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   color: var(--crest-color);
   display: inline-flex;
   flex: 0 0 40px;
@@ -243,7 +243,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   color: var(--text-color);
   cursor: pointer;
   display: flex;
@@ -288,7 +288,7 @@
 .language-search {
   align-items: center;
   background: var(--nested-color);
-  border-radius: 9px;
+  border-radius: var(--radius-small);
   color: var(--metadata-color);
   display: flex;
   gap: 7px;
@@ -339,7 +339,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-small);
   color: var(--subhead-color);
   cursor: pointer;
   display: flex;
@@ -356,7 +356,7 @@
   span:first-child {
     align-items: center;
     border: 1px dashed var(--control-border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-small);
     color: var(--metadata-color);
     display: flex;
     flex: 0 0 40px;
@@ -394,7 +394,7 @@
   width: min(13.5rem, calc(100vw - 2rem));
   padding: .65rem;
   border: 1px solid var(--hairline-color);
-  border-radius: 1.5rem;
+  border-radius: var(--radius-sheet);
   box-shadow: var(--overlay-shadow);
 
   .menu-section {
@@ -414,7 +414,7 @@
     gap: .7rem;
     min-height: 2.5rem;
     padding: .55rem .7rem;
-    border-radius: .65rem;
+    border-radius: var(--radius-small);
     color: var(--text-color);
     text-decoration: none;
     transition: background-color 150ms ease, color 150ms ease;
@@ -545,7 +545,7 @@
 .notifications {
   background: var(--overlay-color);
   border: 1px solid var(--hairline-color);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-block);
   box-shadow: var(--overlay-shadow);
   display: flex;
   flex-direction: column;
@@ -592,7 +592,7 @@
 
     .notification-item {
       background: transparent;
-      border-radius: .85rem;
+      border-radius: var(--radius-block);
       box-sizing: border-box;
       display: flex;
       flex-direction: row;
@@ -640,7 +640,7 @@
         width: 2.25rem;
         height: 3.1rem;
         overflow: hidden;
-        border-radius: .3rem;
+        border-radius: var(--radius-paper);
         box-shadow: 0 1px 3px rgba(44, 37, 48, .18);
       }
 

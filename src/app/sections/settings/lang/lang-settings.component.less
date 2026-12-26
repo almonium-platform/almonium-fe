@@ -21,7 +21,7 @@ button { font: inherit; }
 .known-card,
 .learning-card {
   box-sizing: border-box;
-  border-radius: 20px;
+  border-radius: var(--radius-block);
   background: var(--card-color);
   box-shadow: var(--box-shadow);
 }
@@ -79,7 +79,7 @@ button { font: inherit; }
 .learner-record.aside {
   margin: 0 -.625rem;
   padding: .1875rem .625rem .5rem;
-  border-radius: 12px;
+  border-radius: var(--radius-block);
   background: var(--nested-color);
 }
 
@@ -99,7 +99,7 @@ button { font: inherit; }
   width: 1.625rem;
   height: 1.625rem;
   flex: 0 0 auto;
-  border-radius: .5rem;
+  border-radius: var(--radius-small);
 }
 
 .colour-trigger {
@@ -132,7 +132,7 @@ button { font: inherit; }
 .aside-tag {
   padding: .125rem .375rem;
   border: 1px solid var(--control-border-color);
-  border-radius: .3125rem;
+  border-radius: var(--radius-small);
   color: var(--metadata-color);
   font-family: var(--font-family-ui);
   font-size: .625rem;
@@ -152,7 +152,7 @@ button { font: inherit; }
   gap: .5rem;
   padding: .375rem 0;
   border: 1px solid var(--control-border-color);
-  border-radius: .5625rem;
+  border-radius: var(--radius-small);
   outline: none;
   background: var(--card-color);
   color: var(--text-color);
@@ -205,7 +205,7 @@ button { font: inherit; }
   flex-direction: column;
   padding: .375rem;
   border: 1px solid var(--hairline-color);
-  border-radius: .875rem;
+  border-radius: var(--radius-block);
   background: var(--overlay-color);
   box-shadow: var(--overlay-shadow);
 }
@@ -216,7 +216,7 @@ button { font: inherit; }
   gap: .75rem;
   padding: .5625rem .75rem;
   border: 0;
-  border-radius: .5625rem;
+  border-radius: var(--radius-small);
   background: none;
   color: var(--text-color);
   cursor: pointer;
@@ -276,7 +276,7 @@ button { font: inherit; }
   width: min(100%, 27rem);
   margin: 0 0 .875rem 2.5rem;
   padding: 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-block);
   background: var(--page-ground);
   border: 1px solid var(--hairline-color);
   box-shadow: var(--overlay-shadow);
@@ -291,7 +291,7 @@ button { font: inherit; }
 
 .colour-title { margin-bottom: .75rem; color: var(--subhead-color); font: 500 .8125rem/1.3 var(--font-family-ui); }
 .colour-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .625rem; }
-.colour-grid button { height: 2.125rem; border: 0; border-radius: .625rem; cursor: pointer; }
+.colour-grid button { height: 2.125rem; border: 0; border-radius: var(--radius-small); cursor: pointer; }
 .colour-grid button.selected { box-shadow: 0 0 0 2px var(--page-ground), 0 0 0 3px var(--brand-primary); }
 .colour-names { margin-top: .75rem; line-height: 1.5; }
 
@@ -359,7 +359,7 @@ button { font: inherit; }
 .allowance-panel {
   margin: .75rem 0 0;
   padding: .6875rem .875rem;
-  border-radius: 12px;
+  border-radius: var(--radius-block);
   background: var(--nested-color);
   color: var(--subhead-color);
   font-size: .78125rem;
@@ -384,18 +384,18 @@ button { font: inherit; }
   gap: .75rem;
   box-sizing: border-box;
   padding: 1.125rem 1.25rem;
-  border-radius: 20px;
+  border-radius: var(--radius-block);
   background: var(--card-color);
   box-shadow: var(--box-shadow);
 }
 
-.sense-lead { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--nested-color); }
+.sense-lead { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-block); background: var(--nested-color); }
 .sense-lead button {
   flex: 1;
   min-width: 0;
   padding: .5625rem .625rem;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--subhead-color);
   cursor: pointer;

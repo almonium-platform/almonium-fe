@@ -103,7 +103,7 @@
   gap: .8rem;
   margin: 0 auto;
   padding: .7rem .8rem .7rem 1rem;
-  border-radius: 18px;
+  border-radius: var(--radius-block);
   background: var(--brand-ink);
   box-shadow: var(--overlay-shadow);
   color: var(--page-ground);
@@ -136,7 +136,7 @@
 
 .reader-rail app-chapter-vocabulary { display: flex; min-height: 0; flex-direction: column; }
 // A tall card scrolls inside its own rounded plate, so the shadow stays whole.
-.reader-rail app-word-card { min-height: 0; overflow-y: auto; border-radius: 1.75rem; scrollbar-width: thin; }
+.reader-rail app-word-card { min-height: 0; overflow-y: auto; border-radius: var(--radius-sheet); scrollbar-width: thin; }
 
 .reader-rail__back {
   display: inline-flex;

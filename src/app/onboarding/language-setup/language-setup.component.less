@@ -9,12 +9,12 @@
 .step-description { margin: .35rem 0 1.25rem; }
 
 .language-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-bottom: 1rem; }
-.language-card { display: flex; flex-direction: column; min-height: 8rem; padding: .9rem; text-align: left; background: var(--nested-color); border: 1px solid var(--hairline-color); border-radius: 1.1rem; color: var(--text-color); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.language-card { display: flex; flex-direction: column; min-height: 8rem; padding: .9rem; text-align: left; background: var(--nested-color); border: 1px solid var(--hairline-color); border-radius: var(--radius-block); color: var(--text-color); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
 .language-card:hover:not(:disabled) { border-color: var(--brand-margin); }
 .language-card.selected { border: 2px solid var(--brand-margin); background: var(--state-selected); padding: calc(.9rem - 1px); }
 .language-card:disabled { cursor: not-allowed; color: var(--disabled-label-color); background: var(--disabled-fill-color); }
 .language-card-top { display: flex; height: 1.4rem; }
-.language-code { border: 1px solid var(--control-border-color); border-radius: .35rem; padding: .1rem .35rem; color: var(--brand-margin); font-family: var(--font-family-ui); font-size: .7rem; font-weight: 600; }
+.language-code { border: 1px solid var(--control-border-color); border-radius: var(--radius-small); padding: .1rem .35rem; color: var(--brand-margin); font-family: var(--font-family-ui); font-size: .7rem; font-weight: 600; }
 .language-name, .language-features { display: block; }
 .language-name { margin-top: .35rem; font-family: var(--font-family-reading); font-size: 1.05rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .language-features { margin-top: .35rem; color: var(--metadata-color); font-size: .72rem; line-height: 1.4; }
@@ -26,7 +26,7 @@
 .native-language button { margin: 0; padding: 0; border: 0; background: none; color: var(--text-color); cursor: pointer; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
 .native-language button:last-child { color: var(--metadata-color); font-weight: 400; }
 .native-note { margin: -.3rem 0 .65rem; }
-.language-explanation { margin-bottom: 1rem; padding: .85rem 1rem; background: var(--nested-color); border-radius: .8rem; line-height: 1.5; }
+.language-explanation { margin-bottom: 1rem; padding: .85rem 1rem; background: var(--nested-color); border-radius: var(--radius-block); line-height: 1.5; }
 .language-explanation p { margin: 0; }
 .language-explanation p + p { margin-top: .35rem; }
 .language-explanation a { color: var(--brand-margin); font-weight: 600; text-decoration: none; }
@@ -52,7 +52,7 @@ form { display: flex; flex-direction: column; width: 100%; }
 .language-swatch { width: 1.375rem; height: 1.375rem; border-radius: .4375rem; }
 .cefr-language-name { color: var(--text-color); font-family: var(--font-family-reading); font-size: .95rem; }
 .cefr-pills { display: flex; gap: .2rem; }
-.cefr-pills button { min-width: 2.125rem; min-height: 2rem; padding: .25rem .4rem; border: 1px solid var(--control-border-color); border-radius: .45rem; background: var(--nested-color); color: var(--subhead-color); cursor: pointer; font-family: var(--font-family-ui); font-size: .7rem; }
+.cefr-pills button { min-width: 2.125rem; min-height: 2rem; padding: .25rem .4rem; border: 1px solid var(--control-border-color); border-radius: var(--radius-small); background: var(--nested-color); color: var(--subhead-color); cursor: pointer; font-family: var(--font-family-ui); font-size: .7rem; }
 .cefr-pills button:hover { border-color: var(--brand-primary); }
 .cefr-pills button.selected { border-color: var(--brand-margin); background: var(--state-selected); color: var(--brand-margin); }
 .level-note { margin: 0 0 1rem; color: var(--metadata-color); font-size: .75rem; line-height: 1.5; }
