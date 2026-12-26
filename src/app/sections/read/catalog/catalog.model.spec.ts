@@ -121,6 +121,7 @@ describe('a batch by author, and what a row may offer', () => {
     const wantable = hit('Kim', 'WANTABLE');
     expect(addable(wantable, [source('GUTENBERG')])).toBeTrue();
     expect(addable(wantable, [source('ELTEC')])).toBeTrue();
+    expect(addable(wantable, [source('UKRLIB')])).toBeTrue();
     expect(addable(wantable, [source('BEQ')])).toBeFalse();
     expect(addable(wantable, [source('GUTENBERG', {translation: true})])).toBeFalse();
     expect(addable({...wantable, year: null}, [source('GUTENBERG')])).toBeFalse();

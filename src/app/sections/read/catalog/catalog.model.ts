@@ -268,6 +268,7 @@ export function sourceLibraryName(kind: string): string {
     case 'STANDARD_EBOOKS': return 'Standard Ebooks';
     case 'WOLNE_LEKTURY': return 'Wolne Lektury';
     case 'ELTEC': return 'ELTeC';
+    case 'UKRLIB': return 'UkrLib';
     case 'BEQ': return 'Bibliothèque électronique du Québec';
     case 'ELG': return 'Ebooks libres et gratuits';
     default: return kind;
@@ -333,7 +334,7 @@ export function parseWorkPage(value: unknown): WorkPage {
 }
 
 /** The libraries whose files the processor fetches while a reader waits; a text from elsewhere can only be wanted. */
-const FETCHED_LIBRARIES: ReadonlySet<string> = new Set(['GUTENBERG', 'STANDARD_EBOOKS', 'WOLNE_LEKTURY', 'ELTEC', 'WIKISOURCE']);
+const FETCHED_LIBRARIES: ReadonlySet<string> = new Set(['GUTENBERG', 'STANDARD_EBOOKS', 'WOLNE_LEKTURY', 'ELTEC', 'UKRLIB', 'WIKISOURCE']);
 
 /**
  * Whether a search row may offer "Add to the shelf" (W10): a wantable work with a known year and a free text of the
