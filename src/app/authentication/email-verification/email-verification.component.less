@@ -1,17 +1,27 @@
+/* The page paints its own ground: the root behind it is Taiga's grey in the dark theme. */
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--page-ground);
+}
+
 .message {
   text-align: center;
   flex-grow: 1;
-  font-weight: 600;
   align-items: center;
   justify-content: center;
   display: flex;
-  font-size: 1.3rem;
+  color: var(--text-color);
+  font-family: var(--font-family-reading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .tui-col_8 {
   width: 100%;
-  padding: 20px;
-  min-width: 360px;
+  padding: 26px 32px;
+  min-width: min(360px, calc(100vw - 2.4rem));
   box-sizing: border-box;
 }
 

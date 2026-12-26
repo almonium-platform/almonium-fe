@@ -11,33 +11,22 @@ import {DismissButtonComponent} from "../elements/dismiss-button/dismiss-button.
   template: `
     @if (isVisible) {
       <div
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(44,37,48,0.75)]"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(44,37,48,0.75)]"
         (pointerdown)="onBackdropPointerDown($event)"
       >
         <div
           [class.fade-slide-in]="isVisible"
           [class.fade-slide-out]="fadeOutAnimating"
-          class="confirm-modal-surface rounded-3xl w-full max-w-xs sm:max-w-sm p-7 relative"
+          class="confirm-modal-surface"
         >
           <app-dismiss-button (closed)="onClose()"/>
-          <div class="flex items-center mb-4 flex-row">
-            @if (tone === 'danger') {
-              <span
-                class="flex items-center justify-center" style="margin-right: 6px">
-                <i
-                  class="fas fa-circle-exclamation text-xl text-red-500"
-                  style="margin-top: 1px"
-                ></i>
-              </span>
-            }
-            <h2 class="text-xl font-bold ml-0.5">{{ title }}</h2>
-          </div>
-          <p class="confirm-modal-copy mb-6 mt-6 text-sm">{{ message }}</p>
+          <h2 class="confirm-modal-title">{{ title }}</h2>
+          <p class="confirm-modal-copy">{{ message }}</p>
           @if (note) {
-            <p class="confirm-modal-copy mb-6 -mt-3 text-sm">{{ note }}</p>
+            <p class="confirm-modal-copy confirm-modal-note">{{ note }}</p>
           }
           @if (confirmationWord) {
-            <label i18n class="confirm-modal-copy block text-sm mb-5">
+            <label i18n class="confirm-modal-label">
               Type <strong>{{ confirmationWord }}</strong> to confirm
               <input
                 type="text"
@@ -49,18 +38,14 @@ import {DismissButtonComponent} from "../elements/dismiss-button/dismiss-button.
               />
             </label>
           }
-          <div class="flex justify-between">
-            <button
-              (click)="onClose()"
-              class="confirm-modal-cancel font-bold"
-              [class.danger]="tone === 'danger'"
-            >
+          <div class="confirm-modal-actions">
+            <button (click)="onClose()" class="confirm-modal-cancel">
               {{ cancelText }}
             </button>
             <button
               (click)="onConfirm()"
               [disabled]="isButtonDisabled"
-              class="confirm-modal-confirm text-white px-4 py-2 font-bold rounded-3xl disabled:bg-gray-400 disabled:cursor-not-allowed"
+              class="confirm-modal-confirm"
               [class.danger]="tone === 'danger'"
             >
               {{ isButtonDisabled ? proceedInLabel : confirmText }}
@@ -86,8 +71,8 @@ export class ConfirmModalComponent implements OnChanges, OnDestroy {
   @Input() useCountdown = false;
   @Input() confirmationWord = '';
   /**
-   * Danger paints the alert icon and the red commit button. A reversible action takes the
-   * plum one and no icon: the modal asks a question, it does not warn.
+   * Danger paints the commit button red; a reversible action takes the plum one. Neither carries an
+   * alert icon: the title and the red button say it (design B4, H6).
    */
   @Input() tone: 'danger' | 'default' = 'danger';
 

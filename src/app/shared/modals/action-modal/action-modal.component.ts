@@ -11,30 +11,26 @@ import {DismissButtonComponent} from "../elements/dismiss-button/dismiss-button.
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (isVisible) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(44,37,48,0.50)]" (pointerdown)="onBackdropPointerDown($event)">
-        <div class="bg-white w-auto rounded-3xl max-w-xs sm:max-w-sm p-7 relative motion-preset-slide-up-sm">
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(44,37,48,0.75)]" (pointerdown)="onBackdropPointerDown($event)">
+        <div class="action-modal motion-preset-slide-up-sm">
           <app-dismiss-button (closed)="onClose()"></app-dismiss-button>
-          <div class="flex items-center mb-4 flex-row">
-            <span class="flex items-center justify-center" style="margin-right: 6px">
-              <i [ngClass]="titleIcon"
-                 style="margin-top: 2px"
-              ></i>
-            </span>
-            <h2 class="text-lg font-bold ml-0.5">{{ title }}</h2>
-          </div>
-          <p class="text-gray-700 mb-6 mt-6 text-sm" [innerHTML]="message"></p>
-          <div class="flex justify-between">
-            <button i18n (click)="onClose()" class="hidden sm:block text-gray-950 underline font-bold hover:underline">Close
+          <h2>
+            @if (titleIcon) {
+              <i [ngClass]="titleIcon" aria-hidden="true"></i>
+            }
+            {{ title }}
+          </h2>
+          <p [innerHTML]="message"></p>
+          <div class="actions">
+            <button i18n type="button" (click)="onClose()" class="close">Close
             </button>
             @if (secondaryActionText) {
-              <button (click)="onConfirmTwo()"
-                      class="bg-white border-(--brand-ink) text-(--brand-ink) px-4 py-2 font-bold rounded-3xl hover:bg-gray-100">
+              <button type="button" (click)="onConfirmTwo()" class="secondary">
                 {{ secondaryActionText }}
               </button>
             }
             @if (primaryActionText) {
-              <button (click)="onConfirmOne()"
-                      class="bg-(--brand-ink) text-white px-4 py-2 font-bold rounded-3xl hover:bg-(--brand-pressed)">
+              <button type="button" (click)="onConfirmOne()" class="primary">
                 {{ primaryActionText }}
               </button>
             }
@@ -42,7 +38,92 @@ import {DismissButtonComponent} from "../elements/dismiss-button/dismiss-button.
         </div>
       </div>
     }
-  `
+  `,
+  styles: [`
+    /* The same card as the confirm and cadence dialogs: 20px serif title, 13.5px body, pill actions. */
+    .action-modal {
+      position: relative;
+      display: grid;
+      width: min(100%, 24.5rem);
+      gap: .875rem;
+      padding: 1.625rem;
+      border-radius: var(--radius-sheet);
+      background: var(--overlay-color);
+      box-shadow: var(--overlay-shadow);
+      color: var(--text-color);
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin: 0;
+      padding-right: 1.75rem;
+      color: var(--brand-ink);
+      font-family: var(--font-family-reading);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0;
+      color: var(--subhead-color);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .625rem;
+      margin-top: .25rem;
+    }
+
+    .actions button {
+      min-height: 2.625rem;
+      padding: .5625rem 1.125rem;
+      border: 1px solid var(--control-border-color);
+      border-radius: 9999px;
+      cursor: pointer;
+      color: var(--text-color);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .actions .close {
+      margin-right: auto;
+      padding-inline: 0;
+      border-color: transparent;
+      color: var(--subhead-color);
+    }
+
+    .actions .secondary:hover {
+      border-color: var(--text-color);
+    }
+
+    .actions .primary {
+      border-color: transparent;
+      background: var(--brand-primary);
+      color: var(--on-brand-color);
+    }
+
+    .actions .primary:hover {
+      background: var(--brand-hover);
+    }
+
+    /* The corner button closes it too, so a phone gives the row to the two actions. */
+    @media (max-width: 640px) {
+      .actions .close {
+        display: none;
+      }
+
+      .actions button {
+        flex: 1 1 auto;
+      }
+    }
+  `]
 })
 export class ActionModalComponent {
   @Input() isVisible = false;

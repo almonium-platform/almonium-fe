@@ -23,7 +23,8 @@ export class NavbarWrapperComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
   protected userInfo: UserInfo | null = null;
-  protected currentRoute = '';
+  // The bar mounts after the first navigation has ended, so it starts from the address already there.
+  protected currentRoute = this.router.url;
   protected isAuthenticated = false;
 
   constructor() {

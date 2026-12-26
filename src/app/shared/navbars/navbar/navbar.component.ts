@@ -452,6 +452,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return this.langColors[language] || '#7A6BB8';
   }
 
+  /** Whether the open page belongs to a bar link: its address, or anything below it. */
+  protected isSection(...roots: string[]): boolean {
+    const path = this.currentRoute.split(/[?#]/)[0];
+    return roots.some(root => path === root || path.startsWith(`${root}/`));
+  }
+
   protected getLanguageStyles(language: string): Record<string, string> {
     return {'--crest-color': this.getLanguageColor(language)};
   }

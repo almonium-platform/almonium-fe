@@ -1,25 +1,26 @@
 @import '../onboarding.styles.less';
 
-.language-step { max-width: 42rem; align-items: stretch; }
+/* D1: the picker is one 620px card, its text on the left edge. The settings sheet below sets its own size. */
+.card.step.language-step:not(:has(.sheet-heading)) { width: min(38.75rem, calc(100vw - 2rem)); max-width: none; align-items: stretch; gap: 0; padding: 1.75rem 2.125rem 2rem; box-sizing: border-box; }
 /* The settings sheet: `.card.step` centres and caps its children at 30rem, so the sheet restates the
    width and lets the heading and form share the left edge. */
-.language-step:has(.sheet-heading) { width: min(38rem, calc(100vw - 2rem)); max-width: none; align-items: stretch; gap: 1.25rem; padding: 1.5rem 1.75rem 1.75rem; }
-.header-row { justify-content: flex-start; padding: 0; font-family: var(--font-family-reading); color: var(--text-color); }
+.language-step:has(.sheet-heading) { box-sizing: border-box; width: min(38rem, calc(100vw - 2.5rem)); margin: 0; max-width: none; align-items: stretch; gap: 1.25rem; padding: 1.5rem 1.75rem 1.75rem; }
 .step-description, .native-language, .native-note, .language-explanation { margin: 0; color: var(--subhead-color); font-size: .9rem; text-align: left; }
-.step-description { margin: .35rem 0 1.25rem; }
+.step-description { margin: .5rem 0 1.375rem; }
 
 .language-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin-bottom: 1rem; }
-.language-card { display: flex; flex-direction: column; min-height: 8rem; padding: .9rem; text-align: left; background: var(--nested-color); border: 1px solid var(--hairline-color); border-radius: var(--radius-block); color: var(--text-color); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.language-card { display: flex; flex-direction: column; min-height: 8rem; padding: .9rem; text-align: left; background: transparent; border: 1px solid var(--hairline-color); border-radius: var(--radius-block); color: var(--text-color); cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
 .language-card:hover:not(:disabled) { border-color: var(--brand-margin); }
-.language-card.selected { border: 2px solid var(--brand-margin); background: var(--state-selected); padding: calc(.9rem - 1px); }
+.language-card.selected { border: 2px solid var(--brand-primary); background: var(--state-selected); padding: calc(.9rem - 1px); }
 .language-card:disabled { cursor: not-allowed; color: var(--disabled-label-color); background: var(--disabled-fill-color); }
-.language-card-top { display: flex; height: 1.4rem; }
+.language-card-top { display: flex; align-items: center; justify-content: space-between; height: 1.4rem; }
+.language-card.selected .language-card-top::after { content: '✓' / ''; color: var(--brand-primary); font-size: .8125rem; }
 .language-code { border: 1px solid var(--control-border-color); border-radius: var(--radius-small); padding: .1rem .35rem; color: var(--brand-margin); font-family: var(--font-family-ui); font-size: .7rem; font-weight: 600; }
 .language-name, .language-features { display: block; }
 .language-name { margin-top: .35rem; font-family: var(--font-family-reading); font-size: 1.05rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .language-features { margin-top: .35rem; color: var(--metadata-color); font-size: .72rem; line-height: 1.4; }
 .language-features.special-features { color: var(--dark-raspberry); }
-.another-language { justify-content: center; border-style: dashed; }
+.another-language { justify-content: center; border: 1px dashed var(--metadata-color); }
 .another-language .language-name { color: var(--brand-margin); }
 
 .native-language { margin-bottom: .65rem; }
@@ -42,6 +43,7 @@ form { display: flex; flex-direction: column; width: 100%; }
 .cefr-lang-chip { padding: .75rem 1rem; }
 .target-disabled input[tuiInputChip] { cursor: not-allowed; }
 
+.sheet-heading .header-row { font-size: 1.5rem; }
 .sheet-heading { display: flex; flex-direction: column; gap: .2rem; padding-right: 2rem; }
 .sheet-step { color: var(--metadata-color); font-size: .72rem; }
 .slot-summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: -1rem 0 1rem; color: var(--metadata-color); font-size: .75rem; }
@@ -61,6 +63,7 @@ form { display: flex; flex-direction: column; width: 100%; }
 .sheet-actions app-button { flex: 1; }
 
 @media (max-width: 560px) {
+  .card.step.language-step:not(:has(.sheet-heading)) { padding: 1.25rem 1rem; }
   .language-step:has(.sheet-heading) { padding: 1.25rem 1rem 1rem; }
   .cefr-language-row { grid-template-columns: 1.375rem 1fr; }
   .cefr-pills { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); }

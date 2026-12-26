@@ -8,10 +8,14 @@ button {
 
 .downgrade-pick {
   display: flex;
-  width: min(100%, 32.5rem);
+  width: min(32.5rem, calc(100vw - 2.5rem));
   flex-direction: column;
   gap: 1.125rem;
   padding: 1.625rem 1.75rem;
+  border-radius: var(--radius-sheet);
+  background: var(--overlay-color);
+  box-sizing: border-box;
+  color: var(--text-color);
 }
 
 .pick-heading {
@@ -103,7 +107,7 @@ button {
 }
 
 .choice-meta {
-  color: #7e7e7e;
+  color: var(--metadata-color);
   font-size: .71875rem;
 }
 
@@ -125,8 +129,9 @@ button {
 }
 
 .keep-action:disabled {
+  background: var(--disabled-fill-color);
+  color: var(--disabled-label-color);
   cursor: wait;
-  opacity: .6;
 }
 
 /* A text link, never a second button: there is one commit action on this sheet. */
@@ -134,7 +139,7 @@ button {
   padding: 0;
   border: 0;
   background: none;
-  color: #7e7e7e;
+  color: var(--metadata-color);
   cursor: pointer;
   font-size: .78125rem;
 }
@@ -145,7 +150,7 @@ button {
 
 .pick-note {
   margin: 0;
-  color: #7e7e7e;
+  color: var(--metadata-color);
   font-size: .75rem;
   line-height: 1.55;
 }

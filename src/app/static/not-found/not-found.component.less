@@ -1,100 +1,58 @@
-.left-section, .right-section {
-  height: auto;
-  width: 50%; /* Side-by-side in wide screens */
-  padding: 2rem;
+/* Almo's slot map: Searching on a full-page 404, 160 to 200px, left-aligned with the text block and
+   read before it. Never centred over it. */
+.not-found {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(100%, 26rem);
+  padding: 2rem 1.5rem;
+  box-sizing: border-box;
 }
 
 .not-found-img {
-  padding-right: 5em;
-  max-width: 50vw; /* Keep the image responsive to width */
-  max-height: 40vh; /* Prevent the image from exceeding 80% of the viewport height */
-  object-fit: contain; /* Ensure that the entire image fits within the container */
-}
-
-.right-section {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  width: 11.25rem;
+  height: auto;
+  margin-bottom: 1.5rem;
 }
 
 .not-found-title {
-  font-size: min(5vh, 5vw); /* Responsive font size based on viewport width */
+  margin: 0;
   color: var(--brand-ink);
-  font-weight: bold;
-  margin-bottom: 1em;
+  font-family: var(--font-family-reading);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .not-found-caption {
-  font-size: min(3vh, 3vw); /* Responsive font size based on viewport width */
+  margin: .5rem 0 1.5rem;
   color: var(--subhead-color);
-  margin-bottom: 1.5em;
-  line-height: 1.5;
-}
-
-.go-back-container {
-  margin-top: 10px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
 .go-back-link {
-  display: inline-block;
-  text-decoration: none;
-  font-size: min(3vh, 3vw); /* Responsive font size based on viewport width */
+  padding: .6875rem 1.375rem;
+  border-radius: 9999px;
+  background: var(--brand-primary);
   color: var(--on-brand-color);
-  background-color: var(--brand-primary);
-  padding: min(2vh, 2vw) min(3vh, 3vw);
-  border: none;
-  border-radius: min(6vh, 6vw);
-  transition: background-color 0.3s ease, transform 0.3s ease;
-  white-space: nowrap; /* Prevent wrapping */
-  overflow: hidden; /* Hide overflow if it occurs */
-  text-overflow: ellipsis; /* Add ellipsis if text overflows */
+  font-size: .9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .go-back-link:hover {
-  background-color: var(--brand-pressed);
-  transform: translateY(-2px);
+  background: var(--brand-hover);
+  transform: translateY(-1px);
 }
 
-/* Media Queries for responsiveness */
-@media (max-width: 900px) {
-  .base-container {
-    flex-direction: column; /* Stack elements vertically on smaller screens */
-  }
-
-  .left-section, .right-section {
-    width: 100%; /* Full width for both sections */
-    padding: 1rem; /* Adjust padding for smaller screens */
-  }
-
-  .not-found-img {
-    padding-right: unset;
-  }
-
-  .right-section {
-    align-items: center; /* Center align the test */
-    text-align: center; /* Center test */
-  }
-
-  .not-found-title {
-    font-size: min(6vh, 6vw); /* Responsive font size based on viewport width */
-  }
-
-  .not-found-caption {
-    font-size: min(4vh, 4vw); /* Responsive font size based on viewport width */
-  }
-
-  .go-back-link {
-    padding: min(3vh, 3vw) min(6vh, 6vw);
-    font-size: min(4vh, 4vw);
-  }
+.go-back-link:active {
+  background: var(--brand-pressed);
+  transform: translateY(1px);
 }
 
-@media (max-height: 500px) {
-  .left-section {
-    padding: 1rem; /* Reduce padding on smaller heights */
-  }
+.go-back-link:focus-visible {
+  outline: 3px solid var(--brand-primary);
+  outline-offset: 3px;
 }

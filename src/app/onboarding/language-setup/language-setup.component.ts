@@ -46,6 +46,9 @@ type CefrFormGroup = FormGroup<{
   cefrLevel: FormControl<CEFRLevel | null>;
 }>;
 
+/** Five languages and the "Another language" card fill two rows of three (design D1). */
+const FIRST_LANGUAGE_CARDS = 5;
+
 @Component({
   selector: 'app-language-setup',
   templateUrl: './language-setup.component.html',
@@ -762,11 +765,11 @@ export class LanguageSetupComponent implements OnInit, OnDestroy {
 
   protected get visibleTargetLanguages(): Language[] {
     const languages = this.orderTargetLanguages([...this.specialTargetLanguages, ...this.otherTargetLanguages]);
-    return this.showAllLanguages ? languages : languages.slice(0, 6);
+    return this.showAllLanguages ? languages : languages.slice(0, FIRST_LANGUAGE_CARDS);
   }
 
   protected get remainingLanguageCount(): number {
-    return Math.max(0, this.specialTargetLanguages.length + this.otherTargetLanguages.length - 6);
+    return Math.max(0, this.specialTargetLanguages.length + this.otherTargetLanguages.length - FIRST_LANGUAGE_CARDS);
   }
 
   protected get detectedNativeLanguage(): string {

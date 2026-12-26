@@ -27,7 +27,7 @@
   display: grid;
   width: min(100%, 25rem);
   gap: .75rem;
-  padding: 1.75rem;
+  padding: 1.625rem;
   border-radius: var(--radius-sheet);
   background: var(--overlay-color);
   box-shadow: var(--overlay-shadow);
@@ -40,16 +40,16 @@ h2 {
   margin: 0;
   color: var(--brand-ink);
   font-family: var(--font-family-reading);
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.35;
 }
 
 .lede {
   margin: 0;
-  color: var(--subhead-color);
-  font-size: .85rem;
-  line-height: 1.5;
+  color: var(--text-color);
+  font-size: 13.5px;
+  line-height: 1.6;
 }
 
 /* The figures are the commitment. They read as a receipt, not as prose. */
@@ -57,32 +57,35 @@ h2 {
   display: grid;
   gap: .5rem;
   margin: .35rem 0 0;
-  padding: .9rem 1rem;
+  padding: 1rem 1.125rem;
   border-radius: var(--radius-block);
   background: var(--nested-color);
 }
 
 .figures > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-dt { color: var(--subhead-color); font-size: .82rem; }
-dd { margin: 0; color: var(--brand-ink); font-size: .86rem; font-weight: 600; text-align: right; }
+dt { color: var(--subhead-color); font-size: 13.5px; }
+dd { margin: 0; color: var(--brand-ink); font-size: 13.5px; text-align: right; }
+
+/* What is taken today is the one figure in bold. */
+dd.due { font-weight: 600; }
 
 /* Load-bearing: without it, a switch that lands next year reads as stalling rather than as already paid for. */
 .explanation {
   margin: .15rem 0 0;
-  color: var(--subhead-color);
-  font-size: .8rem;
-  line-height: 1.5;
+  color: var(--text-color);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.actions { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .35rem; }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: .625rem; margin-top: .35rem; }
 .actions.stacked { flex-direction: column; align-items: stretch; }
 
 button {
-  min-height: 2.6rem;
+  min-height: 2.625rem;
   border-radius: 9999px;
   cursor: pointer;
   font: inherit;
-  font-size: .84rem;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -91,7 +94,7 @@ button {
   flex: 1 1 auto;
   padding: .65rem 1.25rem;
   border: 0;
-  background: var(--brand-ink);
+  background: var(--brand-primary);
   color: var(--on-brand-color);
 }
 
@@ -104,23 +107,26 @@ button {
 
 .cancel {
   flex: 0 0 auto;
-  padding: .65rem 1rem;
-  border: 0;
+  padding: .65rem 1.25rem;
+  border: 1px solid var(--control-border-color);
   background: transparent;
   color: var(--text-color);
 }
 
-button:disabled { cursor: wait; opacity: .65; }
+.commit:hover:not(:disabled) { background: var(--brand-hover); }
+.secondary:hover:not(:disabled), .cancel:hover:not(:disabled) { border-color: var(--text-color); }
+
+button:disabled { cursor: wait; }
+.commit:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); }
+.secondary:disabled, .cancel:disabled { color: var(--disabled-label-color); }
 
 .footnote {
   margin: .15rem 0 0;
-  color: var(--metadata-color);
-  font-size: .74rem;
+  color: var(--subhead-color);
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
 @media (max-width: 640px) {
   .cadence-surface { padding: 1.25rem; border-radius: var(--radius-sheet); }
-  .actions { align-items: stretch; flex-direction: column-reverse; }
-  .cancel { width: 100%; }
 }

@@ -1,12 +1,14 @@
 <ng-template #paywallContent>
-  <section class="paywall" [class.page-layout]="layout === 'page'">
+  <section class="paywall" [class.page-layout]="layout !== 'modal'" [class.section-layout]="layout === 'section'">
     <header class="paywall-head">
       @if (backLabel) {
         <button type="button" class="paywall-back" (click)="back.emit()">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ backLabel }}
         </button>
       }
-      <span i18n class="eyebrow">Pricing</span>
+      @if (layout !== 'section') {
+        <span i18n class="eyebrow">Pricing</span>
+      }
       <h1 i18n>Reading is free, and stays free</h1>
       <p i18n>Paying covers the parts that cost something every time you use them.</p>
     </header>

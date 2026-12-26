@@ -11,6 +11,8 @@ import {PlanType} from '../../../models/userinfo.model';
 interface Figure {
   label: string;
   value: string;
+  /** The amount taken today: the one figure the receipt sets in bold. */
+  due?: boolean;
 }
 
 /**
@@ -82,7 +84,7 @@ export class CadenceChangeModalComponent {
       return [
         {label: $localize`Refund to your card`, value: this.amount(refund.refundMinorUnits ?? 0)},
         {label: this.billingStartsLabel(preview.targetType), value: this.when(refund.effectiveAt)},
-        {label: $localize`Due now`, value: this.amount(refund.dueNowMinorUnits)},
+        {label: $localize`Due now`, value: this.amount(refund.dueNowMinorUnits), due: true},
       ];
     }
     const option = this.scheduledOption ?? this.proratedOption;
@@ -97,7 +99,7 @@ export class CadenceChangeModalComponent {
         value: `−${this.amount(option.creditMinorUnits)}`,
       });
     }
-    figures.push({label: $localize`Due now`, value: this.amount(option.dueNowMinorUnits)});
+    figures.push({label: $localize`Due now`, value: this.amount(option.dueNowMinorUnits), due: true});
     if (option.kind === CadenceChangeKind.SCHEDULED) {
       figures.push({
         label: preview.currentType === PlanType.YEARLY ? $localize`Annual plan runs until` : $localize`Monthly plan runs until`,

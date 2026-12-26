@@ -33,7 +33,8 @@ const CLAIMED_COUNT_VISIBLE = false;
   styleUrls: ['./paywall.component.less'],
 })
 export class PaywallComponent implements OnInit, OnDestroy {
-  @Input() layout: 'modal' | 'page' = 'modal';
+  // A dialog, the pricing page, or a section of the landing, which sets it at the landing's own size.
+  @Input() layout: 'modal' | 'page' | 'section' = 'modal';
   // Set when the paywall is a detour inside another dialog: the reader came from somewhere with
   // unfinished work, so the head offers the way back instead of only a dismiss.
   @Input() backLabel: string | null = null;
@@ -112,7 +113,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
   // Counting saved items means one request per target language, so it only runs on the full
   // pricing page, where the free card is the reader's own plan rather than a comparison.
   private loadSavedItems(userInfo: UserInfo) {
-    if (this.layout !== 'page' || userInfo.premium || this.savedItems !== null) {
+    if (this.layout === 'modal' || userInfo.premium || this.savedItems !== null) {
       return;
     }
 

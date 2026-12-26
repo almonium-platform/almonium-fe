@@ -1,9 +1,15 @@
 @import '../navbar-base.less';
 
-/* Horizontal lockup: the emblem's ink at the wordmark's cap-height, one cap-height between.
-   At 11rem the wordmark's cap-height is about 1.375rem; the flat logo's ink fills 93% of its box. */
+/* C1: the bar breathes 26px at the sides, like the signed-in one. */
+.navbar-content {
+  padding-inline: 1.625rem;
+}
+
+/* Horizontal lockup (Constitution 6): the emblem's ink at the wordmark's cap-height, one cap-height
+   between ink and ink. At 11rem the cap-height is 1.375rem; both drawings carry a little empty
+   edge (5px together), so the gap is that much smaller than the distance the eye sees. */
 .public-brand {
-  gap: 1.375rem;
+  gap: 1.0625rem;
 }
 
 .public-brand .app-icon {
@@ -25,8 +31,12 @@
 
 .public-links {
   display: flex;
-  gap: 1.75rem;
+  gap: 1.5rem;
   margin-left: auto;
+}
+
+.public-links a.nav-link {
+  font-size: .875rem;
 }
 
 .section {
@@ -42,11 +52,11 @@
   border: 1.5px solid var(--text-color);
   border-radius: 999px;
   color: var(--text-color);
-  font-size: 1rem;
+  font-size: .875rem;
   font-weight: 600;
-  line-height: 1;
-  margin-left: .6rem;
-  padding: .7rem 1.35rem;
+  line-height: 1.3;
+  padding: 9px 20px;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color 150ms ease, color 150ms ease;
 
@@ -68,9 +78,11 @@
   justify-content: center;
   padding: .45rem;
 
-  &:hover,
-  &:focus-visible {
+  &:hover {
     background: var(--state-hover);
+  }
+
+  &:focus-visible {
     outline: 2px solid var(--brand-margin);
   }
 }
@@ -91,6 +103,7 @@
 .menu-item {
   border-radius: var(--radius-small);
   color: var(--text-color);
+  font-size: .9375rem;
   padding: .7rem .85rem;
   text-decoration: none;
 
@@ -104,11 +117,11 @@
 
 @media (max-width: 690px) {
   .navbar-content {
-    padding-inline: .7rem;
+    padding-inline: 1.125rem;
   }
 
   .public-brand {
-    gap: 1.0625rem;
+    gap: .8125rem;
   }
 
   .public-brand .app-icon {
@@ -122,7 +135,6 @@
   }
 
   .auth-btn {
-    margin-left: 0;
     padding-inline: 1rem;
   }
 

@@ -1,5 +1,12 @@
 @import 'onboarding.styles.less';
 
+/* The page paints its own ground: the root behind it is Taiga's grey in the dark theme. */
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--page-ground);
+}
+
 .top-container {
   display: flex;
   flex-direction: column;
@@ -40,19 +47,18 @@
   background: transparent;
   color: var(--metadata-color);
   font: inherit;
-  font-size: .875rem;
+  font-size: .8125rem;
   text-align: left;
   cursor: pointer;
 }
 
 .progress-step:disabled {
   cursor: default;
-  opacity: .55;
 }
 
 .progress-step.active {
   color: var(--brand-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .progress-step.complete {
@@ -66,10 +72,17 @@
   height: 1.25rem;
   flex: 0 0 1.25rem;
   border-radius: 50%;
-  background: var(--brand-primary);
-  color: var(--page-ground);
+  background: var(--hairline-color);
+  color: var(--metadata-color);
   font-size: .6875rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+/* D6: only the step you are on, and the ones behind you, are filled. */
+.progress-step.active .progress-marker,
+.progress-step.complete .progress-marker {
+  background: var(--brand-primary);
+  color: var(--on-brand-color);
 }
 
 .progress-separator {

@@ -2,7 +2,17 @@
   --tui-background-accent-1: var(--brand-primary);
   --tui-status-negative: var(--danger-text-color);
   --tui-text-negative: var(--danger-text-color);
-  --tui-radius-l: .75rem;
+  --tui-radius-l: var(--radius-block);
+}
+
+/* B1: a 46px field with 14px text and a hairline, no drop shadow. */
+.auth-body tui-textfield[data-size='l'] {
+  --t-height: 2.875rem;
+  height: 2.875rem;
+  min-height: 2.875rem;
+  padding: 0 .875rem;
+  box-shadow: none;
+  font-size: 14px;
 }
 
 form {
@@ -10,7 +20,7 @@ form {
   flex-direction: column; // Arrange children in a column
   justify-content: center;
   align-items: center;
-  width: 100%; // Ensures the form takes the full width of ¶the container
+  width: 100%; // Ensures the form takes the full width of the container
   max-width: 400px; // Maximum width of the form
 }
 
@@ -96,21 +106,16 @@ button[tuiButton] {
 
 .auth-legal {
   margin: 20px 0 0;
-  color: var(--metadata-color);
+  color: var(--subhead-color);
   font-size: 11.5px;
   line-height: 1.5;
   text-align: center;
+  text-wrap: balance;
 }
 
 .auth-legal a {
-  color: var(--brand-margin);
-  font-weight: 500;
-}
-
-.separator {
-  text-align: center;
-  margin: 20px 0;
-  font-weight: bold;
+  color: var(--dark-raspberry);
+  font-weight: 400;
 }
 
 .greeting {
@@ -135,7 +140,7 @@ button[tuiButton] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.125rem;
+  gap: .875rem;
   margin: 1.875rem 0 0;
 }
 
@@ -150,8 +155,8 @@ button[tuiButton] {
 }
 
 .logo-emblem {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.125rem;
+  height: 2.125rem;
   background: center / contain no-repeat var(--brand-flat-logo-image);
 }
 
@@ -159,9 +164,15 @@ button[tuiButton] {
   display: flex;
   align-items: center;
   text-align: center;
+  gap: .75rem;
   margin: 20px 0;
-  min-width: 280px;
-  padding: 0 1rem;
+  color: var(--metadata-color);
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+}
+
+.separator b {
+  font-weight: 600;
 }
 
 .auth-field {
@@ -173,7 +184,7 @@ button[tuiButton] {
 
 .auth-field label,
 .password-label {
-  color: var(--metadata-color);
+  color: var(--subhead-color);
   font-size: 12px;
   font-weight: 500;
 }
@@ -185,7 +196,9 @@ button[tuiButton] {
 }
 
 .password-label a {
-  color: var(--brand-margin);
+  color: var(--dark-raspberry);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .identified-email {
@@ -202,6 +215,13 @@ button[tuiButton] {
   color: var(--text-color);
   cursor: pointer;
   font: inherit;
+  font-size: 13.5px;
+}
+
+.identified-email tui-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--subhead-color);
 }
 
 .identified-email span {
@@ -213,8 +233,9 @@ button[tuiButton] {
 }
 
 .identified-email strong {
-  color: var(--brand-margin);
+  color: var(--dark-raspberry);
   font-size: 12px;
+  font-weight: 600;
 }
 
 .password-rule {
@@ -227,15 +248,7 @@ button[tuiButton] {
 .separator::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid var(--brand-ink);
-}
-
-.separator::before {
-  margin-right: .4em;
-}
-
-.separator::after {
-  margin-left: .4em;
+  border-bottom: 1px solid var(--ground-hairline-color);
 }
 
 .auth-modal-overlay {

@@ -1,12 +1,15 @@
-.base-container {
+/* Almo is left-aligned with the text he introduces, never centred over it. */
+.not-ready {
+  display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.5rem;
 }
 
 .text {
-  padding: 0 1em 2em 1em;
-  font-size: 25px;
-  text-align: center;
-  color: var(--text-color);
-  font-weight: 600;
-  line-height: 1.5;
+  color: var(--subhead-color);
+  font-family: var(--font-family-reading);
+  font-size: 1.125rem;
+  line-height: 1.55;
 }

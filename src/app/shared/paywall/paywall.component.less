@@ -78,8 +78,8 @@ button { font: inherit; }
   display: flex;
   flex-direction: column;
   gap: .75rem;
-  padding: 1.25rem 1.375rem;
-  border-radius: var(--radius-block);
+  padding: 1.375rem 1.5rem;
+  border-radius: var(--radius-sheet);
 }
 
 .tier.free {
@@ -101,6 +101,7 @@ button { font: inherit; }
   color: var(--paywall-plate-ink);
 }
 
+.tier .eyebrow { margin-bottom: 0; }
 .tier.paid .eyebrow { color: var(--paywall-plate-eyebrow); }
 
 .tier-label {
@@ -282,6 +283,30 @@ button { font: inherit; }
   line-height: 1.55;
 }
 
+// Landing v3: one section among others, so it takes the landing's heading, measure and card size,
+// and no kicker, which would only repeat the bar.
+.paywall.section-layout {
+  width: 100%;
+  gap: 1.625rem;
+
+  .paywall-head { gap: .5625rem; }
+  .paywall-head h1 { font-size: clamp(1.9375rem, 4vw, 2.375rem); line-height: 1.15; }
+  .paywall-head p { font-size: 1rem; line-height: 1.65; }
+  .tiers { gap: 1.125rem; }
+  .tier { gap: 1rem; padding: 1.875rem 2rem; }
+  .billing-toggle button { font-size: .84375rem; padding: .5rem .875rem; }
+  .price-value { font-size: 2.125rem; }
+  .price-period { font-size: 1.0625rem; }
+  .price s { font-size: 1rem; }
+  .price-alt { font-size: .8125rem; }
+  .features { gap: .5rem; font-size: .90625rem; }
+  .cta { margin-top: .25rem; font-size: .90625rem; }
+  .cta.ghost { padding: .6875rem 1.5rem; }
+  .cta.gradient { padding: .75rem 1.625rem; }
+  .founder-notes { gap: .3125rem; font-size: .8125rem; }
+  .paywall-foot { max-width: 70ch; font-size: .875rem; line-height: 1.6; }
+}
+
 @media (max-width: 44rem) {
   .paywall {
     padding: 1.25rem 1rem;
@@ -291,6 +316,8 @@ button { font: inherit; }
   .paywall.page-layout { padding: 0; }
 
   .tiers { grid-template-columns: 1fr; }
+
+  .paywall.section-layout .tier { padding: 1.5rem 1.375rem; }
 
   .cta { align-self: stretch; text-align: center; }
 }

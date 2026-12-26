@@ -1,5 +1,6 @@
 @import '../onboarding.styles.less';
-.greeting-step { max-width: 28rem; text-align: center; }
-.greeting-step img { width: 10rem; height: 10rem; object-fit: contain; }
-.greeting-step h1 { margin: 0; font-family: var(--font-family-reading); font-size: 1.7rem; color: var(--text-color); }
+/* Almo is left-aligned with the text block, never centred over it. */
+.card.step.greeting-step { max-width: 28rem; align-items: flex-start; text-align: left; }
+.greeting-step img { width: 10rem; height: 10rem; margin-left: -.625rem; object-fit: contain; }
+.greeting-step h1 { margin: 0; font-family: var(--font-family-reading); font-size: 1.6875rem; font-weight: 600; line-height: 1.2; color: var(--text-color); }
 .greeting-step p { margin: .65rem 0 0; color: var(--subhead-color); }

@@ -67,10 +67,10 @@ import {Subject, takeUntil} from "rxjs";
 
       .embedded {
         margin: auto;
-        border-radius: var(--radius-block);
+        border-radius: var(--radius-sheet);
         width: fit-content;
-        box-shadow: 0 10px 15px -3px rgba(44, 37, 48, 0.1), 0 4px 6px -4px rgba(44, 37, 48, 0.1);
-        max-width: min(48rem, 95%);
+        box-shadow: var(--overlay-shadow);
+        max-width: min(48rem, 100%);
       }
 
       .bg-overlay {

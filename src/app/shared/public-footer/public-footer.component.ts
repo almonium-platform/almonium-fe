@@ -70,13 +70,14 @@ import {APP_STORE_URL, PLAY_STORE_URL} from '../store-links';
       gap: 8px 22px;
       flex-wrap: wrap;
       font-size: 12px;
-      color: #8d8298;
+      color: #a99aa8;
     }
-    .footer-legal a { color: #8d8298; }
+    .footer-legal a { color: #a99aa8; }
     .footer-legal a:last-child { margin-left: auto; }
     nav a:hover, .footer-legal a:hover { color: #f9f6f5; }
     @media (max-width: 700px) {
       .footer-inner { padding: 32px 18px 24px; }
+      .footer-legal a:last-child { margin-left: 0; }
     }
   `],
 })

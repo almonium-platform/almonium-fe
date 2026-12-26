@@ -2,7 +2,7 @@ import { Component, DestroyRef, OnInit, inject, ChangeDetectionStrategy } from '
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {AuthService} from '../auth/auth.service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {TuiError, TuiIcon, TuiNotificationService, TuiTextfieldComponent, TuiTextfieldOptionsDirective} from '@taiga-ui/core/components';
+import {TuiError, TuiIcon, TuiInput, TuiNotificationService, TuiTextfieldComponent, TuiTextfieldOptionsDirective} from '@taiga-ui/core/components';
 import {TUI_VALIDATION_ERRORS} from '@taiga-ui/core/tokens';
 import {TuiPassword} from '@taiga-ui/kit/directives';
 import {NgxParticlesModule} from '@tsparticles/angular';
@@ -26,6 +26,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
     TuiPassword,
     TuiTextfieldComponent,
     TuiTextfieldOptionsDirective,
+    TuiInput,
     ButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,

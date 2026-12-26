@@ -51,6 +51,16 @@ import {TuiSkeleton} from "@taiga-ui/kit/directives";
       </span>
     </button>
   `,
+  /* Foundations, buttons: every label is weight 600, and the full-size plum button is about 48px high. */
+  styles: [`
+    .solid-button,
+    .gradient-button {
+      min-height: 3rem;
+      padding: .75rem 1.375rem;
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+  `],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     AsyncPipe,
