@@ -3,6 +3,7 @@ import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, injec
 import {ReadService} from "./read.service";
 import {editionKind} from './edition-kind';
 import {Book, ratedLevel} from './book.model';
+import {putForward} from './quiet-books';
 import {Router, RouterLink} from "@angular/router";
 import {TargetLanguageDropdownService} from "../../services/target-language-dropdown.service";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
@@ -200,6 +201,9 @@ export class ReadComponent implements OnInit, OnDestroy {
 
     const language = this.languageControl.value;
     if (language) books = books.filter(book => book.language === language);
+    // a visitor who has asked for nothing is not shown a quiet language; a signed-in reader's shelf is
+    // already the language they learn
+    if (!this.isAuthenticated) books = putForward(books, Boolean(language || this.searchTerm));
 
     const type = this.editionControl.value;
     if (type !== 'all') {

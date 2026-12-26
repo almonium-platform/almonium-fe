@@ -5,6 +5,7 @@ import {catchError, of} from 'rxjs';
 import {BookCoverComponent} from '../../read/book-cover/book-cover.component';
 import {CoverArtService} from '../../read/book-cover/cover-art.service';
 import {Book} from '../../read/book.model';
+import {putForward} from '../../read/quiet-books';
 import {ReadService} from '../../read/read.service';
 
 const FEATURED_WORKS = [
@@ -42,7 +43,8 @@ export class LandingBooksComponent {
   protected readonly books = toSignal(inject(ReadService).getBooks().pipe(catchError(() => of(null))));
 
   protected readonly shelf = computed(() =>
-    oneEditionPerWork(this.books() ?? [])
+    // the strip puts books forward, so a quiet language is left off it; the search below still finds them
+    oneEditionPerWork(putForward(this.books() ?? [], false))
       .map(book => ({
         book,
         hasCover: Boolean(this.coverArt.for(book.workSlug) ?? book.coverUrl),
