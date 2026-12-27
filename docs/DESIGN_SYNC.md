@@ -32,7 +32,7 @@ app changes.
 - **Raspberry is for buttons, plum is for links.** Every main button is filled with `--action-color` (#872657, dark
   #D98BA8) and outlined asks such as "I want this" and a switch that is on use it too (as E5, E6 and D10 draw it). Links, small
   labels, levels, progress and whatever is already chosen take plum (`--link-color`, `--brand-primary`). A picked segment is a white
-  thumb with plum words, never a filled pill. A tooltip is an ink plate. Red is only for what cannot be undone; the
+  thumb with plum words, never a filled pill. A tooltip is an ink plate. The keyboard ring is plum, never the browser's black. Red is only for what cannot be undone; the
   gradient is only for Premium. Still raspberry without being buttons: your own chat bubble, unread counts, warnings,
   and the highlight on a word or passage. The drawings that show plum buttons or raspberry links are out of date.
 - **Small grey text** is `--metadata-color` #766a75 on light grounds (4.8:1), not the drawings' #a99aa8 (2.5:1).

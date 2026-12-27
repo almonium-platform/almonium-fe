@@ -70,6 +70,13 @@ input::placeholder, textarea::placeholder {
   color: var(--metadata-color);
 }
 
+/* Whatever takes the keyboard and draws no ring of its own: without this the browser draws a black one. `:where` weighs
+   nothing, so every component's own rule still wins. */
+:where(:focus-visible) {
+  outline: 2px solid var(--brand-margin);
+  outline-offset: 2px;
+}
+
 input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 2px solid var(--brand-margin);
   outline-offset: 2px;
