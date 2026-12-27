@@ -37,7 +37,7 @@ h2 { font-size: 1.25rem; }
 .book { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0; }
 .book + .book { border-top: 1px solid var(--ground-hairline-color); }
 .cover { display: block; align-self: start; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); transition: transform 160ms ease, box-shadow 160ms ease; }
-.cover:hover { box-shadow: var(--shadow-book); transform: translateY(-2px); }
+.cover:hover { box-shadow: var(--shadow-book); text-decoration: none; transform: translateY(-2px); }
 .book__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .25rem; }
 .start { color: var(--link-color); font-size: .8125rem; font-weight: 600; }
 h2 a { color: var(--text-color); font: inherit; }

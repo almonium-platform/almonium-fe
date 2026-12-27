@@ -59,6 +59,10 @@ test('an author page opens in the language the visitor browses in and links to t
   await expect(page.locator('.start')).toHaveCount(1);
   await expect(page.getByRole('link', {name: 'Follow author'})).toHaveAttribute('href', /returnUrl/);
   await expect(page.getByRole('link', {name: '← Authors'})).toHaveAttribute('href', '/authors');
+  // The cover is a link, but hovering it must not underline the title printed on it.
+  const cover = page.locator('a.cover').first();
+  await cover.hover();
+  await expect(cover).toHaveCSS('text-decoration-line', 'none');
 });
 
 for (const width of [1280, 390]) {
