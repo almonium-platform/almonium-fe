@@ -14,8 +14,9 @@ app changes.
   in its own text styles; `--tui-typography-family-*` in
   `src/styles/variables.less` points them at ours.
 - **Corners.** `--radius-small` 8px, `--radius-block` 16px, `--radius-sheet`
-  24px, pills round. Paper (covers, review cards, passages from books) has
-  `--radius-paper` 4px and is lit from the top left.
+  24px, pills round. Only a book's cover has `--radius-paper` 4px. A
+  Discover entry, a comparison, a review card and a passage from a book are
+  round like every other card: 4px was tried on them and dropped on 27 December.
 - **Shadows.** `--shadow-sheet`, `--shadow-book-short`, `--shadow-book`,
   `--overlay-shadow`. The design page "Paper and Shadows" shows them; the
   numbers are ours, matched by eye.

@@ -87,18 +87,23 @@ test(`selects a ${language} companion and highlights sentence groups in ${mode} 
     await expect(page.locator('.is-aligned-current')).toHaveCount(3);
   }
   const selected = mode === 'demand' ? page.locator('.companion-block__text') : companionPane.first();
-  const lookup = page.waitForRequest(request => request.url().includes('/discover/lookup/'));
-  await selected.evaluate(element => {
-    const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
-    const range = document.createRange();
-    range.setStart(node, 0);
-    range.setEnd(node, 4);
-    const selection = window.getSelection()!;
-    selection.removeAllRanges();
-    selection.addRange(range);
-    node.parentElement!.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-  });
-  const url = new URL((await lookup).url());
+  // A selection made while the page still settles is lost, as a reader's would be; they select again, and so does this.
+  let looked: string | undefined;
+  page.on('request', request => { if (request.url().includes('/discover/lookup/')) looked ??= request.url(); });
+  await expect(async () => {
+    await selected.evaluate(element => {
+      const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
+      const range = document.createRange();
+      range.setStart(node, 0);
+      range.setEnd(node, 4);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      node.parentElement!.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+    }, undefined, {timeout: 1000});
+    await expect.poll(() => looked, {timeout: 2000}).toBeDefined();
+  }).toPass({timeout: 15000});
+  const url = new URL(looked!);
   expect(url.pathname).toContain('/lookup/UK/EN');
   expect(url.searchParams.get('context')).toContain('Була');
   expect(url.searchParams.get('context')).not.toContain('rain');

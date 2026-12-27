@@ -3,9 +3,9 @@
 :host { display: block; margin-top: 34px; }
 p, h2 { margin: 0; }
 button, a { min-height: 0; }
-.comparison { display: flex; flex-direction: column; gap: 18px; padding: 30px 22px 22px; border-radius: var(--radius-paper); background: var(--card-color);
+.comparison { display: flex; flex-direction: column; gap: 18px; padding: 30px 22px 22px; border-radius: var(--radius-sheet); background: var(--card-color);
   box-shadow: var(--shadow-sheet); }
-.comparison.missing { gap: 6px; padding: 22px 26px; }
+.comparison.missing { gap: 6px; padding: 22px 26px; border-radius: var(--radius-block); }
 .comparison.missing a { align-self: flex-start; color: var(--brand-primary); font-weight: 600; text-decoration: none; }
 .comparison.missing a:hover, .comparison.missing a:focus-visible { text-decoration: underline; }
 
@@ -115,7 +115,7 @@ button:disabled { cursor: not-allowed; }
 .apart-row:hover .headword, .apart-row:focus-visible .headword { text-decoration: underline; }
 
 @media (max-width: 720px) {
-  .comparison { padding: 22px 8px 16px; }
+  .comparison { padding: 22px 8px 16px; border-radius: var(--radius-block); }
   .comparison.apart { padding: 22px 18px 16px; }
   .words { column-gap: 16px; padding: 0 10px; }
   .headword { font-size: 30px; }

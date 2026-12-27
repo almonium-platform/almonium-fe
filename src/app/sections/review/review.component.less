@@ -36,7 +36,7 @@ p { margin: 0; }
 :is(.show-answer, .mistype-button, .leech-list button):disabled { color: var(--disabled-label-color); cursor: not-allowed; }
 
 .error-banner { margin-top: 1.25rem; padding: .875rem 1.125rem; border: 1px solid var(--danger-text-color); border-radius: var(--radius-block); background: var(--danger-bg-color); color: var(--danger-text-color); font-size: .9375rem; }
-.paper-card { border-radius: var(--radius-paper); background: var(--card-color); box-shadow: var(--shadow-sheet); }
+.paper-card { border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--shadow-sheet); }
 .loading-card { margin-top: 2.5rem; padding: 2.5rem; color: var(--subhead-color); font-size: .9375rem; text-align: center; }
 
 // In session (1b): a bar with the way out, one pip per word, and the language.
@@ -117,6 +117,7 @@ blockquote { margin: .5rem 0 0; color: var(--reader-text-color); font-family: va
 
 @media (max-width: 760px) {
   .error-banner, .loading-card, .overview-shell, .session-body, .complete-shell { width: calc(100% - 2rem); }
+  .paper-card { border-radius: var(--radius-block); }
   .overview-shell { padding-top: 1.5rem; }
   .overview-header { flex-direction: column; align-items: flex-start; gap: 1.25rem; padding-bottom: 1.75rem; }
   .overview-copy h1 { font-size: 1.625rem; }

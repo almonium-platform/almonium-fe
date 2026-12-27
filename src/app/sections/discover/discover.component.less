@@ -109,7 +109,7 @@ button:disabled { cursor: not-allowed; }
 .error { background: var(--danger-bg-color); color: var(--danger-text-color); }
 // The word sheet (design 5a): a headline with its frequency mark, a speaker per pronunciation, then plain rows
 // grouped by part of speech, three at first; Keep sits on the selected row.
-.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: var(--radius-paper); }
+.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: var(--radius-sheet); }
 .entry-header { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
 .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .headline h2 { margin: 0; font: 600 56px/1 var(--font-family-reading); overflow-wrap: anywhere; }
@@ -255,7 +255,7 @@ button:disabled { cursor: not-allowed; }
 .empty-sense span { color: var(--subhead-color); font-size: .92rem; line-height: 1.5; }
 .empty-sense .did-you-mean { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin-top: .25rem; }
 .quick-translation { margin: 0 16px .75rem; }
-blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var(--brand-primary); background: var(--nested-color); font: 1rem/1.65 var(--font-family-reading); }
+blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-radius: var(--radius-block); background: var(--nested-color); font: 1rem/1.65 var(--font-family-reading); }
 @media (max-width: 720px) {
   .discover-page { padding-top: 2rem; }
   .discover-page.at-rest { padding-top: 3rem; }
@@ -274,7 +274,7 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var
   .suggestions button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
   .suggestions .availability { grid-area: 1 / 2; }
   .suggestions .gloss { grid-column: 1 / -1; }
-  .word-sheet { padding: 24px 8px 12px; }
+  .word-sheet { padding: 24px 8px 12px; border-radius: var(--radius-block); }
   .entry-header { padding: 0 10px; }
   .headline h2 { font-size: 40px; }
   .sense { gap: 10px; padding: 12px 10px; }
