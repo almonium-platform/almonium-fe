@@ -4,7 +4,7 @@ import {RouterLink} from '@angular/router';
 import {catchError, EMPTY, switchMap} from 'rxjs';
 import {ReadService} from '../read.service';
 import {DirectoryService} from './directory.service';
-import {preferred} from './directory';
+import {nextWork, preferred, sequence} from './directory';
 import {Book} from '../book.model';
 
 @Component({
@@ -24,7 +24,7 @@ import {Book} from '../book.model';
       } @empty { {{ byline() }} }
       @for (s of series(); track s.slug) {
         <a class="series" [routerLink]="['/works/series', s.slug]">{{ s.name }} ·
-          @if (s.order === 'ordered') { <ng-container i18n>Book {{ s.works.indexOf(work()) + 1 }} of {{ s.works.length }}</ng-container> }
+          @if (s.order === 'ordered') { <ng-container i18n>Book {{ s.position }} of {{ s.total }}</ng-container> }
           @else { <ng-container i18n>{{ s.works.length }} on the shelf</ng-container> }
         </a>
       }
@@ -64,13 +64,16 @@ export class ConnectionsComponent {
   protected readonly byline = computed(() => this.summary()?.author ?? this.current()?.author);
   protected readonly work = computed(() => this.summary()?.workSlug ?? this.current()?.workSlug ?? '');
   protected readonly authors = computed(() => this.directory()?.authors.filter(a => a.works.includes(this.work())) ?? []);
-  protected readonly series = computed(() => this.directory()?.series.filter(s => s.works.includes(this.work())) ?? []);
+  protected readonly series = computed(() => this.directory()?.series.filter(s => s.works.includes(this.work())).map(s => ({
+    ...s, position: sequence(s).findIndex(v => v.workSlug === this.work()) + 1, total: sequence(s).length,
+  })) ?? []);
   private resolve(slug: string): Book | undefined {
     const current = this.current();
     return current && preferred(this.shelf().filter(b => b.workSlug === slug), current);
   }
   protected readonly next = computed(() => this.series().flatMap(series => {
-    const book = this.resolve(series.works[series.works.indexOf(this.work()) + 1]);
+    const slug = nextWork(series, this.work());
+    const book = slug && this.resolve(slug);
     return book ? [{series, book}] : [];
   }));
   protected readonly related = computed(() => this.authors().filter(a => a.works.length > 1).map(author => ({

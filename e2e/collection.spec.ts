@@ -8,8 +8,11 @@ const valley = {...base, id: '01989f47-4c2a-7a10-9e5b-751983624a27', editionSlug
 const scarletUk = {...scarlet, id: '01989f47-4c2a-7a10-9e5b-751983624a28', editionSlug: 'scarlet-uk-b2', title: 'Етюд у багряних тонах', author: 'Артур Конан Дойл', language: 'UK', cefrLevel: 'B2', editionType: 'machine_translation', isTranslation: true};
 const works = ['valley', 'scarlet'];
 const library = {
-  authors: [{slug: 'doyle', name: 'Arthur Conan Doyle', aliases: [], description: 'British writer', guide: 'Start with the detective.', works}],
-  series: [{slug: 'sherlock-holmes', name: 'Sherlock Holmes', order: 'independent', works}],
+  authors: [{slug: 'doyle', wikidataId: 'Q35610', name: 'Arthur Conan Doyle', aliases: [], description: 'British writer', guide: 'Start with the detective.', works}],
+  series: [{slug: 'sherlock-holmes', name: 'Sherlock Holmes', order: 'independent', works, volumes: [
+    {workSlug: 'scarlet'}, {catalogWorkId: 'missing', title: 'The Sign of Four', requestable: true}, {workSlug: 'valley'},
+    {catalogWorkId: 'restricted', title: 'Restricted volume', requestable: false},
+  ]}],
 };
 
 async function open(page: Page, address: string) {
@@ -26,7 +29,9 @@ for (const width of [1280, 390]) {
   test(`a series shows one language at a time, and says which books that language lacks, at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     await open(page, '/works/series/sherlock-holmes');
-    const books = page.locator('.book');
+    const books = page.locator('.book:has(.cover)');
+    await expect(page.locator('.book h2')).toHaveText(['A Study in Scarlet', 'The Sign of Four', 'The Valley of Fear', 'Restricted volume']);
+    await expect(page.getByRole('link', {name: /Request this book/})).toHaveAttribute('href', '/works/missing');
 
     await expect(page.locator('.head .facts')).toContainText('2 books on the shelf');
     await expect(page.locator('.years')).toHaveText('1887–1915');
@@ -52,4 +57,5 @@ test('an author page opens in the language the visitor browses in and links to t
   await expect(page.locator('.language--on')).toContainText('Українська');
   await expect(page.getByRole('link', {name: /Sherlock Holmes series/})).toHaveAttribute('href', '/works/series/sherlock-holmes');
   await expect(page.locator('.start')).toHaveCount(1);
+  await expect(page.getByRole('link', {name: 'Sign in to follow this author'})).toBeVisible();
 });

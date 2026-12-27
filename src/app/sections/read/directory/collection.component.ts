@@ -10,11 +10,12 @@ import {LocalStorageService} from '../../../services/local-storage.service';
 import {editionKindWord} from '../edition-kind';
 import {pagesOf} from '../shelf-filter';
 import {languageName} from '../summaries/summary.model';
-import {openingLanguage, shelfLanguages, shelfRows, startingPoint} from './directory';
+import {AuthorFollowComponent} from './author-follow.component';
+import {Volume, openingLanguage, shelfLanguages, shelfRows, startingPoint} from './directory';
 import {DirectoryService} from './directory.service';
 
 @Component({
-  imports: [RouterLink, BookCoverComponent],
+  imports: [RouterLink, AuthorFollowComponent, BookCoverComponent],
   templateUrl: './collection.component.html',
   styleUrl: './collection.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +75,15 @@ export class CollectionComponent implements OnDestroy {
   protected readonly rows = computed(() => {
     const page = this.page();
     return page ? shelfRows(page.group.works, page.editions, this.language(), page.series?.order === 'ordered') : [];
+  });
+  protected readonly entries = computed(() => {
+    const volumes = this.page()?.series?.volumes;
+    const rows = this.rows();
+    if (!volumes) return rows.map(row => ({row, number: row.number, volume: undefined as Volume | undefined}));
+    const byWork = new Map(rows.map(row => [row.book.workSlug, row]));
+    return volumes.map((volume, i) => ({
+      volume, number: i + 1, row: volume.workSlug ? byWork.get(volume.workSlug) : undefined,
+    }));
   });
   /** An author's easiest rated book in the language; a series says its own order. */
   protected readonly start = computed(() => {

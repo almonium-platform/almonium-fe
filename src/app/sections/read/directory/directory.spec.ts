@@ -1,4 +1,4 @@
-import {matchingWorks, openingLanguage, preferred, shelfLanguages, shelfRows, startingPoint} from './directory';
+import {nextWork, sequence, matchingWorks, openingLanguage, preferred, shelfLanguages, shelfRows, startingPoint} from './directory';
 import {Book} from '../book.model';
 
 describe('Library connections', () => {
@@ -43,4 +43,12 @@ describe('Library connections', () => {
     const rows = shelfRows(['late', 'early'], books, 'DE', true);
     expect(rows).toEqual([{book: late, editions: [], number: 1}, {book: earlyGerman, editions: [earlyGerman], number: 2}]);
   });
+});
+
+it('counts missing volumes and never skips one in a sequential story', () => {
+  const series = {name: 'Set', slug: 'set', order: 'ordered' as const, works: ['a', 'c'],
+    volumes: [{workSlug: 'a'}, {catalogWorkId: 'b'}, {workSlug: 'c'}]};
+  expect(sequence(series).length).toBe(3);
+  expect(nextWork(series, 'a')).toBeUndefined();
+  expect(nextWork({...series, order: 'independent'}, 'a')).toBe('c');
 });

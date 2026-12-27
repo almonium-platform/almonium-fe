@@ -6,13 +6,21 @@ export interface Collection {
   works: string[];
 }
 export interface Author extends Collection {
+  wikidataId?: string;
   aliases: string[];
   description: string;
   guide: string;
   portrait?: string;
   credit?: string;
 }
+export interface Volume {
+  workSlug?: string | null;
+  catalogWorkId?: string;
+  title?: string;
+  requestable?: boolean;
+}
 export interface Series extends Collection {
+  volumes?: Volume[];
   order: 'ordered' | 'independent' | 'catalog';
 }
 export interface Directory {
@@ -79,4 +87,13 @@ export function shelfRows(works: string[], books: Book[], language: string, orde
     return [{book, editions, number: i + 1}];
   });
   return ordered ? rows : rows.sort((a, b) => a.book.publicationYear - b.book.publicationYear);
+}
+
+export function sequence(group: Collection): Volume[] {
+  return (group as Series).volumes ?? group.works.map(workSlug => ({workSlug}));
+}
+
+export function nextWork(series: Series, current: string): string | undefined {
+  const order = series.order === 'ordered' ? sequence(series).map(v => v.workSlug) : series.works;
+  return order[order.indexOf(current) + 1] ?? undefined;
 }

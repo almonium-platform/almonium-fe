@@ -17,11 +17,12 @@
         </p>
         @if (p.author; as a) {
           <p class="lead">{{ a.guide }}</p>
+          @if (a.wikidataId) { <app-author-follow [person]="a.wikidataId" [slug]="a.slug" /> }
         } @else {
           @switch (p.series?.order) {
             @case ('ordered') { <p class="lead" i18n>Read these books in order.</p> }
             @case ('independent') { <p class="lead" i18n>Each book stands on its own, so start with any of them.</p> }
-            @default { <p class="lead" i18n>In the order they were first published.</p> }
+            @default { <p class="lead" i18n>Shown in catalogue order. Reading order is unknown.</p> }
           }
         }
         @for (s of p.sets; track s.slug) { <a class="set" [routerLink]="['/works/series', s.slug]" i18n>{{ s.name }} series →</a> }
@@ -36,31 +37,46 @@
       </nav>
     }
     <ol class="books">
-      @for (row of rows(); track row.book.workSlug) {
-        <li class="book" [class.book--missing]="!row.editions.length">
-          <a class="cover" [routerLink]="['/books', row.book.editionSlug]" tabindex="-1" aria-hidden="true">
-            <app-book-cover [title]="row.book.title" [author]="row.book.author" [workSlug]="row.book.workSlug" [coverUrl]="row.book.coverUrl" />
-          </a>
-          <div class="book__copy">
-            @if (row.book === start()) { <span class="start" i18n>A good place to start</span> }
-            <h2><a [routerLink]="['/books', row.book.editionSlug]">{{ row.book.title }}</a></h2>
-            <p class="facts">
-              @if (p.series?.order === 'ordered') { <span i18n>Book {{ row.number }}</span> }
-              @if (row.book.publicationYear > 0) { <span>{{ row.book.publicationYear }}</span> }
-              @if (row.book.wordCount > 0) { <span i18n>{{ pagesOf(row.book.wordCount) }} pages</span> }
-            </p>
-            @if (row.book.hook) { <p class="hook">{{ row.book.hook }}</p> }
-            @if (row.editions.length) {
-              <ul class="editions" aria-label="Editions" i18n-aria-label>
-                @for (b of row.editions; track b.editionSlug) {
-                  <li><a class="edition" [routerLink]="['/books', b.editionSlug]">@if (!b.levelProvisional) { <strong>{{ b.cefrLevel }}</strong> }{{ kindWord(b.editionType) }}</a></li>
-                }
-              </ul>
-            } @else {
-              <p class="absent"><ng-container i18n>Not in {{ names.getLanguageName(language()) }} yet.</ng-container>&ngsp;<a [routerLink]="['/books', row.book.editionSlug]" i18n>Read it in {{ names.getLanguageName(row.book.language) }}</a></p>
-            }
-          </div>
-        </li>
+      @for (entry of entries(); track entry.number) {
+        @if (entry.row; as row) {
+          <li class="book" [class.book--missing]="!row.editions.length">
+            <a class="cover" [routerLink]="['/books', row.book.editionSlug]" tabindex="-1" aria-hidden="true">
+              <app-book-cover [title]="row.book.title" [author]="row.book.author" [workSlug]="row.book.workSlug" [coverUrl]="row.book.coverUrl" />
+            </a>
+            <div class="book__copy">
+              @if (row.book === start()) { <span class="start" i18n>A good place to start</span> }
+              <h2><a [routerLink]="['/books', row.book.editionSlug]">{{ row.book.title }}</a></h2>
+              <p class="facts">
+                @if (p.series?.order === 'ordered') { <span i18n>Book {{ entry.number }}</span> }
+                @if (row.book.publicationYear > 0) { <span>{{ row.book.publicationYear }}</span> }
+                @if (row.book.wordCount > 0) { <span i18n>{{ pagesOf(row.book.wordCount) }} pages</span> }
+              </p>
+              @if (row.book.hook) { <p class="hook">{{ row.book.hook }}</p> }
+              @if (row.editions.length) {
+                <ul class="editions" aria-label="Editions" i18n-aria-label>
+                  @for (b of row.editions; track b.editionSlug) {
+                    <li><a class="edition" [routerLink]="['/books', b.editionSlug]">@if (!b.levelProvisional) { <strong>{{ b.cefrLevel }}</strong> }{{ kindWord(b.editionType) }}</a></li>
+                  }
+                </ul>
+              } @else {
+                <p class="absent"><ng-container i18n>Not in {{ names.getLanguageName(language()) }} yet.</ng-container>&ngsp;<a [routerLink]="['/books', row.book.editionSlug]" i18n>Read it in {{ names.getLanguageName(row.book.language) }}</a></p>
+              }
+            </div>
+          </li>
+        } @else if (entry.volume?.catalogWorkId; as workId) {
+          <li class="book book--missing">
+            <div class="book__copy gap">
+              <h2>{{ entry.volume?.title }}</h2>
+              <p class="facts">
+                @if (p.series?.order === 'ordered') { <span i18n>Book {{ entry.number }}</span> }
+                <span i18n>Not on the shelf yet</span>
+              </p>
+              @if (entry.volume?.requestable) {
+                <a class="set" [routerLink]="['/works', workId]" i18n>Request this book →</a>
+              }
+            </div>
+          </li>
+        }
       }
     </ol>
   } @else if (page() === undefined) { <p class="lead" role="status" i18n>Loading books…</p> }

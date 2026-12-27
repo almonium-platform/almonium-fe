@@ -7,7 +7,18 @@ import {Directory} from './directory';
 @Injectable({providedIn: 'root'})
 export class DirectoryService {
   private readonly url = AppConstants.PUBLIC_URL + '/library';
-  readonly index = inject(HttpClient).get<Directory>(this.url).pipe(share({
+  private readonly http = inject(HttpClient);
+  private readonly follows = AppConstants.BOOKS_URL + '/author-follows';
+
+  following() {
+    return this.http.get<string[]>(this.follows, {withCredentials: true});
+  }
+
+  changeFollow(id: string, follow: boolean) {
+    return this.http.request<void>(follow ? 'PUT' : 'DELETE', this.follows + '/' + encodeURIComponent(id), {withCredentials: true});
+  }
+
+  readonly index = this.http.get<Directory>(this.url).pipe(share({
     connector: () => new ReplaySubject<Directory>(1),
     resetOnComplete: () => timer(60000),
   }));
