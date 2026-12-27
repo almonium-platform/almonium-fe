@@ -424,7 +424,7 @@ describe('DiscoverComponent', () => {
       expect(element.querySelector('button.flag')).toBeNull();
       TestBed.resetTestingModule();
       const old = keyed();
-      old.provider = 'yandex';
+      old.provider = null;
       element = await render(old, 'en-GB');
       expect(element.querySelector('button.flag')).toBeNull();
     });
