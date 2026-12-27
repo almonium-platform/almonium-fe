@@ -157,6 +157,11 @@ export interface DiscoverPronunciation extends SoundDetails {
   /** `ipa` cut where it parts from the other varieties' transcriptions; null without a transcription. */
   segments: DiscoverIpaSegment[] | null;
   /**
+   * `ipa` written out in the letters of the reader's language, for a reader who does not read the phonetic alphabet
+   * (shih-BOO-kuh); absent where the backend has none.
+   */
+  respelling?: string;
+  /**
    * `DiscoverSense.index` of every sense said this way. A variety's readings with the same senses are free
    * alternatives (niche); different senses mean the reading follows the meaning (live, bow).
    */
@@ -201,7 +206,17 @@ export interface DiscoverLookup {
   miss: DiscoverMiss | null;
   /** Set beside a miss once the dictionary has been asked to write the entry. */
   wanted: DiscoverWanted | null;
+  /**
+   * What tells a learner how a word of `language` is said, as the dictionary names it: the transcription, the word
+   * with its stress marked (a reading's `reading`), the spelling itself, or a reading in the language's own phonetic
+   * script. A sheet leads with what it names and keeps the transcription one tap away. Absent when no lexicon entry
+   * stands behind the sheet, or the backend names a value this build does not know.
+   */
+  pronunciationGuide?: PronunciationGuide;
 }
+
+export const PRONUNCIATION_GUIDES = ['transcription', 'stress', 'spelling', 'reading'] as const;
+export type PronunciationGuide = typeof PRONUNCIATION_GUIDES[number];
 
 export const DISCOVER_MISS_KINDS = ['NOT_WRITTEN', 'NAME', 'SHORTENED_OR_MISSPELLED', 'FRAGMENT', 'UNKNOWN'] as const;
 export type DiscoverMissKind = typeof DISCOVER_MISS_KINDS[number];
@@ -521,6 +536,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
           }),
         senses: expectArray(pronunciation['senses'], `discoverLookup.pronunciations[${index}].senses`)
           .map((value, senseIndex) => expectNumber(value, `discoverLookup.pronunciations[${index}].senses[${senseIndex}]`)),
+        ...(typeof pronunciation['respelling'] === 'string' && pronunciation['respelling'] ? {respelling: pronunciation['respelling']} : {}),
       };
     }),
     requestedLanguage: data['requestedLanguage'] == null
@@ -531,6 +547,9 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     scriptMismatch: data['scriptMismatch'] === true,
     miss: parseMiss(data['miss']),
     wanted: parseWanted(data['wanted']),
+    ...((PRONUNCIATION_GUIDES as readonly unknown[]).includes(data['pronunciationGuide'])
+      ? {pronunciationGuide: data['pronunciationGuide'] as PronunciationGuide}
+      : {}),
   };
 }
 

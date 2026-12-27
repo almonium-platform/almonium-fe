@@ -251,10 +251,14 @@
                             @if (pronunciation.form) { <strong class="form">{{ readingLabel(pronunciation, lookup?.lexemes) }}</strong> }
                             @if (pronunciation.spelling && pronunciation.spelling !== pronunciation.reading) { <strong>{{ pronunciation.spelling }}</strong> }
                             @if (pronunciation.reading) { <span class="native-reading">{{ pronunciation.reading }}</span> }
-                            @if (pronunciation.segments) {
-                              <span class="transcription">@for (segment of pronunciation.segments; track $index) {<span [class.differs]="segment.differs">{{ segment.text }}</span>}</span>
-                            } @else if (pronunciation.ipa) {
-                              <span class="transcription">{{ pronunciation.ipa }}</span>
+                            @if (transcriptionShown) {
+                              @if (plainLetters && pronunciation.respelling) {
+                                <span class="transcription respelling">{{ pronunciation.respelling }}</span>
+                              } @else if (pronunciation.segments) {
+                                <span class="transcription">@for (segment of pronunciation.segments; track $index) {<span [class.differs]="segment.differs">{{ segment.text }}</span>}</span>
+                              } @else if (pronunciation.ipa) {
+                                <span class="transcription">{{ pronunciation.ipa }}</span>
+                              }
                             }
                             <button type="button" class="speaker" [class.on]="playing === voice.key" [disabled]="!voice.playable"
                                     [attr.title]="voice.playable ? null : noRecordingTitle"
@@ -284,6 +288,21 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                    stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
             </button>
+          }
+          @if (transcriptionFolds || (transcriptionShown && canRespell)) {
+            <p class="said-as">
+              @if (transcriptionFolds) {
+                <button type="button" class="said-as__choice" [attr.aria-expanded]="transcriptionOpen" (click)="transcriptionOpen = !transcriptionOpen">
+                  @if (transcriptionOpen) { <ng-container i18n>Hide transcription</ng-container> } @else { <ng-container i18n>Show transcription</ng-container> }
+                </button>
+              }
+              @if (transcriptionShown && canRespell) {
+                <button type="button" class="said-as__choice" [attr.aria-pressed]="plainLetters" (click)="togglePlainLetters()"
+                        title="Write the transcription out in ordinary letters, like shih-BOO-kuh" i18n-title>
+                  @if (plainLetters) { <ng-container i18n>Phonetic symbols</ng-container> } @else { <ng-container i18n>Plain letters</ng-container> }
+                </button>
+              }
+            </p>
           }
           @if (table.pending) {
             <p i18n class="pending">{table.pending, plural, =1 {The greyed one has no recording yet.} other {The greyed ones have no recording yet.}}</p>

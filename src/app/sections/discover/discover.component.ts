@@ -26,6 +26,7 @@ import {
 } from './discover-field';
 import {frameParts} from './word-comparison';
 import {readingLabel, LexemeFacts, SenseFacts, citedParts, languageName, lexemeFacts, partOfSpeechLabel, senseFacts} from './entry-shape';
+import {choosePlainLetters, leadsWithTranscription, plainLettersChosen} from './said';
 import {SIGNATURE_LETTERS, ringFor} from './letter-ring';
 import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable, speakerKey} from './pronunciation-table';
 import {EntryReportComponent} from './report/entry-report.component';
@@ -120,6 +121,10 @@ export class DiscoverComponent implements OnInit {
   protected hoveredReading: DiscoverPronunciation | null = null;
   /** On a phone only the learner's accent is open; the others fold into one line until it is tapped (design 7c). */
   protected otherAccentsOpen = false;
+  /** Where the language does not lead with its transcription (Ukrainian, Spanish), the reader opened it. */
+  protected transcriptionOpen = false;
+  /** The reader asked for transcriptions in plain letters (shih-BOO-kuh); remembered on the device. */
+  protected plainLetters = plainLettersChosen();
   protected senseGroups: SenseGroup[] = [];
   /** What each sense says besides its meaning, by `DiscoverSense.index`, and each word, by `DiscoverLexeme.index`. */
   protected senseFacts = new Map<number, SenseFacts>();
@@ -918,6 +923,25 @@ export class DiscoverComponent implements OnInit {
     return parts.filter(Boolean).join(', ');
   }
 
+  /** The language is one whose transcription waits to be asked for, and the sheet has one to show. */
+  protected get transcriptionFolds(): boolean {
+    return !leadsWithTranscription(this.lookup?.pronunciationGuide) && (this.lookup?.pronunciations ?? []).some(each => Boolean(each.ipa));
+  }
+
+  protected get transcriptionShown(): boolean {
+    return leadsWithTranscription(this.lookup?.pronunciationGuide) || this.transcriptionOpen;
+  }
+
+  /** Some transcription on the sheet can be written out in the reader's letters. */
+  protected get canRespell(): boolean {
+    return (this.lookup?.pronunciations ?? []).some(each => Boolean(each.respelling));
+  }
+
+  protected togglePlainLetters(): void {
+    this.plainLetters = !this.plainLetters;
+    choosePlainLetters(this.plainLetters);
+  }
+
   /** "American, Australian": the accents folded under the learner's on a phone. */
   protected get otherAccents(): string {
     return this.pronunciationTable.rows.slice(1).map(row => this.varietyLabel(row.variety)).join(', ');
@@ -1157,6 +1181,7 @@ export class DiscoverComponent implements OnInit {
     this.hoveredSense = null;
     this.hoveredReading = null;
     this.otherAccentsOpen = false;
+    this.transcriptionOpen = false;
   }
 
   private visibleGroups(): SenseGroup[] {

@@ -13,6 +13,7 @@ import {readRecents} from './discover-field';
 import {DiscoverLookup, DiscoverPronunciation, DiscoverService, DiscoverSuggestion, DiscoverWantedNews, DiscoverWantedState, NO_ENTRY} from './discover.service';
 import {EntryReportService} from './report/entry-report.service';
 import {BookExample} from './book-examples';
+import {PLAIN_LETTERS_KEY} from './said';
 
 describe('DiscoverComponent', () => {
   const british: DiscoverPronunciation = {variety: 'en-GB', ipa: 'ˈkʌlə', clipUrl: '/public/lexicon/clips/clip-gb', clipStatus: 'verified',
@@ -381,6 +382,46 @@ describe('DiscoverComponent', () => {
     expect(Array.from(rows[0].querySelectorAll('.differs')).map(span => span.textContent)).toEqual(['ə']);
     expect(rows[1].querySelector('.transcription')?.textContent).toBe('ˈkalə');
     expect(rows[1].querySelector('.differs')).toBeNull();
+  });
+
+  describe('what a language leads with, and plain letters', () => {
+    beforeEach(() => localStorage.removeItem(PLAIN_LETTERS_KEY));
+    afterEach(() => localStorage.removeItem(PLAIN_LETTERS_KEY));
+    const hand: DiscoverPronunciation = {variety: 'uk-UA', ipa: '/ru.ˈkɑ/', reading: 'рука́', respelling: 'roo-KAH', clipUrl: null, clipStatus: null, segments: null, senses: [1, 2]};
+    const choice = (element: HTMLElement, label: string) =>
+      Array.from(element.querySelectorAll<HTMLButtonElement>('.said-as__choice')).find(button => button.textContent?.includes(label));
+
+    it('keeps the transcription folded where the stressed spelling is enough, until the reader asks for it', async () => {
+      const element = await render({...lookupOf([hand]), pronunciationGuide: 'stress'}, null);
+      expect(element.querySelector('.native-reading')?.textContent).toBe('рука́');
+      expect(element.querySelector('.pronunciations .transcription')).toBeNull();
+      choice(element, 'Show transcription')?.click();
+      fixture.detectChanges();
+      expect(element.querySelector('.pronunciations .transcription')?.textContent).toBe('/ru.ˈkɑ/');
+      expect(choice(element, 'Hide transcription')).toBeDefined();
+    });
+
+    it('writes the transcription out in plain letters on request, and remembers the choice', async () => {
+      const element = await render({...lookupOf([{...british, respelling: 'КА-ле'}, australian]), pronunciationGuide: 'transcription'}, null);
+      expect(choice(element, 'Show transcription')).toBeUndefined();
+      expect(pronunciationRows(element)[0].querySelector('.transcription')?.textContent).toBe('ˈkʌlə');
+      choice(element, 'Plain letters')?.click();
+      fixture.detectChanges();
+      const rows = pronunciationRows(element);
+      expect(rows[0].querySelector('.transcription')?.textContent).toBe('КА-ле');
+      // a reading the backend could not respell keeps its transcription
+      expect(rows[1].querySelector('.transcription')?.textContent).toBe('ˈkalə');
+      expect(localStorage.getItem(PLAIN_LETTERS_KEY)).toBe('true');
+      choice(element, 'Phonetic symbols')?.click();
+      fixture.detectChanges();
+      expect(pronunciationRows(element)[0].querySelector('.transcription')?.textContent).toBe('ˈkʌlə');
+      expect(localStorage.getItem(PLAIN_LETTERS_KEY)).toBe('false');
+    });
+
+    it('offers neither choice on a sheet that has nothing to respell and leads with its transcription', async () => {
+      const element = await render(lookupOf([british, australian]), null);
+      expect(element.querySelector('.said-as')).toBeNull();
+    });
   });
 
   it('shows each variety with its IPA and a speaker for every one', async () => {

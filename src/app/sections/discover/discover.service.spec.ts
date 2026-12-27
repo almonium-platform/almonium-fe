@@ -96,6 +96,16 @@ describe('DiscoverService', () => {
     }).homophones).toEqual([]);
   });
 
+  it('reads what the language leads with and each respelling, and leaves out what it is not sent or does not know', () => {
+    const sheet = {entry: 'рука', sourceContext: null, language: 'UK', translationLanguage: 'EN', provider: 'lexicon', frequency: null, senses: []};
+    const said = {variety: 'uk-UA', ipa: '/ru.ˈkɑ/', context: null, clipUrl: null, clipStatus: null, segments: null, senses: [1]};
+    const lookup = parseDiscoverLookup({...sheet, pronunciationGuide: 'stress', pronunciations: [{...said, respelling: 'roo-KAH'}, {...said, respelling: null}]});
+    expect(lookup.pronunciationGuide).toBe('stress');
+    expect(lookup.pronunciations.map(each => each.respelling)).toEqual(['roo-KAH', undefined]);
+    expect('pronunciationGuide' in parseDiscoverLookup(sheet)).toBeFalse();
+    expect('pronunciationGuide' in parseDiscoverLookup({...sheet, pronunciationGuide: 'gesture'})).toBeFalse();
+  });
+
   it('accepts an honest degraded lookup without provider data', () => {
     expect(parseDiscoverLookup({
       entry: 'Ausgabe', sourceContext: null, language: 'DE', translationLanguage: 'EN', provider: null, frequency: null, senses: [],

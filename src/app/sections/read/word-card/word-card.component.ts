@@ -10,6 +10,7 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
+import {plainLettersChosen, saidOnOneLine} from '../../discover/said';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
@@ -137,11 +138,12 @@ export class WordCardComponent implements OnChanges {
     return readings.some(p => Boolean(p.context) || p.matchesContext) ? readings : [];
   }
 
+  /**
+   * How the word is said, on the card's one line: what its language leads with (the stressed spelling of a Ukrainian
+   * word, nothing for a Spanish one), else the transcription, in plain letters when the reader chose them in Discover.
+   */
   protected get transcription(): string | null {
-    const value = this.firstSense?.transcription;
-    if (!value) return null;
-    const bare = value.replace(/^[/[]|[/\]]$/g, '');
-    return `/${bare}/`;
+    return saidOnOneLine(this.lookup, this.firstSense?.transcription, plainLettersChosen());
   }
 
   /** "noun, fem." when the article tells us; the part of speech alone otherwise. */
