@@ -1,0 +1,27 @@
+:host { display: block; width: 100%; color: var(--text-color); }
+main { box-sizing: border-box; width: min(100%, 78rem); margin: auto; padding: clamp(1rem, 3vw, 2.5rem) 1.25rem 5rem; }
+h1 { margin: 1.25rem 0; color: var(--brand-ink); font: 600 2.125rem/1.15 var(--font-family-reading); }
+.filters, label { display: flex; align-items: center; gap: .65rem; }
+label { flex: 1; min-width: 0; padding: 0 1rem; border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); color: var(--metadata-color); }
+label:focus-within { outline: 2px solid var(--brand-margin); }
+input, select, button { min-height: 2.9rem; background: transparent; border: 0; color: inherit; font: .9375rem var(--font-family-ui); }
+input { padding: 0; min-width: 0; width: 100%; color: var(--text-color); outline: none; }
+select, button { cursor: pointer; color: var(--link-color); font-weight: 600; }
+select { max-width: 45%; font-size: .875rem; }
+.count, .number { color: var(--subhead-color); font-size: .875rem; }
+.count { margin: 1.4rem 0 1rem; }
+ul { display: grid; list-style: none; padding: 0; margin: 0; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 2rem 1.5rem; }
+a { display: flex; flex-direction: column; gap: .3rem; color: inherit; text-decoration: none; }
+a:hover strong { color: var(--link-color); text-decoration: underline; text-underline-offset: .2em; }
+strong { font: 600 1rem/1.35 var(--font-family-reading); overflow-wrap: anywhere; }
+.portrait { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; margin-bottom: .55rem; overflow: hidden;
+  border-radius: var(--radius-block); background: var(--state-selected); color: var(--brand-margin);
+  box-shadow: var(--shadow-book-short); font: 600 3rem var(--font-family-reading); }
+img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.empty { grid-column: 1 / -1; }
+@media (max-width: 36rem) {
+  main { padding-inline: 1rem; }
+  ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  label { padding-inline: .65rem; gap: .35rem; }
+  input { font-size: 1rem; }
+}

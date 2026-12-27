@@ -1,3 +1,4 @@
+import {LibraryNavComponent} from './library-nav.component';
 import {DirectoryService} from './directory/directory.service';
 import {Directory, matchingWorks} from './directory/directory';
 import {logger} from "../../shared/logger";
@@ -70,6 +71,7 @@ interface ShelfTile extends WorkTile {
 @Component({
   selector: 'app-read',
   imports: [
+    LibraryNavComponent,
     RouterLink,
     ReactiveFormsModule,
     SharedLucideIconsModule,

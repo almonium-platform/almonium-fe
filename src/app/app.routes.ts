@@ -89,6 +89,7 @@ export const routes: Routes = [
   // A shared or indexed link names the language the field listens in (/discover/de).
   {path: 'discover/:language', loadComponent: () => import('./sections/discover/discover.component').then(m => m.DiscoverComponent)},
   {path: 'read', loadComponent: () => import('./sections/read/read.component').then(m => m.ReadComponent)},
+  {path: 'authors', loadComponent: () => import('./sections/read/directory/authors.component').then(m => m.AuthorsComponent)},
   {path: 'summaries', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
   {path: 'summaries/:workSlug', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
   {path: 'summaries/:workSlug/:language', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},

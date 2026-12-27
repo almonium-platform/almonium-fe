@@ -1,3 +1,4 @@
+import {LibraryNavComponent} from '../library-nav.component';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {DirectoryService} from '../directory/directory.service';
 import {matchingWorks} from '../directory/directory';
@@ -17,7 +18,7 @@ import {SummaryFilter, SummaryTitle, filterSummaries, languageName, parseSummary
 
 @Component({
   selector: 'app-summaries',
-  imports: [ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
+  imports: [LibraryNavComponent, ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
   templateUrl: './summaries.component.html',
   styleUrl: './summaries.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

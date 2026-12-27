@@ -1,0 +1,50 @@
+<main>
+  <app-library-nav />
+  <h1 i18n>Authors</h1>
+  @if (authors() === undefined) {
+    <p role="status" i18n>Loading…</p>
+  } @else if (authors() === null) {
+    <p role="alert" i18n>We couldn’t load the authors.</p>
+    <button type="button" (click)="retry.next()" i18n>Try again</button>
+  } @else if (!authors()?.length) {
+    <p i18n>No authors are available here yet.</p>
+  } @else {
+    <div class="filters" role="search" aria-label="Find an author" i18n-aria-label>
+      <label>
+        <lucide-icon name="search" size="17" aria-hidden="true" />
+        <input #query type="search" [value]="term()" (input)="filter(query.value, mostBooks())"
+          placeholder="Search authors" i18n-placeholder aria-label="Search authors" i18n-aria-label>
+      </label>
+      <select #order [value]="mostBooks() ? 'books' : 'name'" (change)="filter(term(), order.value === 'books')"
+        aria-label="Sort authors" i18n-aria-label>
+        <option value="name" [selected]="!mostBooks()" i18n>By name</option>
+        <option value="books" [selected]="mostBooks()" i18n>Most books</option>
+      </select>
+    </div>
+    <p class="count" role="status">
+      @if (shown().length === 1) { <ng-container i18n>1 author</ng-container> }
+      @else { <ng-container i18n>{{ shown().length }} authors</ng-container> }
+    </p>
+    <ul>
+      @for (author of shown(); track author.slug) {
+        <li>
+          <a [routerLink]="['/works/authors', author.slug]">
+            <span class="portrait" aria-hidden="true">
+              {{ author.name.slice(0, 1) }}
+              @if (author.portrait; as file) {
+                <img [src]="directory.portrait(file)" loading="lazy" alt="" (error)="$any($event.target).hidden = true">
+              }
+            </span>
+            <strong>{{ author.name }}</strong>
+            <span class="number">
+              @if (author.works.length === 1) { <ng-container i18n>1 book</ng-container> }
+              @else { <ng-container i18n>{{ author.works.length }} books</ng-container> }
+            </span>
+          </a>
+        </li>
+      } @empty {
+        <li class="empty"><span i18n>No authors found.</span> <button type="button" (click)="filter('', mostBooks()); query.focus()" i18n>Clear search</button></li>
+      }
+    </ul>
+  }
+</main>
