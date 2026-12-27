@@ -27,6 +27,16 @@ app changes.
 - **Less evaluates `min()`.** Write `min(calc(100% - 2rem), 40rem)`; without
   `calc` Less turns the first part into 98%.
 
+## Decided on 27 December 2026
+
+- **Small grey text** is `--metadata-color` #766a75 on light grounds (4.8:1), not the drawings' #a99aa8 (2.5:1).
+- **Filters on a phone** are a sheet behind one button (N6); the sheet also holds the language, story, spelling and length.
+- **"Machine translation"** is the word everywhere: shelf card, filter, tooltip, book page, reader. Not "AI", not "LLM".
+- **Cancelling a subscription** keeps "Cancel subscription" as the filled button, against H6.
+- **Imported books** make no promise of a level.
+- **Paragraphs in the reader** have a gap and no indent.
+- **A menu that floats outside the reader** wears the page's theme (`data-reader-theme` on the menu).
+
 ## Pages with no drawing
 
 These were designed in code on 27 December 2026 and are the source for a drawing:
@@ -74,7 +84,7 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - W2 alternatives inside search.
 - W19 typographic cover and the chapter and word counts when the book is ready.
 - N5 Genre column in the shelf list.
-- N6 filters in a sheet on a phone. N4 genre as one select (the app has chips and "More genres").
+- N4 genre as one select (the app has chips and "More genres").
 
 ## Reader: the drawing is behind
 

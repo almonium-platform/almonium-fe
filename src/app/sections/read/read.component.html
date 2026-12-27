@@ -32,6 +32,11 @@
     <div class="filters" role="search" aria-label="Book filters" i18n-aria-label>
       <label class="search-field"><lucide-icon name="search" size="16" aria-hidden="true"></lucide-icon><input [formControl]="titleFormControl" type="search" placeholder="Title, author, or a word about the book" i18n-placeholder aria-label="Title, author, or a word about the book" i18n-aria-label /></label>
 
+      <!-- On a phone the choices wait in a sheet behind one button (N6); wider, they stand under the search. -->
+      <button #filtersButton type="button" class="filters-button" [class.active]="filterCount > 0" [attr.aria-expanded]="filtersOpen" aria-controls="library-filters" (click)="openFilters()"><ng-container i18n>Filters</ng-container>@if (filterCount > 0) {&ngsp;· {{ filterCount }}}</button>
+      @if (filtersOpen) { <button type="button" class="filters-backdrop" tabindex="-1" aria-hidden="true" (click)="closeFilters()"></button> }
+
+      <div #filterSheet id="library-filters" class="filter-choices" [class.filter-choices--open]="filtersOpen" [attr.role]="filtersOpen ? 'dialog' : null" [attr.aria-modal]="filtersOpen ? true : null" [attr.aria-label]="filtersOpen ? filtersTitle : null" tabindex="-1" (keydown)="onFiltersKey($event)">
       <!-- A visitor chooses the language to read in; a member's shelf is already the language they learn. -->
       @if (!isAuthenticated && languageChips.length > 1) {
         <div class="filter-group filter-group--languages" role="group" aria-label="Reading language" i18n-aria-label>
@@ -128,8 +133,13 @@
         </div>
         <div class="filter-group">
           <button i18n type="button" class="filter-chip" [class.active]="parallelTranslationToggle" [attr.aria-pressed]="parallelTranslationToggle" (click)="onParallelTranslationChange(!parallelTranslationToggle)" [tuiHint]="parallelHint" tuiHintDirection="bottom" [tuiHintAppearance]="'dark'">Parallel text</button>
-          @if (filtersSet) { <button i18n type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+          @if (filtersSet) { <button i18n type="button" class="filter-clear filter-clear--bar" (click)="clearFilters()">Clear filters</button> }
         </div>
+      </div>
+      <div class="filters-foot">
+        @if (filtersSet) { <button i18n type="button" class="filter-clear" (click)="clearFilters()">Clear</button> }
+        <button type="button" class="filters-show" (click)="closeFilters()">@if (tiles.length > 0) { <ng-container i18n>{tiles.length, plural, =1 {Show 1 book} other {Show {{ tiles.length }} books}}</ng-container> } @else { <ng-container i18n>No books</ng-container> }</button>
+      </div>
       </div>
     </div>
   </header>

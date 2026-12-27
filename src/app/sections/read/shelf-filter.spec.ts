@@ -48,7 +48,7 @@ describe('the shelf filter', () => {
     expect([original, adapted, german].filter(book => passes(book, originals))).toEqual([original]);
   });
 
-  it('leaves AI translations out when originals and adaptations are chosen', () => {
+  it('leaves machine translations out when originals and adaptations are chosen', () => {
     const noTranslations = {...everything, kinds: new Set(['original', 'adapted'] as const)};
     expect([original, adapted, german].filter(book => passes(book, noTranslations))).toEqual([original, adapted]);
   });

@@ -14,12 +14,15 @@ export function editionKind(editionType: string | undefined | null): EditionKind
   }
 }
 
-/** The kind in one word, for a card: who translated a text, and how far it was rewritten, is said in full elsewhere. */
+/**
+ * The kind in a word or two, for a card. A machine's translation says so here, before the book is opened; how far a
+ * text was rewritten is said on the book page.
+ */
 export function editionKindWord(editionType: string | undefined | null): string {
   switch (editionKind(editionType)) {
     case 'original': return $localize`Original`;
     case 'adapted': return $localize`Adapted`;
-    case 'translation': return $localize`Translation`;
+    case 'translation': return editionType === 'machine_translation' ? $localize`Machine translation` : $localize`Translation`;
     default: return $localize`Edition`;
   }
 }
@@ -29,7 +32,7 @@ export function editionKindLabel(editionType: string | undefined | null, literar
   switch (editionKind(editionType)) {
     case 'original': return $localize`Original`;
     case 'adapted': return $localize`Adapted`;
-    case 'translation': return editionType === 'machine_translation' ? $localize`AI translation` : $localize`Human translation`;
+    case 'translation': return editionType === 'machine_translation' ? $localize`Machine translation` : $localize`Human translation`;
     default: return $localize`Edition`;
   }
 }

@@ -1,5 +1,5 @@
 import {logger} from "../../shared/logger";
-import { Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ReadService} from "./read.service";
 import {Book, EditionSpelling, ratedLevel} from './book.model';
 import {putForward} from './quiet-books';
@@ -165,6 +165,11 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** Hues sampled from cover art, by work (or import id); anything missing falls back to the hash. */
   private sampledHues = new Map<string, BookHue>();
 
+  @ViewChild('filterSheet') private filterSheet?: ElementRef<HTMLElement>;
+  @ViewChild('filtersButton') private filtersButton?: ElementRef<HTMLButtonElement>;
+  protected filtersOpen = false;
+  protected readonly filtersTitle = $localize`Book filters`;
+
   titleFormControl = new FormControl<string>('');
   sortParameters: string[] = [DEFAULT_SORT, 'Newest first', 'Oldest first', 'Shortest first', 'Longest first', 'Level: low to high', 'Level: high to low'];
   sortControl = new FormControl<string>(DEFAULT_SORT);
@@ -184,7 +189,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** The kinds of text wanted; none chosen is every kind. One tap on Originals is "originals only". */
   protected kinds = new Set<TextKind>();
   protected kindChoices: TextKind[] = [];
-  /** Whether a translator's work stands on the shelf beside the AI's: the button is then named for both. */
+  /** Whether a translator's work stands on the shelf beside the machine's: the button is then named for both. */
   private humanTranslations = false;
   protected spelling: EditionSpelling | null = null;
   protected spellingOptions: EditionSpelling[] = [];
@@ -265,6 +270,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    if (this.filtersOpen) document.body.style.overflow = '';
     this.shelfEndObserver?.disconnect();
     this.shelfSubscription?.unsubscribe();
     this.destroy$.next();
@@ -427,12 +433,12 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.applyFiltersAndSort();
   }
 
-  /** The shelf's translations are the AI's, and the button says so; with a translator's among them it says "Translations". */
+  /** The shelf's translations are a machine's, and the button says so; with a translator's among them it says "Translations". */
   protected kindLabel(kind: TextKind): string {
     switch (kind) {
       case 'original': return $localize`Originals`;
       case 'adapted': return $localize`Adapted`;
-      case 'translation': return this.humanTranslations ? $localize`Translations` : $localize`AI translations`;
+      case 'translation': return this.humanTranslations ? $localize`Translations` : $localize`Machine translations`;
     }
   }
 
@@ -440,7 +446,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     switch (kind) {
       case 'original': return $localize`As the author wrote it.`;
       case 'adapted': return $localize`Rewritten to an easier level, the story kept.`;
-      case 'translation': return this.humanTranslations ? $localize`Translated into this language.` : $localize`Translated into this language by AI.`;
+      case 'translation': return this.humanTranslations ? $localize`Translated into this language.` : $localize`Translated into this language by machine.`;
     }
   }
 
@@ -609,6 +615,51 @@ export class ReadComponent implements OnInit, OnDestroy {
   protected get filtersSet(): boolean {
     return this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle
       || this.genre !== null || this.theme !== null || this.place !== null || this.period !== null;
+  }
+
+  /** How many choices are lit, for the phone's one button: there the lit chips themselves are out of sight. */
+  protected get filterCount(): number {
+    const single = [this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle, !this.isAuthenticated && this.language];
+    return this.kinds.size + single.filter(Boolean).length;
+  }
+
+  protected openFilters(): void {
+    this.filtersOpen = true;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => this.filterSheet?.nativeElement.focus());
+  }
+
+  protected closeFilters(): void {
+    if (!this.filtersOpen) return;
+    this.filtersOpen = false;
+    document.body.style.overflow = '';
+    this.filtersButton?.nativeElement.focus();
+  }
+
+  /** Turned or widened past a phone, the choices are back under the search and nothing is over the page. */
+  @HostListener('window:resize')
+  protected onResize(): void {
+    if (this.filtersOpen && window.innerWidth > 600) this.closeFilters();
+  }
+
+  /** While the sheet is up, Escape puts it away and Tab goes round inside it. */
+  protected onFiltersKey(event: KeyboardEvent): void {
+    if (!this.filtersOpen) return;
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      this.closeFilters();
+    }
+    if (event.key !== 'Tab') return;
+    const sheet = this.filterSheet!.nativeElement;
+    const stops = [...sheet.querySelectorAll<HTMLElement>('button, select')].filter(stop => stop.offsetParent !== null);
+    const [first, last] = [stops[0], stops[stops.length - 1]];
+    if (event.shiftKey && (event.target === first || event.target === sheet)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   /** Name what narrowed the shelf. */

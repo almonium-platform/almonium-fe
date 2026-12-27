@@ -155,7 +155,7 @@ describe('ReadComponent', () => {
     expect(stored['read_visitor_language']).toBe(LanguageCode.EN);
   });
 
-  it('keeps only what the author wrote for "Originals", and leaves AI translations out with "Adapted" beside it', () => {
+  it('keeps only what the author wrote for "Originals", and leaves machine translations out with "Adapted" beside it', () => {
     setup({knownVisitor: true});
     tap('English');
     tap('Originals');

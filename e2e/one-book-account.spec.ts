@@ -109,7 +109,7 @@ test('a started translation obeys the same filters as the rest of the library', 
   await expect(page.locator('.continue-card')).toHaveCount(0);
   await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/novel-b1');
   await adapted.click();
-  await page.getByRole('button', {name: 'AI translations'}).click();
+  await page.getByRole('button', {name: 'Machine translations'}).click();
   await page.locator('.search-field input').fill('le roman');
   await page.getByRole('button', {name: 'Parallel text'}).click();
   await expect(page.locator('.continue-card')).toHaveCount(1);

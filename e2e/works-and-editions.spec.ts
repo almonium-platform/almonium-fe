@@ -53,7 +53,7 @@ test('the library shows a work once, whatever languages it is read in, and a gue
   const translated = tiles.filter({hasText: 'Франкенштейн'});
   await expect(translated).toHaveAttribute('href', '/books/frankenstein-uk-b2');
   await expect(translated.locator('.level-chip')).toHaveText('B2');
-  await expect(translated.locator('.cover-book__fact')).toHaveText(['Translation', '255 pp']);
+  await expect(translated.locator('.cover-book__fact')).toHaveText(['Machine translation', '255 pp']);
   await expect(translated.locator('.cover-book__also')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('read_visitor_language'))).toBe('"UK"');
   // "Originals" is one tap, and leaves only what its author wrote in that language.
@@ -155,7 +155,7 @@ test('guests can find a translation by another title and narrow the shelf to a k
   await translations.click();
   await page.getByRole('button', {name: /^Ukrainian/}).click();
   await page.locator('.search-field input').fill('FRANKENSTEIN OU');
-  await expect(results).toContainText('AI translation B2');
+  await expect(results).toContainText('Machine translation B2');
   await expect(results).toContainText('Human translation B2');
   // No list offers human translations alone any more: the shelf has none of its own.
   await expect(page.locator('.filters')).not.toContainText('Human');
@@ -216,4 +216,21 @@ test('a guest narrows the library by genre, and by where and when a story is set
   await expect(titles).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await page.screenshot({path: testInfo.outputPath('library-subjects-phone.png'), animations: 'disabled'});
+
+  // On a phone the choices are a sheet behind one button, and the shelf answers them behind it (N6).
+  const choices = page.locator('.filter-choices');
+  await expect(choices).toBeHidden();
+  await page.getByRole('button', {name: 'Filters'}).click();
+  const sheet = page.getByRole('dialog', {name: 'Book filters'});
+  await sheet.getByRole('button', {name: 'Under 100 pages'}).click();
+  await sheet.getByRole('button', {name: 'Under 100 pages'}).click();
+  await expect(sheet.getByRole('button', {name: 'Show 2 books'})).toBeVisible();
+  await sheet.getByRole('button', {name: 'Originals'}).click();
+  await page.screenshot({path: testInfo.outputPath('library-filters-phone.png'), animations: 'disabled'});
+  await sheet.getByRole('button', {name: /^(Show|No) /}).click();
+  await expect(choices).toBeHidden();
+  await expect(page.getByRole('button', {name: 'Filters · 1'})).toBeFocused();
+  await page.getByRole('button', {name: 'Filters · 1'}).click();
+  await page.keyboard.press('Escape');
+  await expect(choices).toBeHidden();
 });

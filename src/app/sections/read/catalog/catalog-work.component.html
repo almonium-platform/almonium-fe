@@ -163,7 +163,7 @@
         <section class="work-import" aria-labelledby="work-import-title">
           <h2 i18n id="work-import-title" class="section-label">If you own a copy</h2>
           @if (kind === 'dated') { <p i18n>You don’t have to wait. Import the EPUB and read it here privately until the shelf edition arrives.</p> }
-          @else { <p i18n>Import the EPUB and read it here privately. We estimate its level and prepare its vocabulary for you, the same as for a shelf book. Imported books have no parallel text.</p> }
+          @else { <p i18n>Import the EPUB and read it here privately. We prepare its vocabulary for you, the same as for a shelf book. Imported books have no parallel text.</p> }
           <div class="work-actions">
             <button i18n type="button" class="work-button" [class.work-button--outline]="kind === 'dated'" (click)="importCopy()">Import your copy</button>
             <span i18n class="work-quiet">EPUB or TEI XML, up to 50 MB</span>
