@@ -66,7 +66,8 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - Sharing from Discover: a round button beside the flag, on the word and on the
   open meaning. A phone opens its share sheet; a computer copies the link and says
   "Link copied" under the button. The sign is three joined dots; only the iPhone app
-  uses Apple's box and arrow, which reads as "upload" anywhere else. The public dictionary page opens at that meaning.
+  uses Apple's box and arrow, which reads as "upload" anywhere else. The public dictionary page opens at that meaning and
+  has the same button on the word and, without its ring, on every meaning.
 - **Public dictionary** (`almonium-be`, `dictionary/page.html`): served
   without the client. It repeats the colours, the public bar and the footer
   by hand and reads its fonts from `/fonts/`, which `angular.json` fills.

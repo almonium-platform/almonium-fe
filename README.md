@@ -144,7 +144,10 @@ What is sent: the user is identified by the internal user id only (no email or n
 logout; every event carries `platform: web`. Pageviews come from PostHog's history-change capture.
 Events: `signup`, `first_lookup`, `first_save` (once per user or guest on a device),
 `review_session_completed`, `book_opened`, `book_progress` (`milestone` 25/50/75/100, once per book
-on a device), `share_link_created`, `share_link_opened`, `subscribe_started`. D1/D7/D30 return is a
+on a device), `share_link_created`, `share_link_opened`, `subscribe_started`. A word or meaning shared
+from Discover opens on the public dictionary page, which the backend serves without this client: that
+page sends its own `share_link_opened` and `share_link_created` (`kind` `word` or `sense`, `place`
+`dictionary`) to the same project. D1/D7/D30 return is a
 PostHog retention insight, not an event. Autocapture is off and session replay is off, with inputs
 masked should it ever be enabled.
 

@@ -368,7 +368,7 @@ describe('DiscoverComponent', () => {
       expect(note.textContent?.trim()).toBe('Link copied');
       expect(element.querySelector('.entry-header .share-note')?.textContent?.trim()).toBe('');
       await press(element, '.entry-header');
-      expect(copy.calls.mostRecent().args).toEqual([`${environment.feUrl}/dictionary/en/colour`]);
+      expect(copy.calls.mostRecent().args).toEqual([`${environment.feUrl}/dictionary/en/colour?via=share`]);
     });
 
     it('says so when the link cannot be copied', async () => {

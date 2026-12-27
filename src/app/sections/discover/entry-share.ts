@@ -7,10 +7,13 @@ export function dictionaryPath(language: string, headword: string | null | undef
   return `/dictionary/${language.toLowerCase()}/${encodeURIComponent(headword)}`;
 }
 
-/** The address to send: the word's public page, or that page opened at one meaning (the start of its key names it). */
+/**
+ * The address to send: the word's public page, or that page opened at one meaning (the start of its key names it). The
+ * page counts how often shared links are opened; only a shared link names a meaning, and a word's says `via=share`.
+ */
 export function shareUrl(language: string, sense: Pick<DiscoverSense, 'key' | 'headword'>, oneMeaning: boolean): string | null {
   const path = sense.key ? dictionaryPath(language, sense.headword) : null;
-  return path && `${environment.feUrl}${path}${oneMeaning ? `?sense=${sense.key!.slice(0, 8)}` : ''}`;
+  return path && `${environment.feUrl}${path}${oneMeaning ? `?sense=${sense.key!.slice(0, 8)}` : '?via=share'}`;
 }
 
 export type ShareOutcome = 'copied' | 'sent' | 'cancelled' | 'failed';

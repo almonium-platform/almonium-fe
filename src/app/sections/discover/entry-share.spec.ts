@@ -5,7 +5,7 @@ describe('entry sharing', () => {
   const sense = {key: 'ABCDEF12-1111-4111-8111-111111111111', headword: 'Café au lait'};
 
   it('addresses the word’s public page, and one meaning by the start of its key', () => {
-    expect(shareUrl('FR', sense, false)).toBe(`${environment.feUrl}/dictionary/fr/Caf%C3%A9%20au%20lait`);
+    expect(shareUrl('FR', sense, false)).toBe(`${environment.feUrl}/dictionary/fr/Caf%C3%A9%20au%20lait?via=share`);
     expect(shareUrl('FR', sense, true)).toBe(`${environment.feUrl}/dictionary/fr/Caf%C3%A9%20au%20lait?sense=ABCDEF12`);
     expect(shareUrl('FR', {...sense, key: null}, true)).toBeNull();
     for (const word of ['', '.', '..', 'and/or', '100%', 'a;b']) expect(dictionaryPath('EN', word)).withContext(word).toBeNull();

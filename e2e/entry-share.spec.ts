@@ -37,6 +37,6 @@ for (const width of [1280, 390]) {
 
     await page.getByRole('button', {name: 'Share this word'}).click();
     await expect(page.locator('.entry-header .share-note')).toHaveText('Link copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/dictionary\/en\/niche$/);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/dictionary\/en\/niche\?via=share$/);
   });
 }
