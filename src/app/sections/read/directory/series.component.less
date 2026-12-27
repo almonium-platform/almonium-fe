@@ -1,0 +1,21 @@
+// The shelf of series: the frame of Book summaries, with a tile wide enough for a few covers.
+@import '../shelf-page.less';
+
+.shelf { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 2.75rem 2rem; }
+// The first book lies on top; the next ones look out from behind it. Four fill the tile, two leave it short.
+.covers { display: flex; margin-bottom: .75rem; }
+.covers .cover { position: relative; flex: 0 0 40%; margin: 0; aspect-ratio: 2 / 3; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); transition: transform 160ms ease; }
+.covers .cover + .cover { margin-left: -20%; }
+.covers .cover:nth-child(1) { z-index: 4; }
+.covers .cover:nth-child(2) { z-index: 3; }
+.covers .cover:nth-child(3) { z-index: 2; }
+.covers .cover:nth-child(4) { z-index: 1; }
+.tile:hover .cover:first-child { transform: translateY(-2px); }
+.tile strong { font-size: 1.0625rem; }
+
+@media (max-width: 640px) {
+  .shelf { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .covers .cover, .tile:hover .cover:first-child { transform: none; transition: none; }
+}

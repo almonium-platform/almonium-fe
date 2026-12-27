@@ -59,7 +59,11 @@ These were designed in code on 27 December 2026 and are the source for a drawing
   cover, in greys so photographs and engravings make one shelf. A tile says the
   years and the number of books, or the title when there is one. A chosen language
   splits the shelf into who wrote in it and who is translated into it. The library's
-  heading, like both shelves, has the tabs Books, Authors and Summaries.
+  heading, like both shelves, has the tabs Books, Authors, Series and Summaries.
+- **Series** (`sections/read/directory/series`): the same frame. A tile is up to
+  four covers, the first on top, then the name, the author, how many of its books
+  are here and whether the order matters. No search or chips while there are so few.
+  The library's filters no longer list the series.
 - **Series and author pages** (`sections/read/directory`): one language is
   chosen at the top for the whole shelf, a row a book with its year, length,
   hook and one plum chip a level; a book the language lacks keeps its row,

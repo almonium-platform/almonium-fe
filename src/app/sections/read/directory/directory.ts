@@ -160,6 +160,27 @@ export function shelfRows(works: string[], books: Book[], language: string, orde
   return ordered ? rows : rows.sort((a, b) => a.book.publicationYear - b.book.publicationYear);
 }
 
+export interface SeriesTile {
+  series: Series;
+  writers: string;
+  /** How many of its books the shelf has, and how many the series is known to have. */
+  count: number;
+  total: number;
+  /** The first few to show, in the order the series page lists them. */
+  covers: Book[];
+}
+
+/** The series with something to read, the fullest first. */
+export function seriesShelf(directory: Directory, books: Book[]): SeriesTile[] {
+  return directory.series.flatMap(series => {
+    const editions = books.filter(b => series.works.includes(b.workSlug));
+    if (!editions.length) return [];
+    const rows = shelfRows(series.works, editions, openingLanguage(editions, []), series.order === 'ordered');
+    const writers = directory.authors.filter(a => a.works.some(work => series.works.includes(work))).map(a => a.name).join(', ');
+    return [{series, writers, count: rows.length, total: Math.max(rows.length, sequence(series).length), covers: rows.slice(0, 4).map(row => row.book)}];
+  }).sort((a, b) => b.count - a.count || a.series.name.localeCompare(b.series.name));
+}
+
 export function sequence(group: Collection): Volume[] {
   return (group as Series).volumes ?? group.works.map(workSlug => ({workSlug}));
 }

@@ -90,14 +90,16 @@ export const routes: Routes = [
   {path: 'discover/:language', loadComponent: () => import('./sections/discover/discover.component').then(m => m.DiscoverComponent)},
   {path: 'read', loadComponent: () => import('./sections/read/read.component').then(m => m.ReadComponent)},
   {path: 'authors', loadComponent: () => import('./sections/read/directory/authors.component').then(m => m.AuthorsComponent)},
+  {path: 'series', loadComponent: () => import('./sections/read/directory/series.component').then(m => m.SeriesComponent)},
   {path: 'summaries', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
   {path: 'summaries/:workSlug', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
   {path: 'summaries/:workSlug/:language', loadComponent: () => import('./sections/read/summaries/summaries.component').then(m => m.SummariesComponent)},
   // The public certificate (K1): /read/@{username}/{editionSlug}, indexable, 404 while the reader keeps it off.
   {matcher: certificatePageMatcher, loadComponent: () => import('./sections/read/certificate/certificate-page.component').then(m => m.CertificatePageComponent)},
   // The page a copyrighted catalogue work opens (W15): public and indexable, with the refusal where Start reading would be.
-  // Before works/:id, which would take "authors" for a book.
+  // Before works/:id, which would take "authors" and "series" for books.
   {path: 'works/authors', pathMatch: 'full', redirectTo: 'authors'},
+  {path: 'works/series', pathMatch: 'full', redirectTo: 'series'},
   {path: 'works/authors/:slug', data: {author: true}, loadComponent: () => import('./sections/read/directory/collection.component').then(m => m.CollectionComponent)},
   {path: 'works/series/:slug', loadComponent: () => import('./sections/read/directory/collection.component').then(m => m.CollectionComponent)},
   {path: 'works/:id', loadComponent: () => import('./sections/read/catalog/catalog-work.component').then(m => m.CatalogWorkComponent)},

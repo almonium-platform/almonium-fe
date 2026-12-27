@@ -1,0 +1,34 @@
+<main class="page page--wide">
+  <header class="intro">
+    <app-library-nav class="back" />
+    <h1 i18n>Series</h1>
+    <p class="lead" i18n>Books that belong together, and which of them are here.</p>
+  </header>
+  @if (shelf(); as tiles) {
+    <ul class="shelf">
+      @for (tile of tiles; track tile.series.slug) {
+        <li>
+          <a class="tile" [routerLink]="['/works/series', tile.series.slug]">
+            <span class="covers" aria-hidden="true">
+              @for (book of tile.covers; track book.workSlug) {
+                <span class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></span>
+              }
+            </span>
+            <strong>{{ tile.series.name }}</strong>
+            @if (tile.writers) { <span class="tile__meta">{{ tile.writers }}</span> }
+            <span class="tile__meta">
+              @if (tile.count < tile.total) { <ng-container i18n>{{ tile.count }} of {{ tile.total }} books here</ng-container> }
+              @else if (tile.count === 1) { <ng-container i18n>1 book</ng-container> }
+              @else { <ng-container i18n>{{ tile.count }} books</ng-container> }
+              @switch (tile.series.order) {
+                @case ('ordered') {&ngsp;· <ng-container i18n>read in order</ng-container> }
+                @case ('independent') {&ngsp;· <ng-container i18n>start anywhere</ng-container> }
+              }
+            </span>
+          </a>
+        </li>
+      } @empty { <li class="none" i18n>No series are available here yet.</li> }
+    </ul>
+  } @else if (shelf() === undefined) { <p class="lead" role="status" i18n>Loading…</p> }
+  @else { <p class="none" role="alert"><ng-container i18n>We couldn’t load the series.</ng-container>&ngsp;<button type="button" (click)="retry.next()" i18n>Try again</button></p> }
+</main>

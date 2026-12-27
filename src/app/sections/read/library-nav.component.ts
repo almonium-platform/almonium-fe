@@ -9,6 +9,7 @@ import {RouterLink, RouterLinkActive} from '@angular/router';
     <nav aria-label="Library" i18n-aria-label>
       <a routerLink="/read" routerLinkActive="selected" [ariaCurrentWhenActive]="'page'" i18n>Books</a>
       <a routerLink="/authors" routerLinkActive="selected" [ariaCurrentWhenActive]="'page'" i18n>Authors</a>
+      <a routerLink="/series" routerLinkActive="selected" [ariaCurrentWhenActive]="'page'" i18n>Series</a>
       <a routerLink="/summaries" routerLinkActive="selected" [ariaCurrentWhenActive]="'page'" i18n>Summaries</a>
     </nav>
   `,

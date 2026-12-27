@@ -1,4 +1,4 @@
-import {authorLanguages, authorShelf, lifeOf, nextWork, sequence, matchingWorks, openingLanguage, preferred, shelfLanguages, shelfRows, startingPoint} from './directory';
+import {authorLanguages, authorShelf, lifeOf, nextWork, sequence, matchingWorks, openingLanguage, preferred, seriesShelf, shelfLanguages, shelfRows, startingPoint} from './directory';
 import {Book} from '../book.model';
 
 describe('Library connections', () => {
@@ -64,6 +64,22 @@ describe('Library connections', () => {
       ]);
       expect(authorLanguages(index, shelf)[0]).toEqual({language: 'en', count: 3});
     });
+  });
+
+  it('shows a series by its first books, the fullest first, and says how many it is missing', () => {
+    const edition = (workSlug: string, publicationYear: number, editionType = 'original', language = 'EN') =>
+      ({...original, workSlug, title: workSlug, publicationYear, editionType, language} as Book);
+    const holmes = {slug: 'holmes', name: 'Holmes', order: 'independent' as const, works: ['valley', 'scarlet', 'four', 'hound', 'return'],
+      volumes: ['valley', 'scarlet', 'four', 'hound', 'return', null].map(workSlug => ({workSlug}))};
+    const alice = {slug: 'alice', name: 'Alice', order: 'ordered' as const, works: ['wonderland', 'glass']};
+    const index = {series: [alice, holmes, {slug: 'none', name: 'None', order: 'catalog' as const, works: ['gone']}],
+      authors: [{slug: 'doyle', name: 'Arthur Conan Doyle', aliases: [], description: '', guide: '', works: ['scarlet']}]};
+    const tiles = seriesShelf(index, [edition('glass', 1871), edition('wonderland', 1865), edition('valley', 1915), edition('scarlet', 1887, 'machine_translation', 'DE'),
+      edition('scarlet', 1887), edition('hound', 1902), edition('four', 1890), edition('return', 1905)]);
+    expect(tiles.map(({series, writers, count, total}) => [series.slug, writers, count, total])).toEqual([['holmes', 'Arthur Conan Doyle', 5, 6], ['alice', '', 2, 2]]);
+    expect(tiles[0].covers.map(b => b.workSlug)).toEqual(['scarlet', 'four', 'hound', 'return']);
+    expect(tiles[0].covers[0].language).toBe('EN' as Book['language']);
+    expect(tiles[1].covers.map(b => b.workSlug)).toEqual(['wonderland', 'glass']);
   });
 
   it('counts works, not editions, for each language', () => {

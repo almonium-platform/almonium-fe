@@ -1,5 +1,5 @@
 <main class="page">
-  @if (isAuthor) { <a class="back" routerLink="/authors" i18n>← Authors</a> } @else { <a class="back" routerLink="/read" i18n>← Library</a> }
+  @if (isAuthor) { <a class="back" routerLink="/authors" i18n>← Authors</a> } @else { <a class="back" routerLink="/series" i18n>← Series</a> }
   @if (page(); as p) {
     <header class="head" [class.head--portrait]="p.author?.portrait">
       @if (p.author?.portrait; as file) {

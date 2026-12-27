@@ -62,6 +62,23 @@ test('an author page opens in the language the visitor browses in and links to t
 });
 
 for (const width of [1280, 390]) {
+  test(`the series shelf shows covers, the author and how much is here, at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await open(page, '/series');
+    const tile = page.locator('.tile');
+    await expect(tile).toHaveCount(1);
+    await expect(tile).toContainText('Sherlock Holmes');
+    await expect(tile).toContainText('Arthur Conan Doyle');
+    await expect(tile).toContainText('2 of 4 books here · start anywhere');
+    await expect(tile.locator('.cover')).toHaveCount(2);
+    await expect(page.getByRole('navigation', {name: 'Library'}).getByRole('link', {name: 'Series'})).toHaveAttribute('aria-current', 'page');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await tile.click();
+    await expect(page.getByRole('link', {name: '← Series'})).toHaveAttribute('href', '/series');
+  });
+}
+
+for (const width of [1280, 390]) {
   test(`the authors shelf is searched and narrowed to a language, and keeps that in the address, at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     await open(page, '/authors');
