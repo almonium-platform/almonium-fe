@@ -94,9 +94,9 @@ export class AppComponent implements OnInit {
       const clearedUrl = this.urlService.getClearedUrl();
       const isMobile = window.innerWidth <= 640;
 
-      // Hide navbar if route matches or starts with excluded paths
+      // Hidden on an excluded path and everything under it: /auth and /auth/..., never /authors.
       this.showNavbar = !(
-        this.noNavbarRoutes.some(route => clearedUrl.startsWith(route)) ||
+        this.noNavbarRoutes.some(route => clearedUrl === route || clearedUrl.startsWith(route + '/')) ||
         (isMobile && this.noNavbarOnMobileRoutes.includes(clearedUrl))
       );
 
