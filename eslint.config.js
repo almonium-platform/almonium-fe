@@ -80,8 +80,8 @@ module.exports = tseslint.config(
     },
   },
   {
-    // The owner's ops console and the scratch route are never translated.
-    files: ['src/app/ops/**/*.html', 'src/app/ops/**/*.ts', 'src/app/test/**/*.html', 'src/app/test/**/*.ts', 'src/index.html'],
+    // Ops and the scratch route are never translated. The static HTML documents are not Angular templates.
+    files: ['src/app/ops/**/*.html', 'src/app/ops/**/*.ts', 'src/app/test/**/*.html', 'src/app/test/**/*.ts', 'src/index.html', 'src/assets/analytics.html'],
     rules: {'@angular-eslint/template/i18n': 'off'},
   }
 );
