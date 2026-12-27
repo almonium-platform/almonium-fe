@@ -4,5 +4,7 @@
   }
   <router-outlet/>
   <app-popup-template></app-popup-template>
-  <app-downgrade-pick></app-downgrade-pick>
+  @defer (when userInfoService.currentUserInfo) {
+    <app-downgrade-pick />
+  }
 </tui-root>

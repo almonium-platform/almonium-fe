@@ -1,23 +1,18 @@
 import {TestBed} from '@angular/core/testing';
-import {ThemeService} from 'stream-chat-angular';
-import {BehaviorSubject} from 'rxjs';
 import {TUI_DARK_MODE} from '@taiga-ui/core/tokens';
 import {AppearanceService} from './appearance.service';
 
 describe('AppearanceService', () => {
   let service: AppearanceService;
-  let streamTheme: {theme$: BehaviorSubject<string>};
   let darkMode: jasmine.Spy;
 
   const stored = (): unknown => JSON.parse(window.localStorage.getItem(AppearanceService.PREFERENCES_KEY) ?? 'null');
 
   beforeEach(() => {
     window.localStorage.removeItem(AppearanceService.PREFERENCES_KEY);
-    streamTheme = {theme$: new BehaviorSubject('light')};
     darkMode = jasmine.createSpy('darkMode.set');
     TestBed.configureTestingModule({
       providers: [
-        {provide: ThemeService, useValue: streamTheme},
         {provide: TUI_DARK_MODE, useValue: {set: darkMode}},
       ],
     });
@@ -43,7 +38,6 @@ describe('AppearanceService', () => {
     expect(stored()).toEqual({appearance: 'light', dailyReview: true});
     expect(document.documentElement.dataset['theme']).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(streamTheme.theme$.value).toBe('light');
     expect(darkMode).toHaveBeenCalledWith(false);
   });
 
@@ -52,7 +46,6 @@ describe('AppearanceService', () => {
     service.toggle();
 
     expect(service.appearance).toBe('dark');
-    expect(streamTheme.theme$.value).toBe('dark');
     expect(darkMode).toHaveBeenCalledWith(true);
   });
 

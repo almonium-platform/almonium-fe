@@ -11,8 +11,9 @@
           "/index.csr.html",
           "/index.html",
           "/manifest.webmanifest",
-          "/*.css",
-          "/*.js"
+          "/styles-*.css",
+          "/main-*.js",
+          "/polyfills-*.js"
         ]
       }
     },
@@ -22,6 +23,8 @@
       "updateMode": "prefetch",
       "resources": {
         "files": [
+          "/chunk-*.js",
+          "/chat.css",
           "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)",
           "/assets/i18n/*.json"
         ]

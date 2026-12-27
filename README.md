@@ -30,6 +30,28 @@ To run natively on the host instead:
 npm start
 ```
 
+## Homepage startup
+
+CI runs these steps before building the Nginx image. The second needs Chrome installed.
+
+```bash
+npm run build -- --configuration production
+node scripts/prerender-landing.mjs dist/almonium-fe/browser
+E2E_DIST=dist/almonium-fe/browser npm run test:e2e -- e2e/landing-startup.spec.ts
+```
+
+The script opens the built app in a clean browser with external requests blocked.
+It saves the public header and first section as `landing.html`. Nginx serves this
+file at `/` and falls back to `index.html` if it is absent. The public links work
+while Angular checks the session. The first completed navigation removes the
+preview. Other routes and the service worker continue to use `index.html`.
+
+The same build records the JavaScript chunks fetched by the homepage and adds them
+to the service worker install list. Other routes load on demand. Nginx caches
+hashed bundles for one year and revalidates the stable `chat.css` URL. The chat
+page loads that stylesheet before its own overrides. PostHog waits for the first
+navigation and a browser frame while product events queue.
+
 ## Frontend compression
 
 The staging and production images precompress text assets of at least 1 KiB

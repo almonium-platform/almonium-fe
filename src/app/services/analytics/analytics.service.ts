@@ -1,6 +1,7 @@
 import {DestroyRef, inject, Injectable, InjectionToken} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {distinctUntilChanged, map} from 'rxjs';
+import {distinctUntilChanged, filter, firstValueFrom, map} from 'rxjs';
+import {NavigationEnd, Router} from '@angular/router';
 import type {PostHog, PostHogConfig} from 'posthog-js';
 import {environment} from '../../../environments/environment';
 import {UserInfoService} from '../user-info.service';
@@ -34,7 +35,17 @@ export const ANALYTICS_CONFIG = new InjectionToken<AnalyticsConfig>('ANALYTICS_C
 /** Loads the PostHog client; only ever called when a key is set, so the bundle stays out otherwise. */
 export const POSTHOG_LOADER = new InjectionToken<() => Promise<PostHog>>('POSTHOG_LOADER', {
   providedIn: 'root',
-  factory: () => () => import('posthog-js').then(module => module.default),
+  factory: () => {
+    const router = inject(Router);
+    return async () => {
+      // Events already queue on the client promise. Leave the network to the first page until it paints.
+      if (!router.navigated) {
+        await firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+      }
+      await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve)));
+      return (await import('posthog-js')).default;
+    };
+  },
 });
 
 /** The web client; the mobile app sends `ios` or `android` under the same property. */

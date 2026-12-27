@@ -1,6 +1,6 @@
 import {logger} from "../../shared/logger";
 import {getErrorMessage} from '../../shared/http-error';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, signal, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
+import { AfterViewInit, DestroyRef, effect, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, signal, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
 import {SocialService} from "./social.service";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {BehaviorSubject, combineLatest, filter, finalize, firstValueFrom, of, Subject, takeUntil} from "rxjs";
@@ -43,8 +43,11 @@ import {
   StreamMessage,
   StreamAutocompleteTextareaModule,
   StreamChatModule,
-  StreamI18nService
+  StreamI18nService,
+  ThemeService
 } from "stream-chat-angular";
+import {TUI_DARK_MODE} from '@taiga-ui/core/tokens';
+import {EN_CODE, STREAM_CHAT_TRANSLATIONS} from './i18n';
 import {Channel, StreamChat, User} from "stream-chat";
 import {environment} from "../../../environments/environment";
 import {UserInfo} from "../../models/userinfo.model";
@@ -253,6 +256,17 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
   ];
 
   constructor() {
+    // Keep Stream before the component overrides in the cascade, including on repeat visits.
+    const styles = document.createElement('link');
+    styles.rel = 'stylesheet';
+    styles.href = '/chat.css';
+    document.head.prepend(styles);
+    inject(DestroyRef).onDestroy(() => styles.remove());
+
+    const dark = inject(TUI_DARK_MODE);
+    const theme = inject(ThemeService);
+    effect(() => theme.theme$.next(dark() ? 'dark' : 'light'));
+    this.streamI18nService.setTranslation(EN_CODE, STREAM_CHAT_TRANSLATIONS);
     this.chatClient = StreamChat.getInstance(environment.streamChatApiKey);
     this.displayAs = this.messageService.displayAs;
   }
@@ -303,7 +317,6 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
     this.setupActiveChannelSubscription();
     this.onViewportResize();
     this.registerMessageActions();
-    this.streamI18nService.setTranslation();
     this.getIncomingRequests();
     this.listenToUsernameField();
     this.listenToChannelSearch();

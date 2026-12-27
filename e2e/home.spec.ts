@@ -95,3 +95,15 @@ test('a new reader sees Almo searching, a place to start and an empty ledger', a
   expect(await paints(page.locator('.suggestions'))).toBe(false);
   await page.screenshot({path: testInfo.outputPath('home-empty.png'), animations: 'disabled', fullPage: true});
 });
+
+test('chat styles load only on the social page', async ({page}) => {
+  await routeHome(page, {continueReading: [], available: []}, []);
+  await page.route('**/*stream-io-api.com/**', route => route.abort());
+  await page.goto('/home');
+  await expect(page.locator('app-navbar')).toBeVisible();
+  const styles = page.locator('link[href="/chat.css"]');
+  await expect(styles).toHaveCount(0);
+  await page.goto('/social');
+  await expect(page.locator('app-social')).toBeVisible();
+  await expect.poll(() => styles.evaluate((link: HTMLLinkElement) => Boolean(link.sheet?.cssRules.length))).toBe(true);
+});

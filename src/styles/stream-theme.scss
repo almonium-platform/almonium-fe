@@ -2,7 +2,7 @@
  * Stream's palette, rewritten in Almonium's tokens.
  *
  * The SDK ships two themes of its own — a light one on `.str-chat` and a dark one on
- * `.str-chat__theme-dark`, which `AppComponent` keeps in step with `data-theme`. Both are
+ * `.str-chat__theme-dark`, which `SocialComponent` keeps in step with `data-theme`. Both are
  * built from neutral greys and a blue accent: the dark one grounds at #080707 and writes in
  * #ffffff, the two colours the dark spec rules out outright. Overriding the surfaces we
  * happen to notice, one selector at a time, leaves everything else on that palette, so this
@@ -10,7 +10,7 @@
  * application token, and each theme's values arrive when `data-theme` flips those tokens —
  * one mapping, not two.
  *
- * Must stay after the SDK's stylesheet in `styles.scss`: these selectors carry the same
+ * Must stay after the SDK's stylesheet in `chat-styles.scss`: these selectors carry the same
  * specificity as the ones they replace, so the cascade decides on source order.
  */
 .str-chat,

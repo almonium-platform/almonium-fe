@@ -7,8 +7,6 @@ import {PopupTemplateComponent} from "./shared/modals/popup-template/popup-templ
 import {DowngradePickComponent} from './shared/downgrade-pick/downgrade-pick.component';
 import {NavbarWrapperComponent} from "./shared/navbars/navbar-wrapper/navbar-wrapper.component";
 import {UrlService} from "./services/url.service";
-import {StreamI18nService} from "stream-chat-angular";
-import {EN_CODE, STREAM_CHAT_TRANSLATIONS} from "./sections/social/i18n";
 import {FirebaseNotificationService} from "./services/firebase-notification.service";
 import {filter} from "rxjs";
 import {TimerMonitorService} from "./shared/navbars/navbar/timer/timer-monitor.service";
@@ -31,11 +29,10 @@ declare const gtag: (command: 'config', measurementId: string, config: {page_pat
 export class AppComponent implements OnInit {
   private router = inject(Router);
   private urlService = inject(UrlService);
-  private streamI18nService = inject(StreamI18nService);
   private firebaseNotificationService = inject(FirebaseNotificationService);
   private alertService = inject(TuiNotificationService);
   private timerMonitorService = inject(TimerMonitorService);
-  private userInfoService = inject(UserInfoService);
+  protected readonly userInfoService = inject(UserInfoService);
   private destroyRef = inject(DestroyRef);
   private appearanceService = inject(AppearanceService);
 
@@ -64,7 +61,6 @@ export class AppComponent implements OnInit {
   constructor() {
     this.appearanceService.apply();
     const stopFollowingSystem = this.appearanceService.followSystem();
-    this.initializeTranslations();
     this.listenForPushNotifications();
     this.listenToRouter();
     this.timerMonitorService.startMonitoring();
@@ -99,6 +95,8 @@ export class AppComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((event) => {
       const navigationEvent = event;
+      // The build supplies this public first screen only for direct visits to /.
+      document.getElementById('landing-preview')?.remove();
 
       const clearedUrl = this.urlService.getClearedUrl();
       const isMobile = window.innerWidth <= 640;
@@ -121,10 +119,6 @@ export class AppComponent implements OnInit {
         logger.warn('GA: gtag function not found. Ensure GA script is loaded in index.html.');
       }
     });
-  }
-
-  private initializeTranslations(): void {
-    this.streamI18nService.setTranslation(EN_CODE, STREAM_CHAT_TRANSLATIONS);
   }
 
   private listenForPushNotifications(): void {

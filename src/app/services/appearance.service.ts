@@ -1,7 +1,6 @@
 import {inject, Injectable} from '@angular/core';
 import {BehaviorSubject} from 'rxjs';
 import {TUI_DARK_MODE} from '@taiga-ui/core/tokens';
-import {ThemeService} from 'stream-chat-angular';
 import {LocalStorageService} from './local-storage.service';
 import {applyThemeAssets} from './theme-assets';
 import {applyMotionPreference, resolveReducedMotion} from './motion-preference';
@@ -14,7 +13,7 @@ interface StoredAppPreferences {
 }
 
 /**
- * Owns the light/dark/system choice: reads it from local storage, paints it onto the document, Taiga, Stream, and
+ * Owns the light/dark/system choice: reads it from local storage, paints it onto the document, Taiga and
  * the favicon, and flips it on the Ctrl/Cmd+/ shortcut. Settings and the root component share it so a toggle
  * made anywhere shows up in the theme control at once.
  */
@@ -31,7 +30,6 @@ export class AppearanceService {
 
   private localStorageService = inject(LocalStorageService);
   private taigaDarkMode = inject(TUI_DARK_MODE);
-  private streamThemeService = inject(ThemeService);
   private systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   private systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private readonly appearanceSubject = new BehaviorSubject<Appearance>(this.stored()?.appearance ?? 'system');
@@ -59,7 +57,6 @@ export class AppearanceService {
     root.style.colorScheme = appearance === 'system' ? 'light dark' : appearance;
     applyMotionPreference(root, resolveReducedMotion(preferences, this.systemMotion));
     this.taigaDarkMode.set(isDark);
-    this.streamThemeService.theme$.next(isDark ? 'dark' : 'light');
     applyThemeAssets(isDark);
     if (appearance !== this.appearanceSubject.value) this.appearanceSubject.next(appearance);
   }

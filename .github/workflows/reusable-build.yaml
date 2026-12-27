@@ -90,6 +90,9 @@ jobs:
       - name: Build application
         run: npm run build -- --configuration "$BUILD_CONFIGURATION"
 
+      - name: Prerender the public first screen with the runner's Chrome
+        run: node scripts/prerender-landing.mjs "$DIST_DIR"
+
       - name: Emulate ARM64 for the nginx package install and configuration check
         uses: docker/setup-qemu-action@v4
         with:

@@ -54,6 +54,7 @@ test('the landing showcases live illustrated works first and searches the whole 
   });
 
   await page.goto('/');
+  await page.locator('#books').scrollIntoViewIfNeeded();
   const covers = page.locator('app-landing-books .roll-track .cover');
   await expect(covers).toHaveCount(28);
   await expect(covers.first()).toHaveAttribute('href', '/books/frankenstein-en-c1');

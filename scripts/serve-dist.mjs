@@ -29,7 +29,7 @@ const types = {
 
 async function resolve(urlPath) {
   const relative = normalize(decodeURIComponent(urlPath.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
-  const candidate = join(dir, relative);
+  const candidate = join(dir, relative === '/' ? 'landing.html' : relative);
   try {
     if ((await stat(candidate)).isFile()) {
       return candidate;

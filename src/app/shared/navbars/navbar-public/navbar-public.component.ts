@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, inject, ChangeD
 import {NgClass} from "@angular/common";
 import {RouterLink} from "@angular/router";
 import {NgClickOutsideDirective} from 'ng-click-outside2';
-import {LucideAngularModule} from "lucide-angular";
+import {SharedLucideIconsModule} from "../../shared-lucide-icons.module";
 
 @Component({
   selector: 'app-public-navbar',
@@ -13,7 +13,7 @@ import {LucideAngularModule} from "lucide-angular";
     NgClass,
     NgClickOutsideDirective,
     RouterLink,
-    LucideAngularModule
+    SharedLucideIconsModule
   ]
 })
 export class NavbarPublicComponent implements OnInit, OnDestroy {

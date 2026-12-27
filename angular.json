@@ -71,7 +71,8 @@
               "node_modules/@taiga-ui/legacy/styles/taiga-ui-global.less",
               "src/tailwind.css",
               "src/styles.less",
-              "src/styles.scss"
+              "src/styles.scss",
+              {"input": "src/app/sections/social/chat-styles.scss", "bundleName": "chat", "inject": false}
             ],
             "scripts": []
           },
