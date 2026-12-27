@@ -6,6 +6,7 @@ import type {PostHog, PostHogConfig} from 'posthog-js';
 import {environment} from '../../../environments/environment';
 import {UserInfoService} from '../user-info.service';
 import {logger} from '../../shared/logger';
+import {analyticsPath} from './page-views';
 
 /** Every product event the app sends; PostHog never sees a name outside this list. */
 export type AnalyticsEvent =
@@ -134,10 +135,25 @@ export class AnalyticsService {
       person_profiles: 'identified_only',
       capture_pageview: 'history_change',
       capture_pageleave: true,
+      disable_capture_url_hashes: true,
+      mask_personal_data_properties: true,
+      custom_personal_data_properties: ['text', 'context', 'word', 'senseId', 'bookTitle', 'chapterTitle'],
+      // Also clean previous sessions and person properties saved before URL masking.
+      before_send: event => {
+        scrubPageProperties(event.properties);
+        scrubPageProperties(event.$set);
+        scrubPageProperties(event.$set_once);
+        return event;
+      },
+      advanced_disable_flags: true,
+      capture_performance: false,
+      capture_heatmaps: false,
+      capture_dead_clicks: false,
+      capture_exceptions: false,
       // Clicks would carry element text; the events above are the whole product signal.
       autocapture: false,
       disable_session_recording: true,
-      mask_all_text: false,
+      mask_all_text: true,
       session_recording: {maskAllInputs: true},
     };
   }
@@ -168,5 +184,26 @@ function writeStorage(key: string, value: string): void {
     window.localStorage.setItem(key, value);
   } catch {
     // Private mode: the event may repeat, which is acceptable.
+  }
+}
+
+function scrubPageProperties(properties?: Record<string, unknown>): void {
+  if (!properties) return;
+  for (const [key, value] of Object.entries(properties)) {
+    if ((key === '$set' || key === '$set_once') && value && typeof value === 'object') {
+      scrubPageProperties(value as Record<string, unknown>);
+    }
+    if (typeof value !== 'string' || value === '$direct') continue;
+    if (/(?:^|[_$])(title|search_keyword|search_term|query|text|context|word)$/i.test(key)) {
+      delete properties[key];
+    } else if (/(?:^|[_$])(url|referrer|pathname|href)$/i.test(key)) {
+      try {
+        const url = new URL(value, location.origin);
+        const path = analyticsPath(url.pathname);
+        properties[key] = value.startsWith('/') ? path : url.origin + path;
+      } catch {
+        delete properties[key];
+      }
+    }
   }
 }

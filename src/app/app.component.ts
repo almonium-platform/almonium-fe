@@ -1,4 +1,4 @@
-import {logger} from "./shared/logger";
+import {recordPageView} from './services/analytics/page-views';
 import {NgDompurifySanitizer, SANITIZE_STYLE} from "@taiga-ui/dompurify";
 import {TuiNotificationService, TuiRoot} from "@taiga-ui/core/components";
 import { Component, DestroyRef, HostListener, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
@@ -10,14 +10,10 @@ import {UrlService} from "./services/url.service";
 import {FirebaseNotificationService} from "./services/firebase-notification.service";
 import {filter} from "rxjs";
 import {TimerMonitorService} from "./shared/navbars/navbar/timer/timer-monitor.service";
-import {environment} from '../environments/environment'
 import {distinctUntilChanged} from "rxjs/operators";
 import {UserInfoService} from "./services/user-info.service";
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AppearanceService} from './services/appearance.service';
-
-// Declare gtag function to make TypeScript aware of it globally
-declare const gtag: (command: 'config', measurementId: string, config: {page_path: string}) => void;
 
 @Component({
   selector: 'app-root',
@@ -56,8 +52,6 @@ export class AppComponent implements OnInit {
     '/social',
   ];
 
-  private measurementId = environment.googleAnalyticsId;
-
   constructor() {
     this.appearanceService.apply();
     const stopFollowingSystem = this.appearanceService.followSystem();
@@ -94,7 +88,6 @@ export class AppComponent implements OnInit {
       filter(event => event instanceof NavigationEnd),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((event) => {
-      const navigationEvent = event;
       // The build supplies this public first screen only for direct visits to /.
       document.getElementById('landing-preview')?.remove();
 
@@ -107,17 +100,7 @@ export class AppComponent implements OnInit {
         (isMobile && this.noNavbarOnMobileRoutes.includes(clearedUrl))
       );
 
-      // --- Google Analytics Integration ---
-      // Check if gtag is defined (it should be loaded from index.html)
-      if (typeof gtag === 'function') {
-        // Send a page_view event to Google Analytics
-        gtag('config', this.measurementId, { // Use the measurementId variable
-          'page_path': navigationEvent.urlAfterRedirects // Send the final URL after redirects
-        });
-        logger.debug(`GA: Sent page_view for ${navigationEvent.urlAfterRedirects}`);
-      } else {
-        logger.warn('GA: gtag function not found. Ensure GA script is loaded in index.html.');
-      }
+      recordPageView(event.urlAfterRedirects);
     });
   }
 

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Almonium</title>
+  <style>body { min-height: 200vh }</style>
+  <script>
+    // Keep the tag's automatic history, search and form listeners off the app document.
+    window.dataLayer = [];
+    function gtag() { window.dataLayer.push(arguments); }
+
+    let previous = '';
+    window.recordPage = (id, path) => {
+      if (!/^G-[A-Z0-9]+$/.test(id) || !/^\/(?!\/)[^?#\\]*$/.test(path)) return;
+      const url = location.origin + path;
+      if (url === previous) return;
+      if (!previous) {
+        gtag('js', new Date());
+        gtag('config', id, {send_page_view: false, page_location: url, page_referrer: ''});
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        document.head.append(tag);
+      }
+      gtag('set', {page_location: url, page_referrer: previous});
+      gtag('event', 'page_view', {page_location: url, page_path: path, page_referrer: previous});
+      previous = url;
+    };
+  </script>
+</head>
+</html>

@@ -119,6 +119,19 @@ Adding a language: translate `messages.json` into `src/assets/i18n/<code>.json`
 fixed widths on containers that hold copy, ellipsis only on user-generated
 strings such as names and titles.
 
+## Pageview privacy
+
+Google Analytics runs in a separate document at `/assets/analytics.html`. A direct visit to
+Discover can contain a word and a full sentence in the URL. Keep the Google tag out of the
+app document so its automatic history and form listeners never observe those values.
+Only pass the path to the frame. Query strings, fragments and dictionary headwords stay out
+of pageviews. This also means Google Analytics does not see the original referring page,
+campaign parameters or interactions with the app DOM.
+
+PostHog masks lookup parameters and strips queries and fragments at send time, including
+session and person properties. Keep new product events free of lookup content. The regression
+checks live in `e2e/analytics-privacy.spec.ts` and `analytics.service.spec.ts`.
+
 ## Product analytics (PostHog)
 
 All tracking goes through `AnalyticsService` (`src/app/services/analytics/`); nothing else imports
