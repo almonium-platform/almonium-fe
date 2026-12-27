@@ -21,6 +21,7 @@ async function bootstrap(): Promise<void> {
 
 const initialPath = location.pathname;
 bootstrap().then(() => {
+  window.dispatchEvent(new Event('almonium-ready'));
   if (!environment.production || navigator.doNotTrack === '1'
     || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) return;
   // Buffered observers can read earlier paints. Leave the startup requests to Angular.
@@ -29,4 +30,7 @@ bootstrap().then(() => {
       .then(({monitorPerformance}) => monitorPerformance(initialPath))
       .catch(() => { /* Monitoring must not interfere with the app. */ });
   }));
-}).catch((err: unknown) => logger.error(err));
+}, (err: unknown) => {
+  window.dispatchEvent(new Event('almonium-bootstrap-failed'));
+  logger.error(err);
+});

@@ -7,7 +7,10 @@ import {chromium} from 'playwright';
 const dir = process.argv[2] ?? 'dist/almonium-fe/browser';
 const indexPath = join(dir, 'index.html');
 // Re-running the script on a built directory must measure the original request order.
-const index = (await readFile(indexPath, 'utf8')).replace(/<link data-startup [^>]+>/g, '');
+const index = (await readFile(indexPath, 'utf8'))
+  .replace(/<link data-startup [^>]+>/g, '')
+  .replace(/<script id="startup-monitor">[\s\S]*?<\/script>/g, '');
+const monitor = await readFile(new URL('./startup-monitor.js', import.meta.url), 'utf8');
 
 function withHints(html, api, modules, landingFonts) {
   // CSS follows the inlined critical styles. Start its download early without changing the cascade.
@@ -24,7 +27,10 @@ function withHints(html, api, modules, landingFonts) {
     ? `<template id="landing-modules">${scripts.join('')}</template>`
       + '<script>document.head.append(document.getElementById("landing-modules").content)</script>'
     : scripts.join('');
-  return html.replace('</title>', '</title>' + hints.join('')).replace('</head>', preload + '</head>');
+  // Both entry documents need the monitor even if main.js never downloads.
+  if (!html.includes('<title>')) throw new Error('Missing startup monitor insertion point');
+  return html.replace('<title>', () => '<script id="startup-monitor">' + monitor + '</script><title>')
+    .replace('</title>', '</title>' + hints.join('')).replace('</head>', preload + '</head>');
 }
 
 const browser = await chromium.launch({channel: 'chrome'});

@@ -135,7 +135,15 @@ checks live in `e2e/analytics-privacy.spec.ts` and `analytics.service.spec.ts`.
 ## Browser performance
 
 [Grafana](https://almonium.grafana.net/d/almonium-web-performance/almonium-web-performance)
-shows browser timings from staging and production. After Angular starts,
+shows browser timings from staging and production. The prerender step inlines
+`scripts/startup-monitor.js` in both entry documents, before the application
+scripts. The monitor reports one outcome and elapsed milliseconds from
+navigation start. It distinguishes a successful bootstrap, script load
+failure, startup exception, a 15-second visible timeout and an early page
+departure. A timeout or departure can occur without an error. The monitor
+never transmits exception messages, stacks or script URLs.
+
+After Angular starts,
 `web-performance.ts` loads the buffered Web Vitals observers. Development
 builds and browsers with Do Not Track or Global Privacy Control skip this
 collection.
@@ -151,8 +159,9 @@ The page group describes the original navigation, even after in-app routing.
 The screen group is compact up to 640 CSS pixels and wide above that. The
 same-origin POST omits credentials and the referrer. Only category names and
 numbers enter the report. Keep its schema in sync with the collector in
-`nginx.conf` and the infra repository's `nginx-configs/spa.conf`. Visits that
-never start Angular cannot report. Use the external uptime checks for those.
+`nginx.conf` and the infra repository's `nginx-configs/spa.conf`. A browser
+that never receives the HTML or cannot run the monitor or reach the collector
+cannot report. Grafana also shows the external production homepage probe.
 
 ## Product analytics (PostHog)
 
