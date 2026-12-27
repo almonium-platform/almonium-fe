@@ -1,19 +1,55 @@
 // Capture only the public first screen. No real accounts, API calls or analytics during the build.
 import {execFileSync} from 'node:child_process';
-import {readFile, writeFile, unlink} from 'node:fs/promises';
+import {readFile, readdir, writeFile, unlink} from 'node:fs/promises';
 import {join, relative} from 'node:path';
 import {chromium} from 'playwright';
 
 const dir = process.argv[2] ?? 'dist/almonium-fe/browser';
-const index = await readFile(join(dir, 'index.html'), 'utf8');
+const indexPath = join(dir, 'index.html');
+// Re-running the script on a built directory must measure the original request order.
+const index = (await readFile(indexPath, 'utf8')).replace(/<link data-startup [^>]+>/g, '');
+
+function withHints(html, api, modules, landingFonts) {
+  // CSS follows the inlined critical styles. Start its download early without changing the cascade.
+  const css = html.match(/<link rel="stylesheet" href="(styles-[\w-]+\.css)"/)?.[1];
+  const hints = [
+    `<link data-startup rel="preconnect" href="${api}">`,
+    ...(css ? [`<link data-startup rel="preload" href="/${css}" as="style">`] : []),
+    ...(landingFonts ?? []).map(file => `<link data-startup rel="preload" href="/media/${file}" as="font" type="font/woff2" crossorigin>`),
+  ];
+  const scripts = modules.map(path => `<link data-startup rel="modulepreload" href="${path}" fetchpriority="low">`);
+  // On the homepage, don't let speculative JS requests compete with the render-blocking stylesheet.
+  // A classic script after that stylesheet runs as soon as the CSS is ready.
+  const preload = landingFonts
+    ? `<template id="landing-modules">${scripts.join('')}</template>`
+      + '<script>document.head.append(document.getElementById("landing-modules").content)</script>'
+    : scripts.join('');
+  return html.replace('</title>', '</title>' + hints.join('')).replace('</head>', preload + '</head>');
+}
+
 const browser = await chromium.launch({channel: 'chrome'});
 try {
   const page = await browser.newPage({serviceWorkers: 'block', locale: 'en'});
-  const chunks = new Set();
+  // Snapshot requests at the first render, before analytics or deferred sections load.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.querySelector('app-landing .hero')) return;
+      observer.disconnect();
+      window.firstScreenModules = performance.getEntriesByType('resource')
+        .map(entry => new URL(entry.name))
+        .filter(url => url.origin === location.origin && /^\/chunk-[\w-]+\.js$/.test(url.pathname))
+        .map(url => url.pathname);
+    });
+    observer.observe(document, {childList: true, subtree: true});
+  });
+  // The session request starts after bootstrap imports, before the router loads a page.
+  let api;
+  const bootstrap = new Set();
   await page.route('**/*', route => {
     const {origin, pathname} = new URL(route.request().url());
+    if (pathname === '/v1/users/me') api = origin;
     if (origin !== 'https://preview.invalid') return route.abort();
-    if (/^\/chunk-[\w-]+\.js$/.test(pathname)) chunks.add(pathname);
+    if (!api && /^\/chunk-[\w-]+\.js$/.test(pathname)) bootstrap.add(pathname);
     if (pathname === '/') return route.fulfill({contentType: 'text/html', body: index});
     if (/^\/[\w-]+\.(js|css)$/.test(pathname)) return route.fulfill({path: join(dir, pathname)});
     return route.abort();
@@ -36,8 +72,13 @@ try {
       + '<style>@media(max-width:690px){#landing-preview .public-links{display:none}}</style>'
       + navbar.outerHTML + main.closest('app-landing').outerHTML + '</div>';
   });
-  // Keep index.html and the service worker's hash of it unchanged for every other route.
-  const html = index.replace('<app-root>', () => preview + '<app-root>')
+  const chunks = [...new Set(await page.evaluate(() => window.firstScreenModules))].sort();
+  if (!api || !bootstrap.size || chunks.length <= bootstrap.size) throw new Error('Missing startup requests');
+  const fonts = (await readdir(join(dir, 'media'))).filter(file =>
+    /^(literata-latin-600|ibm-plex-sans-latin-400)-normal-[\w-]+\.woff2$/.test(file));
+  await writeFile(indexPath, withHints(index, api, [...bootstrap].sort()));
+  const html = withHints(index, api, chunks, fonts)
+    .replace('<app-root>', () => preview + '<app-root>')
     .replace('media="print" data-beasties-media="all"', 'media="all"');
   await writeFile(join(dir, 'landing.html'), html);
 

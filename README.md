@@ -46,8 +46,12 @@ file at `/` and falls back to `index.html` if it is absent. The public links wor
 while Angular checks the session. The first completed navigation removes the
 preview. Other routes and the service worker continue to use `index.html`.
 
-The same build records the JavaScript chunks fetched by the homepage and adds them
-to the service worker install list. Other routes load on demand. Nginx caches
+The build records which scripts load before the session request and which load
+by the first render. Both pages start the stylesheet download and API connection
+early. Only the homepage preloads the heading and body fonts and the landing
+route modules. Its script preloads wait for the stylesheet so the text can paint
+first. The service worker installs the first screen's scripts and loads other
+routes on demand. Nginx caches
 hashed bundles for one year and revalidates the stable `chat.css` URL. The chat
 page loads that stylesheet before its own overrides. PostHog waits for the first
 navigation and a browser frame while product events queue.
