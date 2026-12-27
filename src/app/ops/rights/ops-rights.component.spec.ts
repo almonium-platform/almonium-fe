@@ -8,6 +8,12 @@ import {CatalogImportRun, OpsRightsService, RightsReportRow, WorkRightsRow, Work
 import {OpsRightsComponent} from './ops-rights.component';
 
 describe('OpsRightsComponent', () => {
+  let managesLibrary: boolean;
+  beforeEach(() => {
+    managesLibrary = true;
+    spyOnProperty(AppConstants, 'MANAGES_LIBRARY').and.callFake(() => managesLibrary);
+  });
+
   const report: RightsReportRow = {
     id: 'r1', workSlug: 'lolita', editionSlug: 'lolita-original-en', bookTitle: 'Lolita', role: 'RIGHTS_HOLDER',
     reporterName: 'Dmitri', reporterEmail: 'estate@example.com', country: 'us', detectedCountry: 'US',
@@ -53,7 +59,7 @@ describe('OpsRightsComponent', () => {
     [...host.querySelectorAll<HTMLButtonElement>('button')].find(item => item.textContent?.trim().startsWith(text))!;
 
   it('keeps staging cover reports visible without offering a local takedown', () => {
-    spyOnProperty(AppConstants, 'MANAGES_LIBRARY').and.returnValue(false);
+    managesLibrary = false;
     const {fixture, host, rights} = setup();
     expect(button(host, 'Take down')).toBeUndefined();
     expect(button(host, 'Dismiss')).toBeTruthy();

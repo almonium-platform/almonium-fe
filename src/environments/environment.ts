@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:9998',
-  coverApiUrl: 'http://localhost:9998',
+  coverApiUrl: 'https://api.almonium.com',
   feUrl: 'http://localhost:9999',
   // Not published yet: a stand-in, so the parts of the site about the extension can be seen here.
   chromeStoreUrl: 'https://chromewebstore.google.com/search/Almonium',

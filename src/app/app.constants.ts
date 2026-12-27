@@ -30,7 +30,7 @@ export class AppConstants {
   public static PUBLIC_PROFILE_URL = AppConstants.PUBLIC_URL + '/profiles';
 
   // BOOKS
-  // Both deployed shelves read production artwork. Account and edition requests stay on their own API.
+  // Every shelf reads production artwork. Account and edition requests stay on their own API.
   public static get PUBLIC_COVERS_URL(): string {
     return environment.coverApiUrl + '/v1/public/covers';
   }

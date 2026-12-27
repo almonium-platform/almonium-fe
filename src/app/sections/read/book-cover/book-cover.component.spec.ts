@@ -20,6 +20,16 @@ describe('BookCoverComponent', () => {
     fixture.componentRef.setInput('workSlug', 'frankenstein');
   });
 
+  it('reads production artwork locally while sending reader data to localhost', () => {
+    expect(AppConstants.MANAGES_LIBRARY).toBeFalse();
+    expect(AppConstants.PUBLIC_BOOKS_URL).toBe('http://localhost:9998/v1/public/books');
+    fixture.detectChanges();
+    const request = TestBed.inject(HttpTestingController).expectOne('https://api.almonium.com/v1/public/covers');
+    expect(request.request.credentials).toBe('omit');
+    expect(request.request.withCredentials).toBeFalse();
+    request.flush([]);
+  });
+
   it('uses production artwork on staging without moving edition requests or sending credentials', () => {
     const original = {...environment};
     try {

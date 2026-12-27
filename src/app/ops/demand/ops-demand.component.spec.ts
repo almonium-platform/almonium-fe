@@ -11,6 +11,12 @@ import {Demand, OpsDemandService, TextSource} from '../ops-demand.service';
 import {OpsDemandComponent, preferredSource, previousSource} from './ops-demand.component';
 
 describe('OpsDemandComponent', () => {
+  let managesLibrary: boolean;
+  beforeEach(() => {
+    managesLibrary = true;
+    spyOnProperty(AppConstants, 'MANAGES_LIBRARY').and.callFake(() => managesLibrary);
+  });
+
   const demand: Demand = {
     days: 30,
     wanted: [
@@ -218,7 +224,7 @@ describe('OpsDemandComponent', () => {
   });
 
   it('keeps staging demand local and leaves aliases to production', () => {
-    spyOnProperty(AppConstants, 'MANAGES_LIBRARY').and.returnValue(false);
+    managesLibrary = false;
     const {fixture, host} = setup();
     tabs(host)[2].click();
     fixture.detectChanges();
