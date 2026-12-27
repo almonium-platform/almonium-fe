@@ -40,6 +40,10 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - **Public dictionary** (`almonium-be`, `dictionary/page.html`): served
   without the client. It repeats the colours, the public bar and the footer
   by hand and reads its fonts from `/fonts/`, which `angular.json` fills.
+- **Book not found** (`public/book-not-found.html`): nginx answers with it for a
+  book, chapter or summary that does not exist. It repeats the same bar.
+- **Book not found** (`public/book-not-found.html`): nginx answers with it for a
+  book, chapter or summary that does not exist. It repeats the same bar.
 
 ## Library, wanted books, import: the drawing is behind
 
