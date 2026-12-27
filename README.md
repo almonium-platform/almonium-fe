@@ -132,6 +132,28 @@ PostHog masks lookup parameters and strips queries and fragments at send time, i
 session and person properties. Keep new product events free of lookup content. The regression
 checks live in `e2e/analytics-privacy.spec.ts` and `analytics.service.spec.ts`.
 
+## Browser performance
+
+[Grafana](https://almonium.grafana.net/d/almonium-web-performance/almonium-web-performance)
+shows browser timings from staging and production. After Angular starts,
+`web-performance.ts` loads the buffered Web Vitals observers. Development
+builds and browsers with Do Not Track or Global Privacy Control skip this
+collection.
+
+Each Angular document reports the first sample of each available metric.
+A TTFB report also includes DNS, connection, TLS and request wait times in
+milliseconds. Connection includes TLS. Reused connections may report zero.
+FCP and LCP measure rendering, INP measures interaction latency and CLS is
+a unitless layout shift score. INP requires an interaction. Some measurements
+arrive only when the document becomes hidden.
+
+The page group describes the original navigation, even after in-app routing.
+The screen group is compact up to 640 CSS pixels and wide above that. The
+same-origin POST omits credentials and the referrer. Only category names and
+numbers enter the report. Keep its schema in sync with the collector in
+`nginx.conf` and the infra repository's `nginx-configs/spa.conf`. Visits that
+never start Angular cannot report. Use the external uptime checks for those.
+
 ## Product analytics (PostHog)
 
 All tracking goes through `AnalyticsService` (`src/app/services/analytics/`); nothing else imports

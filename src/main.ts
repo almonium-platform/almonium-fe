@@ -19,4 +19,14 @@ async function bootstrap(): Promise<void> {
   await bootstrapApplication(AppComponent, appConfig);
 }
 
-bootstrap().catch((err: unknown) => logger.error(err));
+const initialPath = location.pathname;
+bootstrap().then(() => {
+  if (!environment.production || navigator.doNotTrack === '1'
+    || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) return;
+  // Buffered observers can read earlier paints. Leave the startup requests to Angular.
+  requestAnimationFrame(() => setTimeout(() => {
+    void import('./app/services/analytics/web-performance')
+      .then(({monitorPerformance}) => monitorPerformance(initialPath))
+      .catch(() => { /* Monitoring must not interfere with the app. */ });
+  }));
+}).catch((err: unknown) => logger.error(err));

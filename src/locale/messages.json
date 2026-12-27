@@ -3509,6 +3509,7 @@
     "5272083083083522384": "Chat delivery. Receives your display name, avatar, and the messages you send.",
     "571239120048513629": "Receives the word or phrase and language to estimate how often it appears in books in English, German or Russian. We exclude the separate context sentence from this request.",
     "6055204966556754421": "Measure use of the website. They can receive page paths without query strings or fragments, device information and usage events. For example, we can count visits to Discover without sending these services the words you looked up. PostHog can associate events with an account ID when you sign in. The extension itself contains no analytics scripts.",
+    "7978210129122101192": "Helps us see how quickly the website loads and responds. Performance reports include timings, layout shifts, a broad page category and a screen size group. We leave out page addresses, search text and account IDs.",
     "3684345127424827295": "Sends our emails. Receives your email address and the content of each message.",
     "9136109717275673322": "Hosting and encrypted backups. Hold everything above on our behalf.",
     "436153706996788823": "We will also share data if the law requires it, or to protect someone from harm. That has never happened.",
