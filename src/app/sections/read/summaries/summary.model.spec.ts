@@ -1,4 +1,4 @@
-import {filterSummaries, languageName, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
+import {filterSummaries, languageName, levelToMark, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
 
 describe('summary model', () => {
   const book = {workSlug: 'great-expectations', editionSlug: 'great-expectations-fr-parallel', title: 'Les Grandes Espérances', author: 'Charles Dickens', year: 1861, coverUrl: null};
@@ -26,6 +26,30 @@ describe('summary model', () => {
     expect(summaryPageTitle('Les Grandes Espérances', 'fr')).toBe('Les Grandes Espérances : résumé par chapitre | Almonium');
     expect(summaryPageTitle('Great Expectations', 'en')).toBe('Great Expectations summary by chapter | Almonium');
     expect(languageName('fr')).toBe('Français');
+  });
+
+  describe('the level pointed out beside a chapter', () => {
+    const {editions} = parseSummary({...page, editions: [
+      {editionSlug: 'original', cefrLevel: 'C1'}, {editionSlug: 'b2', cefrLevel: 'B2'}, {editionSlug: 'b1', cefrLevel: 'B1'},
+    ]});
+    const marked = (cameFrom: string | null, ownLevel: string | null) => levelToMark(editions, cameFrom, ownLevel)?.level ?? null;
+
+    it('is the one the reader came from, whatever level they told us', () => {
+      expect(marked('b1', 'C1')).toBe('B1');
+      expect(marked('original', 'B1')).toBeNull();
+    });
+
+    it('is otherwise the hardest within their own level, or the easiest there is', () => {
+      expect(marked(null, 'B2')).toBe('B2');
+      expect(marked('another-book', 'B1')).toBe('B1');
+      expect(marked(null, 'A2')).toBe('B1');
+    });
+
+    it('is nothing for a stranger, for a reader the original suits, or for a book with one text', () => {
+      expect(marked(null, null)).toBeNull();
+      expect(marked(null, 'C1')).toBeNull();
+      expect(levelToMark(parseSummary(page).editions, null, 'A2')).toBeNull();
+    });
   });
 
   describe('the shelf of guides', () => {

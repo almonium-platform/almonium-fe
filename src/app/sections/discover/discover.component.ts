@@ -17,6 +17,7 @@ import {CardService} from '../../services/card.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
 import {getErrorMessage} from '../../shared/http-error';
+import {CHROME_STORE_URL} from '../../shared/store-links';
 import {varietyRow} from '../../shared/language-varieties';
 import {
   DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
@@ -69,6 +70,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 })
 export class DiscoverComponent implements OnInit {
   protected readonly readingLabel = readingLabel;
+  protected readonly chromeStoreUrl = CHROME_STORE_URL;
   private readonly discoverService = inject(DiscoverService);
   private readonly breakdownService = inject(DiscoverBreakdownService);
   private readonly cardService = inject(CardService);

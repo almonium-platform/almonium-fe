@@ -2,19 +2,21 @@ import {LibraryNavComponent} from '../library-nav.component';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {DirectoryService} from '../directory/directory.service';
 import {matchingWorks} from '../directory/directory';
+import {Location} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {catchError, defer, map, of, startWith, switchMap, tap} from 'rxjs';
 import {AppConstants} from '../../../app.constants';
+import {UserInfoService} from '../../../services/user-info.service';
 import {httpStatus, isUnavailableInCountry} from '../../../shared/http-error';
 import {expectArray} from '../../../shared/runtime-validation';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
-import {SummaryFilter, SummaryTitle, filterSummaries, languageName, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
+import {GuideEdition, SummaryFilter, SummaryTitle, filterSummaries, languageName, levelToMark, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
 
 @Component({
   selector: 'app-summaries',
@@ -54,6 +56,17 @@ export class SummariesComponent implements OnDestroy {
     return state?.kind === 'index' ? state.books : [];
   });
   protected readonly languages = computed(() => summaryLanguages(this.books()));
+  private readonly location = inject(Location);
+  private readonly member = toSignal(inject(UserInfoService).userInfo$);
+  /** The adapted level pointed out among the places to read a chapter, and whether the reader has just been in it. */
+  protected readonly marked = computed(() => {
+    const state = this.page();
+    if (state?.kind !== 'detail') return null;
+    const ownLevel = this.member()?.learners
+      .find(learner => learner.language.toLowerCase() === state.language.toLowerCase())?.selfReportedLevel ?? null;
+    const edition = levelToMark(state.editions, state.cameFrom, ownLevel);
+    return edition && {...edition, visited: edition.editionSlug === state.cameFrom};
+  });
   private readonly directory = toSignal(inject(DirectoryService).index.pipe(catchError(() => of(null))));
   protected readonly shown = computed(() => {
     const index = this.directory();
@@ -110,7 +123,7 @@ export class SummariesComponent implements OnDestroy {
           path: summaryPath(book.workSlug, tag, original),
           current: tag.toLowerCase() === summary.language.toLowerCase(),
         }));
-        return {kind: 'detail' as const, ...summary, versions, translated: !versions[0].current};
+        return {kind: 'detail' as const, ...summary, versions, translated: !versions[0].current, cameFrom: this.editionLeft()};
       }),
       tap(({book, nutshell, language, versions}) => {
         const path = versions.find(version => version.current)?.path ?? '/summaries/' + book.workSlug;
@@ -128,6 +141,18 @@ export class SummariesComponent implements OnDestroy {
         });
       }),
     );
+  }
+
+  /** "Read Stave 2, original, C1": the links beside a chapter are heard one at a time, without the line they sit in. */
+  protected readLabel(heading: string, edition: GuideEdition, own: boolean, translated: boolean): string {
+    const kind = !own ? '' : translated ? $localize`translation` : $localize`original`;
+    return [$localize`Read ${heading}:chapter:`, kind, edition.level].filter(Boolean).join(', ');
+  }
+
+  /** The edition whose page led here; a book's page says so in the history entry, not in the address. */
+  private editionLeft(): string | null {
+    const edition = (this.location.getState() as {edition?: unknown} | null)?.edition;
+    return typeof edition === 'string' ? edition : null;
   }
 
   protected jump(list: HTMLElement, picker: HTMLSelectElement): void {

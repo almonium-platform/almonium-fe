@@ -69,9 +69,19 @@ function notes(value: unknown) {
 export function parseSummary(value: unknown) {
   const summary = expectRecord(value, 'summary');
   const language = summary['language'] == null ? 'en' : expectString(summary['language'], 'summary.language');
+  const book = parseSummaryTitle(summary['book']);
   return {
-    book: parseSummaryTitle(summary['book']),
+    book,
     language,
+    /** Where a chapter can be read: the guide's own edition, then its adapted levels from the hardest to the easiest. */
+    editions: summary['editions'] == null ? [{editionSlug: book.editionSlug, level: null}]
+      : expectArray(summary['editions'], 'summary.editions').map(item => {
+        const edition = expectRecord(item, 'summary.edition');
+        return {
+          editionSlug: expectString(edition['editionSlug'], 'edition.editionSlug'),
+          level: edition['cefrLevel'] == null ? null : expectString(edition['cefrLevel'], 'edition.cefrLevel'),
+        };
+      }),
     /** The language the book was written in; the guide is a translation when it differs from `language`. */
     original: summary['original'] == null ? language : expectString(summary['original'], 'summary.original'),
     quick: summary['quick'] == null ? null : expectString(summary['quick'], 'summary.quick'),
@@ -89,6 +99,22 @@ export function parseSummary(value: unknown) {
       };
     }),
   };
+}
+
+export type GuideEdition = ReturnType<typeof parseSummary>['editions'][number];
+
+/**
+ * The level to point out among a guide's editions: the one the reader came from, else the hardest one within the level
+ * they told us, else the easiest there is. The guide's own edition comes first in the list and is never pointed out.
+ */
+export function levelToMark(editions: readonly GuideEdition[], cameFrom: string | null, ownLevel: string | null): GuideEdition | null {
+  const [own, ...levels] = editions;
+  if (cameFrom !== null && editions.some(edition => edition.editionSlug === cameFrom)) {
+    return levels.find(edition => edition.editionSlug === cameFrom) ?? null;
+  }
+  // "B1" sorts before "B2" and "C1", as the levels do
+  if (ownLevel === null || !levels.length || (own.level !== null && own.level <= ownLevel)) return null;
+  return levels.find(edition => edition.level !== null && edition.level <= ownLevel) ?? levels[levels.length - 1];
 }
 
 /** What a guide's page is called in its own language, so it is found by readers who search in it. */

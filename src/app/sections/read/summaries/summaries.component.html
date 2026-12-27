@@ -135,12 +135,29 @@
             }
           </select>
         </div>
+        @if (marked(); as level) {
+          <p class="mark-note"><span class="level level--marked" aria-hidden="true">{{ level.level }}</span>
+            @if (level.visited) { <ng-container i18n>{{ level.level }} is the level you were just looking at.</ng-container> }
+            @else { <ng-container i18n>{{ level.level }} is the level closest to yours.</ng-container> }
+          </p>
+        }
         <div #list>
           @for (chapter of state.chapters; track chapter.sequence) {
             <section class="chapter">
               <h3 tabindex="-1">{{ chapter.heading }}</h3>
               <p>{{ chapter.recap }}</p>
-              @if (state.translated) {
+              @if (state.editions.length > 1) {
+                <!-- The reader chooses: the full text first, then each easier level by name. -->
+                <p class="read-at"><span i18n>Read this chapter:</span>
+                  @for (edition of state.editions; track edition.editionSlug; let own = $first) {
+                    @if (!own) { <span aria-hidden="true">·</span> }
+                    <a class="level" [class.level--own]="own" [class.level--marked]="edition.editionSlug === marked()?.editionSlug"
+                       [routerLink]="['/books', edition.editionSlug, chapter.sequence]" [attr.aria-label]="readLabel(chapter.heading, edition, own, state.translated)">
+                      @if (!own) { {{ edition.level }} } @else if (state.translated) { <ng-container i18n>Translation</ng-container> } @else { <ng-container i18n>Original</ng-container> }
+                      @if (own && edition.level) {&ngsp;({{ edition.level }}) }</a>
+                  }
+                </p>
+              } @else if (state.translated) {
                 <a [routerLink]="['/books', book.editionSlug, chapter.sequence]" [attr.aria-label]="'Read ' + chapter.heading" i18n>Read this chapter →</a>
               } @else {
                 <a [routerLink]="['/books', book.editionSlug, chapter.sequence]" [attr.aria-label]="'Read ' + chapter.heading" i18n>Read in the original →</a>

@@ -90,6 +90,31 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 
 .dictionary-section { border-top: 1px solid var(--line); background: #fff; }
 
+/* The browser extension: a page somebody else wrote, with our card opened over it. */
+.extension small { color: var(--muted); font-size: 13.5px; }
+.minor-heading .button { margin-top: 6px; }
+.web-page { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: #fff; box-shadow: var(--box-shadow); }
+.web-article { padding: 24px 28px 0; }
+.web-article strong { font: 600 21px/1.3 var(--font-family-reading); }
+.web-article p { margin: 10px 0 0; color: var(--copy); font: 16px/1.75 var(--font-family-reading); }
+.web-card { width: min(100% - 32px, 360px); margin: 14px 16px 24px auto; overflow: hidden; border: 1px solid #e9e3ea; border-radius: 18px; background: #fff; box-shadow: 0 8px 36px rgba(39, 20, 46, .16), 0 2px 8px rgba(39, 20, 46, .08); }
+.web-card__bar { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e9e3ea; padding: 10px 16px; color: var(--plum); font-size: 12.5px; font-weight: 600; }
+.web-card__bar img { width: 20px; height: 20px; }
+.web-card__word { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px 8px; font-family: var(--font-family-reading); }
+.web-card__word b { font-size: 26px; font-weight: 600; line-height: 1.1; }
+.web-card__word span { color: var(--copy); font-size: 14px; }
+.web-card__sense { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; margin: 0 10px; border: 1px solid transparent; border-radius: 12px; padding: 9px 10px; }
+.web-card__sense--on { border-color: rgba(135, 38, 87, .32); background: #f8f1f6; }
+.web-card__sense i { color: var(--berry); font-size: 13px; font-style: normal; font-weight: 600; }
+.web-card__sense b { display: block; font: 600 16px/1.3 var(--font-family-reading); }
+.web-card__sense small { display: block; margin-top: 2px; color: var(--copy); font-size: 12.5px; line-height: 1.45; }
+.web-card__sense em { padding-top: 3px; color: var(--muted); font-size: 11px; font-style: normal; }
+.web-card__foot { display: flex; align-items: center; gap: 16px; margin-top: 10px; border-top: 1px solid #e9e3ea; padding: 12px 18px; font-size: 13px; font-weight: 600; }
+.web-card__save { flex: 1; border-radius: 999px; padding: 9px; background: var(--berry); color: #fff; text-align: center; }
+.web-card__more { color: var(--plum); }
+/* Chrome on a phone or a tablet runs no extensions. */
+@media (pointer: coarse) { .extension { display: none; } }
+
 .review-section { background: #2c2530; color: #f9f6f5; }
 .review-layout { display: flex; flex-direction: column; gap: 44px; }
 .review-top, .pair { display: flex; align-items: center; gap: 56px; flex-wrap: wrap; }

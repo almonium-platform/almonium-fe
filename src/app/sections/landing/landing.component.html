@@ -77,6 +77,31 @@
       <div class="container"><app-landing-lexicon></app-landing-lexicon></div>
     </section>
 
+    @if (chromeStoreUrl) {
+      <section class="section-minor container pair extension" id="extension">
+        <div class="minor-heading">
+          <h2 i18n>Look up words on any website</h2>
+          <p i18n>Select a word on any page, see what it means there, and save that meaning to your reviews.</p>
+          <a i18n class="button button-outline" [href]="chromeStoreUrl" target="_blank" rel="noopener">Add to Chrome</a>
+          <small i18n>Free. You need an account only to save.</small>
+        </div>
+        <div class="web-page" aria-label="Preview of the Almonium card on a web page" i18n-aria-label>
+          <div class="demo-bar"><i></i><i></i><i></i></div>
+          <div class="web-article" lang="de">
+            <strong>{{ 'Ein Nachmittag im Dorf' }}</strong>
+            <p>{{ 'Auf der ' }}<mark>{{ 'Bank' }}</mark>{{ ' vor dem Haus saß eine alte Frau und las die Zeitung. Sie sah kurz auf, nickte uns zu und las weiter.' }}</p>
+          </div>
+          <div class="web-card">
+            <div class="web-card__bar"><img loading="lazy" src="/assets/img/logo/logo-flat.svg" alt=""><span i18n>German → English</span></div>
+            <div class="web-card__word"><b lang="de">{{ 'Bank' }}</b><span>{{ '/ˈbaŋk/' }}</span></div>
+            <div class="web-card__sense web-card__sense--on"><i>{{ '1' }}</i><span><b i18n>bench</b><small lang="de">{{ 'langes Möbel zum Sitzen, auf dem mehrere Personen nebeneinander Platz haben' }}</small></span><em i18n>noun · A2</em></div>
+            <div class="web-card__sense"><i>{{ '2' }}</i><span><b i18n>bank</b><small lang="de">{{ 'Unternehmen, bei dem man Geld sparen, leihen und überweisen kann' }}</small></span><em i18n>noun · A1</em></div>
+            <div class="web-card__foot"><span i18n class="web-card__save">Save to Review</span><span i18n class="web-card__more">Discover ↗</span></div>
+          </div>
+        </div>
+      </section>
+    }
+
     <section class="section review-section" id="review">
       <div class="container review-layout">
         <div class="review-top">
@@ -216,6 +241,9 @@
       <h2 i18n>Start with one page of a book</h2>
       <a i18n class="button button-primary" routerLink="/read">Start reading, no account needed</a>
       <div class="store-row"><span i18n>Or on your phone:</span><a i18n class="button button-outline button-small" [href]="appStoreUrl" target="_blank" rel="noopener">App Store</a><a i18n class="button button-outline button-small" [href]="playStoreUrl" target="_blank" rel="noopener">Google Play</a></div>
+      @if (chromeStoreUrl) {
+        <div class="store-row extension"><span i18n>Or beside whatever you read online:</span><a i18n class="button button-outline button-small" [href]="chromeStoreUrl" target="_blank" rel="noopener">Add to Chrome</a></div>
+      }
     </section>
   </main>
 

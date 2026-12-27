@@ -88,3 +88,37 @@ test('a Studio guide offers different lengths, characters, themes and the ending
   }
   await expect(page.getByRole('link', {name: 'Read Le début'})).toHaveAttribute('href', '/books/a-carol-en-original/0');
 });
+
+test('a chapter can be read in the original or at an easier level, and the level told to us is only pointed out', async ({page}) => {
+  let level: string | null = 'A2';
+  await page.route('**/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/summaries/a-carol')) return route.fulfill({json: {
+      book, language: 'en', nutshell: 'Scrooge changes his mind.',
+      chapters: [{sequence: 3, heading: 'Stave 1', recap: 'Marley visits.'}],
+      editions: [
+        {editionSlug: 'a-carol-en-original', cefrLevel: 'C1'},
+        {editionSlug: 'a-carol-b2', cefrLevel: 'B2'}, {editionSlug: 'a-carol-b1', cefrLevel: 'B1'},
+      ],
+    }});
+    if (path.endsWith('/users/me') && level) return route.fulfill({json: {
+      id: '01989f47-4c2a-7a10-9e5b-751983624a30', username: 'marta', email: 'marta@example.com', emailVerified: true, hidden: false, uiLang: 'en', avatarUrl: null, background: null,
+      fluentLangs: ['UK'], setupStep: 'COMPLETED', tags: [], premium: false, admin: false, interests: [], notifications: {socialEmails: true, bookEmails: true}, streamChatToken: 'token',
+      subscription: {name: 'FREE', limits: {MAX_FLUENT_LANGS: 1}, type: 'LIFETIME', autoRenewal: false, startDate: '2026-01-01T00:00:00Z', endDate: null},
+      learners: [{id: '01989f47-4c2a-7a10-9e5b-751983624a31', language: 'EN', selfReportedLevel: level, active: true}],
+      uiPreferences: {navbar: {discover: true, review: true, play: true, read: true, write: true, notifications: true, social: true}},
+    }});
+    return route.fulfill({status: 401, json: {}});
+  });
+  await page.goto('/summaries/a-carol');
+  const choices = page.locator('.read-at a');
+  await expect(choices).toHaveText(['Original (C1)', 'B2', 'B1']);
+  await expect(page.locator('.read-at .level--marked')).toHaveText('B1');
+  await expect(page.locator('.mark-note')).toContainText('B1 is the level closest to yours.');
+  await expect(page.getByRole('link', {name: 'Read Stave 1, original, C1'})).toHaveAttribute('href', '/books/a-carol-en-original/3');
+  await expect(page.getByRole('link', {name: 'Read Stave 1, B1'})).toHaveAttribute('href', '/books/a-carol-b1/3');
+  level = null;
+  await page.reload();
+  await expect(choices).toHaveText(['Original (C1)', 'B2', 'B1']);
+  await expect(page.locator('.mark-note')).toHaveCount(0);
+});

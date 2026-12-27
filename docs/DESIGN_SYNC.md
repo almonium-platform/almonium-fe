@@ -54,6 +54,9 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - **Book summaries** (`sections/read/summaries`): the shelf with search,
   language and order; a guide with a nutshell card, folded sections and the
   chapters.
+  Under each chapter of a book with adapted levels the reader chooses the text:
+  "Original (C1) · B2 · B1", the original first for everybody. A tinted pill points
+  out the level they came from, or else the one closest to the level they told us.
 - **Authors** (`sections/read/directory/authors`): the frame of Book summaries
   (`shelf-page.less`, one file for both) with a portrait where that one has a
   cover, in greys so photographs and engravings make one shelf. A tile says the
@@ -85,6 +88,10 @@ These were designed in code on 27 December 2026 and are the source for a drawing
   book, chapter or summary that does not exist. It repeats the same bar.
 - **Book not found** (`public/book-not-found.html`): nginx answers with it for a
   book, chapter or summary that does not exist. It repeats the same bar.
+- **The browser extension**: a section on the landing page after the dictionary, a
+  line in its last call, one on the empty Discover page and one on dictionary
+  pages. All are hidden until `chromeStoreUrl` (here) and `app.chrome-store-url`
+  (backend) hold the store address, and on touch screens always.
 
 ## Library, wanted books, import: the drawing is behind
 

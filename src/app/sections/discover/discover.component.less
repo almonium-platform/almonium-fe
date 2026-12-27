@@ -9,6 +9,10 @@ h1, h2, h3, p { margin-top: 0; }
 // On the empty page the folded list of prefixes and suffixes starts where the line does.
 app-affix-guide.resting { width: min(100%, 760px); margin: 0 auto; }
 app-affix-guide.resting.guest { width: min(100%, 800px); }
+.extension { width: min(100%, 760px); margin: 2.5rem auto 0; color: var(--subhead-color); font-size: 14px; }
+.field.guest ~ .extension { width: min(100%, 800px); }
+.extension a { color: var(--link-color); font-weight: 600; }
+@media (pointer: coarse) { .extension { display: none; } } // Chrome on a phone runs no extensions
 .line { display: flex; align-items: flex-end; gap: 18px; border-bottom: 1.5px solid var(--control-border-color); transition: border-color .15s; }
 .line.focused { border-bottom-color: var(--brand-primary); }
 .text { position: relative; flex: 1; min-width: 0; }
