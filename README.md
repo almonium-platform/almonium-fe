@@ -70,6 +70,20 @@ To verify the headers and decoded bytes with a Brotli-capable curl, run
 the URL of a locally running production image. The development server on
 port 9999 serves Angular directly.
 
+## Blue-green deployment
+
+Staging and production switch independently. The infra playbook starts the
+next Nginx container, checks the homepage and its main JavaScript and CSS,
+then switches Traefik. Check `X-Almonium-Deploy-Slot` and
+`X-Almonium-Revision` with `curl -sSI https://almonium.com/` to see which
+build is serving traffic. The old container stays up until the public
+homepage matches the candidate. If verification fails, the playbook
+restores the previous route.
+
+Open tabs can still fetch missing hashed bundles and media from the previous
+build for one release. Keep the fallback locations in `nginx.conf` in sync
+with `nginx-configs/spa.conf` in the infra repository.
+
 ## Interface languages
 
 The interface is written in English and marked for translation with Angular's

@@ -11,7 +11,7 @@ RUN find . -type f -size +1023c \( -name '*.js' -o -name '*.css' -o -name '*.htm
 FROM alpine:3.25
 RUN apk add --no-cache nginx nginx-mod-http-brotli
 COPY nginx-server.conf /etc/nginx/nginx.conf
-# Compose mounts the shared SPA routes at this same path.
+# Ansible mounts the shared SPA routes at this same path.
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=assets /bundle/ /usr/share/nginx/html/
 RUN nginx -t
