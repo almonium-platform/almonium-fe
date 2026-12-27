@@ -30,6 +30,20 @@ To run natively on the host instead:
 npm start
 ```
 
+## Frontend compression
+
+The staging and production images precompress text assets of at least 1 KiB
+with Brotli and gzip after Angular generates the service worker manifest.
+Nginx serves the original files to clients that support neither encoding.
+`nginx-server.conf` loads the Alpine modules and enables static compression.
+The shared SPA routes still come from `nginx.conf`, replaced by the infra
+repository's `nginx-configs/spa.conf` mount on deploy.
+
+To verify the headers and decoded bytes with a Brotli-capable curl, run
+`bash scripts/check-compression.sh https://staging.almonium.com` or pass
+the URL of a locally running production image. The development server on
+port 9999 serves Angular directly.
+
 ## Interface languages
 
 The interface is written in English and marked for translation with Angular's
