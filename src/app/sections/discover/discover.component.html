@@ -208,10 +208,22 @@
               <span class="band">{{ frequencyBand }}</span>
             </span>
           }
-          @if (canReport) {
-            <button type="button" class="flag word-flag" [class.on]="reporting === 'word'" [attr.aria-expanded]="reporting === 'word'"
-                    [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(null, $event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
-          }
+          <div class="word-actions">
+            @if (canShare(selectedSense)) {
+              <span class="share">
+                <button type="button" class="share-button" i18n-aria-label aria-label="Share this word" i18n-title title="Share this word" (click)="share(null, $event)">@if (shared?.at === 'word' && shared?.copied) {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                } @else {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="m16 6-4-4-4 4"></path><path d="M12 2v13"></path></svg>
+                }</button>
+                <span class="share-note" role="status">@if (shared?.at === 'word') { {{ shared?.note }} }</span>
+              </span>
+            }
+            @if (canReport) {
+              <button type="button" class="flag word-flag" [class.on]="reporting === 'word'" [attr.aria-expanded]="reporting === 'word'"
+                      [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(null, $event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
+            }
+          </div>
         </div>
         @if (pronunciationTable.rows.length) {
           @let table = pronunciationTable;
@@ -552,6 +564,16 @@
                     }
                   </div>
                   <div class="keep-slot">
+                    @if (selected && canShare(row.sense)) {
+                      <span class="share">
+                        <button type="button" class="share-button" i18n-aria-label aria-label="Share this meaning" i18n-title title="Share this meaning" (click)="share(row, $event)">@if (shared?.at === row.sense.index && shared?.copied) {
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                        } @else {
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="m16 6-4-4-4 4"></path><path d="M12 2v13"></path></svg>
+                        }</button>
+                        <span class="share-note" role="status">@if (shared?.at === row.sense.index) { {{ shared?.note }} }</span>
+                      </span>
+                    }
                     @if (canReport && row.sense.key && (selected || reporting === row.sense.index)) {
                       <button type="button" class="flag" [class.on]="reporting === row.sense.index" [attr.aria-expanded]="reporting === row.sense.index"
                               [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(row, $event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>

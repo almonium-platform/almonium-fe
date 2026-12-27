@@ -11,6 +11,7 @@ import {UserInfoService} from '../../services/user-info.service';
 import {DiscoverComponent, ENTRY_FAILED_PAUSE_MS, ENTRY_HOLD_SECONDS, ENTRY_UNHELD_PAUSE_MS, ENTRY_WAIT_MS} from './discover.component';
 import {readRecents} from './discover-field';
 import {DiscoverLookup, DiscoverPronunciation, DiscoverService, DiscoverSuggestion, DiscoverWantedNews, DiscoverWantedState, NO_ENTRY} from './discover.service';
+import {environment} from '../../../environments/environment';
 import {EntryReportService} from './report/entry-report.service';
 import {BookExample} from './book-examples';
 import {PLAIN_LETTERS_KEY} from './said';
@@ -326,6 +327,52 @@ describe('DiscoverComponent', () => {
     it('show nothing when there are none', async () => {
       const element = await render(lookupOf([british]), null);
       expect(element.querySelector('.homophones')).toBeNull();
+    });
+  });
+
+  describe('sharing', () => {
+    let copy: jasmine.Spy;
+    function keyed(): DiscoverLookup {
+      const lookup = lookupOf([british]);
+      lookup.senses = lookup.senses.map(sense => ({...sense, key: `abcdef0${sense.index}-1111-4111-8111-111111111111`}));
+      return lookup;
+    }
+
+    beforeEach(() => {
+      copy = spyOn(navigator.clipboard, 'writeText').and.resolveTo();
+      spyOn(window, 'matchMedia').and.returnValue({matches: false, addEventListener: () => undefined, removeEventListener: () => undefined} as unknown as MediaQueryList);
+    });
+
+    async function press(element: HTMLElement, selector: string): Promise<HTMLElement> {
+      element.querySelector<HTMLButtonElement>(`${selector} .share button`)!.click();
+      // Not whenStable: that also waits for the note to go away.
+      await new Promise(resolve => setTimeout(resolve));
+      fixture.detectChanges();
+      return element.querySelector<HTMLElement>(`${selector} .share-note`)!;
+    }
+
+    it('copies the public page opened at the chosen meaning, or the word’s own page', async () => {
+      const element = await render(keyed(), 'en-GB');
+      element.querySelectorAll<HTMLElement>('.sense')[1].click();
+      fixture.detectChanges();
+      expect(element.querySelectorAll('.sense .share').length).toBe(1);
+      const note = await press(element, '.sense');
+      expect(copy).toHaveBeenCalledOnceWith(`${environment.feUrl}/dictionary/en/colour?sense=abcdef02`);
+      expect(note.textContent?.trim()).toBe('Link copied');
+      expect(element.querySelector('.entry-header .share-note')?.textContent?.trim()).toBe('');
+      await press(element, '.entry-header');
+      expect(copy.calls.mostRecent().args).toEqual([`${environment.feUrl}/dictionary/en/colour`]);
+    });
+
+    it('says so when the link cannot be copied', async () => {
+      copy.and.rejectWith(new Error('denied'));
+      const note = await press(await render(keyed(), 'en-GB'), '.sense');
+      expect(note.textContent?.trim()).toBe('Couldn’t copy the link');
+    });
+
+    it('offers nothing to share when the meaning has no public page', async () => {
+      const element = await render(lookupOf([british]), 'en-GB');
+      expect(element.querySelector('.share')).toBeNull();
     });
   });
 

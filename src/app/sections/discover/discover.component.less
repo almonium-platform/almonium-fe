@@ -239,11 +239,16 @@ button:disabled { cursor: not-allowed; }
 .book-example .source:hover, .book-example .source:focus-visible { color: var(--brand-primary); text-decoration: underline; }
 .from-books .more-books { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer; font-size: 12.5px; font-weight: 600; }
 .keep-slot { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px; min-width: 84px; padding-top: 1px; }
-.flag { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-height: 0; padding: 0;
+.flag, .share-button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-height: 0; padding: 0;
   border: 1px solid var(--control-border-color); border-radius: 50%; background: var(--card-color); color: var(--brand-primary); cursor: pointer; }
-.flag:hover, .flag.on { border-color: var(--brand-primary); }
+.flag:hover, .flag.on, .share-button:hover { border-color: var(--brand-primary); }
 .flag.on { background: var(--chat-selected-color); }
-.word-flag { align-self: center; margin-left: auto; }
+.word-actions { display: flex; align-self: center; gap: 6px; margin-left: auto; }
+.share { position: relative; display: inline-flex; }
+// The note hangs under its button and takes no room, so nothing moves when a link is copied.
+.share-note { position: absolute; z-index: 1; top: calc(100% + 6px); right: 0; padding: 5px 10px; border-radius: var(--radius-small);
+  background: var(--tooltip-color); color: var(--tooltip-ink); font: 500 12.5px/1.4 var(--font-family); white-space: nowrap; pointer-events: none; }
+.share-note:empty { display: none; }
 .keep, .kept { display: flex; align-items: center; gap: 6px; min-height: 0; border-radius: 9999px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .keep { padding: 8px 18px; border: 0; background: var(--action-color); color: var(--on-brand-color); }
 .kept { padding: 7px 14px; border: 1px solid var(--control-border-color); background: var(--card-color); color: var(--brand-primary); }
@@ -290,9 +295,12 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-radius: var(--radiu
   // The label sits over its values, which take the width.
   .word-facts > div, .said-with, .from-books { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
   .from-books > *, .from-books .label { grid-column: 1; }
+  // Three buttons in a row leave the meaning too little width: Keep stands above the two round ones.
+  .keep-slot { flex-wrap: wrap; max-width: 92px; }
+  .keep-slot .keep, .keep-slot .kept { order: -1; justify-content: center; }
   // While a sense is being reported its buttons go on a line of their own, so the panel has the width.
   .sense:has(app-entry-report) { flex-wrap: wrap; }
-  .sense:has(app-entry-report) .keep-slot { flex-basis: 100%; order: -1; }
+  .sense:has(app-entry-report) .keep-slot { flex-basis: 100%; max-width: none; order: -1; }
   .pronunciations, .pronunciations.by-meaning { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
   .pronunciations .band, .pronunciations .head { display: none; }
   .pronunciations .accent { display: flex; flex-direction: column; gap: 4px; }

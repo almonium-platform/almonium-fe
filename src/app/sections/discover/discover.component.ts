@@ -1,6 +1,6 @@
 import {AffixGuideComponent} from './affix-guide.component';
 import {affixQuery} from './affixes';
-import {Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
@@ -35,6 +35,8 @@ import {EntryReportComponent} from './report/entry-report.component';
 import {SyllablesComponent} from './syllables.component';
 import {EntryDraftComponent} from './entry-draft.component';
 import {EntryReport} from './report/entry-report.service';
+import {dictionaryPath, shareLink, shareUrl} from './entry-share';
+import {AnalyticsService} from '../../services/analytics/analytics.service';
 import {ShownBookExample, shownBookExample} from './book-examples';
 import {SENSES_SHOWN, SenseGroup, SenseRow, cardFor, frequencyBand, frequencyBars, groupSenses, keptCard, hiddenCounts, leadsWithDefinition, toGroups} from './word-sheet';
 
@@ -69,12 +71,14 @@ export class DiscoverComponent implements OnInit {
   private readonly discoverService = inject(DiscoverService);
   private readonly breakdownService = inject(DiscoverBreakdownService);
   private readonly cardService = inject(CardService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly languageService = inject(TargetLanguageDropdownService);
   private readonly userInfoService = inject(UserInfoService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changes = inject(ChangeDetectorRef);
 
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -152,6 +156,9 @@ export class DiscoverComponent implements OnInit {
   protected reportTarget: Omit<EntryReport, 'reason' | 'comment'> | null = null;
   protected reportSubject = '';
   protected readonly reportLabel = $localize`Report a problem`;
+  /** The share button that has just been used, and how it went; the note beside it goes away by itself. */
+  protected shared: {at: 'word' | number; note: string; copied: boolean} | null = null;
+  private sharedTimer?: ReturnType<typeof setTimeout>;
   /** The speaker playing, and whether it is the slow replay. */
   protected playing: string | null = null;
   protected slow = false;
@@ -275,9 +282,7 @@ export class DiscoverComponent implements OnInit {
   /** The public page names the exact headword, even when the lookup was an inflected form. */
   protected get dictionaryPage(): string | null {
     const sense = this.selectedSense;
-    const word = sense?.headword;
-    if (!sense?.key || !word || !this.lookup || word === '.' || word === '..' || /[/%;\\]/.test(word)) return null;
-    return '/dictionary/' + this.lookup.language.toLowerCase() + '/' + encodeURIComponent(word);
+    return sense?.key && this.lookup ? dictionaryPath(this.lookup.language, sense.headword) : null;
   }
 
   protected get selectedSense(): DiscoverSense | null {
@@ -831,6 +836,36 @@ export class DiscoverComponent implements OnInit {
   protected closeReport(): void {
     this.reporting = null;
     this.reportTarget = null;
+  }
+
+  /** Anyone may share, signed in or not: the link opens the public dictionary page, which needs no account. */
+  protected canShare(sense: DiscoverSense | null): boolean {
+    return !!sense && !!this.lookup && shareUrl(this.lookup.language, sense, true) !== null;
+  }
+
+  /** Shares the word, or one meaning of it. */
+  protected async share(row: SenseRow | null, event?: Event): Promise<void> {
+    event?.stopPropagation();
+    const lookup = this.lookup;
+    const sense = row?.sense ?? this.selectedSense;
+    const url = lookup && sense && shareUrl(lookup.language, sense, row !== null);
+    if (!url) return;
+    const headword = sense.headword ?? lookup.entry;
+    const outcome = await shareLink(url, headword, sense.definition ? `${headword}: ${sense.definition}` : headword);
+    if (outcome === 'cancelled') return;
+    if (outcome !== 'failed') this.analytics.track('share_link_created', {kind: row ? 'sense' : 'word', method: outcome});
+    if (outcome === 'sent') return;
+    clearTimeout(this.sharedTimer);
+    this.shared = {
+      at: row ? row.sense.index : 'word',
+      copied: outcome === 'copied',
+      note: outcome === 'copied' ? $localize`Link copied` : $localize`Couldn’t copy the link`,
+    };
+    this.sharedTimer = setTimeout(() => {
+      this.shared = null;
+      this.changes.markForCheck();
+    }, 2500);
+    this.changes.markForCheck();
   }
 
   protected selectRow(index: number): void {
