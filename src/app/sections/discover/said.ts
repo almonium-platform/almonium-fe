@@ -58,3 +58,24 @@ export function saidOnOneLine(
   if (guide === 'spelling' || !transcription) return null;
   return `/${bare(transcription)}/`;
 }
+
+function sameGuide(a: DiscoverPronunciation, b: DiscoverPronunciation) {
+  if (!a.syllables || !b.syllables) return a.syllables === b.syllables;
+  const other = b.syllables;
+  return a.syllables.length === other.length && a.syllables.every((part, i) =>
+    part.text === other[i].text && part.stress === other[i].stress);
+}
+
+/** Text common to all accents of one reading. Leave playback and verification on each original voice. */
+export function sharedPronunciation(readings: DiscoverPronunciation[], plainLetters = false) {
+  const first = readings[0];
+  if (readings.length < 2 || new Set(readings.map(r => r.variety)).size !== readings.length) return null;
+  const senses = first.senses ?? [];
+  if (!readings.every(r => r.variety && r.form === first.form && r.context === first.context &&
+    r.matchesContext === first.matchesContext && r.qualifier === first.qualifier && r.spelling === first.spelling &&
+    r.reading === first.reading && (r.senses?.length ?? 0) === senses.length && senses.every(n => r.senses?.includes(n)) &&
+    sameGuide(r, first))) return null;
+  const sound = first.ipa && readings.every(r => r.ipa === first.ipa && (!plainLetters || r.respelling === first.respelling))
+    ? first : null;
+  return first.syllables || sound ? {syllables: first.syllables, sound} : null;
+}

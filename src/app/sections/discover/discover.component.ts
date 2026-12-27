@@ -941,6 +941,7 @@ export class DiscoverComponent implements OnInit {
   protected togglePlainLetters(): void {
     this.plainLetters = !this.plainLetters;
     choosePlainLetters(this.plainLetters);
+    this.buildPronunciationTable();
   }
 
   /** "American, Australian": the accents folded under the learner's on a phone. */
@@ -1177,8 +1178,12 @@ export class DiscoverComponent implements OnInit {
   }
 
   /** Every variety keeps its row even when it transcribes the word like another: the recordings still differ. */
+  private buildPronunciationTable(): void {
+    this.pronunciationTable = pronunciationTable(this.pronunciations, this.senseRows, partOfSpeech => this.partOfSpeechLabel(partOfSpeech), this.plainLetters);
+  }
+
   private setPronunciationRows(): void {
-    this.pronunciationTable = pronunciationTable(this.pronunciations, this.senseRows, partOfSpeech => this.partOfSpeechLabel(partOfSpeech));
+    this.buildPronunciationTable();
     this.hoveredSense = null;
     this.hoveredReading = null;
     this.otherAccentsOpen = false;

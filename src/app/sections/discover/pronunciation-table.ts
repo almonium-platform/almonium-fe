@@ -1,4 +1,5 @@
 import {DiscoverPronunciation} from './discover.service';
+import {sharedPronunciation} from './said';
 import {SenseRow} from './word-sheet';
 
 /** A transcription with its own speaker; `playable` is false when it has no clip and synthesis would say another. */
@@ -26,6 +27,7 @@ export interface PronunciationCell {
   span: number;
   /** The readings, two to a line. */
   lines: PronunciationReading[][];
+  shared?: ReturnType<typeof sharedPronunciation>;
 }
 
 export interface PronunciationRow {
@@ -41,6 +43,7 @@ export interface PronunciationTable {
   /** Empty for a one-column word. */
   columns: PronunciationColumn[];
   rows: PronunciationRow[];
+  shared?: ReturnType<typeof sharedPronunciation>;
   /** Speakers greyed for want of a clip, which the one line under the table accounts for. */
   pending: number;
 }
@@ -57,7 +60,7 @@ const VARIANTS_PER_LINE = 2;
  * the spelling, which comes out as an accent's first reading, so past the first a reading plays only from its clip.
  */
 export function pronunciationTable(pronunciations: DiscoverPronunciation[], senseRows: SenseRow[],
-                                   partOfSpeechLabel: (partOfSpeech: string | null) => string): PronunciationTable {
+                                   partOfSpeechLabel: (partOfSpeech: string | null) => string, plainLetters = false): PronunciationTable {
   const byVariety = new Map<string, DiscoverPronunciation[]>();
   for (const pronunciation of pronunciations) {
     byVariety.set(pronunciation.variety, [...byVariety.get(pronunciation.variety) ?? [], pronunciation]);
@@ -68,7 +71,7 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   }]));
   const columns = senseColumns(pronunciations.filter(p => !p.form), senseRows, partOfSpeechLabel);
   const learner = byVariety.values().next().value ?? [];
-  const rows = Array.from(byVariety, ([variety, said]) => {
+  const rows: PronunciationRow[] = Array.from(byVariety, ([variety, said]) => {
     const cells = (columns.length ? columns : [null]).map((column, index) => {
       if (!column) return {column: index, span: 1, taken: said};
       const applies = (p: DiscoverPronunciation) => column.senses.some(sense => p.senses.includes(sense));
@@ -81,7 +84,15 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
     return {variety, cells: kept.map(({column, span, taken}) => ({column, span, lines: lines(taken.map(pronunciation => readings.get(pronunciation)!))}))};
   });
   const shown = new Set(rows.flatMap(row => row.cells.flatMap(cell => cell.lines.flat())).filter(reading => !reading.playable).map(reading => reading.key));
-  return {columns, rows, pending: shown.size};
+  // A column can share its guide only when every accent has one unambiguous cell for that meaning.
+  if (columns.length && rows.every(row => row.cells.length === columns.length)) {
+    columns.forEach((_, index) => {
+      const cells = rows.map(row => row.cells[index]);
+      const shared = sharedPronunciation(cells.flatMap(cell => cell.lines.flat().map(voice => voice.pronunciation)), plainLetters);
+      if (shared && cells.every(cell => cell.lines.length)) cells.forEach(cell => cell.shared = shared);
+    });
+  }
+  return {columns, rows, pending: shown.size, shared: columns.length ? null : sharedPronunciation(pronunciations, plainLetters)};
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {

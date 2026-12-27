@@ -73,6 +73,19 @@ describe('WordCardComponent', () => {
     expect(element.textContent).not.toContain('other sense');
   });
 
+  it('shows a shared contextual pronunciation once and names both accents', () => {
+    const reading = {
+      variety: 'en-GB', ipa: '/ˈhæ.pi/', clipUrl: null, clipStatus: null, segments: null, senses: [1], matchesContext: true,
+      syllables: [{text: 'hap', stress: 'primary' as const}, {text: 'py'}],
+    };
+    const element = render(false, {...lookup, pronunciations: [reading, {...reading, variety: 'en-US'}]});
+    expect(element.querySelectorAll('app-syllables').length).toBe(1);
+    expect(element.querySelectorAll('.plate__ipa').length).toBe(1);
+    const line = element.querySelector('[aria-current=true]')?.textContent;
+    expect(line).toContain('en-GB');
+    expect(line).toContain('en-US');
+  });
+
   it('opens the matched occurrence first and keeps ordinary order for a retired sense', () => {
     expect(render(false, lookup, 'key-2').querySelector('.plate__meaning')?.textContent).toBe('bank');
     TestBed.resetTestingModule();

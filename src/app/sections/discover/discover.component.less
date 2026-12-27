@@ -325,3 +325,9 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-left: 3px solid var
 
 .dictionary-credit { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; padding-top: .85rem; border-top: 1px solid var(--hairline-color); }
 .dictionary-credit a { color: var(--link-color); font-size: 13px; }
+
+// Identical readings leave one line of labelled speakers, including on narrow screens.
+.shared-pronunciation, .pronunciations.shared-sound, .pronunciations.shared-sound .accent {
+  display: flex; flex-flow: row wrap; align-items: center; gap: 6px 16px;
+}
+.pronunciations.shared-sound .accent { gap: 6px; }

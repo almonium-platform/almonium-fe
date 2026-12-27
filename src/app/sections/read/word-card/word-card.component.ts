@@ -10,7 +10,7 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
-import {plainLettersChosen, saidOnOneLine, syllablesFor} from '../../discover/said';
+import {plainLettersChosen, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
@@ -52,6 +52,7 @@ export interface WordCardSense {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordCardComponent implements OnChanges {
+  protected readonly sharedPronunciation = sharedPronunciation;
   protected readonly syllablesFor = syllablesFor;
   protected readonly readingLabel = readingLabel;
   @Input({required: true}) entry = '';

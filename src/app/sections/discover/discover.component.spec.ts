@@ -448,14 +448,41 @@ describe('DiscoverComponent', () => {
     expect(rows[1].querySelector('button.speaker')).not.toBeNull();
   });
 
-  it('keeps a row and a speaker for every variety even when they transcribe the word alike', async () => {
+  it('shares identical IPA and keeps a speaker and verification status for every variety', async () => {
     const alike = [{text: 'ˈkʌlə', differs: false}];
     const element = await render(lookupOf([{...british, segments: alike}, {...australian, ipa: 'ˈkʌlə', segments: alike}]), null);
     const rows = pronunciationRows(element);
     expect(rows.length).toBe(2);
     expect(rows.map(row => row.querySelector('.variety')?.textContent?.trim())).toEqual(['British', 'Australian']);
     expect(rows.map(row => row.querySelectorAll('button.speaker').length)).toEqual([1, 1]);
+    expect(element.querySelector('.shared-pronunciation .transcription')?.textContent).toBe('ˈkʌlə');
+    expect(element.querySelector('.pronunciations .transcription')).toBeNull();
+    expect(rows[1].querySelector('.unverified')).not.toBeNull();
     expect(element.querySelector('.differs')).toBeNull();
+  });
+
+  it('shares the complete guide above different sounds and keeps both accent labels', async () => {
+    const syllables = [{text: 'col', stress: 'primary' as const}, {text: 'our'}];
+    const element = await render(lookupOf([{...british, syllables}, {...american, syllables}]), null);
+    expect(element.querySelectorAll('app-syllables').length).toBe(1);
+    expect(element.querySelector('.shared-pronunciation app-syllables')?.textContent).toBe('col·our');
+    expect(element.querySelectorAll('.pronunciations .transcription').length).toBe(2);
+    expect(element.querySelectorAll('.pronunciations button.speaker').length).toBe(2);
+  });
+
+  it('shares the guide and sound while playing each accent from its own clip', async () => {
+    const play = spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
+    const syllables = [{text: 'hap', stress: 'primary' as const}, {text: 'py'}];
+    const same = {...british, ipa: '/ˈhæ.pi/', segments: null, syllables};
+    const element = await render(lookupOf([same, {...same, variety: 'en-US', clipUrl: '/us'}]), 'en-US');
+    expect(element.querySelectorAll('app-syllables').length).toBe(1);
+    expect(element.querySelector('.shared-pronunciation .transcription')?.textContent).toBe('/ˈhæ.pi/');
+    const speakers = element.querySelectorAll<HTMLButtonElement>('.pronunciations button.speaker');
+    expect(speakers.length).toBe(2);
+    speakers[0].click();
+    expect((play.calls.mostRecent().object as HTMLAudioElement).src).toBe(AppConstants.API_URL + '/us');
+    speakers[1].click();
+    expect((play.calls.mostRecent().object as HTMLAudioElement).src).toBe(AppConstants.API_URL + british.clipUrl);
   });
 
   describe('a variety recording alternatives (niche)', () => {

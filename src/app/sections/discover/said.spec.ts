@@ -1,9 +1,26 @@
 import type {DiscoverPronunciation} from './discover.service';
-import {leadsWithTranscription, saidOnOneLine} from './said';
+import {leadsWithTranscription, sharedPronunciation, saidOnOneLine} from './said';
 
 describe('how a sheet shows the way a word is said', () => {
   const said = (more: Partial<DiscoverPronunciation>): DiscoverPronunciation =>
     ({variety: 'xx', ipa: null, clipUrl: null, clipStatus: null, segments: null, senses: [1], ...more});
+
+  it('keeps boundaries, stress, sense, context and alternative readings distinct', () => {
+    const uk = said({variety: 'en-GB', ipa: '/fə.ˈtɒɡ.ɹə.fi/', syllables: [
+      {text: 'pho'}, {text: 'tog', stress: 'primary'}, {text: 'ra'}, {text: 'phy'},
+    ]});
+    const us = {...uk, variety: 'en-US'};
+    expect(sharedPronunciation([uk, us])?.sound).toBe(uk);
+    expect(sharedPronunciation([uk, {...us, ipa: '/fə.ˈtɑː.ɡɹə.fi/', syllables: [
+      {text: 'pho'}, {text: 'to', stress: 'primary'}, {text: 'gra'}, {text: 'phy'},
+    ]}])).toBeNull();
+    expect(sharedPronunciation([uk, {...us, syllables: us.syllables?.map(s => ({text: s.text}))}])).toBeNull();
+    expect(sharedPronunciation([uk, {...us, senses: [2]}])).toBeNull();
+    expect(sharedPronunciation([uk, {...us, context: 'before vowels'}])).toBeNull();
+    expect(sharedPronunciation([uk, {...us, form: 'photographies'}])).toBeNull();
+    expect(sharedPronunciation([uk, uk, us])).toBeNull();
+    expect(sharedPronunciation([uk, {...us, respelling: 'other'}], true)?.sound).toBeNull();
+  });
 
   it('leads with the transcription where the language needs it or nothing says what it needs', () => {
     expect(leadsWithTranscription('transcription')).toBeTrue();

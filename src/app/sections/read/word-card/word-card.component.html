@@ -10,12 +10,19 @@
   <h2 class="plate__word">{{ headword }}</h2>
 
   @let readings = conditionedReadings;
-  @for (reading of readings; track $index) {
+  @let common = sharedPronunciation(readings);
+  @if (common?.syllables; as parts) { <app-syllables [parts]="parts" /> }
+  @for (reading of common?.sound ? readings.slice(0, 1) : readings; track $index) {
     <div class="plate__line" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
       @if (reading.form) { <strong>{{ readingLabel(reading, lookup?.lexemes) }}</strong> }
-      @if (reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
+      @if (!common && reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
       <span class="plate__ipa">{{ reading.ipa }}</span>
-      <small>{{ reading.variety }} {{ reading.context }}</small>
+      <small>
+        @if (common?.sound) {
+          @for (accent of readings; track accent.variety) { {{ accent.variety }}@if (!$last) {, } }
+        } @else { {{ reading.variety }} }
+        {{ reading.context }}
+      </small>
     </div>
   }
   <div class="plate__line">
