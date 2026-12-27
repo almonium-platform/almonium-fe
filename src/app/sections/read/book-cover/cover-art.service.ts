@@ -25,7 +25,7 @@ export function parseCoverArt(value: unknown): CoverArt[] {
 }
 
 export function coverImageUrl({workSlug, imageVersion}: {workSlug: string; imageVersion: string | null}): string {
-  const url = `${AppConstants.PUBLIC_URL}/covers/${encodeURIComponent(workSlug)}/image`;
+  const url = `${AppConstants.PUBLIC_COVERS_URL}/${encodeURIComponent(workSlug)}/image`;
   return imageVersion ? `${url}?v=${encodeURIComponent(imageVersion)}` : url;
 }
 
@@ -46,7 +46,7 @@ export class CoverArtService {
     if (this.loading) return;
     this.requested = true;
     this.loading = true;
-    this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/covers`).pipe(
+    this.http.get<unknown>(AppConstants.PUBLIC_COVERS_URL, {credentials: 'omit'}).pipe(
       map(parseCoverArt),
       catchError(() => EMPTY),
       finalize(() => this.loading = false),

@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {of} from 'rxjs';
+import {AppConstants} from '../../app.constants';
 import {RecentAuthGuardService} from '../../authentication/auth/recent-auth-guard.service';
 import {CatalogService} from '../../sections/read/catalog/catalog.service';
 import {CatalogImportRun, OpsRightsService, RightsReportRow, WorkRightsRow, WorkRightsView} from '../ops-rights.service';
@@ -50,6 +51,17 @@ describe('OpsRightsComponent', () => {
 
   const button = (host: HTMLElement, text: string) =>
     [...host.querySelectorAll<HTMLButtonElement>('button')].find(item => item.textContent?.trim().startsWith(text))!;
+
+  it('keeps staging cover reports visible without offering a local takedown', () => {
+    spyOnProperty(AppConstants, 'MANAGES_COVERS').and.returnValue(false);
+    const {fixture, host, rights} = setup();
+    rights.reports.and.returnValue(of([{...report, aboutCover: true}]));
+    button(host, 'Refresh').click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Manage covers in production.');
+    expect(button(host, 'Take cover down')).toBeUndefined();
+    expect(button(host, 'Take down')).toBeUndefined();
+  });
 
   it('prefills the takedown from the report and settles the report with the override', () => {
     const {fixture, host, rights} = setup();

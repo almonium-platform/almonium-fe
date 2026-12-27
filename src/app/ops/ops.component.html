@@ -534,7 +534,11 @@
   <app-ops-rights />
 
   <!-- Covers: the art chosen for each work, and the way to take one down. -->
-  <app-ops-covers />
+  @if (managesCovers) {
+    <app-ops-covers />
+  } @else {
+    <p class="ops-page__hint">Staging uses production artwork. Manage covers in production Operations.</p>
+  }
 
   <section class="ops-card ops-card--spend" aria-labelledby="spend-title">
     <div class="ops-card__heading ops-card__heading--plain">

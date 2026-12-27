@@ -37,7 +37,9 @@
           <span class="ops-rights__message" [title]="report.message">{{ report.message }}</span>
           <span class="ops-queue__actions">
             @if (report.status === 'OPEN') {
-              @if (report.aboutCover) {
+              @if (report.aboutCover && !managesCovers) {
+                <small>Manage covers in production.</small>
+              } @else if (report.aboutCover) {
                 <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onTakeCoverDown(report)">Take cover down</button>
               } @else {
                 <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onOpenTakedown(report)">{{ takedownFor === report.id ? 'Close' : 'Take down…' }}</button>

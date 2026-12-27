@@ -4,6 +4,7 @@ import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angula
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {finalize} from 'rxjs';
 import {getErrorMessage} from '../shared/http-error';
+import {AppConstants} from '../app.constants';
 import {RecentAuthGuardService} from '../authentication/auth/recent-auth-guard.service';
 import {RecentAuthGuardComponent} from '../shared/recent-auth-guard/recent-auth-guard.component';
 import {OpsDemandComponent} from './demand/ops-demand.component';
@@ -64,6 +65,7 @@ export interface SpendLineItemTotal {
   styleUrl: './ops.component.less',
 })
 export class OpsComponent implements OnInit {
+  protected readonly managesCovers = AppConstants.MANAGES_COVERS;
   private fb = inject(FormBuilder);
   private opsService = inject(OpsService);
   private recentAuthGuardService = inject(RecentAuthGuardService);

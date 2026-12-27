@@ -4,6 +4,7 @@ import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angula
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {Subject, of} from 'rxjs';
 import {catchError, debounceTime, distinctUntilChanged, finalize, switchMap, takeUntil} from 'rxjs/operators';
+import {AppConstants} from '../../app.constants';
 import {RecentAuthGuardService} from '../../authentication/auth/recent-auth-guard.service';
 import {getErrorMessage} from '../../shared/http-error';
 import {CatalogHit, catalogMeta, isCatalogQuery} from '../../sections/read/catalog/catalog.model';
@@ -45,6 +46,7 @@ const COUNTRY_PATTERN = /^\*$|^[A-Za-z]{2}$/;
   styleUrl: './ops-rights.component.less',
 })
 export class OpsRightsComponent implements OnInit, OnDestroy {
+  protected readonly managesCovers = AppConstants.MANAGES_COVERS;
   private fb = inject(FormBuilder);
   private rightsService = inject(OpsRightsService);
   private catalogService = inject(CatalogService);

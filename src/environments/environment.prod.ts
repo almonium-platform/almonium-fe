@@ -1,6 +1,7 @@
 export const environment = {
   production: true,
   apiUrl: 'https://api.almonium.com',
+  coverApiUrl: 'https://api.almonium.com',
   feUrl: 'https://almonium.com',
   // The extension's page in the Chrome Web Store. While it is empty the site does not mention the extension.
   // The backend's dictionary pages take the same address from app.chrome-store-url.

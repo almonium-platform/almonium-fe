@@ -3,6 +3,9 @@ import {HttpTestingController, provideHttpClientTesting} from '@angular/common/h
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 
+import {environment} from '../../../../environments/environment';
+import {environment as staging} from '../../../../environments/environment.staging';
+import {AppConstants} from '../../../app.constants';
 import {CoverArtService} from './cover-art.service';
 import {BookCoverComponent} from './book-cover.component';
 
@@ -15,6 +18,26 @@ describe('BookCoverComponent', () => {
     fixture.componentRef.setInput('title', 'Frankenstein');
     fixture.componentRef.setInput('author', 'Mary Shelley');
     fixture.componentRef.setInput('workSlug', 'frankenstein');
+  });
+
+  it('uses production artwork on staging without moving edition requests or sending credentials', () => {
+    const original = {...environment};
+    try {
+      Object.assign(environment, staging);
+      expect(AppConstants.MANAGES_COVERS).toBeFalse();
+      expect(staging.apiUrl).toBe('https://staging.api.almonium.com');
+      fixture.detectChanges();
+      const url = 'https://api.almonium.com/v1/public/covers';
+      const request = TestBed.inject(HttpTestingController).expectOne(url);
+      expect(request.request.withCredentials).toBeFalse();
+      expect(request.request.credentials).toBe('omit');
+      request.flush([{workSlug: 'frankenstein', imageVersion: 'abc', focusX: 45, focusY: 20}]);
+      fixture.detectChanges();
+      const image = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLElement;
+      expect(image.style.backgroundImage).toContain(url + '/frankenstein/image?v=abc');
+    } finally {
+      Object.assign(environment, original);
+    }
   });
 
   it('renders a typographic fallback when there is no cover URL', () => {
