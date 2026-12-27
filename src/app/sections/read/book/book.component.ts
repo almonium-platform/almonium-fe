@@ -480,7 +480,7 @@ export class BookComponent implements OnInit, OnDestroy {
   private editionProgress(edition: BookLanguageVariant): number | null {
     const device = this.positionStorage.get(`public:${edition.editionSlug}`)?.percentage ?? null;
     const server = edition.id === this.book?.id ? this.book.progressPercentage : null;
-    const progress = Math.max(server ?? 0, device ?? 0);
+    const progress = Math.round(Math.max(server ?? 0, device ?? 0));
     return progress > 0 ? progress : null;
   }
 

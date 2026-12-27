@@ -17,6 +17,7 @@ import {TranslationOrder, TranslationOrderStatus} from '../translation-order.mod
 import {WantedService} from '../wanted/wanted.service';
 import {Book} from '../book.model';
 import {ReadService} from '../read.service';
+import {ReaderPositionStorage} from '../reader/reader-position-storage.service';
 import {BookComponent} from './book.component';
 
 describe('BookComponent', () => {
@@ -242,6 +243,22 @@ describe('BookComponent', () => {
     expect(pills({...book, spelling: 'pt-BR'})).toContain('Brazilian Portuguese');
     TestBed.resetTestingModule();
     expect(pills({...book, spelling: 'pt-PT'})).toContain('European Portuguese');
+  });
+
+  it('shows device progress as a whole percentage only on the edition started', () => {
+    spyOn(ReaderPositionStorage.prototype, 'get').and.callFake(key => key === 'public:dracula-b1' ? {
+      version: 2, chapter: 4, presentation: 'scroll', scrollTop: 100, scrollHeight: 500, clientWidth: 320,
+      percentage: 64.65527144106777, anchor: null,
+    } : null);
+    const {host} = setup(() => of({
+      ...book,
+      languageVariants: [
+        {id: book.id, editionSlug: book.editionSlug, language: LanguageCode.EN, editionType: 'original'},
+        {id: 'b1', editionSlug: 'dracula-b1', language: LanguageCode.EN, editionType: 'adaptation', cefrLevel: 'B1'},
+      ],
+    }));
+    expect(host.querySelector('.edition--current .edition__progress')).toBeNull();
+    expect(host.querySelector('.edition__progress')?.textContent).toBe('65% read');
   });
 
   it('compares the words each edition in this language needs, and no other language', () => {
