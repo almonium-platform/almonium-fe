@@ -3,6 +3,7 @@ import {HttpTestingController, provideHttpClientTesting} from '@angular/common/h
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 
+import {CoverArtService} from './cover-art.service';
 import {BookCoverComponent} from './book-cover.component';
 
 describe('BookCoverComponent', () => {
@@ -30,14 +31,38 @@ describe('BookCoverComponent', () => {
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
       .expectOne(request => request.url.endsWith('/public/covers'))
-      .flush([{workSlug: 'frankenstein', focusX: 45, focusY: 20}]);
+      .flush([{workSlug: 'frankenstein', imageVersion: 'abc', focusX: 45, focusY: 20}]);
     fixture.detectChanges();
 
     const image = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLElement;
-    expect(image.style.backgroundImage).toContain('/public/covers/frankenstein/image');
+    expect(image.style.backgroundImage).toContain('/public/covers/frankenstein/image?v=abc');
     expect(image.style.backgroundPosition).toBe('45% 20%');
     expect(fixture.debugElement.query(By.css('.typographic-cover'))).toBeNull();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mary Shelley');
+  });
+
+  it('revalidates the shared index on the next shelf visit and keeps the image URL for crop edits', () => {
+    const service = TestBed.inject(CoverArtService);
+    const http = TestBed.inject(HttpTestingController);
+    const publish = (imageVersion: string, focusX: number) => {
+      http.expectOne(request => request.url.endsWith('/public/covers'))
+        .flush([{workSlug: 'frankenstein', imageVersion, focusX, focusY: 50}]);
+      fixture.detectChanges();
+    };
+    service.warm();
+    fixture.detectChanges();
+    publish('first', 10);
+    const plate = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLElement;
+    const original = plate.style.backgroundImage;
+    service.warm();
+    publish('first', 80);
+    expect(plate.style.backgroundImage).toBe(original);
+    expect(plate.style.backgroundPosition).toBe('80% 50%');
+    service.warm();
+    publish('second', 80);
+    expect(plate.style.backgroundImage).toContain('/image?v=second');
+    expect(plate.style.backgroundImage).not.toBe(original);
+    http.verify();
   });
 
   it('falls back when an external cover fails to load', () => {

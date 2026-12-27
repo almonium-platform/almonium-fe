@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, OnInit, inject} from '@angular/core'
 import {DatePipe} from '@angular/common';
 import {Observable} from 'rxjs';
 import {finalize} from 'rxjs/operators';
-import {AppConstants} from '../../app.constants';
+import {coverImageUrl} from '../../sections/read/book-cover/cover-art.service';
 import {getErrorMessage} from '../../shared/http-error';
 import {CoverRow, OpsCoversService} from '../ops-covers.service';
 
@@ -57,9 +57,7 @@ export class OpsCoversComponent implements OnInit {
     this.act(row, this.coversService.reject(row.workSlug), 'Could not take the cover down');
   }
 
-  protected imageUrl(row: CoverRow): string {
-    return `${AppConstants.PUBLIC_URL}/covers/${encodeURIComponent(row.workSlug)}/image`;
-  }
+  protected readonly imageUrl = coverImageUrl;
 
   protected statusLabel(row: CoverRow): string {
     if (row.status === 'APPROVED') return 'Showing';

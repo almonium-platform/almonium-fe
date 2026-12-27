@@ -1,6 +1,6 @@
 import {ChangeDetectorRef, Component, Input, OnChanges, inject, ChangeDetectionStrategy} from '@angular/core';
 import {BookHue, bookInk, dominantBookHue, hashedBookHue} from '../book-hue';
-import {CoverArt, CoverArtService} from './cover-art.service';
+import {CoverArt, CoverArtService, coverImageUrl} from './cover-art.service';
 import {TitleFit, titleFit, titleInitial} from './title-fit';
 
 @Component({
@@ -23,8 +23,8 @@ export class BookCoverComponent implements OnChanges {
     return this.workSlug ? this.coverArt.for(this.workSlug) : null;
   }
 
-  protected get artImage(): string {
-    return `url("${this.coverArt.imageUrl(this.workSlug)}")`;
+  protected artImage(picture: CoverArt): string {
+    return `url("${coverImageUrl(picture)}")`;
   }
 
   /** The ink is the book's own hue, darkened until an engraving reads in it. */

@@ -8,10 +8,12 @@ import {Book} from '../../read/book.model';
 import {putForward} from '../../read/quiet-books';
 import {ReadService} from '../../read/read.service';
 
+// Alternate ink colours, close-ups and wider scenes across the loop. The catalogue supplies each live edition.
 const FEATURED_WORKS = [
-  'madame-bovary', 'die-verwandlung', 'shelley-frankenstein', 'effi-briest', 'dracula',
-  'le-avventure-di-pinocchio', 'pride-and-prejudice', 'buddenbrooks', 'les-trois-mousquetaires',
-  'marianela', 'dom-casmurro', 'candide-ou-loptimisme', 'seitseman-veljesta', 'hemsoborna',
+  'alices-adventures-in-wonderland', 'der-prozess', 'les-trois-mousquetaires', 'cuentos-de-la-selva',
+  'le-avventure-di-pinocchio', 'shelley-frankenstein', 'tini-zabutykh-predkiv', 'the-phantom-of-the-opera',
+  'pride-and-prejudice', 'iracema', 'the-adventures-of-sherlock-holmes', 'der-schimmelreiter',
+  'max-havelaar', 'jenny',
 ];
 const FEATURED_RANK = new Map(FEATURED_WORKS.map((slug, index) => [slug, index]));
 
@@ -41,6 +43,10 @@ function oneEditionPerWork(books: readonly Book[]): Book[] {
 export class LandingBooksComponent {
   private readonly coverArt = inject(CoverArtService);
   protected readonly books = toSignal(inject(ReadService).getBooks().pipe(catchError(() => of(null))));
+
+  constructor() {
+    this.coverArt.warm();
+  }
 
   protected readonly shelf = computed(() =>
     // the strip puts books forward, so a quiet language is left off it; the search below still finds them

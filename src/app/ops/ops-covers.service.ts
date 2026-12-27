@@ -9,6 +9,7 @@ export type CoverStatus = 'APPROVED' | 'NONE' | 'REJECTED';
 export interface CoverRow {
   workSlug: string;
   status: CoverStatus;
+  imageVersion: string | null;
   sourcePageUrl: string | null;
   artist: string | null;
   licence: string | null;

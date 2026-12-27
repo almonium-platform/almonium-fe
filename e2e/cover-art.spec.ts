@@ -11,7 +11,7 @@ test('a work with cover art is printed in its ink, and one without keeps the typ
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/public/books')) await route.fulfill({json: [frankenstein, emma]});
-    else if (path.endsWith('/public/covers')) await route.fulfill({json: [{workSlug: 'frankenstein', focusX: 45, focusY: 20}]});
+    else if (path.endsWith('/public/covers')) await route.fulfill({json: [{workSlug: 'frankenstein', imageVersion: 'version-a', focusX: 45, focusY: 20}]});
     else if (path.endsWith('/public/covers/frankenstein/image')) await route.fulfill({contentType: 'image/png', body: pixel});
     else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
   });
@@ -25,7 +25,7 @@ test('a work with cover art is printed in its ink, and one without keeps the typ
   const image = art.locator('.art-cover__image');
   await expect(image).toHaveCSS('background-position', '45% 20%');
   await expect(image).toHaveCSS('mix-blend-mode', 'multiply');
-  expect(await image.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('/public/covers/frankenstein/image');
+  expect(await image.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('/public/covers/frankenstein/image?v=version-a');
   // One ink: the block's rule and the title are the colour the plate is screened with.
   const ink = await art.locator('.art-cover__ink').evaluate(element => getComputedStyle(element).backgroundColor);
   expect(await art.locator('.cover-name').evaluate(element => getComputedStyle(element).color)).toBe(ink);
@@ -48,7 +48,7 @@ test('the landing showcases live illustrated works first and searches the whole 
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/public/books')) await route.fulfill({json: [bovary, ...filler, translated, frankenstein, emma]});
-    else if (path.endsWith('/public/covers')) await route.fulfill({json: [{workSlug: 'frankenstein', focusX: 45, focusY: 20}]});
+    else if (path.endsWith('/public/covers')) await route.fulfill({json: [{workSlug: 'frankenstein', imageVersion: 'version-a', focusX: 45, focusY: 20}]});
     else if (path.endsWith('/public/covers/frankenstein/image')) await route.fulfill({contentType: 'image/png', body: pixel});
     else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
   });
@@ -59,6 +59,7 @@ test('the landing showcases live illustrated works first and searches the whole 
   await expect(covers).toHaveCount(28);
   await expect(covers.first()).toHaveAttribute('href', '/books/frankenstein-en-c1');
   await expect(covers.first().locator('.art-cover__image')).toHaveCSS('background-position', '45% 20%');
+  await expect(covers.first().locator('.art-cover__image')).toHaveCSS('background-image', /image\?v=version-a/);
   await expect(covers.nth(1).locator('.typographic-cover')).toHaveCount(1);
   await expect(covers.locator('.art-cover')).toHaveCount(2);
 
