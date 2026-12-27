@@ -20,9 +20,9 @@ check() {
 }
 
 curl -fsS --compressed "${base%/}/" -o "$tmp/index"
-styles=$(grep -oE '/?styles-[a-zA-Z0-9_-]+\.css' "$tmp/index" | sort -u)
+styles=$(grep -oE 'styles-[a-zA-Z0-9_-]+\.css' "$tmp/index" | sort -u)
 main=$(grep -oE "main-[a-zA-Z0-9_-]+\.js" "$tmp/index" | sort -u)
-for path in / /home /ngsw.json "/$main" "/${styles#/}"; do
+for path in / /home /ngsw.json "/$main" "/$styles"; do
   echo "Checking $path"
   check "$path" identity identity
   check "$path" gzip gzip
