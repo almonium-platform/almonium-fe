@@ -1,6 +1,7 @@
 import {TuiNotificationService} from "@taiga-ui/core/components";
 import { Component, DestroyRef, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {PaywallComponent} from "../../shared/paywall/paywall.component";
+import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
 import {NgTemplateOutlet} from "@angular/common";
 import {ActivatedRoute} from "@angular/router";
 import {UrlService} from "../../services/url.service";
@@ -10,7 +11,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
   selector: 'app-pricing',
   imports: [
     NgTemplateOutlet,
-    PaywallComponent
+    PaywallComponent,
+    PublicFooterComponent
   ],
   templateUrl: './pricing.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

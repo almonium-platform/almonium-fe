@@ -63,6 +63,8 @@
 a.continue-card:hover .continue-cover { transform: translateY(-2px); }
 .progress-hairline { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--hairline-on-ground); }
 .progress-hairline i { display: block; height: 100%; border-radius: 2px; background: var(--book-color); }
+// The book's ink is dark enough for paper and sinks into a dark ground.
+:host-context(html[data-theme='dark']) .progress-hairline i { background: color-mix(in oklab, var(--book-color) 60%, #fff); }
 // A finished book (K4): no badge, ribbon or check mark; the full bar and the caption are the only marks. On hover
 // the cover dims to ink and two actions appear, Read again primary and Certificate outlined.
 .continue-note { color: var(--metadata-color); font-size: .75rem; }
