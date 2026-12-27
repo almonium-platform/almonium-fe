@@ -70,6 +70,12 @@ tui-hint {
   --tui-radius-m: .625rem;
 }
 
+// A tooltip is a note, not a button or a link, so it takes neither colour: an ink plate, in both themes.
+tui-hint {
+  background: var(--tooltip-color) !important;
+  color: var(--tooltip-ink) !important;
+}
+
 // Book details use the same reading surface as the shelf's former inline labels.
 tui-hint[data-appearance='book'] {
   background: var(--overlay-color) !important;

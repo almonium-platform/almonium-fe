@@ -30,8 +30,9 @@ app changes.
 ## Decided on 27 December 2026
 
 - **Raspberry is for buttons, plum is for links.** Every main button is filled with `--action-color` (#872657, dark
-  #D98BA8) and outlined asks such as "I want this" use it too. Links, small labels, levels, progress, switches and
-  whatever is already chosen take plum (`--link-color`, `--brand-primary`). Red is only for what cannot be undone; the
+  #D98BA8) and outlined asks such as "I want this" and a switch that is on use it too (as E5, E6 and D10 draw it). Links, small
+  labels, levels, progress and whatever is already chosen take plum (`--link-color`, `--brand-primary`). A picked segment is a white
+  thumb with plum words, never a filled pill. A tooltip is an ink plate. Red is only for what cannot be undone; the
   gradient is only for Premium. Still raspberry without being buttons: your own chat bubble, unread counts, warnings,
   and the highlight on a word or passage. The drawings that show plum buttons or raspberry links are out of date.
 - **Small grey text** is `--metadata-color` #766a75 on light grounds (4.8:1), not the drawings' #a99aa8 (2.5:1).
@@ -192,7 +193,6 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 | 24a, E6 | "+ Add" and its own helper line for interests | "Edit" once chips exist | The button is "Edit" once interests are chosen. |
 | E5, E6, F1, F9, F10; Social 08 | Gradient letters and rings for members | One disc plus the star | Avatars v3.1 applies everywhere: no ring, no gradient. |
 | Identity and Avatars | 28px corner star | 16px | The corner star is 16px. |
-| E5, E6, D10 | Raspberry toggles | Primary plum | A toggle that is on is plum. |
 | Pricing 13a, 13b, H17 | Other plan contents, prices, usage rows, tenure flag, and button split | The live plans | Take contents and prices from the app. |
 | Auth B4 | Six-digit code, Google re-verify button | Password or existing provider flow | Draw the app's present re-authentication. |
 | Social 04 | One people button | Menu plus new-chat button, as 01, 07 and 08 draw | Follow 01/07/08. |
