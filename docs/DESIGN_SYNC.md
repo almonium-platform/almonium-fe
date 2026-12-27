@@ -163,7 +163,8 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - Landing v3, Lexicon API, Legal, Refund, Delete Account: 70px bar with a blue rail and ramp emblem. Should say: C1's bar with a hairline.
 - Chapters J2/J8, Shared Link, Mobile guest bars: "Read free" pill. Should say: Sign in.
 - Footer frames: fewer links. Should add Book summaries, Dictionary, Refunds, Delete account, the Almonium LLC line and DB-IP.
-- Chrome C2: old order and serif links. Should say: Read, Discover, Review, Play in the UI font.
+- Chrome C2: serif links in the order Discover, Review, Read, Play. The drawing is right, and the app has them again (27 December 2026).
+- Home, Review, Play and other pages draw the bar with small sans links (13.5 to 15px). Dropped: draw the bar as C2 does, Literata 18px.
 - Chrome C3: "Nine books, four language pairs" and the byline. Should say: "No account is needed to start reading." and @wanderbild.
 - Chrome C5: shortcut Cmd+L. Should say: L, and 1 to 9.
 - Pricing H1/H3: older plan lines, imports (3 a month) and founding wording. Should copy the live plan list: 2 imports a month, "20 founding memberships".

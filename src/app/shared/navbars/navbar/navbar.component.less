@@ -3,16 +3,11 @@
 .primary-links {
   align-items: center;
   display: flex;
-  gap: 1.625rem;
+  gap: 1.75rem;
 
   .section {
     margin-left: 0;
   }
-}
-
-/* The mark at bar size is always the flat one (Dark mode, section 4). */
-.app-emblem {
-  color: var(--brand-flat-logo);
 }
 
 .icon-badge {
@@ -107,7 +102,7 @@
 .crest-face,
 .crest-layer {
   border: 1.5px solid var(--crest-color);
-  border-radius: var(--radius-small);
+  border-radius: 10px;
   height: 34px;
   left: 0;
   position: absolute;
@@ -118,7 +113,7 @@
 
 .crest-face {
   align-items: center;
-  background: var(--card-color);
+  background: var(--main-bg-color);
   display: flex;
   font-family: var(--font-family-ui);
   font-size: 14px;
@@ -183,8 +178,8 @@
 
 .navbar-divider {
   align-self: center;
-  background: var(--ground-hairline-color);
-  height: 1.375rem;
+  background: var(--hairline-color);
+  height: 1.5rem;
   margin: 0 1.375rem 0 .75rem;
   width: 1px;
 }
@@ -451,7 +446,7 @@
 .profile-circle {
   border-radius: 50%;
   box-shadow: var(--box-shadow);
-  margin: 0 .625rem 0 .5rem;
+  margin: 0 1rem;
   object-fit: cover;
 }
 
@@ -522,10 +517,10 @@
 .navbar-icon {
   padding: .15rem;
   border-radius: 50%;
-  color: var(--subhead-color);
+  color: var(--text-color);
 
   &:hover {
-    color: var(--brand-primary);
+    color: var(--violet);
   }
 }
 

@@ -3,7 +3,7 @@
 <nav class="navbar">
   <div class="navbar-content">
     <div class="logo-container relative" (keydown.enter)="onLogoClick()" tabindex="0" (click)="onLogoClick()" (clickOutside)="discoverOnClickOutside()">
-      <app-emblem class="app-emblem" [mono]="true" [playOnLoad]="false" [replayTrigger]="logoUnfold" [label]="'Almonium'"></app-emblem>
+      <app-emblem class="app-emblem" [playOnLoad]="false" [replayTrigger]="logoUnfold" [label]="'Almonium'"></app-emblem>
     </div>
 
     <div #langDropdown class="lang-dropdown" (clickOutside)="langsOnClickOutside()">
@@ -119,7 +119,6 @@
 
     @if (!isMobile) {
       <div class="primary-links" aria-label="App navigation" i18n-aria-label>
-        <a i18n routerLink="/read" class="nav-link section" [ngClass]="{'active-link': isSection('/read', '/books', '/reader', '/my-books')}">Read</a>
         @if (this.uiPreferences.navbar.discover) {
           <a i18n
             routerLink="/discover"
@@ -129,6 +128,7 @@
           </a>
         }
         <a i18n routerLink="/review" class="nav-link section" [ngClass]="{'active-link': isSection('/review')}">Review</a>
+        <a i18n routerLink="/read" class="nav-link section" [ngClass]="{'active-link': isSection('/read', '/books', '/reader', '/my-books')}">Read</a>
         @if (this.uiPreferences.navbar.play) {
           <a i18n
             routerLink="/play"
@@ -174,7 +174,7 @@
           [username]="userInfo?.username ?? null"
           [premium]="userInfo?.premium ?? false"
           size="m"
-          [sizeInRem]="2.125"
+          [sizeInRem]="3"
         >
         </app-avatar>
         <!-- Popover Menu -->
@@ -195,7 +195,6 @@
           <span i18n>Home</span>
         </a>
 
-        <a routerLink="/read" class="menu-item flex items-center p-2"><lucide-icon name="book-open-text" [size]="24" strokeWidth="1" class="w-5 h-5 mr-2"></lucide-icon><span i18n>Read</span></a>
         @if (uiPreferences.navbar.discover) {
           <a routerLink="/discover" class="menu-item flex items-center p-2">
             <lucide-icon name="telescope" [size]="24" strokeWidth="1" class="w-5 h-5 mr-2"></lucide-icon>
@@ -203,6 +202,7 @@
           </a>
         }
         <a routerLink="/review" class="menu-item flex items-center p-2"><lucide-icon name="star" [size]="24" strokeWidth="1" class="w-5 h-5 mr-2"></lucide-icon><span i18n>Review</span></a>
+        <a routerLink="/read" class="menu-item flex items-center p-2"><lucide-icon name="book-open-text" [size]="24" strokeWidth="1" class="w-5 h-5 mr-2"></lucide-icon><span i18n>Read</span></a>
         @if (uiPreferences.navbar.play) {
           <a routerLink="/play" class="menu-item flex items-center p-2">
             <lucide-icon name="dices" [size]="24" strokeWidth="1" class="w-5 h-5 mr-2"></lucide-icon>
