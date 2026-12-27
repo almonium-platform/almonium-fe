@@ -93,7 +93,7 @@
   </div>
 
   @if (affix || (atRest && !queryText.trim())) {
-    <app-affix-guide [language]="fieldLanguage" [form]="affix" />
+    <app-affix-guide [class.resting]="!affix" [class.guest]="!signedIn" [language]="fieldLanguage" [form]="affix" />
   }
 
   @if (correctedFrom && breakdown) {

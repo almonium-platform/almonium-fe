@@ -1,57 +1,78 @@
+<ng-template #every>
+  <nav aria-label="Prefixes and suffixes" i18n-aria-label>
+    @if (prefixes().length) {
+      <p i18n>Prefixes</p>
+      <div>@for (entry of prefixes(); track entry.form) {
+        <a [routerLink]="path()" [queryParams]="{text: entry.form}" [attr.aria-current]="entry.form === form() ? 'page' : null">{{ entry.form }}</a>
+      }</div>
+    }
+    @if (suffixes().length) {
+      <p i18n>Suffixes</p>
+      <div>@for (entry of suffixes(); track entry.form) {
+        <a [routerLink]="path()" [queryParams]="{text: entry.form}" [attr.aria-current]="entry.form === form() ? 'page' : null">{{ entry.form }}</a>
+      }</div>
+    }
+  </nav>
+</ng-template>
+
 @if (word()) {
   @for (example of examples(); track $index) {
-    <div class="formation">
-      <small i18n>Word formation</small>
+    <p class="formation">
+      <span class="label" i18n>Word formation</span>
       @if (example.entry.kind === 'prefix') {
-        <a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a> +
+        <a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a><span class="plus">+</span>
       }
       <a [routerLink]="path()" [queryParams]="{text: example.pair.base}">{{ example.pair.base }}</a>
       @if (example.entry.kind === 'suffix') {
-        + <a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a>
+        <span class="plus">+</span><a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a>
       }
-    </div>
+    </p>
   }
-} @else {
-  @if (form()) {
-    @if (selected(); as entry) {
-      <article class="guide" [attr.lang]="entry.language">
-        <header>
-          <h1>{{ entry.form }}</h1>
-          @if (entry.kind === 'prefix') { <span i18n>Prefix</span> } @else { <span i18n>Suffix</span> }
-        </header>
-        @for (pattern of entry.patterns; track $index) {
-          <section>
-            <small>{{ pattern.baseClass }} → {{ pattern.resultClass }}</small>
+} @else if (form()) {
+  @if (selected(); as entry) {
+    <!-- The word sheet's own shape: a headline, then one block for each thing the affix does. In every made word the
+         affix itself is in plum, so it can be seen at work. -->
+    <article class="guide" [attr.lang]="entry.language">
+      <header>
+        <h1>{{ entry.form }}</h1>
+        @if (entry.kind === 'prefix') { <span class="kind" i18n>prefix</span> } @else { <span class="kind" i18n>suffix</span> }
+      </header>
+      @for (pattern of entry.patterns; track $index) {
+        <section>
+          @if (entry.patterns.length > 1) { <span class="number">{{ $index + 1 }}</span> }
+          <div class="body">
+            <p class="classes">{{ pattern.baseClass }}@if (pattern.resultClass !== pattern.baseClass) { → {{ pattern.resultClass }}}</p>
             <h2>{{ pattern.meaning }}</h2>
-            <p>{{ pattern.productivity }}</p>
-            @for (pair of pattern.examples; track pair.word) {
-              <div class="example">
-                <span><a [routerLink]="path()" [queryParams]="{text: pair.base}">{{ pair.base }}</a>
-                  → <a class="derived" [routerLink]="path()" [queryParams]="{text: pair.word}">{{ pair.word }}</a></span>
-                <span>{{ pair.gloss }}</span>
-              </div>
-            }
-          </section>
-        }
-        <aside><strong i18n>Watch out</strong> {{ entry.caution }}</aside>
-      </article>
-    } @else if (catalogue() === undefined) {
-      <p role="status" i18n>Loading word parts…</p>
-    } @else if (catalogue() === null) {
-      <p role="alert" i18n>Could not load word parts.</p>
-      <button type="button" (click)="attempt.set(attempt() + 1)" i18n>Try again</button>
-    } @else {
-      <p role="status" i18n>There’s no guide for “{{ form() }}” yet.</p>
-    }
+            <p class="use">{{ pattern.productivity }}</p>
+            <ul>
+              @for (pair of pattern.examples; track pair.word) {
+                @let made = affixIn(entry, pair.word);
+                <li class="example">
+                  <a class="base" [routerLink]="path()" [queryParams]="{text: pair.base}">{{ pair.base }}</a>
+                  <span class="arrow" aria-hidden="true">→</span>
+                  <a class="derived" [routerLink]="path()" [queryParams]="{text: pair.word}">{{ made.before }}<span class="affix">{{ made.affix }}</span>{{ made.after }}</a>
+                  <span class="gloss">{{ pair.gloss }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+      <aside><strong i18n>Watch out</strong><p>{{ entry.caution }}</p></aside>
+    </article>
+  } @else if (catalogue() === undefined) {
+    <p class="notice" role="status" i18n>Loading word parts…</p>
+  } @else if (catalogue() === null) {
+    <p class="notice" role="alert"><ng-container i18n>Could not load word parts.</ng-container> <button type="button" (click)="attempt.set(attempt() + 1)" i18n>Try again</button></p>
+  } @else {
+    <p class="notice" role="status" i18n>There’s no guide for “{{ form() }}” yet.</p>
   }
-  @if (catalogue()?.length) {
-    <details [open]="!!form() && !selected()">
-      <summary i18n>Prefixes and suffixes</summary>
-      <nav aria-label="Prefixes and suffixes" i18n-aria-label>
-        @for (entry of catalogue(); track entry.form) {
-          <a [routerLink]="path()" [queryParams]="{text: entry.form}" [attr.aria-current]="entry.form === form() ? 'page' : null">{{ entry.form }}</a>
-        }
-      </nav>
-    </details>
-  }
+  @if (catalogue()?.length) { <ng-container [ngTemplateOutlet]="every" /> }
+} @else if (catalogue()?.length) {
+  <details>
+    <summary><ng-container i18n>Prefixes and suffixes</ng-container>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </summary>
+    <ng-container [ngTemplateOutlet]="every" />
+  </details>
 }

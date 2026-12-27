@@ -109,6 +109,13 @@ describe('DiscoverComponent', () => {
     expect(view.querySelector('.guide h1')?.textContent).toBe('-ness');
     expect(view.querySelector('.guide')?.textContent).toContain('Works with many adjectives.');
     expect(view.querySelector('.example .derived')?.getAttribute('href')).toContain('text=happiness');
+    expect(view.querySelector('.example .derived .affix')?.textContent).toBe('ness');
+    expect(view.querySelector('nav [aria-current="page"]')?.textContent).toBe('-ness');
+  });
+
+  it('keeps the list of affixes folded on the empty page', async () => {
+    const view = await render(lookupOf([]), 'en-GB', {});
+    expect(view.querySelector('app-affix-guide details')?.hasAttribute('open')).toBeFalse();
   });
 
   it('links a checked word to its base even with a spelling change', async () => {
