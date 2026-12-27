@@ -288,6 +288,7 @@ test('a free reader wants a translation from the book page, and is told what Pre
   await expect(page.locator('.block__note', {hasText: 'is as simple as this book gets'})).toContainText('C1 is as simple as this book gets.');
 
   await row.getByRole('button', {name: 'I want this'}).click();
+  await expect.poll(() => wants.length).toBe(1);
   expect(JSON.parse(wants[0])).toEqual({catalogWorkId: dracula.id, language: 'UK'});
   await expect(row.getByRole('button', {name: '✓ Wanted'})).toBeVisible();
   await expect(row.locator('.not-made__count')).toHaveText('6 readers');

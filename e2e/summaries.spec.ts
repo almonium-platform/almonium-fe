@@ -45,6 +45,7 @@ test('the shelf of summaries is searched, narrowed to a language and kept on the
   await expect(page.locator('.tile')).toHaveAttribute('href', '/summaries/a-carol/uk');
   await expect(page).toHaveURL(/lang=uk/);
   await page.locator('.tile').click();
+  await expect(page).toHaveURL(/summaries\/a-carol\/uk/);
   await page.goBack();
   await expect(page.locator('.tile')).toHaveCount(1);
 });
