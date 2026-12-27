@@ -92,6 +92,10 @@
     </div>
   </div>
 
+  @if (affix || (atRest && !queryText.trim())) {
+    <app-affix-guide [language]="fieldLanguage" [form]="affix" />
+  }
+
   @if (correctedFrom && breakdown) {
     <p i18n class="correction" role="status">Read as {{ languageName(breakdown.language) }}: the text was plainly {{ languageName(breakdown.language) }}, not {{ languageName(correctedFrom) }}, so the field switched to match.</p>
   }
@@ -320,6 +324,9 @@
             <p i18n class="pending">{table.pending, plural, =1 {The greyed one has no recording yet.} other {The greyed ones have no recording yet.}}</p>
           }
         } @else if (selectedSense?.transcription) { <p class="transcription">{{ selectedSense?.transcription }}</p> }
+        @if (lookup.provider === 'lexicon') {
+          <app-affix-guide [language]="lookup.language" [word]="lookup.entry" />
+        }
         @if (lookup.homophones.length) {
           <!-- Words said exactly alike, found by comparing transcriptions; each opens its own sheet. -->
           <p class="homophones">

@@ -1,3 +1,5 @@
+import {AffixGuideComponent} from './affix-guide.component';
+import {affixQuery} from './affixes';
 import {Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
@@ -57,7 +59,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
-  imports: [RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [AffixGuideComponent, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
@@ -106,6 +108,7 @@ export class DiscoverComponent implements OnInit {
   /** The sentence a looked-up word came from; kept with the word when it is kept. */
   protected context = '';
   protected wordTarget?: {entry: string; language: LanguageCode};
+  protected affix: string | null = null;
   protected lookup: DiscoverLookup | null = null;
   /** The two sheets of "affect vs effect", shown as one table in place of a sheet. */
   protected comparison: [DiscoverLookup, DiscoverLookup] | null = null;
@@ -266,7 +269,7 @@ export class DiscoverComponent implements OnInit {
 
   /** Nothing below the line yet: the line sits lower on the page, as the page's only object. */
   protected get atRest(): boolean {
-    return !this.lookup && !this.comparison && !this.breakdown && !this.privateText && !this.loading && !this.breakingDown && !this.errorMessage;
+    return !this.affix && !this.lookup && !this.comparison && !this.breakdown && !this.privateText && !this.loading && !this.breakingDown && !this.errorMessage;
   }
 
   /** The public page names the exact headword, even when the lookup was an inflected form. */
@@ -353,6 +356,7 @@ export class DiscoverComponent implements OnInit {
       initializedPreferred = true;
       this.preferredLanguage = next;
       if (changed) {
+        this.affix = null;
         this.sourceLanguage = null;
         this.syncLanguageUrl(next);
       }
@@ -391,6 +395,7 @@ export class DiscoverComponent implements OnInit {
       if (senseId && this.context && this.queryText && !this.unknownLanguage) this.lookupWord(this.queryText, this.context, this.fieldLanguage, undefined, senseId, true);
       else if (target && this.queryText && !this.unknownLanguage) this.lookupWord(this.queryText, '', this.fieldLanguage, undefined, undefined, false, target);
       else if (this.searchText) this.submitSearch();
+      else this.affix = null;
       this.scheduleLayout();
     });
   }
@@ -559,6 +564,20 @@ export class DiscoverComponent implements OnInit {
     this.chip = null;
     this.menuOpen = false;
     this.closeSuggestions();
+    this.affix = affixQuery(input, this.fieldLanguage);
+    if (this.affix) {
+      this.wordLookup?.unsubscribe();
+      this.stopWaiting();
+      this.stopPlaying();
+      this.playing = null;
+      this.lookup = null;
+      this.comparison = null;
+      this.breakdown = null;
+      this.privateText = null;
+      this.context = '';
+      this.errorMessage = '';
+      return;
+    }
     const tier = tierOf(input, this.cap);
     const language = this.fieldLanguage;
     if (input.length <= 200 && (tier === 'sentence' || tier === 'compare' || alternativesOf(input))) {
@@ -631,6 +650,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected lookupWord(word: string, context = '', language = this.fieldLanguage, suggestion?: DiscoverSuggestion, senseId?: string, resolved = false, targetLexemeId?: string): void {
+    this.affix = null;
     const entry = suggestion?.headword ?? word.trim();
     if (!entry) return;
     this.wordLookup?.unsubscribe();
@@ -1276,6 +1296,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   private setGuestLanguage(language: LanguageCode): void {
+    this.affix = null;
     this.sourceLanguage = null;
     this.guestLanguage = language;
     this.chip = null;
@@ -1313,7 +1334,7 @@ export class DiscoverComponent implements OnInit {
   private requestSuggestions(): void {
     const prefix = this.queryText.trim().replace(/\s+/g, ' ');
     const enoughText = prefix.length >= 2 || /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]$/u.test(prefix);
-    const wanted = !this.unknownLanguage && enoughText && prefix.length <= 64 && !this.queryText.includes('\n') && !/[.!?…]$/.test(prefix) && this.tier !== 'compare';
+    const wanted = !affixQuery(prefix, this.fieldLanguage) && !this.unknownLanguage && enoughText && prefix.length <= 64 && !this.queryText.includes('\n') && !/[.!?…]$/.test(prefix) && this.tier !== 'compare';
     if (!wanted) this.suggestions = [];
     this.suggestionQueries.next(wanted
       ? {prefix, language: this.fieldLanguage, glossLanguage: this.translationLanguage(this.fieldLanguage)}
@@ -1341,6 +1362,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   private clearField(): void {
+    this.affix = null;
     if (this.field) this.field.nativeElement.value = '';
     this.searchText = '';
     this.context = '';

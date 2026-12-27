@@ -1,0 +1,57 @@
+@if (word()) {
+  @for (example of examples(); track $index) {
+    <div class="formation">
+      <small i18n>Word formation</small>
+      @if (example.entry.kind === 'prefix') {
+        <a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a> +
+      }
+      <a [routerLink]="path()" [queryParams]="{text: example.pair.base}">{{ example.pair.base }}</a>
+      @if (example.entry.kind === 'suffix') {
+        + <a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a>
+      }
+    </div>
+  }
+} @else {
+  @if (form()) {
+    @if (selected(); as entry) {
+      <article class="guide" [attr.lang]="entry.language">
+        <header>
+          <h1>{{ entry.form }}</h1>
+          @if (entry.kind === 'prefix') { <span i18n>Prefix</span> } @else { <span i18n>Suffix</span> }
+        </header>
+        @for (pattern of entry.patterns; track $index) {
+          <section>
+            <small>{{ pattern.baseClass }} → {{ pattern.resultClass }}</small>
+            <h2>{{ pattern.meaning }}</h2>
+            <p>{{ pattern.productivity }}</p>
+            @for (pair of pattern.examples; track pair.word) {
+              <div class="example">
+                <span><a [routerLink]="path()" [queryParams]="{text: pair.base}">{{ pair.base }}</a>
+                  → <a class="derived" [routerLink]="path()" [queryParams]="{text: pair.word}">{{ pair.word }}</a></span>
+                <span>{{ pair.gloss }}</span>
+              </div>
+            }
+          </section>
+        }
+        <aside><strong i18n>Watch out</strong> {{ entry.caution }}</aside>
+      </article>
+    } @else if (catalogue() === undefined) {
+      <p role="status" i18n>Loading word parts…</p>
+    } @else if (catalogue() === null) {
+      <p role="alert" i18n>Could not load word parts.</p>
+      <button type="button" (click)="attempt.set(attempt() + 1)" i18n>Try again</button>
+    } @else {
+      <p role="status" i18n>There’s no guide for “{{ form() }}” yet.</p>
+    }
+  }
+  @if (catalogue()?.length) {
+    <details [open]="!!form() && !selected()">
+      <summary i18n>Prefixes and suffixes</summary>
+      <nav aria-label="Prefixes and suffixes" i18n-aria-label>
+        @for (entry of catalogue(); track entry.form) {
+          <a [routerLink]="path()" [queryParams]="{text: entry.form}" [attr.aria-current]="entry.form === form() ? 'page' : null">{{ entry.form }}</a>
+        }
+      </nav>
+    </details>
+  }
+}

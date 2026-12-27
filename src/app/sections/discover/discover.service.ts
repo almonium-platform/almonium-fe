@@ -1,3 +1,4 @@
+import {parseAffixes} from './affixes';
 import {senseDetails, soundDetails, wordStructure, writtenSyllables, type SoundDetails, type SenseDetails} from './entry-details';
 import {Injectable, inject} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
@@ -300,6 +301,11 @@ const CLIP_STATUSES: readonly DiscoverClipStatus[] = ['verified', 'unverified'];
 export class DiscoverService {
   private readonly http = inject(HttpClient);
   private readonly analytics = inject(AnalyticsService);
+
+  affixes(language: LanguageCode) {
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/lexicon/${language.toLowerCase()}/affixes`)
+      .pipe(map(data => parseAffixes(data, language)));
+  }
 
   lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false): Observable<DiscoverLookup> {
     let params = new HttpParams().set('entry', entry);
