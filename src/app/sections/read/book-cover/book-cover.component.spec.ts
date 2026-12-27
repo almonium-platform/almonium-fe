@@ -24,7 +24,7 @@ describe('BookCoverComponent', () => {
     const original = {...environment};
     try {
       Object.assign(environment, staging);
-      expect(AppConstants.MANAGES_COVERS).toBeFalse();
+      expect(AppConstants.MANAGES_LIBRARY).toBeFalse();
       expect(staging.apiUrl).toBe('https://staging.api.almonium.com');
       fixture.detectChanges();
       const url = 'https://api.almonium.com/v1/public/covers';

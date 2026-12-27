@@ -46,7 +46,7 @@ const COUNTRY_PATTERN = /^\*$|^[A-Za-z]{2}$/;
   styleUrl: './ops-rights.component.less',
 })
 export class OpsRightsComponent implements OnInit, OnDestroy {
-  protected readonly managesCovers = AppConstants.MANAGES_COVERS;
+  protected readonly managesLibrary = AppConstants.MANAGES_LIBRARY;
   private fb = inject(FormBuilder);
   private rightsService = inject(OpsRightsService);
   private catalogService = inject(CatalogService);
@@ -91,7 +91,7 @@ export class OpsRightsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadReports();
     this.loadWorks();
-    this.loadImport();
+    if (this.managesLibrary) this.loadImport();
     this.catalogQuery.valueChanges.pipe(
       debounceTime(300),
       distinctUntilChanged(),

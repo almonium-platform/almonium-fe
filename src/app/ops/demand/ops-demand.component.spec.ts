@@ -1,3 +1,4 @@
+import {AppConstants} from '../../app.constants';
 import {TestBed, fakeAsync, tick} from '@angular/core/testing';
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {HttpErrorResponse} from '@angular/common/http';
@@ -214,6 +215,15 @@ describe('OpsDemandComponent', () => {
     expect(row.textContent).toContain('Lolita');
     expect(row.textContent).toContain('Vladimir Nabokov · 1955');
     expect(row.textContent).toContain('Olympia Press');
+  });
+
+  it('keeps staging demand local and leaves aliases to production', () => {
+    spyOnProperty(AppConstants, 'MANAGES_LIBRARY').and.returnValue(false);
+    const {fixture, host} = setup();
+    tabs(host)[2].click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('drakula');
+    expect(host.querySelector('.ops-queue--demand-nomatch .ops-button')).toBeNull();
   });
 
   it('links a query that found nothing to the work it meant', fakeAsync(() => {

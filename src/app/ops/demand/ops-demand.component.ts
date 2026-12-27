@@ -1,3 +1,4 @@
+import {AppConstants} from '../../app.constants';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {LowerCasePipe} from '@angular/common';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
@@ -46,6 +47,7 @@ export class OpsDemandComponent implements OnInit, OnDestroy {
   private alertService = inject(TuiNotificationService);
   private readonly destroy$ = new Subject<void>();
 
+  protected readonly managesLibrary = AppConstants.MANAGES_LIBRARY;
   protected readonly windows = DEMAND_WINDOWS;
   protected days = 30;
   protected tab: DemandTab = 'wanted';

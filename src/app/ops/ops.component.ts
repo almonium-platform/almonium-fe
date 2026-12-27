@@ -65,7 +65,7 @@ export interface SpendLineItemTotal {
   styleUrl: './ops.component.less',
 })
 export class OpsComponent implements OnInit {
-  protected readonly managesCovers = AppConstants.MANAGES_COVERS;
+  protected readonly managesLibrary = AppConstants.MANAGES_LIBRARY;
   private fb = inject(FormBuilder);
   private opsService = inject(OpsService);
   private recentAuthGuardService = inject(RecentAuthGuardService);

@@ -53,8 +53,12 @@ describe('OpsRightsComponent', () => {
     [...host.querySelectorAll<HTMLButtonElement>('button')].find(item => item.textContent?.trim().startsWith(text))!;
 
   it('keeps staging cover reports visible without offering a local takedown', () => {
-    spyOnProperty(AppConstants, 'MANAGES_COVERS').and.returnValue(false);
+    spyOnProperty(AppConstants, 'MANAGES_LIBRARY').and.returnValue(false);
     const {fixture, host, rights} = setup();
+    expect(button(host, 'Take down')).toBeUndefined();
+    expect(button(host, 'Dismiss')).toBeTruthy();
+    expect(rights.catalogImport).not.toHaveBeenCalled();
+    expect(host.querySelector('#catalog-import-title')).toBeNull();
     rights.reports.and.returnValue(of([{...report, aboutCover: true}]));
     button(host, 'Refresh').click();
     fixture.detectChanges();

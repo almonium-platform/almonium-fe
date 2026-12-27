@@ -34,7 +34,7 @@ export class AppConstants {
   public static get PUBLIC_COVERS_URL(): string {
     return environment.coverApiUrl + '/v1/public/covers';
   }
-  public static get MANAGES_COVERS(): boolean {
+  public static get MANAGES_LIBRARY(): boolean {
     return environment.coverApiUrl === environment.apiUrl;
   }
   public static PUBLIC_BOOKS_URL = AppConstants.PUBLIC_URL + '/books';

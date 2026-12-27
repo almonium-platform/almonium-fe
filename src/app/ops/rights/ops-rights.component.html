@@ -37,8 +37,8 @@
           <span class="ops-rights__message" [title]="report.message">{{ report.message }}</span>
           <span class="ops-queue__actions">
             @if (report.status === 'OPEN') {
-              @if (report.aboutCover && !managesCovers) {
-                <small>Manage covers in production.</small>
+              @if (!managesLibrary) {
+                <small>Manage {{ report.aboutCover ? 'covers' : 'reading rights' }} in production.</small>
               } @else if (report.aboutCover) {
                 <button class="ops-button ops-button--primary ops-button--tiny" type="button" [disabled]="decidingReport === report.id" (click)="onTakeCoverDown(report)">Take cover down</button>
               } @else {
@@ -138,7 +138,7 @@
           <span class="ops-queue__book"><strong>{{ work.title }}</strong><small>{{ work.author }} · {{ work.workSlug }}</small></span>
           <code class="ops-queue__flag" [class.ops-queue__flag--pd]="work.productionStatus === 'FREE'">{{ work.productionStatus | lowercase }}</code>
           <code [class.ops-rights__alarm]="work.blockedEverywhere">{{ blockedLabel(work) }}</code>
-          <code>{{ work.overrides || '—' }}</code>
+          <code>{{ managesLibrary ? work.overrides || '—' : 'Production' }}</code>
           <code class="ops-queue__stamp" [class.ops-queue__stamp--done]="work.linked">{{ work.linked ? 'linked' : 'unlinked' }}</code>
           <span class="ops-queue__actions">
             <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="loadingWork === work.workSlug" (click)="onOpenWork(work.workSlug)">{{ selected?.workSlug === work.workSlug ? 'Close' : 'Open' }}</button>
@@ -197,6 +197,7 @@
               </div>
             </div>
 
+            @if (managesLibrary) {
             <div>
               <h3 class="ops-spend__subtitle">Overrides</h3>
               @if (view.overrides.length) {
@@ -264,6 +265,7 @@
                 </ul>
               }
             </div>
+            }
           </div>
         }
       }
@@ -275,6 +277,7 @@
   }
 </section>
 
+@if (managesLibrary) {
 <section class="ops-card ops-card--books" aria-labelledby="catalog-import-title">
   <div class="ops-card__heading ops-card__heading--plain ops-books__heading">
     <div>
@@ -317,3 +320,6 @@
   </div>
   @if (importRun?.state === 'RUNNING') { <p class="ops-rights__missing">An import is running; Run import comes back when it finishes. Refresh to follow it.</p> }
 </section>
+} @else {
+  <p class="ops-maintenance__more">Staging reads the production library. Manage catalogue imports, links and reading rights in production.</p>
+}

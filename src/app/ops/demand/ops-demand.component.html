@@ -157,7 +157,11 @@
                 <code>{{ row.searches }}</code>
                 <code>{{ row.readers }}</code>
                 <span class="ops-queue__actions">
-                  <button class="ops-button ops-button--quiet ops-button--tiny" type="button" (click)="onOpenPicker(row)">{{ linkingQuery === row.query ? 'Close' : 'Link to work' }}</button>
+                  @if (managesLibrary) {
+                    <button class="ops-button ops-button--quiet ops-button--tiny" type="button" (click)="onOpenPicker(row)">{{ linkingQuery === row.query ? 'Close' : 'Link to work' }}</button>
+                  } @else {
+                    <small>Manage aliases in production.</small>
+                  }
                 </span>
               </div>
               @if (linkingQuery === row.query) {
