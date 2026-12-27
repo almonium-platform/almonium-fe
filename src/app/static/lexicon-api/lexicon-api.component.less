@@ -4,7 +4,7 @@
 .api-page {
   // Same shell as the landing and the languages page: a light-only content surface, whatever the app theme is.
   .light-theme-tokens();
-  --ink: #2c2530; --copy: #5f5560; --muted: #766a75; --ground: #f9f6f5; --line: #edebe8; --plum: #5a1a74; --berry: #872657;
+  --ink: #2c2530; --copy: #5f5560; --muted: #766a75; --ground: #f9f6f5; --line: #edebe8; --plum: #5a1a74;
   min-width: 0; background: var(--ground); color: var(--ink); font-family: var(--font-family-ui);
 }
 * { box-sizing: border-box; }
@@ -18,8 +18,8 @@ h2 { font-size: clamp(28px, 4vw, 34px); line-height: 1.15; }
 p { margin: 0; }
 .lede { color: var(--copy); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
 .soft-pill { align-self: flex-start; border-radius: 999px; padding: 4px 10px; background: #f4eef6; color: var(--plum); font-size: 12px; font-weight: 500; }
-.text-link { align-self: flex-start; color: var(--berry); font-size: 15px; font-weight: 600; }
-.text-link:hover { color: var(--plum); }
+.text-link { align-self: flex-start; color: var(--plum); font-size: 15px; font-weight: 600; }
+.text-link:hover { color: #48177d; text-decoration: underline; }
 
 .hero { display: flex; flex-direction: column; gap: 24px; padding-block: 72px 64px; }
 .hero p { max-width: 62ch; color: var(--copy); font-size: 19px; line-height: 1.6; text-wrap: pretty; }
@@ -66,7 +66,7 @@ tbody tr:last-child td.ours { border-radius: 0 0 var(--radius-block) var(--radiu
 .pricing { display: flex; flex-direction: column; gap: 30px; }
 .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .tiers article { display: flex; flex-direction: column; gap: 8px; border: 1px solid #e4dcd9; border-radius: var(--radius-block); padding: 22px; }
-.tier-name { color: var(--berry); font-size: 14px; font-weight: 600; }
+.tier-name { color: var(--plum); font-size: 14px; font-weight: 600; }
 .tier-price { color: var(--ink); font: 600 28px/1.1 var(--font-family-reading); font-variant-numeric: lining-nums; }
 .tier-price small { color: var(--copy); font: 400 14px var(--font-family-ui); }
 .tier-volume { color: var(--copy); font-size: 14.5px; }

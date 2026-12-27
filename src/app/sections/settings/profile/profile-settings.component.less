@@ -138,12 +138,12 @@ button { font: inherit; }
   display: inline-flex;
   align-items: center;
   gap: .35rem;
-  color: var(--dark-raspberry);
+  color: var(--link-color);
   font-size: .8rem;
   font-weight: 600;
   text-decoration: none;
 }
-.plan-link:hover { color: var(--brand-primary); }
+.plan-link:hover { color: var(--brand-hover); text-decoration: underline; }
 
 @media (max-width: 820px) {
   .profile-layout { grid-template-columns: 1fr; }
@@ -176,10 +176,10 @@ button { font: inherit; }
 .record-number .figure .of { color: var(--metadata-color); font-size: 1rem; }
 .record-number .caption { color: var(--metadata-color); font-size: .6875rem; letter-spacing: .4px; text-transform: uppercase; }
 .record-empty { max-width: 52ch; margin: 0; color: var(--subhead-color); font-size: .84rem; line-height: 1.6; }
-.record-action { align-self: flex-start; margin-top: .25rem; padding: .55rem 1.25rem; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); font-size: .8rem; font-weight: 600; }
-.record-action:hover { background: var(--brand-hover); color: var(--on-brand-color); }
+.record-action { align-self: flex-start; margin-top: .25rem; padding: .55rem 1.25rem; border-radius: 999px; background: var(--action-color); color: var(--on-brand-color); font-size: .8rem; font-weight: 600; }
+.record-action:hover { background: var(--action-hover); color: var(--on-brand-color); }
 .record-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: var(--subhead-color); font-size: .78rem; }
-.record-foot a { margin-left: auto; color: var(--dark-raspberry); font-weight: 500; white-space: nowrap; }
+.record-foot a { margin-left: auto; color: var(--link-color); font-weight: 500; white-space: nowrap; }
 .also-card { display: flex; flex-direction: column; gap: .6rem; padding: 1.25rem 1.4rem; border-radius: var(--radius-block); box-sizing: border-box; box-shadow: var(--box-shadow); }
 .also-row { display: flex; align-items: center; gap: .55rem; padding: .3rem 0; color: var(--text-color); border-radius: var(--radius-small); }
 .also-row:hover { color: var(--text-color); background: var(--state-hover); }

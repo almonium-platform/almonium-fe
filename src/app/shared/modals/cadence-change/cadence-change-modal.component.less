@@ -89,12 +89,12 @@ button {
   font-weight: 600;
 }
 
-/* A cadence change is reversible, so it commits in plum. Red is reserved for what cannot be undone. */
+/* A cadence change is reversible, so it commits in raspberry. Red is reserved for what cannot be undone. */
 .commit {
   flex: 1 1 auto;
   padding: .65rem 1.25rem;
   border: 0;
-  background: var(--brand-primary);
+  background: var(--action-color);
   color: var(--on-brand-color);
 }
 
@@ -113,7 +113,7 @@ button {
   color: var(--text-color);
 }
 
-.commit:hover:not(:disabled) { background: var(--brand-hover); }
+.commit:hover:not(:disabled) { background: var(--action-hover); }
 .secondary:hover:not(:disabled), .cancel:hover:not(:disabled) { border-color: var(--text-color); }
 
 button:disabled { cursor: wait; }

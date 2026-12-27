@@ -1486,7 +1486,7 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /**
-   * Leaving is reversible, so the modal names the channel and commits in plum. It lives in the
+   * Leaving is reversible, so the modal names the channel and commits in raspberry. It lives in the
    * row menu; the header carries no permanent Leave button.
    */
   private confirmLeave(channel: Channel) {

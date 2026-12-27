@@ -77,8 +77,8 @@ import {SharedLinkStatus} from '../shared-link.model';
       transition: background-color 160ms ease, transform 160ms ease;
     }
 
-    .solid { background: var(--brand-primary); color: var(--on-brand-color); box-shadow: 0 1px 2px rgba(72, 23, 125, .2); }
-    .solid:hover { background: var(--brand-hover); transform: translateY(-1px); }
+    .solid { background: var(--action-color); color: var(--on-brand-color); box-shadow: 0 1px 2px rgba(110, 27, 70, .2); }
+    .solid:hover { background: var(--action-hover); transform: translateY(-1px); }
     .outline { border: 1.5px solid var(--text-color); color: var(--text-color); font-weight: 500; }
     .outline:hover { background: var(--state-hover); }
     .action:focus-visible { outline: 3px solid var(--brand-margin); outline-offset: 3px; }

@@ -71,7 +71,7 @@ export class ConfirmModalComponent implements OnChanges, OnDestroy {
   @Input() useCountdown = false;
   @Input() confirmationWord = '';
   /**
-   * Danger paints the commit button red; a reversible action takes the plum one. Neither carries an
+   * Danger paints the commit button red; a reversible action takes the raspberry one. Neither carries an
    * alert icon: the title and the red button say it (design B4, H6).
    */
   @Input() tone: 'danger' | 'default' = 'danger';

@@ -25,10 +25,10 @@ p { margin: 0; }
 .leech-list strong { font: 600 1.25rem/1.2 var(--font-family-reading); }
 .leech-list button { flex: 0 0 auto; }
 
-.primary-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 44px; padding: .75rem 1.875rem; border: 0; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); font: 600 .9375rem var(--font-family-ui); text-decoration: none; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
+.primary-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-height: 44px; padding: .75rem 1.875rem; border: 0; border-radius: 999px; background: var(--action-color); color: var(--on-brand-color); font: 600 .9375rem var(--font-family-ui); text-decoration: none; cursor: pointer; transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
 .overview-header .primary-button { box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-primary) 24%, transparent); }
-.primary-button:hover:not(:disabled) { background: var(--brand-hover); color: var(--on-brand-color); transform: translateY(-1px); }
-.primary-button:active:not(:disabled) { background: var(--brand-pressed); transform: translateY(1px); }
+.primary-button:hover:not(:disabled) { background: var(--action-hover); color: var(--on-brand-color); transform: translateY(-1px); }
+.primary-button:active:not(:disabled) { background: var(--action-pressed); transform: translateY(1px); }
 // A disabled button takes its own fill and label; its opacity is never lowered.
 .primary-button:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); box-shadow: none; cursor: not-allowed; }
 .show-answer, .mistype-button, .leech-list button { min-height: 44px; padding: 0 .25rem; border: 0; background: transparent; color: var(--brand-primary); font: 600 .8125rem var(--font-family-ui); cursor: pointer; }

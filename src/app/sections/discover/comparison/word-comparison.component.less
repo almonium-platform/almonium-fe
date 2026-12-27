@@ -35,7 +35,7 @@ button, a { min-height: 0; }
 .speaker.on { border-color: var(--brand-primary); background: var(--brand-primary); color: var(--on-brand-color); }
 .speaker:disabled { border-color: var(--hairline-color); background: var(--nested-color); color: var(--idle-speaker-color); cursor: not-allowed; }
 .meaning { grid-row: 3; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.part { color: var(--dark-raspberry); font: italic 15px/1.4 var(--font-family-reading); }
+.part { color: var(--link-color); font: italic 15px/1.4 var(--font-family-reading); }
 .language { margin-left: 8px; color: var(--metadata-color); font: normal 12.5px var(--font-family); }
 .language::before { content: "·"; margin-right: 8px; }
 .lead-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
@@ -44,7 +44,7 @@ button, a { min-height: 0; }
 .sub { color: var(--subhead-color); font-size: 14.5px; line-height: 1.5; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }
 .keep, .kept { display: flex; align-items: center; gap: 6px; border-radius: 9999px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.keep { padding: 8px 18px; border: 0; background: var(--brand-primary); color: var(--on-brand-color); }
+.keep { padding: 8px 18px; border: 0; background: var(--action-color); color: var(--on-brand-color); }
 .kept { padding: 7px 14px; border: 1px solid var(--control-border-color); background: var(--card-color); color: var(--brand-primary); }
 .sense-of { display: flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer;
   font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -62,7 +62,7 @@ button:disabled { cursor: not-allowed; }
 .sense-list .number { flex: 0 0 14px; color: var(--metadata-color); font: 600 14px/22px var(--font-family-reading); text-align: right; }
 .sense-list button.selected .number { color: var(--brand-primary); }
 .sense-list .text { font: 500 15.5px/1.4 var(--font-family-reading); text-wrap: pretty; }
-.sense-list .of { margin-left: 6px; color: var(--dark-raspberry); font: italic 13px var(--font-family-reading); white-space: nowrap; }
+.sense-list .of { margin-left: 6px; color: var(--link-color); font: italic 13px var(--font-family-reading); white-space: nowrap; }
 
 // The one written piece: the difference in words, on a tint, the two headwords set apart.
 .summary { padding: 18px 22px; border-radius: var(--radius-block); background: var(--chat-selected-color); font: 19px/1.5 var(--font-family-reading); text-wrap: pretty; }
@@ -85,7 +85,7 @@ button:disabled { cursor: not-allowed; }
 .cell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; min-width: 0; font: 15.5px/1.5 var(--font-family-reading); }
 .cell.either { grid-column: 2 / -1; color: var(--subhead-color); }
 .cell.use, .cell.grammar { gap: 2px 14px; font: 14px/1.5 var(--font-family); }
-.cell.use .item { color: var(--dark-raspberry); font-style: italic; }
+.cell.use .item { color: var(--link-color); font-style: italic; }
 .none { color: var(--control-border-color); }
 .of { margin-left: 5px; color: var(--metadata-color); font: 12.5px var(--font-family); }
 .pattern .word { font-weight: 600; }

@@ -46,7 +46,7 @@ h2 {
  */
 .profile-header app-avatar { --avatar-star-keyline: var(--overlay-color); }
 
-.connection-summary { margin: .1875rem 0 0; color: var(--dark-raspberry); font-size: .78125rem; line-height: 1.35; }
+.connection-summary { margin: .1875rem 0 0; color: var(--link-color); font-size: .78125rem; line-height: 1.35; }
 
 .overflow-trigger {
   position: absolute;
@@ -101,9 +101,9 @@ h2 {
 }
 
 .profile-chip.shared {
-  border-color: color-mix(in srgb, var(--dark-raspberry) 22%, transparent);
-  background: color-mix(in srgb, var(--dark-raspberry) 11%, var(--overlay-color));
-  color: var(--dark-raspberry);
+  border-color: color-mix(in srgb, var(--link-color) 22%, transparent);
+  background: color-mix(in srgb, var(--link-color) 11%, var(--overlay-color));
+  color: var(--link-color);
 }
 
 /* A language in common is said by weight and by its level, not by the pink that marks a shared interest. */
@@ -114,7 +114,7 @@ h2 {
 }
 
 .level { color: var(--metadata-color); font-family: var(--font-family-ui); font-size: .6875rem; }
-.shared .level { color: var(--dark-raspberry); }
+.shared .level { color: var(--link-color); }
 
 .more-link {
   align-self: center;
@@ -126,7 +126,7 @@ h2 {
   font: .75rem/1 var(--font-family-ui);
 }
 
-.more-link:hover, .more-link:focus-visible { color: var(--dark-raspberry); }
+.more-link:hover, .more-link:focus-visible { color: var(--link-color); }
 .separator { height: 1px; margin: 1rem 0; background: var(--hairline-color); }
 .interests-section { display: flex; flex-direction: column; gap: .5rem; }
 .interests-section .section-label { width: auto; flex: none; padding: 0; }
@@ -160,10 +160,10 @@ h2 {
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
 
-.relationship-action.primary { border: 1px solid var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
+.relationship-action.primary { border: 1px solid var(--action-color); background: var(--action-color); color: var(--on-brand-color); }
 .relationship-action.secondary { border: 1px solid var(--control-border-color); background: transparent; color: var(--text-color); }
 .relationship-action:hover:not(:disabled) { transform: translateY(-1px); }
-.relationship-action.primary:hover:not(:disabled) { border-color: var(--brand-hover); background: var(--brand-hover); }
+.relationship-action.primary:hover:not(:disabled) { border-color: var(--action-hover); background: var(--action-hover); }
 .relationship-action.secondary:hover:not(:disabled) { background: var(--state-hover); }
 
 .relationship-action:disabled {

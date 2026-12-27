@@ -6,7 +6,7 @@ export interface SocialConfirmation {
   confirmText: string;
   action: () => void;
   useCountdown?: boolean;
-  /** Reversible actions ask in plum; only destructive ones wear the red button. */
+  /** Reversible actions ask in raspberry; only destructive ones wear the red button. */
   tone?: 'danger' | 'default';
 }
 

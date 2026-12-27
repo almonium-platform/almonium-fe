@@ -105,12 +105,12 @@ import {DismissButtonComponent} from "../elements/dismiss-button/dismiss-button.
 
     .actions .primary {
       border-color: transparent;
-      background: var(--brand-primary);
+      background: var(--action-color);
       color: var(--on-brand-color);
     }
 
     .actions .primary:hover {
-      background: var(--brand-hover);
+      background: var(--action-hover);
     }
 
     /* The corner button closes it too, so a phone gives the row to the two actions. */

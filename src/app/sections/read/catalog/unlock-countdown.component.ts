@@ -46,7 +46,7 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
   styles: `
     :host { display: contents; }
     .unlock { display: flex; width: 100%; max-width: 32rem; flex-direction: column; align-items: flex-start; gap: 1.125rem; margin-top: .75rem; container-type: inline-size; }
-    /* The day on a grey block (W6): plain numbers in the reading face, the running one in raspberry. On the work's
+    /* The day on a grey block (W6): plain numbers in the reading face, the running one in plum. On the work's
        own page (W17) the page has drawn the block already, buttons and all. */
     .unlock__when { display: flex; box-sizing: border-box; width: 100%; flex-direction: column; gap: .875rem; padding: 1.25rem 1.375rem; border-radius: var(--radius-block); background: var(--page-ground); }
     .unlock--date { gap: .75rem; }
@@ -57,17 +57,17 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
     .unlock__tiles { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .625rem; }
     .unlock__tile { display: flex; min-width: 0; flex-direction: column; gap: .125rem; }
     .unlock__number { color: var(--text-color); font-family: var(--font-family-reading); font-size: 2.75rem; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.05; }
-    .unlock__tile:last-child .unlock__number { color: var(--dark-raspberry); }
+    .unlock__tile:last-child .unlock__number { color: var(--link-color); }
     .unlock__unit { color: var(--metadata-color); font-size: .75rem; }
     .unlock__note { max-width: 60ch; color: var(--subhead-color); font-size: .8125rem; line-height: 1.55; }
     .unlock__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.125rem; }
-    .want-button { padding: .5625rem 1.1875rem; border: 1px solid color-mix(in srgb, var(--dark-raspberry) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: 600 .875rem/1.3 var(--font-family-ui); white-space: nowrap; }
-    .want-button--solid { border-color: var(--dark-raspberry); background: var(--dark-raspberry); color: var(--on-brand-color); }
-    .want-button--solid:hover { border-color: var(--brand-primary); background: var(--brand-primary); }
+    .want-button { padding: .5625rem 1.1875rem; border: 1px solid color-mix(in srgb, var(--action-color) 45%, var(--card-color)); border-radius: 999px; background: transparent; color: var(--action-color); cursor: pointer; font: 600 .875rem/1.3 var(--font-family-ui); white-space: nowrap; }
+    .want-button--solid { border-color: var(--action-color); background: var(--action-color); color: var(--on-brand-color); }
+    .want-button--solid:hover { border-color: var(--action-hover); background: var(--action-hover); }
     .want-button--wanted:hover { background: var(--state-selected); }
     .want-button:disabled { cursor: wait; opacity: .6; }
     @container (max-width: 20rem) { .unlock__when { padding: 1rem; } .unlock__number { font-size: 1.75rem; } }
-    .catalog-link { padding: 0; border: 0; background: transparent; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
+    .catalog-link { padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
     .catalog-link:hover { text-decoration: underline; }
   `,
 })

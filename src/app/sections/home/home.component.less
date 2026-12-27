@@ -7,12 +7,12 @@
 h1, h2 { margin: 0; font-family: var(--font-family-reading); font-weight: 600; line-height: 1.14; }
 // Type sits on the scale: 11 / 13 / 15 / 17 / 20 / 26 / 34 / 52.
 h1 { font-size: 2.125rem; } h2 { font-size: 1.625rem; }
-a { color: var(--dark-raspberry); text-decoration: none; } a:hover { color: var(--brand-hover); }
+a { color: var(--link-color); text-decoration: none; } a:hover { color: var(--brand-hover); }
 .primary-action, .secondary-action { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: .9375rem; font-weight: 600; white-space: nowrap; }
-.primary-action { padding: .8rem 1.8rem; background: var(--brand-primary); color: var(--on-brand-color); box-shadow: 0 6px 16px color-mix(in srgb, var(--brand-primary) 24%, transparent); }
+.primary-action { padding: .8rem 1.8rem; background: var(--action-color); color: var(--on-brand-color); box-shadow: 0 6px 16px color-mix(in srgb, var(--action-color) 24%, transparent); }
 .primary-action, .secondary-action { transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
-.primary-action:hover { background: var(--brand-hover); color: var(--on-brand-color); transform: translateY(-1px); }
-.primary-action:active { background: var(--brand-pressed); transform: translateY(1px); }
+.primary-action:hover { background: var(--action-hover); color: var(--on-brand-color); transform: translateY(-1px); }
+.primary-action:active { background: var(--action-pressed); transform: translateY(1px); }
 .secondary-action { align-self: flex-start; padding: .68rem 1.4rem; border: 1.5px solid var(--text-color); color: var(--text-color); }
 // The outline fills with ink; it never moves toward plum.
 .secondary-action:hover { background: var(--text-color); color: var(--page-ground); }

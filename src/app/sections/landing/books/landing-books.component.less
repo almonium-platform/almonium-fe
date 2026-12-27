@@ -20,8 +20,8 @@ h2 { margin: 0; font: 600 clamp(31px, 4vw, 38px)/1.15 var(--font-family-reading)
 .hit span { color: var(--copy); font-size: 13.5px; }
 .hit em { margin-left: auto; color: var(--plum); font-size: 13.5px; font-style: normal; font-weight: 600; }
 .miss { padding: 12px 14px; color: var(--copy); font-size: 14.5px; line-height: 1.55; }
-.miss a { color: var(--berry); font-weight: 600; }
-.miss a:hover { color: var(--plum); }
+.miss a { color: var(--plum); font-weight: 600; }
+.miss a:hover { color: #48177d; text-decoration: underline; }
 
 /* The shelf is drawn twice end to end and slid by half its width, so the loop has no seam. */
 .roll { overflow: hidden; padding: 4px 0 6px; }
@@ -31,7 +31,7 @@ h2 { margin: 0; font: 600 clamp(31px, 4vw, 38px)/1.15 var(--font-family-reading)
 .cover { display: flex; flex: none; width: 132px; height: 198px; flex-direction: column; margin-right: 24px; overflow: hidden; border-radius: var(--radius-paper); background: #f4eee6; box-shadow: var(--shadow-book); }
 .books-foot { display: flex; align-items: center; gap: 14px 28px; flex-wrap: wrap; color: var(--copy); font-size: 14px; line-height: 1.55; }
 .books-foot span a { color: var(--plum); }
-.books-foot span a:hover { color: var(--berry); }
+.books-foot span a:hover { color: #48177d; text-decoration: underline; }
 
 @media (max-width: 700px) {
   .container { width: min(calc(100% - 36px), 1056px); }

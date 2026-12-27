@@ -28,14 +28,14 @@
   font-size: .8125rem;
   text-decoration: none;
 
-  .chapter-head__name { color: var(--dark-raspberry); font-weight: 500; }
+  .chapter-head__name { color: var(--link-color); font-weight: 500; }
   .chapter-head__dot { color: var(--metadata-color); white-space: pre; }
   &:hover .chapter-head__name { text-decoration: underline; }
 }
 
 // 400x31 is 0.77 of the 520x40 drawing, which keeps its strokes about 1px; it shrinks with a narrow column.
 .chapter-head__ornament { display: block; width: min(400px, 100%); height: auto; aspect-ratio: 520 / 40; margin: .55rem 0 calc(.875rem - .3rem); color: var(--brand-raspberry); }
-.chapter-head__place { color: var(--dark-raspberry); font-family: var(--font-family-ui); font-size: .72rem; }
+.chapter-head__place { color: var(--link-color); font-family: var(--font-family-ui); font-size: .72rem; }
 // 40px on a desktop, 32px on a phone (J2, J8).
 .chapter-head__title { margin: .075rem 0 0; color: var(--brand-ink); font-family: var(--font-family-reading); font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -.3px; line-height: 1.1; }
 .chapter-head__description { max-width: 60ch; margin: .575rem 0 0; color: var(--subhead-color); font-size: .9375rem; line-height: 1.6; }
@@ -64,7 +64,7 @@
   padding: .2rem 0;
   border: 0;
   background: transparent;
-  color: var(--dark-raspberry);
+  color: var(--link-color);
   cursor: pointer;
   font: 500 .8125rem/1.2 var(--font-family-ui);
 
@@ -118,7 +118,7 @@
   gap: .3125rem;
   text-align: right;
 
-  small { color: var(--dark-raspberry); font-size: .6875rem; }
+  small { color: var(--link-color); font-size: .6875rem; }
   span { color: var(--brand-ink); font-size: 1.375rem; font-weight: 600; }
 }
 
@@ -133,8 +133,8 @@
   box-shadow: var(--box-shadow);
 
   p { margin: 0; color: var(--text-color); font-size: .8125rem; line-height: 1.5; }
-  button { flex: 0 0 auto; padding: .5rem 1rem; border: 0; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); cursor: pointer; font: 600 .8125rem/1.25rem var(--font-family-ui); white-space: nowrap; }
-  button:hover { background: var(--brand-hover); }
+  button { flex: 0 0 auto; padding: .5rem 1rem; border: 0; border-radius: 999px; background: var(--action-color); color: var(--on-brand-color); cursor: pointer; font: 600 .8125rem/1.25rem var(--font-family-ui); white-space: nowrap; }
+  button:hover { background: var(--action-hover); }
 }
 
 // On a phone (J11) the next chapter reads from the left like the words above it, and the ask is a full-width button.
@@ -285,7 +285,7 @@
 
 // A text nobody has checked yet (W22): one grey line above the first paragraph of chapter one.
 .chapter-head__unchecked { margin: .6rem 0 0; color: var(--metadata-color); font-size: .8125rem; line-height: 1.5; }
-.chapter-head__report { padding: 0; border: 0; background: none; color: var(--dark-raspberry); cursor: pointer; font: inherit; font-weight: 600; }
+.chapter-head__report { padding: 0; border: 0; background: none; color: var(--link-color); cursor: pointer; font: inherit; font-weight: 600; }
 .chapter-head__report:hover { text-decoration: underline; }
 
 .contents-tabs {

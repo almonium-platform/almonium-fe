@@ -107,13 +107,13 @@
     white-space: nowrap;
 
     &.positive {
-      color: var(--dark-raspberry);
+      color: var(--link-color);
     }
 
     /* Add and Accept are commitments, and a commitment is a filled pill. */
     &.primary-action {
-      background: var(--dark-raspberry);
-      border-color: var(--dark-raspberry);
+      background: var(--action-color);
+      border-color: var(--action-color);
       color: var(--on-brand-color);
     }
 
@@ -170,8 +170,8 @@
   transition: border-color 120ms ease, box-shadow 120ms ease;
 
   &:focus-within {
-    border-color: var(--dark-raspberry);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--dark-raspberry) 18%, transparent);
+    border-color: var(--link-color);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--link-color) 18%, transparent);
   }
 
   input {
@@ -266,7 +266,7 @@
     background: transparent;
     border: 1px solid var(--control-border-color);
     border-radius: 999px;
-    color: var(--dark-raspberry);
+    color: var(--link-color);
     cursor: pointer;
     flex: none;
     font: 500 .75rem/1 var(--font-family-ui);

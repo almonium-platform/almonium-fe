@@ -18,7 +18,7 @@ p, h1, h2 { margin: 0; }
 
 .page-head { display: flex; flex-direction: column; gap: .5rem; }
 .eyebrow, .section-label {
-  color: var(--dark-raspberry);
+  color: var(--link-color);
   font-family: var(--font-family-ui);
   font-size: .65625rem;
   font-weight: 400;
@@ -65,7 +65,7 @@ h1 { font-family: var(--font-family-reading); font-size: 2.5rem; font-weight: 60
   padding: .6rem 1.5rem;
   border: 0;
   border-radius: 999px;
-  background: var(--brand-primary);
+  background: var(--action-color);
   color: var(--on-brand-color);
   font: inherit;
   font-size: .875rem;
@@ -73,7 +73,7 @@ h1 { font-family: var(--font-family-reading); font-size: 2.5rem; font-weight: 60
   cursor: pointer;
   transition: transform .16s ease;
 }
-.primary-action:hover, .primary-action:focus-visible { background: var(--brand-hover); transform: translateY(-1px); }
+.primary-action:hover, .primary-action:focus-visible { background: var(--action-hover); transform: translateY(-1px); }
 .primary-action:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: default; transform: none; }
 .text-action { color: var(--brand-primary); font-size: .875rem; font-weight: 600; text-decoration: none; }
 .text-action:hover, .text-action:focus-visible { color: var(--brand-hover); }

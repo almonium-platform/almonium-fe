@@ -57,7 +57,7 @@ import {RouterLink} from '@angular/router';
 
     nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-left: auto; }
     nav a { color: inherit; text-decoration: none; }
-    nav a:hover { color: var(--dark-raspberry); }
+    nav a:hover { color: var(--link-color); }
 
     @media (max-width: 40rem) {
       nav { margin-left: 0; }

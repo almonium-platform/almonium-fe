@@ -29,6 +29,11 @@ app changes.
 
 ## Decided on 27 December 2026
 
+- **Raspberry is for buttons, plum is for links.** Every main button is filled with `--action-color` (#872657, dark
+  #D98BA8) and outlined asks such as "I want this" use it too. Links, small labels, levels, progress, switches and
+  whatever is already chosen take plum (`--link-color`, `--brand-primary`). Red is only for what cannot be undone; the
+  gradient is only for Premium. Still raspberry without being buttons: your own chat bubble, unread counts, warnings,
+  and the highlight on a word or passage. The drawings that show plum buttons or raspberry links are out of date.
 - **Small grey text** is `--metadata-color` #766a75 on light grounds (4.8:1), not the drawings' #a99aa8 (2.5:1).
 - **Filters on a phone** are a sheet behind one button (N6); the sheet also holds the language, story, spelling and length.
 - **"Machine translation"** is the word everywhere: shelf card, filter, tooltip, book page, reader. Not "AI", not "LLM".

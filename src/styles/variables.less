@@ -142,6 +142,13 @@
   --chat-failed-border: #C98FAE;
   --chat-refused-border: #DCD3D9;
   --dark-raspberry: #872657;
+  // Raspberry is what you press, plum is what you follow or what is already chosen: every main button and every
+  // outlined one takes the action colour; links, labels, levels, progress and a chosen state take the link colour.
+  --action-color: var(--dark-raspberry);
+  --action-hover: #6E1B46;
+  --action-pressed: #561236;
+  --link-color: var(--brand-primary);
+  --link-tint: #f1e6f6;
   // Saved Messages emblem: flat plum disc, cream bookmark. Never the premium gradient —
   // the gradient means "premium user", and Saved Messages is not a user.
   --saved-emblem-fill: #872657;
@@ -150,7 +157,7 @@
   --tui-background-accent-1: var(--brand-primary);
   --tui-background-accent-1-hover: var(--brand-hover);
   --tui-background-accent-1-pressed: var(--brand-pressed);
-  --tui-text-action: var(--dark-raspberry);
+  --tui-text-action: var(--link-color);
   --tui-text-action-hover: var(--lavender);
   --tui-radius-l: 3rem;
   // Taiga sets its own family (Manrope, which is not shipped) on the app's root, and everything
@@ -219,6 +226,11 @@
   --chat-failed-border: #B0416F;
   --chat-refused-border: #453D51;
   --dark-raspberry: #D98BA8;
+  --action-color: var(--dark-raspberry);
+  --action-hover: #EBB5C8;
+  --action-pressed: #C27491;
+  --link-color: #CBA3E0;
+  --link-tint: rgba(203, 163, 224, .2);
   --parallel-tint: rgba(217, 139, 168, .22);
   --companion-ink: #9A8FA0;
   --pair-ink-plum: rgba(217, 139, 168, .5);
@@ -280,7 +292,7 @@
   --paywall-plate-ink: var(--brand-ink);
   --paywall-plate-ink-2: var(--subhead-color);
   --paywall-plate-ink-3: var(--metadata-color);
-  --paywall-plate-eyebrow: var(--dark-raspberry);
+  --paywall-plate-eyebrow: var(--link-color);
   --paywall-plate-fill: rgba(241, 234, 239, .07);
   --paywall-plate-selected: var(--nested-color);
   --paywall-plate-selected-ink: var(--brand-ink);
@@ -293,7 +305,7 @@
   // The member's colours one step up: the light pair sinks into the dark ground, and every label on it is cream.
   --premium-gradient: linear-gradient(135deg, #B24A76, #7B3FA4);
   --avatar-gradient: linear-gradient(135deg, #B24A76, #7B3FA4);
-  --tui-text-action: #CBA3E0;
+  --tui-text-action: var(--link-color);
   --tui-text-action-hover: var(--brand-hover);
   --box-shadow: 0 0 0 1px var(--hairline-color);
   // A shadow barely shows on this ground, so a faint light edge does the job.

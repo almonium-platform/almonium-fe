@@ -1,7 +1,7 @@
 /* A document, not a dialogue: it starts at the top of the page rather than in the middle of it. */
 .record-page { align-items: flex-start; }
 .record-layout { display: flex; flex-direction: column; gap: 1rem; width: min(100%, 41.25rem); margin: 0 auto; padding: .5rem 0 2rem; }
-.back-link { align-self: flex-start; color: var(--dark-raspberry); font-size: .78rem; white-space: nowrap; }
+.back-link { align-self: flex-start; color: var(--link-color); font-size: .78rem; white-space: nowrap; }
 .card { padding: 1.5rem 1.6rem; border: 1px solid var(--hairline-color); border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); }
 
 .record-card { display: flex; flex-direction: column; gap: 1.1rem; }
@@ -11,8 +11,8 @@
 .identity-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .identity-copy h1 { margin: 0; font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
 .identity-copy p { margin: 0; color: var(--subhead-color); font-size: .78rem; }
-.make-active { flex: 0 0 auto; padding: .6rem 1.25rem; border: none; border-radius: 999px; background: var(--brand-primary); color: var(--on-brand-color); font-size: .8125rem; font-weight: 600; cursor: pointer; }
-.make-active:hover:not(:disabled) { background: var(--brand-hover); }
+.make-active { flex: 0 0 auto; padding: .6rem 1.25rem; border: none; border-radius: 999px; background: var(--action-color); color: var(--on-brand-color); font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.make-active:hover:not(:disabled) { background: var(--action-hover); }
 .make-active:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: default; }
 
 .record-numbers { display: flex; flex-wrap: wrap; gap: 1.6rem; }
@@ -32,8 +32,8 @@
 .word-meta { color: var(--subhead-color); font-size: .72rem; }
 .word-strength { display: flex; flex: 0 0 auto; gap: .19rem; }
 .pip { width: .44rem; height: .44rem; border-radius: 50%; background: var(--hairline-color); }
-.pip.lit { background: var(--dark-raspberry); }
-.all-words { align-self: flex-start; color: var(--dark-raspberry); font-size: .78rem; }
+.pip.lit { background: var(--link-color); }
+.all-words { align-self: flex-start; color: var(--link-color); font-size: .78rem; }
 .words-empty { margin: 0; color: var(--subhead-color); font-size: .82rem; }
 
 .swap-note { margin: 0 .25rem; color: var(--subhead-color); font-size: .74rem; line-height: 1.55; }
