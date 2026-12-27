@@ -1,27 +1,25 @@
 <main class="page">
-  @if (page()?.author) {
-    <a class="back" routerLink="/authors" i18n>← Authors</a>
-  } @else {
-    <a class="back" routerLink="/read" i18n>← Library</a>
-  }
+  @if (isAuthor) { <a class="back" routerLink="/authors" i18n>← Authors</a> } @else { <a class="back" routerLink="/read" i18n>← Library</a> }
   @if (page(); as p) {
-    <header class="head">
+    <header class="head" [class.head--portrait]="p.author?.portrait">
       @if (p.author?.portrait; as file) {
         <a class="portrait" [href]="p.author?.credit" target="_blank" rel="noopener" title="Portrait source on Wikimedia Commons" i18n-title>
           <img [src]="directory.portrait(file)" [alt]="p.group.name">
         </a>
       }
-      <div class="head__copy">
+      <div class="head__name">
         <h1>{{ p.group.name }}</h1>
         <p class="facts">
-          @if (p.author; as a) { <span>{{ a.description }}</span> }
+          @if (p.life; as life) { <span>{{ life.role }}</span>@if (life.years) { <span class="years">{{ life.years }}</span> } }
           @for (a of p.writers; track a.slug) { <span><a [routerLink]="['/works/authors', a.slug]">{{ a.name }}</a></span> }
           @if (p.count === 1) { <span i18n>1 book on the shelf</span> } @else { <span i18n>{{ p.count }} books on the shelf</span> }
           @if (p.years) { <span class="years">{{ p.years }}</span> }
         </p>
+      </div>
+      <div class="head__copy">
         @if (p.author; as a) {
           <p class="lead">{{ a.guide }}</p>
-          @if (a.wikidataId) { <app-author-follow [person]="a.wikidataId" [slug]="a.slug" /> }
+          @if (start(); as first) { <p class="first"><ng-container i18n>A good place to start:</ng-container>&ngsp;<a [routerLink]="['/books', first.editionSlug]">{{ first.title }}</a></p> }
         } @else {
           @switch (p.series?.order) {
             @case ('ordered') { <p class="lead" i18n>Read these books in order.</p> }
@@ -29,7 +27,12 @@
             @default { <p class="lead" i18n>Shown in catalogue order. Reading order is unknown.</p> }
           }
         }
-        @for (s of p.sets; track s.slug) { <a class="set" [routerLink]="['/works/series', s.slug]" i18n>{{ s.name }} series →</a> }
+        @if (p.author || p.sets.length) {
+          <div class="head__actions">
+            @if (p.author?.wikidataId; as person) { <app-author-follow [person]="person" [slug]="p.group.slug" /> }
+            @for (s of p.sets; track s.slug) { <a class="set" [routerLink]="['/works/series', s.slug]" i18n>{{ s.name }} series →</a> }
+          </div>
+        }
       </div>
     </header>
     @if (p.languages.length > 1) {

@@ -1,50 +1,54 @@
-<main>
-  <app-library-nav />
-  <h1 i18n>Authors</h1>
-  @if (authors() === undefined) {
-    <p role="status" i18n>Loading…</p>
-  } @else if (authors() === null) {
-    <p role="alert" i18n>We couldn’t load the authors.</p>
-    <button type="button" (click)="retry.next()" i18n>Try again</button>
-  } @else if (!authors()?.length) {
-    <p i18n>No authors are available here yet.</p>
-  } @else {
-    <div class="filters" role="search" aria-label="Find an author" i18n-aria-label>
-      <label>
-        <lucide-icon name="search" size="17" aria-hidden="true" />
-        <input #query type="search" [value]="term()" (input)="filter(query.value, mostBooks())"
-          placeholder="Search authors" i18n-placeholder aria-label="Search authors" i18n-aria-label>
-      </label>
-      <select #order [value]="mostBooks() ? 'books' : 'name'" (change)="filter(term(), order.value === 'books')"
-        aria-label="Sort authors" i18n-aria-label>
-        <option value="name" [selected]="!mostBooks()" i18n>By name</option>
-        <option value="books" [selected]="mostBooks()" i18n>Most books</option>
-      </select>
+<ng-template #tiles let-list>
+  <ul class="shelf">
+    @for (tile of list; track tile.author.slug) {
+      <li>
+        <a class="tile" [routerLink]="['/works/authors', tile.author.slug]" [queryParams]="filter().language ? {lang: filter().language} : {}">
+          <span class="portrait">
+            @if (tile.author.portrait; as file) { <img [src]="directory.portrait(file)" alt="" width="330" height="412" loading="lazy" decoding="async"> }
+            @else { <span class="initial" aria-hidden="true">{{ tile.author.name.charAt(0) }}</span> }
+          </span>
+          <strong>{{ tile.author.name }}</strong>
+          @if (tile.years) { <span class="tile__meta">{{ tile.years }}</span> }
+          <span class="tile__meta">@if (tile.only) { {{ tile.only }} } @else { <ng-container i18n>{{ tile.count }} books</ng-container> }</span>
+        </a>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<main class="page page--wide">
+  <header class="intro">
+    <app-library-nav class="back" />
+    <h1 i18n>Authors</h1>
+    <p class="lead" i18n>Read them in the original, at your level or beside a translation.</p>
+  </header>
+  @if (shelf(); as s) {
+    <div class="filters" role="search" i18n-aria-label aria-label="Find an author">
+      <label class="search-field"><lucide-icon name="search" size="16" aria-hidden="true" /><input #term type="search" [value]="filter().term" (input)="narrow({term: term.value})" i18n-placeholder placeholder="Author or book" i18n-aria-label aria-label="Author or book"></label>
+      <div class="filter-row">
+        @if (s.languages.length > 1) {
+          <div class="filter-group" role="group" i18n-aria-label aria-label="Language to read in">
+            <button type="button" class="filter-chip" [class.active]="!filter().language" [attr.aria-pressed]="!filter().language" (click)="narrow({language: ''})" i18n>Any language</button>
+            @for (choice of s.languages; track choice.language) {
+              <button type="button" class="filter-chip" [class.active]="filter().language === choice.language" [attr.aria-pressed]="filter().language === choice.language" (click)="narrow({language: choice.language})"><span [attr.lang]="choice.language">{{ languageName(choice.language) }}</span><span class="filter-chip__count">{{ choice.count }}</span></button>
+            }
+          </div>
+        }
+        <select #order class="sort" [value]="filter().order" (change)="narrow({order: $any(order.value)})" i18n-aria-label aria-label="Sort authors">
+          <option value="name" [selected]="filter().order === 'name'" i18n>By name</option>
+          <option value="books" [selected]="filter().order === 'books'" i18n>Most books</option>
+          <option value="year" [selected]="filter().order === 'year'" i18n>By birth year</option>
+        </select>
+      </div>
     </div>
-    <p class="count" role="status">
-      @if (shown().length === 1) { <ng-container i18n>1 author</ng-container> }
-      @else { <ng-container i18n>{{ shown().length }} authors</ng-container> }
-    </p>
-    <ul>
-      @for (author of shown(); track author.slug) {
-        <li>
-          <a [routerLink]="['/works/authors', author.slug]">
-            <span class="portrait" aria-hidden="true">
-              {{ author.name.slice(0, 1) }}
-              @if (author.portrait; as file) {
-                <img [src]="directory.portrait(file)" loading="lazy" alt="" (error)="$any($event.target).hidden = true">
-              }
-            </span>
-            <strong>{{ author.name }}</strong>
-            <span class="number">
-              @if (author.works.length === 1) { <ng-container i18n>1 book</ng-container> }
-              @else { <ng-container i18n>{{ author.works.length }} books</ng-container> }
-            </span>
-          </a>
-        </li>
-      } @empty {
-        <li class="empty"><span i18n>No authors found.</span> <button type="button" (click)="filter('', mostBooks()); query.focus()" i18n>Clear search</button></li>
-      }
-    </ul>
-  }
+    <p class="count" role="status">@if (shown().length === 1) { <ng-container i18n>1 author</ng-container> } @else { <ng-container i18n>{{ shown().length }} authors</ng-container> }</p>
+    @for (group of groups(); track group.title) {
+      @if (group.title) { <h2 class="group">{{ group.title }} <span>{{ group.tiles.length }}</span></h2> }
+      <ng-container [ngTemplateOutlet]="tiles" [ngTemplateOutletContext]="{$implicit: group.tiles}" />
+    }
+    @if (!shown().length) {
+      <p class="none"><ng-container i18n>No author matches.</ng-container>&ngsp;<button type="button" (click)="narrow({term: '', language: ''})" i18n>Clear filters</button></p>
+    }
+  } @else if (shelf() === undefined) { <p class="lead" role="status" i18n>Loading…</p> }
+  @else { <p class="none" role="alert"><ng-container i18n>We couldn’t load the authors.</ng-container>&ngsp;<button type="button" (click)="retry.next()" i18n>Try again</button></p> }
 </main>

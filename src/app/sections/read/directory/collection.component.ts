@@ -11,7 +11,7 @@ import {editionKindWord} from '../edition-kind';
 import {pagesOf} from '../shelf-filter';
 import {languageName} from '../summaries/summary.model';
 import {AuthorFollowComponent} from './author-follow.component';
-import {Volume, openingLanguage, shelfLanguages, shelfRows, startingPoint} from './directory';
+import {Volume, lifeOf, openingLanguage, shelfLanguages, shelfRows, startingPoint} from './directory';
 import {DirectoryService} from './directory.service';
 
 @Component({
@@ -24,6 +24,7 @@ export class CollectionComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(PageSeoService);
   protected readonly directory = inject(DirectoryService);
+  protected readonly isAuthor = this.route.snapshot.data['author'] === true;
   /** A chip calls a language by its own name; a sentence calls it by the interface's. */
   protected readonly languageName = languageName;
   protected readonly names = inject(LanguageNameService);
@@ -36,15 +37,15 @@ export class CollectionComponent implements OnDestroy {
   ]).pipe(
     map(([params, index, books]) => {
       const slug = params.get('slug');
-      const authorPage = this.route.snapshot.data['author'] === true;
-      const author = authorPage ? index.authors.find(a => a.slug === slug) : undefined;
-      const series = authorPage ? undefined : index.series.find(s => s.slug === slug);
+      const author = this.isAuthor ? index.authors.find(a => a.slug === slug) : undefined;
+      const series = this.isAuthor ? undefined : index.series.find(s => s.slug === slug);
       const group = author ?? series;
       if (!group) return null;
       const editions = books.filter(b => group.works.includes(b.workSlug));
       const written = editions.map(b => b.publicationYear).filter(year => year > 0);
       const [first, last] = [Math.min(...written), Math.max(...written)];
       return {group, author, series, editions,
+        life: author ? lifeOf(author.description) : null,
         languages: shelfLanguages(editions),
         count: new Set(editions.map(b => b.workSlug)).size,
         years: !written.length || author ? '' : first === last ? String(first) : first + '–' + last,

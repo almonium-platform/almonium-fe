@@ -57,5 +57,32 @@ test('an author page opens in the language the visitor browses in and links to t
   await expect(page.locator('.language--on')).toContainText('Українська');
   await expect(page.getByRole('link', {name: /Sherlock Holmes series/})).toHaveAttribute('href', '/works/series/sherlock-holmes');
   await expect(page.locator('.start')).toHaveCount(1);
-  await expect(page.getByRole('link', {name: 'Sign in to follow this author'})).toBeVisible();
+  await expect(page.getByRole('link', {name: 'Follow author'})).toHaveAttribute('href', /returnUrl/);
+  await expect(page.getByRole('link', {name: '← Authors'})).toHaveAttribute('href', '/authors');
 });
+
+for (const width of [1280, 390]) {
+  test(`the authors shelf is searched and narrowed to a language, and keeps that in the address, at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await open(page, '/authors');
+    // The address begins like /auth, which has no header.
+    await expect(page.locator('app-public-navbar')).toBeVisible();
+    const tiles = page.locator('.tile');
+    await expect(tiles).toHaveCount(1);
+    await expect(tiles).toContainText('Arthur Conan Doyle');
+    await expect(tiles).toContainText('2 books');
+    await expect(page.getByRole('status')).toHaveText('1 author');
+
+    await page.getByRole('button', {name: /Українська/}).click();
+    await expect(page).toHaveURL(/lang=uk/);
+    await expect(page.locator('h2.group')).toHaveText(/Translated into Ukrainian/);
+    await expect(tiles).toContainText('Етюд у багряних тонах');
+    await expect(tiles).toHaveAttribute('href', '/works/authors/doyle?lang=uk');
+
+    await page.getByRole('searchbox').fill('tolstoy');
+    await expect(page.getByText('No author matches.')).toBeVisible();
+    await page.getByRole('button', {name: 'Clear filters'}).click();
+    await expect(tiles).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

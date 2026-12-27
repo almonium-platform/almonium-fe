@@ -30,20 +30,82 @@ export interface Directory {
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’.-]/g, '');
 
-/** Search the people themselves, keeping each author once even when several aliases match. */
-export function authorShelf(authors: readonly Author[], term: string, mostBooks: boolean): Author[] {
-  const query = fold(term.trim());
-  return authors.filter(a => !query || [a.name, ...a.aliases].some(name => fold(name).includes(query)))
-    .sort((a, b) => (mostBooks ? b.works.length - a.works.length : 0) ||
-      a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
-}
-
 export function matchingWorks(directory: Directory, term: string): Set<string> {
   const query = fold(term.trim());
   if (!query) return new Set();
   return new Set([...directory.authors, ...directory.series].flatMap(group =>
     [group.name, ...('aliases' in group ? group.aliases : [])].some(name => fold(name).includes(query)) ? group.works : []));
 }
+
+/** "British writer (1859–1930)" as its two parts, so the years can stand on their own and never break across a line. */
+export function lifeOf(description: string): {role: string; years: string} {
+  const years = /\s*\((\d{4})\s*[–-]\s*(\d{4})\)/.exec(description);
+  return years ? {role: description.replace(years[0], '').trim(), years: years[1] + '–' + years[2]} : {role: description, years: ''};
+}
+
+export type AuthorOrder = 'name' | 'books' | 'year';
+
+export interface AuthorFilter {
+  term: string;
+  /** A language to read in, in lower case; empty for any. */
+  language: string;
+  order: AuthorOrder;
+}
+
+export interface AuthorTile {
+  author: Author;
+  years: string;
+  /** How many of the author's books the shelf has, in the chosen language when there is one. */
+  count: number;
+  /** The author's only book here, which says more than "1 book". */
+  only?: string;
+  /** Wrote in the chosen language, rather than being translated into it. */
+  native: boolean;
+}
+
+/** The languages the authors can be read in and how many of them, the fullest first. */
+export function authorLanguages(directory: Directory, books: Book[]): {language: string; count: number}[] {
+  const counts = new Map<string, number>();
+  for (const {editions} of withEditions(directory, books)) {
+    for (const language of new Set(editions.map(b => b.language.toLowerCase()))) counts.set(language, (counts.get(language) ?? 0) + 1);
+  }
+  return [...counts].map(([language, count]) => ({language, count})).sort((a, b) => b.count - a.count || a.language.localeCompare(b.language));
+}
+
+/** The authors a reader narrowed the shelf to. A search knows their other names and the titles of their books. */
+export function authorShelf(directory: Directory, books: Book[], filter: AuthorFilter): AuthorTile[] {
+  const words = fold(filter.term).split(/\s+/).filter(Boolean);
+  return withEditions(directory, books).flatMap(({author, editions}) => {
+    const readable = editions.filter(b => !filter.language || b.language.toLowerCase() === filter.language);
+    if (!readable.length) return [];
+    const text = fold([author.name, ...author.aliases, ...editions.map(b => b.title)].join(' '));
+    if (!words.every(word => text.includes(word))) return [];
+    const works = new Set(readable.map(b => b.workSlug));
+    const only = works.size === 1 ? readable.find(b => b.editionType === 'original') ?? readable[0] : undefined;
+    return [{author, years: lifeOf(author.description).years, count: works.size, only: only?.title,
+      native: ownLanguage(editions) === filter.language}];
+  }).sort((a, b) => (filter.order === 'books' ? b.count - a.count : filter.order === 'year' ? born(a) - born(b) : 0)
+    || surname(a.author.name).localeCompare(surname(b.author.name)) || a.author.name.localeCompare(b.author.name));
+}
+
+function withEditions(directory: Directory, books: Book[]): {author: Author; editions: Book[]}[] {
+  const byWork = new Map<string, Book[]>();
+  for (const book of books) byWork.set(book.workSlug, [...byWork.get(book.workSlug) ?? [], book]);
+  return directory.authors.map(author => ({author, editions: author.works.flatMap(work => byWork.get(work) ?? [])}))
+    .filter(({editions}) => editions.length > 0);
+}
+
+/** The language most of an author's originals are in. One published English text does not make Chekhov an English writer. */
+function ownLanguage(editions: Book[]): string {
+  return shelfLanguages(editions.filter(b => b.editionType === 'original'))[0]?.language.toLowerCase() ?? '';
+}
+
+/** By the family name, as a shelf in a shop is. "Dumas fils" stays with Dumas, and a title after a comma is no name. */
+function surname(name: string): string {
+  return fold(name.split(',')[0].replace(/ fils$/, '')).split(' ').at(-1) ?? '';
+}
+
+const born = (tile: AuthorTile) => Number(tile.years.slice(0, 4)) || 9999;
 
 export function startingPoint(books: Book[]): Book | undefined {
   const source = books.filter(b => b.editionType === 'original' || b.editionType === 'adaptation');
@@ -59,12 +121,13 @@ export function preferred(books: Book[], current: Book): Book | undefined {
   return [...books].sort((a, b) => score(b) - score(a))[0];
 }
 
-/** The languages a collection can be read in and how many of its works each one has, the fullest shelf first. */
+/** The languages a collection can be read in and how many of its works each one has: the fullest shelf first, then a language they were written in. */
 export function shelfLanguages(books: Book[]): {language: string; count: number}[] {
   const works = new Map<string, Set<string>>();
   for (const book of books) works.set(book.language, (works.get(book.language) ?? new Set()).add(book.workSlug));
+  const written = new Set(books.filter(b => b.editionType === 'original').map(b => String(b.language)));
   return [...works].map(([language, slugs]) => ({language, count: slugs.size}))
-    .sort((a, b) => b.count - a.count || a.language.localeCompare(b.language));
+    .sort((a, b) => b.count - a.count || Number(written.has(b.language)) - Number(written.has(a.language)) || a.language.localeCompare(b.language));
 }
 
 /** The shelf a visitor starts at: a language they asked for, else the one most of the works were written in. */

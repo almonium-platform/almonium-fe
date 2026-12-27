@@ -9,14 +9,15 @@ import {DirectoryService} from './directory.service';
   selector: 'app-author-follow',
   imports: [RouterLink],
   styles: [`
-    :host { display:flex; margin-top:1rem; gap:.75rem; flex-wrap:wrap; align-items:center; }
-    a, button { color:var(--brand-margin); font:600 .9rem var(--font-family-ui); }
-    button { background:var(--card-color); padding:.6rem 1rem; border:1px solid currentColor; border-radius:2rem; cursor:pointer; }
+    :host { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+    a, button { box-sizing:border-box; display:inline-flex; min-height:2.5rem; align-items:center; padding:.5rem 1.1rem; border:1px solid var(--control-border-color); border-radius:999px;
+      background:var(--card-color); color:var(--brand-margin); font:600 .875rem var(--font-family-ui); text-decoration:none; cursor:pointer; }
+    a:hover, button:hover { border-color:currentColor; }
     small { color:var(--subhead-color); }
   `],
   template: `
     @if (following() === null) {
-      <a routerLink="/auth" [queryParams]="{returnUrl: '/works/authors/' + slug()}" i18n>Sign in to follow this author</a>
+      <a routerLink="/auth" [queryParams]="{returnUrl: '/works/authors/' + slug()}" title="Sign in to follow this author" i18n-title i18n>Follow author</a>
     } @else if (following(); as ids) {
       @if (saving()) { <small role="status" i18n>Saving…</small> }
       @else if (ids.includes(person())) {

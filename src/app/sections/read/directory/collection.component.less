@@ -11,9 +11,14 @@ h1 { font-size: 2.125rem; line-height: 1.15; letter-spacing: -.01em; }
 h2 { font-size: 1.25rem; }
 .back { display: inline-block; margin-bottom: 1.5rem; }
 
-.head { display: flex; align-items: flex-start; gap: 2rem; }
-.head__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .5rem; }
-.portrait { flex: 0 0 9.5rem; overflow: hidden; border-radius: var(--radius-block); box-shadow: var(--shadow-book-short); }
+.head { display: grid; gap: .5rem 2rem; }
+.head--portrait { grid-template: "portrait name" auto "portrait copy" 1fr / 9.5rem minmax(0, 1fr); }
+.head__name, .head__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.head--portrait .head__name { grid-area: name; }
+.head--portrait .head__copy { grid-area: copy; }
+.head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; margin-top: .75rem; }
+.first { font-size: .9375rem; line-height: 1.6; }
+.portrait { grid-area: portrait; align-self: start; overflow: hidden; border-radius: var(--radius-block); box-shadow: var(--shadow-book-short); }
 .portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
 .facts { color: var(--subhead-color); font-size: .8125rem; font-variant-numeric: lining-nums; line-height: 1.5; }
 .facts a { font-size: inherit; }
@@ -50,8 +55,13 @@ h2 a:hover { color: var(--link-color); }
 
 @media (max-width: 640px) {
   h1 { font-size: 1.625rem; }
-  .head { gap: 1.1rem; }
-  .portrait { flex-basis: 5.5rem; }
+  // The name stands beside the face; what there is to read takes the width under both.
+  .head { column-gap: 1.1rem; }
+  .head--portrait { grid-template: "portrait name" auto "copy copy" auto / 5.5rem minmax(0, 1fr); }
+  .head--portrait .head__name { align-self: center; }
+  .head--portrait .facts span { display: block; }
+  .head--portrait .facts span + span::before { content: none; }
+  .head--portrait .head__copy { margin-top: .6rem; }
   .book { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; }
   .hook { font-size: .9375rem; }
   // The three levels of a book fit on one line of a phone.

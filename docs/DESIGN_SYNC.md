@@ -54,6 +54,12 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - **Book summaries** (`sections/read/summaries`): the shelf with search,
   language and order; a guide with a nutshell card, folded sections and the
   chapters.
+- **Authors** (`sections/read/directory/authors`): the frame of Book summaries
+  (`shelf-page.less`, one file for both) with a portrait where that one has a
+  cover, in greys so photographs and engravings make one shelf. A tile says the
+  years and the number of books, or the title when there is one. A chosen language
+  splits the shelf into who wrote in it and who is translated into it. The library's
+  heading, like both shelves, has the tabs Books, Authors and Summaries.
 - **Series and author pages** (`sections/read/directory`): one language is
   chosen at the top for the whole shelf, a row a book with its year, length,
   hook and one plum chip a level; a book the language lacks keeps its row,
