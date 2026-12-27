@@ -143,6 +143,14 @@ failure, startup exception, a 15-second visible timeout and an early page
 departure. A timeout or departure can occur without an error. The monitor
 never transmits exception messages, stacks or script URLs.
 
+If a bundle or bootstrap fails, the same inline script shows a retry
+dialog immediately. A stalled page shows it after 15 continuous visible
+seconds. Angular can still finish and dismiss it. A manual retry bypasses
+the Angular service worker for one navigation, removing the query marker
+before routing. It preserves the destination, cookies and browser storage.
+The dialog works even when reporting is disabled. Test both entry documents
+with `E2E_DIST=dist/almonium-fe/browser npm run test:e2e -- e2e/web-performance.spec.ts`.
+
 After Angular starts,
 `web-performance.ts` loads the buffered Web Vitals observers. Development
 builds and browsers with Do Not Track or Global Privacy Control skip this

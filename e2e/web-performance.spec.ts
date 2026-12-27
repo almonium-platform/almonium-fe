@@ -79,18 +79,85 @@ test.describe('before Angular starts', () => {
 
       const path = outcome === 'SCRIPT' ? '/' : '/discover/en';
       await page.goto(path + '?text=private-word#private-fragment');
-      if (outcome === 'TIMEOUT') await page.clock.fastForward(16000);
+      const recovery = page.getByRole('dialog');
+      if (outcome === 'TIMEOUT') {
+        await page.clock.fastForward(12000);
+        await expect(recovery).toHaveCount(0);
+        await page.clock.fastForward(4000);
+      }
       if (outcome === 'EXIT') await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide')));
       await expect.poll(() => reports.length).toBe(1);
+      if (outcome === 'EXIT') {
+        await expect(recovery).toHaveCount(0);
+      } else {
+        await expect(recovery).toHaveAccessibleName(outcome === 'TIMEOUT' ? /taking longer/ : /couldn’t open/);
+        await expect(recovery.getByRole('button', {name: 'Try again'})).toBeFocused();
+        await expect(recovery).not.toContainText('private');
+      }
       // No second outcome if the page eventually starts or the visitor leaves.
       await page.evaluate(() => {
         dispatchEvent(new Event('almonium-ready'));
         dispatchEvent(new PageTransitionEvent('pagehide'));
       });
+      await expect(page.locator('#startup-recovery')).toHaveCount(0);
       await page.waitForLoadState('networkidle');
       expect(reports).toHaveLength(1);
       const group = path === '/' ? 'landing' : 'discover';
       expect(reports[0].search).toMatch(new RegExp(`^[?]page=${group}&screen=wide&metric=BOOT_${outcome}&value=[0-9]{1,6}$`));
     });
   }
+
+  test('a private visitor can retry a broken deep link without changing the address', async ({page}) => {
+    const requests: string[] = [];
+    const reports: string[] = [];
+    await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', {value: true}));
+    await page.setViewportSize({width: 360, height: 640});
+    await page.emulateMedia({colorScheme: 'dark'});
+    page.on('request', request => {
+      const url = new URL(request.url());
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) requests.push(url.pathname + url.search);
+      if (url.pathname === '/_rum') reports.push(url.search);
+    });
+    await page.route('**/v1/**', route => route.fulfill({status: 401, json: {message: 'Guest'}}));
+    await page.route('**/main-*.js', route => route.abort(), {times: 1});
+    const path = '/pricing?item=a%20b&item=c%2Bd';
+    await page.goto(path + '#plans');
+    const initial = page.url();
+    const retry = page.getByRole('button', {name: 'Try again'});
+    await expect(retry).toBeInViewport();
+    await retry.click();
+    await expect(page.locator('app-root app-pricing h1')).toBeVisible();
+    await expect(page.locator('#startup-recovery')).toHaveCount(0);
+    expect(requests).toEqual([path, path + '&ngsw-bypass=almonium-retry']);
+    expect(page.url()).toBe(initial);
+    expect(reports).toEqual([]);
+  });
+
+  test('a late main bundle dismisses recovery without another navigation', async ({page}) => {
+    await page.clock.install();
+    let resume!: () => void;
+    const delayed = new Promise<void>(resolve => resume = resolve);
+    await page.route('**/main-*.js', async route => {
+      await delayed;
+      await route.continue();
+    });
+    await page.route('**/v1/**', route => route.fulfill({status: 401, json: {message: 'Guest'}}));
+    const outcomes: string[] = [];
+    await page.route('**/_rum?*', route => {
+      const metric = new URL(route.request().url()).searchParams.get('metric');
+      if (metric?.startsWith('BOOT_')) outcomes.push(metric);
+      return route.fulfill({status: 204});
+    });
+    await page.goto('/', {waitUntil: 'commit'});
+    try {
+      await page.locator('#landing-preview').waitFor({state: 'attached'});
+      await page.clock.fastForward(16000);
+      await expect(page.getByRole('dialog', {name: /taking longer/})).toBeVisible();
+    } finally {
+      resume();
+    }
+    await expect(page.locator('app-root app-landing .hero h1')).toBeVisible();
+    await expect(page.locator('#startup-recovery')).toHaveCount(0);
+    expect(outcomes).toEqual(['BOOT_TIMEOUT']);
+  });
 });
