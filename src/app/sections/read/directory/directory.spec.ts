@@ -1,4 +1,4 @@
-import {matchingWorks, startingPoint, preferred} from './directory';
+import {matchingWorks, openingLanguage, preferred, shelfLanguages, shelfRows, startingPoint} from './directory';
 import {Book} from '../book.model';
 
 describe('Library connections', () => {
@@ -17,5 +17,30 @@ describe('Library connections', () => {
     expect(startingPoint([original, adapted])).toBe(adapted);
     expect(startingPoint([{...adapted, levelProvisional: true}, original])).toBe(original);
     expect(preferred([adapted, original], original)).toBe(original);
+  });
+
+  const late = {...original, workSlug: 'late', publicationYear: 1915};
+  const early = {...original, workSlug: 'early', publicationYear: 1887};
+  const earlyEasy = {...early, editionType: 'adaptation', cefrLevel: 'B1'} as Book;
+  const earlyGerman = {...early, language: 'DE', editionType: 'machine_translation', cefrLevel: 'B2'} as Book;
+  const books = [late, earlyEasy, earlyGerman, early];
+
+  it('counts works, not editions, for each language', () => {
+    expect(shelfLanguages(books)).toEqual([{language: 'EN', count: 2}, {language: 'DE', count: 1}]);
+  });
+  it('opens in the first language asked for that the shelf has, else in the one it was written in', () => {
+    expect(openingLanguage(books, [undefined, 'FR', 'DE'])).toBe('DE');
+    expect(openingLanguage(books, [null, 'FR'])).toBe('EN');
+    expect(openingLanguage([earlyGerman], [])).toBe('DE');
+    expect(openingLanguage([], ['EN'])).toBe('');
+  });
+  it('lists works by year with the easiest edition first, and opens the original', () => {
+    const rows = shelfRows(['late', 'early', 'gone'], books, 'EN', false);
+    expect(rows.map(row => row.book)).toEqual([early, late]);
+    expect(rows[0].editions).toEqual([earlyEasy, early]);
+  });
+  it('keeps the order of a series meant to be read in order, and the row of a work the language lacks', () => {
+    const rows = shelfRows(['late', 'early'], books, 'DE', true);
+    expect(rows).toEqual([{book: late, editions: [], number: 1}, {book: earlyGerman, editions: [earlyGerman], number: 2}]);
   });
 });

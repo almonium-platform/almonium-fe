@@ -1,0 +1,55 @@
+import {expect, Page, test} from '@playwright/test';
+
+// A series page: the language is chosen once for the whole shelf, and a row says only what differs between its books.
+const base = {author: 'Arthur Conan Doyle', language: 'EN', cefrLevel: 'C1', editionType: 'original', description: '', coverUrl: null, progressPercentage: null, isTranslation: false, hasTranslation: true, hasParallelTranslation: true};
+const scarlet = {...base, id: '01989f47-4c2a-7a10-9e5b-751983624a25', editionSlug: 'scarlet-en-c1', workSlug: 'scarlet', title: 'A Study in Scarlet', publicationYear: 1887, wordCount: 43311, hook: 'A dead man waits in Brixton'};
+const scarletEasy = {...scarlet, id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'scarlet-en-b1', cefrLevel: 'B1', editionType: 'adaptation'};
+const valley = {...base, id: '01989f47-4c2a-7a10-9e5b-751983624a27', editionSlug: 'valley-en-b2', workSlug: 'valley', title: 'The Valley of Fear', publicationYear: 1915, wordCount: 57517, cefrLevel: 'B2'};
+const scarletUk = {...scarlet, id: '01989f47-4c2a-7a10-9e5b-751983624a28', editionSlug: 'scarlet-uk-b2', title: 'Етюд у багряних тонах', author: 'Артур Конан Дойл', language: 'UK', cefrLevel: 'B2', editionType: 'machine_translation', isTranslation: true};
+const works = ['valley', 'scarlet'];
+const library = {
+  authors: [{slug: 'doyle', name: 'Arthur Conan Doyle', aliases: [], description: 'British writer', guide: 'Start with the detective.', works}],
+  series: [{slug: 'sherlock-holmes', name: 'Sherlock Holmes', order: 'independent', works}],
+};
+
+async function open(page: Page, address: string) {
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/books')) await route.fulfill({json: [valley, scarletUk, scarlet, scarletEasy]});
+    else if (path.endsWith('/public/library')) await route.fulfill({json: library});
+    else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+  await page.goto(address);
+}
+
+for (const width of [1280, 390]) {
+  test(`a series shows one language at a time, and says which books that language lacks, at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await open(page, '/works/series/sherlock-holmes');
+    const books = page.locator('.book');
+
+    await expect(page.locator('.head .facts')).toContainText('2 books on the shelf');
+    await expect(page.locator('.years')).toHaveText('1887–1915');
+    await expect(page.locator('.head').getByRole('link', {name: 'Arthur Conan Doyle'})).toHaveAttribute('href', '/works/authors/doyle');
+    // Our own count of the books we have is not their number in the series, so no number is said.
+    await expect(books.locator('h2')).toHaveText(['A Study in Scarlet', 'The Valley of Fear']);
+    await expect(books.first().locator('.facts')).toHaveText(/1887.*174 pages/);
+    await expect(books.first().locator('.edition')).toHaveText([/B1\s*Adapted/, /C1\s*Original/]);
+    await expect(books.first().locator('h2 a')).toHaveAttribute('href', '/books/scarlet-en-c1');
+
+    await page.getByRole('link', {name: /Українська/}).click();
+    await expect(page).toHaveURL(/lang=uk/);
+    await expect(books.locator('h2')).toHaveText(['Етюд у багряних тонах', 'The Valley of Fear']);
+    await expect(books.first().locator('.edition')).toHaveText([/B2\s*Machine translation/]);
+    await expect(books.last().locator('.absent')).toHaveText('Not in Ukrainian yet. Read it in English');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test('an author page opens in the language the visitor browses in and links to the series', async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem('read_visitor_language', JSON.stringify('UK')));
+  await open(page, '/works/authors/doyle');
+  await expect(page.locator('.language--on')).toContainText('Українська');
+  await expect(page.getByRole('link', {name: /Sherlock Holmes series/})).toHaveAttribute('href', '/works/series/sherlock-holmes');
+  await expect(page.locator('.start')).toHaveCount(1);
+});

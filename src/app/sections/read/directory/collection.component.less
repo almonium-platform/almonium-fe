@@ -1,17 +1,63 @@
-.collection { max-width: 54rem; margin: auto; padding: 2rem 1.25rem 5rem; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.5rem; }
-a { color: var(--brand-margin); text-decoration: none; }
-a:hover { text-decoration: underline; }
-header, article { display: flex; gap: clamp(1rem, 3vw, 2rem); align-items: flex-start; }
-header { padding: clamp(1rem, 4vw, 2rem); border-radius: var(--radius-sheet); background: var(--card-color); }
-img { width: clamp(5rem, 19vw, 9rem); aspect-ratio: 4/5; object-fit: cover; object-position: top; border-radius: var(--radius-paper); }
-h1, h2 { font: 600 clamp(1.6rem, 4vw, 2.4rem)/1.1 var(--font-family-reading); margin: 0 0 .5rem; }
-h2 { font-size: 1.4rem; }
-h2 a { color: var(--text-color); }
-small, p { color: var(--subhead-color); line-height: 1.55; }
-header p { color: var(--text-color); margin-bottom: 0; }
-section, aside { display: flex; flex-wrap: wrap; gap: .5rem; }
-aside { flex-direction: column; padding-left: 1rem; border-left: 3px solid var(--brand-margin); }
-select, section a { border: 1px solid var(--control-border-color); border-radius: 2rem; padding: .6rem .85rem; background: var(--card-color); font: 500 .875rem var(--font-family-ui); }
-select { color: var(--text-color); }
-app-book-cover { display: block; width: clamp(4rem, 15vw, 6rem); aspect-ratio: 2/3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book); }
-@media(max-width: 500px) { header { flex-direction: column; } }
+// A series or an author's books. One language is chosen for the whole shelf, so a row says only what differs from book to
+// book: its story, its length and the levels it can be read at. A list sits on the page; nothing here is a card.
+:host { display: block; width: 100%; color: var(--text-color); }
+.page { box-sizing: border-box; width: min(100%, 50rem); margin: 0 auto; padding: clamp(1.25rem, 3vw, 2.5rem) 1.25rem 5rem; }
+a { color: var(--link-color); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .24em; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-family: var(--font-family-reading); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.125rem; line-height: 1.15; letter-spacing: -.01em; }
+h2 { font-size: 1.25rem; }
+.back { display: inline-block; margin-bottom: 1.5rem; }
+
+.head { display: flex; align-items: flex-start; gap: 2rem; }
+.head__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.portrait { flex: 0 0 9.5rem; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); }
+.portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
+.facts { color: var(--subhead-color); font-size: .8125rem; font-variant-numeric: lining-nums; line-height: 1.5; }
+.facts a { font-size: inherit; }
+.facts span + span::before { content: '·'; margin: 0 .4em; }
+.years { white-space: nowrap; }
+.lead { max-width: 62ch; font-size: .9375rem; line-height: 1.6; }
+
+// The same chips as on the library and the summaries.
+.languages { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.75rem; }
+.language { display: inline-flex; min-height: 2rem; align-items: center; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: 999px; color: var(--subhead-color); font: .8125rem var(--font-family-ui); white-space: nowrap; }
+.language:hover { color: var(--text-color); text-decoration: none; }
+.language--on { border-color: color-mix(in srgb, var(--brand-margin) 55%, var(--card-color)); background: var(--state-selected); color: var(--brand-margin); font-weight: 600; }
+.language__count { margin-left: .4rem; color: var(--subhead-color); font-size: .6875rem; font-weight: 400; }
+
+.books { margin-top: 1.25rem; }
+.book { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0; }
+.book + .book { border-top: 1px solid var(--ground-hairline-color); }
+.cover { display: block; align-self: start; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); transition: transform 160ms ease, box-shadow 160ms ease; }
+.cover:hover { box-shadow: var(--shadow-book); transform: translateY(-2px); }
+.book__copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: .25rem; }
+.start { color: var(--link-color); font-size: .8125rem; font-weight: 600; }
+h2 a { color: var(--text-color); font: inherit; }
+h2 a:hover { color: var(--link-color); }
+.hook { margin-top: .35rem; font: 1rem/1.5 var(--font-family-reading); text-wrap: pretty; }
+.editions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+.edition { display: inline-flex; min-height: 2rem; align-items: center; gap: .4rem; padding: 0 .75rem; border-radius: 999px; background: var(--link-tint); color: var(--subhead-color); font-size: .8125rem; font-weight: 400; white-space: nowrap; }
+.edition strong { color: var(--link-color); font-weight: 600; }
+.edition:hover { color: var(--link-color); text-decoration: none; }
+.absent { margin-top: .5rem; color: var(--subhead-color); font-size: .8125rem; line-height: 1.5; }
+.absent a { font-size: inherit; }
+.book--missing .cover { opacity: .5; }
+.book--missing h2 a, .book--missing .hook { color: var(--subhead-color); }
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.625rem; }
+  .head { gap: 1.1rem; }
+  .portrait { flex-basis: 5.5rem; }
+  .book { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; }
+  .hook { font-size: .9375rem; }
+  // The three levels of a book fit on one line of a phone.
+  .editions { gap: .25rem; }
+  .edition { gap: .25rem; padding: 0 .5rem; font-size: .75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover, .cover:hover { transform: none; transition: none; }
+}

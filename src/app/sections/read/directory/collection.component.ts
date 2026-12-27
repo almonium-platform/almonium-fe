@@ -1,29 +1,35 @@
-import {Component, computed, inject, signal, OnDestroy} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {catchError, combineLatest, map, of, tap} from 'rxjs';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {ReadService} from '../read.service';
 import {BookCoverComponent} from '../book-cover/book-cover.component';
-import {editionKind, editionKindWord} from '../edition-kind';
+import {LanguageNameService} from '../../../services/language-name.service';
+import {LocalStorageService} from '../../../services/local-storage.service';
+import {editionKindWord} from '../edition-kind';
+import {pagesOf} from '../shelf-filter';
 import {languageName} from '../summaries/summary.model';
-import {startingPoint} from './directory';
+import {openingLanguage, shelfLanguages, shelfRows, startingPoint} from './directory';
 import {DirectoryService} from './directory.service';
 
 @Component({
   imports: [RouterLink, BookCoverComponent],
   templateUrl: './collection.component.html',
   styleUrl: './collection.component.less',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollectionComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(PageSeoService);
   protected readonly directory = inject(DirectoryService);
+  /** A chip calls a language by its own name; a sentence calls it by the interface's. */
   protected readonly languageName = languageName;
+  protected readonly names = inject(LanguageNameService);
   protected readonly kindWord = editionKindWord;
-  protected readonly language = signal('');
-  protected readonly level = signal('');
-  protected readonly kind = signal('');
+  protected readonly pagesOf = pagesOf;
+  private readonly storage = inject(LocalStorageService);
+  private readonly address = toSignal(this.route.queryParamMap);
   protected readonly page = toSignal(combineLatest([
     this.route.paramMap, this.directory.index, inject(ReadService).getBooks(),
   ]).pipe(
@@ -35,9 +41,14 @@ export class CollectionComponent implements OnDestroy {
       const group = author ?? series;
       if (!group) return null;
       const editions = books.filter(b => group.works.includes(b.workSlug));
+      const written = editions.map(b => b.publicationYear).filter(year => year > 0);
+      const [first, last] = [Math.min(...written), Math.max(...written)];
       return {group, author, series, editions,
-        languages: [...new Set(editions.map(b => b.language))].sort(),
-        levels: [...new Set(editions.filter(b => !b.levelProvisional).map(b => b.cefrLevel))].sort(),
+        languages: shelfLanguages(editions),
+        count: new Set(editions.map(b => b.workSlug)).size,
+        years: !written.length || author ? '' : first === last ? String(first) : first + '–' + last,
+        writers: series ? index.authors.filter(a => a.works.some(work => series.works.includes(work))) : [],
+        sets: author ? index.series.filter(s => s.works.some(work => author.works.includes(work))) : [],
       };
     }),
     tap(page => {
@@ -55,15 +66,21 @@ export class CollectionComponent implements OnDestroy {
     }),
     catchError(() => of(null)),
   ));
-  protected readonly filtered = computed(() => this.page()?.editions.filter(b =>
-    (!this.language() || this.language() === String(b.language)) &&
-    (!this.level() || (!b.levelProvisional && this.level() === String(b.cefrLevel))) &&
-    (!this.kind() || this.kind() === editionKind(b.editionType))) ?? []);
-  protected readonly titles = computed(() => this.page()?.group.works.flatMap((slug, i) => {
-    const books = this.filtered().filter(b => b.workSlug === slug)
-      .sort((a, b) => Number(b.editionType === 'original') - Number(a.editionType === 'original') || a.language.localeCompare(b.language));
-    return books.length ? [{first: books[0], books, number: i + 1}] : [];
-  }) ?? []);
-  protected readonly start = computed(() => startingPoint(this.filtered()));
+  /** The language in the address, else the one the reader is learning or last browsed the library in, else the original's. */
+  protected readonly language = computed(() => openingLanguage(this.page()?.editions ?? [], [
+    this.address()?.get('lang')?.toUpperCase(),
+    this.storage.getItem<string>('current_language'), this.storage.getItem<string>('read_visitor_language'),
+  ]));
+  protected readonly rows = computed(() => {
+    const page = this.page();
+    return page ? shelfRows(page.group.works, page.editions, this.language(), page.series?.order === 'ordered') : [];
+  });
+  /** An author's easiest rated book in the language; a series says its own order. */
+  protected readonly start = computed(() => {
+    const page = this.page();
+    if (!page?.author || page.count < 2) return undefined;
+    const work = startingPoint(page.editions.filter(b => String(b.language) === this.language()))?.workSlug;
+    return this.rows().find(row => row.book.workSlug === work)?.book;
+  });
   ngOnDestroy(): void { this.seo.clear(); }
 }
