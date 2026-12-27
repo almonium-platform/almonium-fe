@@ -96,6 +96,16 @@ describe('DiscoverService', () => {
     }).homophones).toEqual([]);
   });
 
+  it('omits partial syllables and keeps stress on the matching pronunciation', () => {
+    const sheet = {entry: 'record', sourceContext: null, language: 'EN', translationLanguage: 'UK', provider: 'lexicon', frequency: null, senses: []};
+    const voice = {variety: 'en-US', ipa: '/ˈɹɛk.ɚd/', context: null, clipUrl: null, clipStatus: null, segments: null, senses: [1]};
+    const syllables = [{text: 'rec', stress: 'primary' as const}, {text: 'ord'}];
+    const result = parseDiscoverLookup({...sheet, pronunciations: [
+      {...voice, syllables}, {...voice, syllables: [syllables[0], {}]}, voice,
+    ]});
+    expect(result.pronunciations.map(p => p.syllables)).toEqual([syllables, undefined, undefined]);
+  });
+
   it('reads what the language leads with and each respelling, and leaves out what it is not sent or does not know', () => {
     const sheet = {entry: 'рука', sourceContext: null, language: 'UK', translationLanguage: 'EN', provider: 'lexicon', frequency: null, senses: []};
     const said = {variety: 'uk-UA', ipa: '/ru.ˈkɑ/', context: null, clipUrl: null, clipStatus: null, segments: null, senses: [1]};

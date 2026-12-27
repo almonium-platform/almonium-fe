@@ -10,10 +10,11 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
-import {plainLettersChosen, saidOnOneLine} from '../../discover/said';
+import {plainLettersChosen, saidOnOneLine, syllablesFor} from '../../discover/said';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
+import {SyllablesComponent} from '../../discover/syllables.component';
 import {EntryDraftComponent} from '../../discover/entry-draft.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
 
@@ -45,12 +46,13 @@ export interface WordCardSense {
  */
 @Component({
   selector: 'app-word-card',
-  imports: [EmblemComponent, EntryReportComponent, EntryDraftComponent],
+  imports: [EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordCardComponent implements OnChanges {
+  protected readonly syllablesFor = syllablesFor;
   protected readonly readingLabel = readingLabel;
   @Input({required: true}) entry = '';
   @Input() senseId?: string;
@@ -113,7 +115,7 @@ export class WordCardComponent implements OnChanges {
     return this.level ? `${name} · ${this.level}` : name;
   }
 
-  private get firstSense(): DiscoverSense | null {
+  protected get firstSense(): DiscoverSense | null {
     return this.lookup?.senses[0] ?? null;
   }
 

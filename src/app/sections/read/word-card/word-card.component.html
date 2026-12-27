@@ -13,11 +13,15 @@
   @for (reading of readings; track $index) {
     <div class="plate__line" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
       @if (reading.form) { <strong>{{ readingLabel(reading, lookup?.lexemes) }}</strong> }
+      @if (reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
       <span class="plate__ipa">{{ reading.ipa }}</span>
       <small>{{ reading.variety }} {{ reading.context }}</small>
     </div>
   }
   <div class="plate__line">
+    @if (!readings.length) {
+      @if (syllablesFor(lookup?.pronunciations, firstSense?.transcription); as parts) { <app-syllables [parts]="parts" /> }
+    }
     @if (!readings.length && transcription) { <span class="plate__ipa">{{ transcription }}</span> }
     @if (partOfSpeech) { <span class="plate__pos">{{ partOfSpeech }}</span> }
     @if (article) { <span class="plate__article">{{ article }}</span> }

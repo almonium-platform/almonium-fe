@@ -139,6 +139,8 @@ button:disabled { cursor: not-allowed; }
 .pronunciations .voice-line { display: flex; align-items: center; gap: 9px 14px; white-space: nowrap; }
 .pronunciations .alternative { display: flex; align-items: center; gap: 9px 14px; }
 .pronunciations .voice { display: flex; align-items: center; gap: 9px; border-radius: var(--radius-small); }
+.pronunciations .voice:has(app-syllables) { flex-wrap: wrap; row-gap: 2px; }
+.pronunciations app-syllables { flex-basis: 100%; }
 .pronunciations .voice:has(.reading-context) { flex-wrap: wrap; }
 .pronunciations .reading-context { order: 1; flex-basis: 100%; white-space: normal; color: var(--subhead-color); }
 .pronunciations .voice-line:has(.reading-context) { flex-wrap: wrap; }

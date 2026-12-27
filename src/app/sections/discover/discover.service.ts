@@ -1,4 +1,4 @@
-import {senseDetails, soundDetails, wordStructure, type SoundDetails, type SenseDetails} from './entry-details';
+import {senseDetails, soundDetails, wordStructure, writtenSyllables, type SoundDetails, type SenseDetails} from './entry-details';
 import {Injectable, inject} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {EMPTY, Observable, expand, filter, switchMap, take, timer} from 'rxjs';
@@ -515,6 +515,7 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     pronunciations: parseOptionalArray(data['pronunciations'], 'discoverLookup.pronunciations').map((value, index) => {
       const pronunciation = expectRecord(value, `discoverLookup.pronunciations[${index}]`);
       return {
+        ...writtenSyllables(pronunciation['syllables']),
         ...soundDetails(pronunciation['details'], typeof pronunciation['variety'] === 'string' ? pronunciation['variety'] : ''),
         ...(pronunciation['form'] ? {form: expectString(pronunciation['form'], 'pronunciation.form')} : {}),
         ...(pronunciation['matchesContext'] === true ? {matchesContext: true} : {}),

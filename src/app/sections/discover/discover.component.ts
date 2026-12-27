@@ -30,6 +30,7 @@ import {choosePlainLetters, leadsWithTranscription, plainLettersChosen} from './
 import {SIGNATURE_LETTERS, ringFor} from './letter-ring';
 import {PronunciationCell, PronunciationTable, numberRanges, pronunciationTable, speakerKey} from './pronunciation-table';
 import {EntryReportComponent} from './report/entry-report.component';
+import {SyllablesComponent} from './syllables.component';
 import {EntryDraftComponent} from './entry-draft.component';
 import {EntryReport} from './report/entry-report.service';
 import {ShownBookExample, shownBookExample} from './book-examples';
@@ -56,7 +57,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
-  imports: [RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent],
+  imports: [RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],

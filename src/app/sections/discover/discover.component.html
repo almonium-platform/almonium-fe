@@ -251,6 +251,7 @@
                             @if (pronunciation.form) { <strong class="form">{{ readingLabel(pronunciation, lookup?.lexemes) }}</strong> }
                             @if (pronunciation.spelling && pronunciation.spelling !== pronunciation.reading) { <strong>{{ pronunciation.spelling }}</strong> }
                             @if (pronunciation.reading) { <span class="native-reading">{{ pronunciation.reading }}</span> }
+                            @if (pronunciation.syllables; as parts) { <app-syllables [parts]="parts" /> }
                             @if (transcriptionShown) {
                               @if (plainLetters && pronunciation.respelling) {
                                 <span class="transcription respelling">{{ pronunciation.respelling }}</span>

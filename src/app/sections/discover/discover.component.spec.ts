@@ -384,6 +384,16 @@ describe('DiscoverComponent', () => {
     expect(rows[1].querySelector('.differs')).toBeNull();
   });
 
+  it('shows the spelling in syllables next to the appropriate reading without changing IPA', async () => {
+    const syllables = [{text: 'col', stress: 'primary' as const}, {text: 'our'}];
+    const element = await render(lookupOf([{...british, syllables}, australian]), null);
+    const rows = pronunciationRows(element);
+    expect(rows[0].querySelector('app-syllables')?.textContent).toBe('col·our');
+    expect(rows[0].querySelector('app-syllables .primary')?.textContent).toBe('col');
+    expect(rows[0].querySelector('.transcription')?.textContent).toBe('ˈkʌlə');
+    expect(rows[1].querySelector('app-syllables')).toBeNull();
+  });
+
   describe('what a language leads with, and plain letters', () => {
     beforeEach(() => localStorage.removeItem(PLAIN_LETTERS_KEY));
     afterEach(() => localStorage.removeItem(PLAIN_LETTERS_KEY));
