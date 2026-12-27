@@ -45,14 +45,14 @@ export function summaryLanguages(books: readonly SummaryTitle[]): {language: str
   return [...counts].map(([language, count]) => ({language, count})).sort((a, b) => b.count - a.count || a.language.localeCompare(b.language));
 }
 
-export function filterSummaries(books: readonly SummaryTitle[], filter: SummaryFilter): SummaryTitle[] {
+export function filterSummaries(books: readonly SummaryTitle[], filter: SummaryFilter, matches?: Set<string>): SummaryTitle[] {
   const words = plain(filter.term).split(/\s+/).filter(Boolean);
   const byTitle = (a: SummaryTitle, b: SummaryTitle) => a.title.localeCompare(b.title);
   // by the family name, as a shelf in a shop is
   const surname = (book: SummaryTitle) => book.author.split(' ').at(-1) ?? '';
   return books
     .filter(book => !filter.language || languagesOf(book).includes(filter.language))
-    .filter(book => { const text = plain(book.title + ' ' + book.author); return words.every(word => text.includes(word)); })
+    .filter(book => { const text = plain(book.title + ' ' + book.author); return matches?.has(book.workSlug) === true || words.every(word => text.includes(word)); })
     .sort((a, b) => (filter.order === 'author' ? surname(a).localeCompare(surname(b)) : filter.order === 'year' ? a.year - b.year : 0) || byTitle(a, b));
 }
 

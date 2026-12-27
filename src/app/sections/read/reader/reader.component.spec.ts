@@ -1,3 +1,4 @@
+import {DirectoryService} from '../directory/directory.service';
 import {HttpErrorResponse, HttpResponse} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Router, convertToParamMap, ParamMap, provideRouter} from '@angular/router';
@@ -55,6 +56,7 @@ describe('ReaderComponent', () => {
       imports: [ReaderComponent],
       providers: [
         provideRouter([]),
+        {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {
           provide: ActivatedRoute,
           useValue: {paramMap, snapshot: address},

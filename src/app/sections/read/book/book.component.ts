@@ -1,3 +1,4 @@
+import {ConnectionsComponent} from '../directory/connections.component';
 import {logger} from "../../../shared/logger";
 import {getErrorMessage, isUnavailableInCountry} from '../../../shared/http-error';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
@@ -95,6 +96,7 @@ interface EditionRow {
 @Component({
   selector: 'app-book',
   imports: [
+    ConnectionsComponent,
     BookCoverComponent,
     TuiHintDirective,
     SharedLucideIconsModule,

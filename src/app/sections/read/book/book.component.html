@@ -50,7 +50,7 @@
         <div class="book-head__copy">
           <h1 class="book-title">{{ book.title }}</h1>
           @if (book.originalTitle) { <p class="book-original-title">{{ book.originalTitle }}</p> }
-          <p class="book-meta">{{ book.author }} · {{ bookLanguage }}</p>
+          <p class="book-meta">{{ bookLanguage }}<br><app-connections mode="byline" [book]="book" /></p>
           <div class="book-pills">
             @if (book.levelProvisional) { <span i18n class="pill">Level not rated yet</span> } @else { <span class="pill pill--level">{{ book.cefrLevel }}</span> }
             <span i18n class="pill">{pages, plural, =1 {1 page} other {{{pages}} pages}}</span>
@@ -191,6 +191,7 @@
   @if (book) {
     <!-- A list is not an object: the contents sit on the page, under the book's card. -->
     <div class="book-foot">
+      <app-connections mode="more" [book]="book" />
       @if (chapters.length > 0) {
         <section class="contents" aria-labelledby="contents-heading">
           <div class="contents__head">

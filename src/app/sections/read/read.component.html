@@ -37,6 +37,18 @@
       @if (filtersOpen) { <button type="button" class="filters-backdrop" tabindex="-1" aria-hidden="true" (click)="closeFilters()"></button> }
 
       <div #filterSheet id="library-filters" class="filter-choices" [class.filter-choices--open]="filtersOpen" [attr.role]="filtersOpen ? 'dialog' : null" [attr.aria-modal]="filtersOpen ? true : null" [attr.aria-label]="filtersOpen ? filtersTitle : null" tabindex="-1" (keydown)="onFiltersKey($event)">
+      @if (directory.authors.length) {
+        <div class="filter-group">
+          <label class="native-select" [class.active]="authorSlug">
+            <select aria-label="Author" i18n-aria-label #writer [value]="authorSlug" (change)="chooseAuthor(writer.value)">
+              <option value="" i18n>All authors</option>
+              @for (a of directory.authors; track a.slug) { <option [value]="a.slug">{{ a.name }}</option> }
+            </select>
+          </label>
+          @if (authorSlug) { <a class="filter-chip" [routerLink]="['/works/authors', authorSlug]" i18n>About the author →</a> }
+          @for (s of directory.series; track s.slug) { <a class="filter-chip" [routerLink]="['/works/series', s.slug]">{{ s.name }}</a> }
+        </div>
+      }
       <!-- A visitor chooses the language to read in; a member's shelf is already the language they learn. -->
       @if (!isAuthenticated && languageChips.length > 1) {
         <div class="filter-group filter-group--languages" role="group" aria-label="Reading language" i18n-aria-label>

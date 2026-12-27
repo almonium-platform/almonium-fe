@@ -1,3 +1,4 @@
+import {DirectoryService} from '../directory/directory.service';
 import {HttpErrorResponse} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute, convertToParamMap, provideRouter} from '@angular/router';
@@ -36,6 +37,7 @@ describe('BookComponent', () => {
       imports: [BookComponent],
       providers: [
         provideRouter([]),
+        {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {provide: ActivatedRoute, useValue: {
           paramMap: of(convertToParamMap({slug: shown.editionSlug})),
           snapshot: {queryParamMap: convertToParamMap(options.made ? {made: options.made} : {})},
@@ -78,6 +80,7 @@ describe('BookComponent', () => {
       imports: [BookComponent],
       providers: [
         provideRouter([]),
+        {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug})), snapshot: {queryParamMap: convertToParamMap({})}}},
         {provide: ReadService, useValue: {getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},

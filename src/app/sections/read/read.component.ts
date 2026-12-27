@@ -1,3 +1,5 @@
+import {DirectoryService} from './directory/directory.service';
+import {Directory, matchingWorks} from './directory/directory';
 import {logger} from "../../shared/logger";
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ReadService} from "./read.service";
@@ -233,7 +235,23 @@ export class ReadComponent implements OnInit, OnDestroy {
   loadingSubject$ = new BehaviorSubject<boolean>(false);
   loading$ = this.loadingSubject$.asObservable();
 
+  private readonly directoryService = inject(DirectoryService);
+  protected directory: Directory = {authors: [], series: []};
+  protected authorSlug = '';
+
+  protected chooseAuthor(slug: string): void {
+    this.authorSlug = slug;
+    this.applyFiltersAndSort();
+  }
+
   ngOnInit() {
+    this.directoryService.index.pipe(takeUntil(this.destroy$)).subscribe({
+      next: directory => {
+        this.directory = directory;
+        this.applyFiltersAndSort(true);
+      },
+      error: () => { /* Keep ordinary byline search available. */ },
+    });
     // the covers are asked for beside the shelf, not after it
     this.coverArt.warm();
     this.searchFromLink();
@@ -297,10 +315,14 @@ export class ReadComponent implements OnInit, OnDestroy {
    */
   private applyFiltersAndSort(arrivedAgain = false) {
     const shelfFilter = this.shelfFilter;
-    let books = this.allBooks.filter(book => passes(book, shelfFilter));
+    const author = this.directory.authors.find(a => a.slug === this.authorSlug);
+    const aliases = matchingWorks(this.directory, shelfFilter.term);
+    const withoutTerm = {...shelfFilter, term: ''};
+    let books = this.allBooks.filter(book => (!author || author.works.includes(book.workSlug))
+      && passes(book, aliases.has(book.workSlug) ? withoutTerm : shelfFilter));
     // a visitor who has asked for nothing is not shown a quiet language; a signed-in reader's shelf is
     // already the language they learn
-    if (!this.isAuthenticated) books = putForward(books, Boolean(shelfFilter.language || shelfFilter.term));
+    if (!this.isAuthenticated) books = putForward(books, Boolean(!!author || shelfFilter.language || shelfFilter.term));
 
     this.filteredBooks = books;
     this.continueBooks = this.continueReading.filter(book => books.includes(book)).slice(0, 3);
@@ -619,7 +641,7 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   /** How many choices are lit, for the phone's one button: there the lit chips themselves are out of sight. */
   protected get filterCount(): number {
-    const single = [this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle, !this.isAuthenticated && this.language];
+    const single = [this.authorSlug, this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle, !this.isAuthenticated && this.language];
     return this.kinds.size + single.filter(Boolean).length;
   }
 
@@ -894,6 +916,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   }
 
   protected clearFilters(): void {
+    this.authorSlug = '';
     this.titleFormControl.setValue('', {emitEvent: false});
     this.kinds.clear();
     this.spelling = null;

@@ -95,6 +95,8 @@ export const routes: Routes = [
   // The public certificate (K1): /read/@{username}/{editionSlug}, indexable, 404 while the reader keeps it off.
   {matcher: certificatePageMatcher, loadComponent: () => import('./sections/read/certificate/certificate-page.component').then(m => m.CertificatePageComponent)},
   // The page a copyrighted catalogue work opens (W15): public and indexable, with the refusal where Start reading would be.
+  {path: 'works/authors/:slug', data: {author: true}, loadComponent: () => import('./sections/read/directory/collection.component').then(m => m.CollectionComponent)},
+  {path: 'works/series/:slug', loadComponent: () => import('./sections/read/directory/collection.component').then(m => m.CollectionComponent)},
   {path: 'works/:id', loadComponent: () => import('./sections/read/catalog/catalog-work.component').then(m => m.CatalogWorkComponent)},
   {path: 'books/:slug', loadComponent: () => import('./sections/read/book/book.component').then(m => m.BookComponent)},
   // One page per chapter (J): the public reader is the chapter page. `/reader/{slug}` is its front door.

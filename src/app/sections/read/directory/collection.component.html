@@ -1,0 +1,62 @@
+<main class="base-container collection">
+  <a routerLink="/read" i18n>← Library</a>
+  @if (page(); as p) {
+    <header>
+      @if (p.author?.portrait; as file) {
+        <a [href]="p.author?.credit" target="_blank" rel="noopener" title="Portrait source on Wikimedia Commons" i18n-title>
+          <img [src]="directory.portrait(file)" [alt]="p.group.name">
+        </a>
+      }
+      <div>
+        <h1>{{ p.group.name }}</h1>
+        @if (p.author; as a) {
+          <small>{{ a.description }}</small>
+          <p>{{ a.guide }}</p>
+        } @else {
+          @switch (p.series?.order) {
+            @case ('ordered') { <p i18n>Read these books in order.</p> }
+            @case ('independent') { <p i18n>Shown in publication order. You can start anywhere.</p> }
+            @default { <p i18n>Available books in catalogue order.</p> }
+          }
+        }
+      </div>
+    </header>
+    <section aria-label="Filter editions" i18n-aria-label>
+      <select aria-label="Language" i18n-aria-label (change)="language.set($any($event.target).value)">
+        <option value="" i18n>All languages</option>
+        @for (l of p.languages; track l) { <option [value]="l">{{ languageName(l) }}</option> }
+      </select>
+      <select aria-label="Level" i18n-aria-label (change)="level.set($any($event.target).value)">
+        <option value="" i18n>All levels</option>
+        @for (l of p.levels; track l) { <option [value]="l">{{ l }}</option> }
+      </select>
+      <select aria-label="Edition" i18n-aria-label (change)="kind.set($any($event.target).value)">
+        <option value="" i18n>All editions</option><option value="original" i18n>Originals</option>
+        <option value="adapted" i18n>Adaptations</option><option value="translation" i18n>Translations</option>
+      </select>
+    </section>
+    @if (p.author && titles().length > 1 && start(); as b) {
+      <aside><strong i18n>Where to start</strong>
+        <a [routerLink]="['/books', b.editionSlug]">{{ b.title }} · {{ b.language }} · {{ b.cefrLevel }}</a>
+        <small i18n>A short, accessible choice. Choose a language to compare editions in it.</small>
+      </aside>
+    }
+    @for (row of titles(); track row.first.workSlug) {
+      <article>
+        <a [routerLink]="['/books', row.first.editionSlug]">
+          <app-book-cover [title]="row.first.title" [author]="row.first.author" [workSlug]="row.first.workSlug" [coverUrl]="row.first.coverUrl" />
+        </a>
+        <div>
+          <h2><a [routerLink]="['/books', row.first.editionSlug]">@if (p.series) { {{ row.number }}. }{{ row.first.title }}</a></h2>
+          @if (row.first.hook) { <p>{{ row.first.hook }}</p> }
+          <section>
+            @for (b of row.books; track b.editionSlug) {
+              <a [routerLink]="['/books', b.editionSlug]" [title]="b.title">{{ languageName(b.language) }} · {{ kindWord(b.editionType) }}@if (!b.levelProvisional) { · {{ b.cefrLevel }} }</a>
+            }
+          </section>
+        </div>
+      </article>
+    } @empty { <p i18n>No editions match these filters.</p> }
+  } @else if (page() === undefined) { <p i18n>Loading books…</p> }
+  @else { <p i18n>This collection is unavailable.</p> }
+</main>

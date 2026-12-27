@@ -67,7 +67,7 @@
           <div class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></div>
           <div class="head__copy">
             <h1>{{ book.title }} <span i18n>summary</span></h1>
-            <p class="byline">{{ book.author }} · {{ book.year }}</p>
+            <p class="byline">{{ book.year }} · <app-connections mode="byline" [summary]="book" /></p>
           </div>
           <div class="head__actions"><a class="original" [routerLink]="['/books', book.editionSlug]" i18n>View book</a></div>
         </header>

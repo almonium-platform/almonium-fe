@@ -211,6 +211,7 @@
           <!-- The chapter end (J3): the words, then the next chapter, then the one ask a guest sees. -->
           <footer class="chapter-end">
             <!-- The moment (K3): the last page, then the certificate, then the decision. -->
+            @if (!nextChapter && bookSlug) { <app-connections mode="next" [edition]="bookSlug" /> }
             @if (bookFinished && bookId) {
               <app-certificate-moment [bookId]="bookId" [endLine]="endLine" />
             }

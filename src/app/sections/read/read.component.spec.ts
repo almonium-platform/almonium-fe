@@ -1,3 +1,4 @@
+import {DirectoryService} from './directory/directory.service';
 import {CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
@@ -92,6 +93,7 @@ describe('ReadComponent', () => {
       imports: [ReadPageHost],
       providers: [
         provideRouter([]),
+        {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         provideTaiga(),
         {provide: ReadService, useValue: {
           getBooks, getBooksForLang,

@@ -1,3 +1,6 @@
+import {ConnectionsComponent} from '../directory/connections.component';
+import {DirectoryService} from '../directory/directory.service';
+import {matchingWorks} from '../directory/directory';
 import {HttpClient} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
@@ -14,7 +17,7 @@ import {SummaryFilter, SummaryTitle, filterSummaries, languageName, parseSummary
 
 @Component({
   selector: 'app-summaries',
-  imports: [RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
+  imports: [ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
   templateUrl: './summaries.component.html',
   styleUrl: './summaries.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,7 +53,11 @@ export class SummariesComponent implements OnDestroy {
     return state?.kind === 'index' ? state.books : [];
   });
   protected readonly languages = computed(() => summaryLanguages(this.books()));
-  protected readonly shown = computed(() => filterSummaries(this.books(), this.filter()));
+  private readonly directory = toSignal(inject(DirectoryService).index.pipe(catchError(() => of(null))));
+  protected readonly shown = computed(() => {
+    const index = this.directory();
+    return filterSummaries(this.books(), this.filter(), index ? matchingWorks(index, this.filter().term) : undefined);
+  });
 
   protected narrow(change: Partial<SummaryFilter>): void {
     this.filter.update(filter => ({...filter, ...change}));

@@ -1,3 +1,4 @@
+import {ConnectionsComponent} from '../directory/connections.component';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
 import {RightsReportComponent} from '../rights/rights-report.component';
 import {sourceLibraryName} from '../catalog/catalog.model';
@@ -111,6 +112,7 @@ interface WordCardRequest {
   selector: 'app-reader',
   standalone: true,
   imports: [
+    ConnectionsComponent,
     RightsReportComponent,
     CommonModule,
     FormsModule,
