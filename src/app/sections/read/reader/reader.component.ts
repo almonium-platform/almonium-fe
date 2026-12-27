@@ -4,7 +4,7 @@ import {sourceLibraryName} from '../catalog/catalog.model';
 import {ReaderAppearanceComponent} from './appearance/reader-appearance.component';
 import {ReaderAppearanceService} from './appearance/reader-appearance.service';
 import {logger} from "../../../shared/logger";
-import {AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DOCUMENT, effect, ElementRef, HostListener, NgZone, OnDestroy, OnInit, TemplateRef, ViewChild, inject} from '@angular/core';
+import {AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DOCUMENT, effect, ElementRef, HostListener, NgZone, OnDestroy, OnInit, TemplateRef, ViewChild, inject} from '@angular/core';
 import {ReadService} from '../read.service';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -158,6 +158,11 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private seo = inject(PageSeoService);
   private document = inject(DOCUMENT);
   protected readonly appearance = inject(ReaderAppearanceService);
+  /** The page's own theme for a menu that opens outside the reader; none when the reader wears the app's. */
+  protected readonly menuTheme = computed(() => {
+    const theme = this.appearance.appearance().theme;
+    return theme === 'auto' ? null : theme;
+  });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {

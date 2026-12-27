@@ -377,6 +377,7 @@
                 role="menu"
                 tuiDataListDropdownManager
                 class="context-menu companion-menu"
+                [attr.data-reader-theme]="menuTheme()"
               >
                 <tui-opt-group label="Companion editions" i18n-label>
                   @if (hasOtherEditionTranslations) {

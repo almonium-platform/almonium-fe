@@ -44,15 +44,16 @@
 
 // --- The page themes (G27). Auto sets no attribute and the reader wears the app's theme. Each of the others
 // lays a whole ladder over the reader and everything inside it (rail, word card, panels), then pins the page. ---
-:host([data-reader-theme='paper']) {
+:host([data-reader-theme='paper']), .companion-menu[data-reader-theme='paper'] {
   .light-theme-tokens();
   --page-ground: #FBF9F7;
   --reader-text-color: #2c2530;
-  --metadata-color: #7e7380;
+  --metadata-color: #766a75;
   .reader-aliases();
 }
 
-:host([data-reader-theme='sepia']) {
+// The companion menu floats outside the reader, so it wears the page's theme by an attribute of its own.
+:host([data-reader-theme='sepia']), .companion-menu[data-reader-theme='sepia'] {
   .light-theme-tokens();
   --page-ground: #F3EAD8;
   --card-color: #FAF4E8;
@@ -71,7 +72,7 @@
   .reader-aliases();
 }
 
-:host([data-reader-theme='night']) {
+:host([data-reader-theme='night']), .companion-menu[data-reader-theme='night'] {
   .dark-theme-tokens();
   --reader-text-color: #DDD5E0;
   --metadata-color: #9a90a3;

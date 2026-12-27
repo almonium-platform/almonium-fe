@@ -12,7 +12,7 @@
 }
 
 .os-scrollbar-handle {
-  background: var(--metadata-color);
+  background: var(--pale-purple);
 }
 
 .os-scrollbar-handle:hover {
@@ -75,6 +75,12 @@ tui-hint[data-appearance='book'] {
   background: var(--overlay-color) !important;
   color: var(--text-color) !important;
   box-shadow: 0 8px 22px rgba(44, 37, 48, .18);
+}
+
+// The reader's companion menu can wear a page theme the app does not; the panel's edge is the app's, so it goes.
+tui-dropdown:has(.companion-menu[data-reader-theme]) {
+  outline-color: transparent !important;
+  background: transparent !important;
 }
 
 // The preview card brings its own surface — border, background, shadow, radius. A dropdown
