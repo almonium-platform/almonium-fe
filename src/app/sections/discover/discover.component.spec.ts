@@ -310,6 +310,17 @@ describe('DiscoverComponent', () => {
     const element = await render(lookup, null);
     expect(element.querySelector('.dictionary-credit a')?.getAttribute('href')).toBe('/dictionary/en/Caf%C3%A9%20au%20lait');
     expect(element.querySelector('.dictionary-credit a:last-child')?.getAttribute('href')).toBe('/lexicon-api');
+    expect(element.querySelectorAll('.dictionary-credit').length).toBe(1);
+    expect(element.querySelector('.more .dictionary-credit')).toBeNull();
+  });
+
+  it('puts the dictionary links at the end of the line that shows more meanings', async () => {
+    const lookup = lookupOf([]);
+    const sense = {...lookup.senses[0], key: 'key-1', headword: 'colour'};
+    lookup.senses = [1, 2, 3, 4].map(index => ({...sense, index}));
+    const element = await render(lookup, null);
+    expect(element.querySelectorAll('.dictionary-credit').length).toBe(1);
+    expect(element.querySelector('.more .dictionary-credit a')?.getAttribute('href')).toBe('/dictionary/en/colour');
   });
 
   it('omits the dictionary link when no published sense was selected', async () => {

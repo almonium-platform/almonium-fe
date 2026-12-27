@@ -1,3 +1,4 @@
+import {NgTemplateOutlet} from '@angular/common';
 import {AffixGuideComponent} from './affix-guide.component';
 import {affixQuery} from './affixes';
 import {ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
@@ -61,7 +62,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
-  imports: [AffixGuideComponent, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],

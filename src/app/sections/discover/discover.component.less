@@ -334,8 +334,16 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-radius: var(--radiu
 
 .native-reading { font: 600 18px var(--font-family-reading); }
 
-.dictionary-credit { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; padding-top: .85rem; border-top: 1px solid var(--hairline-color); }
-.dictionary-credit a { color: var(--link-color); font-size: 13px; }
+.dictionary-credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 0 16px 6px 60px; }
+.dictionary-credit a { min-height: 0; color: var(--metadata-color); font-size: 12.5px; line-height: 1.5; text-decoration: none; }
+.dictionary-credit a:hover, .dictionary-credit a:focus-visible { color: var(--brand-primary); text-decoration: underline; text-underline-offset: 3px; }
+.more .dictionary-credit { margin-left: auto; padding: 0; }
+@media (max-width: 720px) {
+  .dictionary-credit { padding: 0 10px 6px 40px; }
+  .more .dictionary-credit { margin-left: 0; }
+}
+// With nothing to say it is still a child of the sheet, and would double the gap around it.
+app-entry-draft:empty { display: none; }
 
 // Identical readings leave one line of labelled speakers, including on narrow screens.
 .shared-pronunciation, .pronunciations.shared-sound, .pronunciations.shared-sound .accent {

@@ -597,6 +597,7 @@
           <div class="more">
             <button type="button" (click)="toggleMore()">{{ moreLabel }}</button>
             @if (moreHint) { <span>{{ moreHint }}</span> }
+            <ng-container [ngTemplateOutlet]="credit" />
           </div>
         }
       } @else {
@@ -676,12 +677,17 @@
         <button type="button" class="correction-action" (click)="requestEntry()" i18n>Generate dictionary entry</button>
       }
       <app-entry-draft [wanted]="lookup.wanted" />
-      @if (dictionaryPage; as page) {
-        <footer class="dictionary-credit">
-          <a i18n [href]="page">Dictionary entry ↗</a>
-          <a i18n routerLink="/lexicon-api" i18n-title title="Our multilingual dictionary is also available by API">Almonium Lexicon</a>
-        </footer>
-      }
+      @if (!hiddenRows.length) { <ng-container [ngTemplateOutlet]="credit" /> }
     </article>
   }
 </main>
+
+<!-- Where the entry comes from: at the end of the "Show more" line when the card has one, on a line of its own otherwise. -->
+<ng-template #credit>
+  @if (dictionaryPage; as page) {
+    <footer class="dictionary-credit">
+      <a i18n [href]="page">Dictionary entry ↗</a>
+      <a i18n routerLink="/lexicon-api" i18n-title title="Our multilingual dictionary is also available by API">Almonium Lexicon</a>
+    </footer>
+  }
+</ng-template>
