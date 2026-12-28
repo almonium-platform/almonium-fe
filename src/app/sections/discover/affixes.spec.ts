@@ -1,13 +1,37 @@
-import {affixIn} from './affixes';
+import {affixIn, affixQuery, formations, matchingGuides, parseAffixes} from './affixes';
 
-describe('affixIn', () => {
-  it('cuts a made word around its prefix or suffix', () => {
-    expect(affixIn({form: 'un-', kind: 'prefix'}, 'unhappy')).toEqual({before: '', affix: 'un', after: 'happy'});
-    expect(affixIn({form: '-ness', kind: 'suffix'}, 'happiness')).toEqual({before: 'happi', affix: 'ness', after: ''});
+describe('affix lookup', () => {
+  it('accepts marked spellings across scripts and leaves ordinary words alone', () => {
+    expect(affixQuery(' GE‑…‑T ', 'DE')).toBe('ge-...-t');
+    expect(affixQuery('-LIK', 'TR')).toBe('-lık');
+    expect(affixQuery('-的', 'JA')).toBe('-的');
+    expect(affixQuery('re-enter', 'EN')).toBeNull();
+    expect(affixQuery('по-...-', 'RU')).toBeNull();
   });
 
-  it('leaves a word whole when its spelling does not show the affix', () => {
-    expect(affixIn({form: 'in-', kind: 'prefix'}, 'impossible')).toEqual({before: 'impossible', affix: '', after: ''});
-    expect(affixIn({form: '-er', kind: 'suffix'}, 'er')).toEqual({before: 'er', affix: '', after: ''});
+  it('keeps all matches, with a dedicated guide before a variant', () => {
+    const guide = {language: 'de', kind: 'prefix', caution: 'Check.', patterns: [{
+      baseClass: 'N', resultClass: 'N', meaning: 'Test', productivity: 'Limited', level: 'restricted',
+      examples: [{base: 'X', word: 'anX', gloss: 'Test', baseAvailable: true, wordAvailable: false}],
+    }]};
+    const entries = parseAffixes([
+      {...guide, form: 'a-', variants: [{form: 'an-', when: 'Before vowels'}]},
+      {...guide, form: 'an-', variants: []},
+    ], 'DE');
+    expect(matchingGuides(entries, 'an-')).toEqual([entries[1], entries[0]]);
+    expect(() => parseAffixes([{...entries[0], variants: [{}]}], 'DE')).toThrow();
+    expect(() => parseAffixes([{...entries[0], kind: 'circumfix'}], 'DE')).toThrow();
+    const repeated = {...entries[0], patterns: [...entries[0].patterns, ...entries[0].patterns]};
+    expect(formations([repeated], 'anX').length).toBe(1);
+  });
+
+  it('highlights visible letters on either or both sides of a named result', () => {
+    expect(affixIn({form: 'un-', kind: 'prefix'}, 'unhappy')).toEqual({prefix: 'un', stem: 'happy', suffix: ''});
+    expect(affixIn({form: '-ness', kind: 'suffix'}, 'happiness')).toEqual({prefix: '', stem: 'happi', suffix: 'ness'});
+    const entry = {form: 'ge-...-t', kind: 'circumfix' as const, variants: [{form: 'ge-...-et', when: 'After t'}]};
+    expect(affixIn(entry, 'gepunktet')).toEqual({prefix: 'ge', stem: 'punkt', suffix: 'et'});
+    expect(affixIn(entry, 'gemalt')).toEqual({prefix: 'ge', stem: 'mal', suffix: 't'});
+    expect(affixIn(entry, 'Punkt')).toEqual({prefix: '', stem: 'Punkt', suffix: ''});
+    expect(affixIn({form: '-er', kind: 'suffix'}, 'er').stem).toBe('er');
   });
 });

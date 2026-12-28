@@ -1,11 +1,11 @@
 import {NgTemplateOutlet} from '@angular/common';
-import {ChangeDetectionStrategy, Component, computed, inject, input, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, input, signal, viewChild} from '@angular/core';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
 import {catchError, of, startWith, switchMap} from 'rxjs';
 import {LanguageCode} from '../../models/language.enum';
 import {DiscoverService} from './discover.service';
-import {affixIn, formations} from './affixes';
+import {affixIn, formations, matchingGuides} from './affixes';
 
 @Component({
   selector: 'app-affix-guide',
@@ -24,10 +24,30 @@ export class AffixGuideComponent {
   protected readonly catalogue = toSignal(toObservable(this.request).pipe(
     switchMap(({language}) => this.service.affixes(language).pipe(startWith(undefined), catchError(() => of(null)))),
   ));
-  protected readonly selected = computed(() => this.catalogue()?.find(entry => entry.form === this.form()));
-  protected readonly prefixes = computed(() => this.catalogue()?.filter(entry => entry.kind === 'prefix') ?? []);
-  protected readonly suffixes = computed(() => this.catalogue()?.filter(entry => entry.kind === 'suffix') ?? []);
+  protected readonly selected = computed(() => matchingGuides(this.catalogue() ?? [], this.form()));
+  protected readonly groups = computed(() => {
+    const entries = this.catalogue() ?? [];
+    return [
+      {title: $localize`Prefixes`, entries: entries.filter(entry => entry.kind === 'prefix')},
+      {title: $localize`Suffixes`, entries: entries.filter(entry => entry.kind === 'suffix')},
+      {title: $localize`Circumfixes`, entries: entries.filter(entry => entry.kind === 'circumfix')},
+    ].filter(group => group.entries.length);
+  });
   protected readonly examples = computed(() => formations(this.catalogue() ?? [], this.word() ?? ''));
+  private readonly firstGuide = viewChild<ElementRef<HTMLElement>>('guide');
+
+  constructor() {
+    // A link at the foot of a long index can replace the guide far above the viewport.
+    afterRenderEffect(() => {
+      if (!this.form()) return;
+      const guide = this.firstGuide()?.nativeElement;
+      if (guide && guide.getBoundingClientRect().top < 0) {
+        guide.scrollIntoView({block: 'start'});
+        guide.focus({preventScroll: true});
+      }
+    });
+  }
+
   protected readonly affixIn = affixIn;
   protected readonly path = computed(() => ['/discover', this.language().toLowerCase()]);
 }

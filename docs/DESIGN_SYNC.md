@@ -71,11 +71,12 @@ These were designed in code on 27 December 2026 and are the source for a drawing
   chosen at the top for the whole shelf, a row a book with its year, length,
   hook and one plum chip a level; a book the language lacks keeps its row,
   dimmed. Books carry a number only in a series meant to be read in order.
-- **Prefix and suffix guide** (`sections/discover/affix-guide`): the word sheet's
+- **Word parts** (`sections/discover/affix-guide`): the word sheet's
   card and headline, a numbered block for each thing the affix does, and rows that
   go from the base to the made word with the affix itself in plum. "Watch out" is a
-  tinted panel. The other prefixes and suffixes lie open under a guide and are
-  folded on the empty page.
+  tinted panel. Variants show their spelling conditions above the patterns.
+  Published examples are underlined links. The index groups prefixes, suffixes
+  and circumfixes. It opens under a guide and folds on the empty page.
 - Sharing from Discover: a round button beside the flag, on the word and on the
   open meaning. A phone opens its share sheet; a computer copies the link and says
   "Link copied" under the button. The sign is three joined dots; only the iPhone app

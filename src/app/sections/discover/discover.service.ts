@@ -303,7 +303,7 @@ export class DiscoverService {
   private readonly analytics = inject(AnalyticsService);
 
   affixes(language: LanguageCode) {
-    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/lexicon/${language.toLowerCase()}/affixes`)
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_URL}/lexicon/${language.toLowerCase()}/affixes?v=2`)
       .pipe(map(data => parseAffixes(data, language)));
   }
 

@@ -78,9 +78,9 @@ describe('DiscoverComponent', () => {
     requestEntrySpy = jasmine.createSpy('requestEntry').and.returnValue(of({word: 'look upon', state: 'QUEUED'}));
     bookExamplesSpy = jasmine.createSpy('bookExamples').and.callFake(() => bookExamplesAnswer());
     const discoverService = {affixes: () => of([{
-      form: '-ness', language: 'en', kind: 'suffix', caution: 'Watch the spelling.',
+      form: '-ness', language: 'en', kind: 'suffix', variants: [], caution: 'Watch the spelling.',
       patterns: [{baseClass: 'adjective', resultClass: 'noun', meaning: 'A quality', productivity: 'Works with many adjectives.',
-        examples: [{base: 'happy', word: 'happiness', gloss: 'the state of being happy'}]}],
+        examples: [{base: 'happy', word: 'happiness', gloss: 'the state of being happy', baseAvailable: false, wordAvailable: true}]}],
     }]), recognizes: recognizesSpy, requestEntry: requestEntrySpy, lookup: lookupSpy, wanted: wantedSpy, suggest: suggestSpy, explainDifference: explainSpy, bookExamples: bookExamplesSpy};
     const learners = variety === null ? [] : [new Learner('learner-1', LanguageCode.EN, CEFRLevel.B1, true, variety)];
     await TestBed.configureTestingModule({
@@ -108,6 +108,7 @@ describe('DiscoverComponent', () => {
     expect(recognizesSpy).not.toHaveBeenCalled();
     expect(view.querySelector('.guide h1')?.textContent).toBe('-ness');
     expect(view.querySelector('.guide')?.textContent).toContain('Works with many adjectives.');
+    expect(view.querySelector('.example .base')?.tagName).toBe('SPAN');
     expect(view.querySelector('.example .derived')?.getAttribute('href')).toContain('text=happiness');
     expect(view.querySelector('.example .derived .affix')?.textContent).toBe('ness');
     expect(view.querySelector('nav [aria-current="page"]')?.textContent).toBe('-ness');
