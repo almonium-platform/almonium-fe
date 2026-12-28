@@ -318,7 +318,7 @@ describe('DiscoverComponent', () => {
   it('puts the dictionary links at the end of the line that shows more meanings', async () => {
     const lookup = lookupOf([]);
     const sense = {...lookup.senses[0], key: 'key-1', headword: 'colour'};
-    lookup.senses = [1, 2, 3, 4].map(index => ({...sense, index}));
+    lookup.senses = [1, 2, 3, 4].map(index => ({...sense, index, translations: [`colour ${index}`]}));
     const element = await render(lookup, null);
     expect(element.querySelectorAll('.dictionary-credit').length).toBe(1);
     expect(element.querySelector('.more .dictionary-credit a')?.getAttribute('href')).toBe('/dictionary/en/colour');
@@ -756,6 +756,29 @@ describe('DiscoverComponent', () => {
     first = element.querySelector<HTMLElement>('.sense')!;
     expect(first.querySelector('.lead')?.textContent).toContain('The property of an object');
     expect(first.querySelector('.sub')?.textContent).toBe('колір');
+  });
+
+  it('groups across the fold and opens the exact sense for Keep', async () => {
+    const lookup = lookupOf([]);
+    lookup.senses = [1, 2, 3, 4].map(index => ({
+      ...lookup.senses[0], index, key: `key-${index}`, definition: `meaning ${index}`,
+      translations: index === 1 ? ['colour', 'hue'] : ['colour'],
+    }));
+    const element = await render(lookup, 'en-GB');
+    const modes = element.querySelectorAll<HTMLButtonElement>('.modes button');
+    expect(modes[1].getAttribute('aria-pressed')).toBe('true');
+    modes[0].click();
+    fixture.detectChanges();
+    expect(Array.from(element.querySelectorAll('.translation'), node => node.textContent)).toEqual(['colour', 'hue']);
+    expect(element.querySelector('.more')).toBeNull();
+    expect(element.querySelector('.dictionary-credit')).not.toBeNull();
+    element.querySelector('summary')!.click();
+    element.querySelectorAll<HTMLButtonElement>('details button')[3].click();
+    fixture.detectChanges();
+    expect(element.querySelector('.sense.selected .lead')?.textContent).toBe('meaning 4');
+    element.querySelector<HTMLButtonElement>('.sense.selected .keep')!.click();
+    expect(createCardSpy).toHaveBeenCalledWith(jasmine.objectContaining({senseKey: 'key-4'}));
+    expect(lookupSpy).toHaveBeenCalledTimes(1);
   });
 
   it('shows three senses, then the rest on request with the hidden count per part of speech', async () => {

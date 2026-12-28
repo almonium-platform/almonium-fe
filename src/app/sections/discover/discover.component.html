@@ -382,8 +382,12 @@
       }
 
       @if (senseRows.length) {
+        @if (meanings; as view) {
+          <app-meaning-view [view]="view" [interactive]="true" [numbers]="sheetNumbers"
+                            (changeMode)="showDefinitions($event)" (openSense)="openSense($event)" />
+        }
         <div class="senses" aria-label="Senses" i18n-aria-label>
-          @for (group of senseGroups; track $index) {
+          @for (group of meanings?.grouped ? [] : senseGroups; track $index) {
             <div class="group" [class.linked-group]="focusedGroup !== null && group.lexeme === focusedGroup">
               @let word = group.lexeme === null ? undefined : lexemeFacts.get(group.lexeme);
               @if (group.partOfSpeech) {
@@ -439,20 +443,19 @@
                 @let selected = selectedRow === row.number - 1;
                 @let kept = keptCards.has(row.sense.index);
                 @let facts = senseFacts.get(row.sense.index);
-                <!-- ↑↓ select from the keyboard anywhere off the line, so the row itself takes no focus; pointing at it lights its
-                     pronunciation column as selecting it does. -->
-                <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-                <div class="sense" [class.selected]="selected" [class.is-kept]="kept" [class.lit]="litSenses.includes(row.sense.index)" [attr.aria-current]="selected || null"
+                <!-- A translation can focus its sense. Arrow keys move the selection without adding a tab stop per row. -->
+                <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+                <div class="sense" tabindex="-1" [class.selected]="selected" [class.is-kept]="kept" [class.lit]="litSenses.includes(row.sense.index)" [attr.aria-current]="selected || null"
                      (click)="selectRow(row.number - 1)" (mouseenter)="hoveredSense = row.sense.index" (mouseleave)="hoveredSense = null">
                   <span class="number">{{ row.number }}</span>
                   <div class="body">
                     <div class="lead-line">
-                      <span class="lead">{{ senseLead(row.sense) }}</span>
+                      <span class="lead">{{ meanings?.lead(row.sense) }}</span>
                       @if (row.sense.cefr) { <span class="cefr">{{ row.sense.cefr }}</span> }
                       <!-- How and where the sense is used: what a learner could be hurt by first, in its own tone (Entry Shape 1c). -->
                       @for (tag of facts?.tags ?? []; track $index) { <span class="mark" [class.hazard]="tag.hazard">{{ tag.text }}</span> }
                     </div>
-                    @if (senseSub(row.sense); as sub) { <span class="sub">{{ sub }}</span> }
+                    @if (meanings?.sub(row.sense); as sub) { <span class="sub">{{ sub }}</span> }
                     @if (row.sense.senseSpellings?.length) {
                       <p class="said-with"><span i18n class="label">Spelled</span><span class="values">{{ row.sense.senseSpellings?.join(' · ') }}</span></p>
                     }
@@ -596,7 +599,7 @@
           }
         </div>
         @if (keepError) { <p class="message error" role="alert">{{ keepError }}</p> }
-        @if (hiddenRows.length) {
+        @if (!meanings?.grouped && hiddenRows.length) {
           <div class="more">
             <button type="button" (click)="toggleMore()">{{ moreLabel }}</button>
             @if (moreHint) { <span>{{ moreHint }}</span> }
@@ -680,7 +683,7 @@
         <button type="button" class="correction-action" (click)="requestEntry()" i18n>Generate dictionary entry</button>
       }
       <app-entry-draft [wanted]="lookup.wanted" />
-      @if (!hiddenRows.length) { <ng-container [ngTemplateOutlet]="credit" /> }
+      @if (meanings?.grouped || !hiddenRows.length) { <ng-container [ngTemplateOutlet]="credit" /> }
     </article>
   }
 </main>

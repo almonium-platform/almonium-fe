@@ -92,6 +92,32 @@ describe('WordCardComponent', () => {
     expect(render(false, lookup, 'retired').querySelector('.plate__meaning')?.textContent).toBe('bench');
   });
 
+  it('groups overlapping glosses, preserves untranslated senses and saves the matched sense in either view', () => {
+    const element = render(true, {...lookup, senses: [
+      {...lookup.senses[0], definition: 'a seat', translations: ['bench', 'seat']},
+      {...lookup.senses[1], definition: 'a long seat', translations: ['bench']},
+      {...lookup.senses[1], index: 3, key: 'key-3', definition: 'a lender', translations: []},
+    ]}, 'key-2');
+    const save = spyOn(TestBed.inject(CardService), 'createCard').and.returnValue(NEVER);
+    expect(Array.from(element.querySelectorAll('.translation'), node => node.textContent)).toEqual(['bench', 'seat']);
+    expect(element.querySelector('summary small')?.textContent).toContain('2 senses');
+    expect(element.querySelector('details .detail')?.textContent).toContain('a long seat');
+    expect(element.querySelector('app-meaning-view')?.textContent).toContain('a lender');
+    element.querySelectorAll<HTMLButtonElement>('.modes button')[1].click();
+    fixture.detectChanges();
+    expect(Array.from(element.querySelectorAll('.plate__meaning'), node => node.textContent)).toEqual(['a long seat', 'a seat', 'a lender']);
+    element.querySelector<HTMLButtonElement>('.plate__save')!.click();
+    expect(save).toHaveBeenCalledWith(jasmine.objectContaining({senseKey: 'key-2', translations: [{translation: 'bench'}]}));
+  });
+
+  it('keeps homonyms separate even when the gloss is identical', () => {
+    const element = render(false, {...lookup, senses: lookup.senses.map(sense => ({
+      ...sense, lexeme: sense.index, translations: ['bank'],
+    }))});
+    expect(element.querySelectorAll('.plate__meaning').length).toBe(2);
+    expect(element.querySelector('.modes')).toBeNull();
+  });
+
   it('flags a sense with its key, the sentence met and the book', () => {
     const element = render(true);
     const flags = element.querySelectorAll<HTMLButtonElement>('.plate__senses .plate__flag');

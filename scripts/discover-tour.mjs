@@ -42,6 +42,11 @@ try {
       const label = await accent.locator('.variety').innerText();
       for (const voice of await accent.locator('.voice:visible').allInnerTexts()) readings.push(label + ' ' + voice);
     }
+    // The tour inspects every numbered sense, even where several share one translation.
+    if (await sheet.locator('app-meaning-view details').count()) {
+      await sheet.getByRole('button', {name: 'Definitions', exact: true}).click();
+      await sheet.locator('.sense').first().waitFor();
+    }
     const more = sheet.locator('.more button');
     if (await more.isVisible()) await more.click();
     if (response.senses.length) await sheet.locator('.sense').nth(response.senses.length - 1).waitFor();

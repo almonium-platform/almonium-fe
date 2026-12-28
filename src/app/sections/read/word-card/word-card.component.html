@@ -38,20 +38,25 @@
   @if (error) { <p class="plate__error" role="alert">{{ error }}</p> }
 
   @if (hasSense) {
-    <ol class="plate__senses">
-      @for (sense of senses; track sense.index) {
-        <li [class.plate__reporting]="reporting === sense.index">
-          <span class="plate__index">{{ sense.index }}</span><span class="plate__sense"><span class="plate__meaning">{{ sense.meaning }}</span>@if (sense.gloss) { <span class="plate__gloss">{{ sense.gloss }}</span> }</span>
-          @if (canReport && sense.key) {
-            <button type="button" class="plate__flag" [class.on]="reporting === sense.index" [attr.aria-expanded]="reporting === sense.index"
-                    [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(sense)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
-          }
-          @if (reporting === sense.index && reportTarget) {
-            <app-entry-report class="plate__report" [target]="reportTarget" [subject]="reportSubject" (closed)="closeReport()"></app-entry-report>
-          }
-        </li>
-      }
-    </ol>
+    @if (meanings; as view) {
+      <app-meaning-view [view]="view" (changeMode)="showDefinitions($event)" />
+    }
+    @if (!meanings?.grouped) {
+      <ol class="plate__senses">
+        @for (sense of senses; track sense.index) {
+          <li [class.plate__reporting]="reporting === sense.index">
+            <span class="plate__index">{{ sense.index }}</span><span class="plate__sense"><span class="plate__meaning">{{ meanings?.lead(sense) }}</span>@if (sense.headword && sense.headword !== firstSense?.headword) { <span class="plate__gloss">{{ sense.headword }}</span> }</span>
+            @if (canReport && sense.key) {
+              <button type="button" class="plate__flag" [class.on]="reporting === sense.index" [attr.aria-expanded]="reporting === sense.index"
+                      [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(sense)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
+            }
+            @if (reporting === sense.index && reportTarget) {
+              <app-entry-report class="plate__report" [target]="reportTarget" [subject]="reportSubject" (closed)="closeReport()"></app-entry-report>
+            }
+          </li>
+        }
+      </ol>
+    }
   } @else if (!loading && !error) {
     @if (beingWritten) {
       @if (!entryProgressLabel(lookup?.wanted?.phase)) { <p i18n class="plate__empty">We’re writing the entry for this word now. Look it up again in a minute or two.</p> }

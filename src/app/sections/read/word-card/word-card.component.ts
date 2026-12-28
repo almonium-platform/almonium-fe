@@ -10,6 +10,8 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
+import {MeaningView} from '../../discover/meaning-view';
+import {MeaningViewComponent} from '../../discover/meaning-view.component';
 import {plainLettersChosen, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
@@ -27,14 +29,6 @@ const ARTICLE_GENDERS: Record<string, string> = {
   o: 'masc.', a: 'fem.',
 };
 
-export interface WordCardSense {
-  index: number;
-  /** The lexicon sense's key, which a report names it by; null from the old providers. */
-  key: string | null;
-  meaning: string;
-  gloss: string | null;
-}
-
 /**
  * The word card as a dictionary plate (G1): headword, IPA, part of speech with the gender as an
  * article rather than a label, numbered senses, and the sentence the reader actually met it in.
@@ -46,7 +40,7 @@ export interface WordCardSense {
  */
 @Component({
   selector: 'app-word-card',
-  imports: [EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -161,16 +155,13 @@ export class WordCardComponent implements OnChanges {
     return this.lookup?.frequency?.band ?? null;
   }
 
-  protected get senses(): WordCardSense[] {
-    // A lexicon sense may have no translation yet: its definition, in the word's own language, is its meaning then.
-    return (this.lookup?.senses ?? [])
-      .filter(sense => sense.translations.length > 0 || !!sense.definition)
-      .map(sense => ({
-        index: sense.index,
-        key: sense.key,
-        meaning: sense.translations.join(', ') || (sense.definition ?? ''),
-        gloss: sense.headword && sense.headword !== this.firstSense?.headword ? sense.headword : null,
-      }));
+  protected senses: DiscoverSense[] = [];
+  protected meanings?: MeaningView;
+
+  protected showDefinitions(definitions: boolean): void {
+    if (!this.meanings || this.meanings.definitions === definitions) return;
+    this.meanings.definitions = definitions;
+    if (typeof this.reporting === 'number') this.closeReport();
   }
 
   /** The sentence with the looked-up word marked, split so the template needs no innerHTML. */
@@ -236,6 +227,8 @@ export class WordCardComponent implements OnChanges {
       this.saved = false;
       this.saveError = '';
       this.lookup = null;
+      this.senses = [];
+      this.meanings = undefined;
     }
     this.closeReport();
     this.cdr.markForCheck();
@@ -253,6 +246,8 @@ export class WordCardComponent implements OnChanges {
           if (matched && matched !== lookup.senses[0]) {
             lookup = {...lookup, senses: [matched, ...lookup.senses.filter(sense => sense !== matched)]};
           }
+          this.senses = lookup.senses.filter(sense => sense.translations.length > 0 || !!sense.definition);
+          this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senses);
           this.lookup = refresh && entryBeingWritten(lookup) ? {...lookup, wanted: {...lookup.wanted!, state: 'LATER'}} : lookup;
           if (!refresh && entryBeingWritten(lookup)) {
             this.following = followEntry(this.discoverService, lookup, entry, this.language, wanted => {
@@ -286,9 +281,9 @@ export class WordCardComponent implements OnChanges {
       return;
     }
     const lookup = this.lookup;
-    const meaning = this.senses[0]?.meaning ?? '';
+    const sense = this.senses[0];
+    const meaning = sense?.translations.join(', ') || sense?.definition;
     if (!lookup || !meaning || this.saving || this.saved) return;
-    const sense = lookup.senses[0];
     const context = this.nonBlank(lookup.sourceContext) ?? this.nonBlank(this.context);
     this.saving = true;
     this.saveError = '';
@@ -330,14 +325,14 @@ export class WordCardComponent implements OnChanges {
   }
 
   /** Opens the report panel for the word, or for one sense; a second tap on the same flag closes it. */
-  protected openReport(sense: WordCardSense | null): void {
+  protected openReport(sense: DiscoverSense | null): void {
     const lookup = this.lookup;
     const at = sense?.key ? sense.index : 'word';
     if (!lookup || this.reporting === at) {
       this.closeReport();
       return;
     }
-    const headword = lookup.senses.find(item => item.index === sense?.index)?.headword ?? this.firstSense?.headword ?? lookup.entry;
+    const headword = sense?.headword ?? this.firstSense?.headword ?? lookup.entry;
     this.reporting = at;
     this.reportSubject = at === 'word' ? `“${headword}”` : $localize`sense ${sense!.index}:number: of “${headword}:headword:”`;
     const context = this.nonBlank(lookup.sourceContext) ?? this.nonBlank(this.context);

@@ -1,0 +1,22 @@
+import {NgTemplateOutlet} from '@angular/common';
+import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
+import {DiscoverSense} from './discover.service';
+import {partOfSpeechLabel} from './entry-shape';
+import {MeaningView} from './meaning-view';
+
+@Component({
+  selector: 'app-meaning-view',
+  imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './meaning-view.component.html',
+  styleUrl: './meaning-view.component.less',
+})
+export class MeaningViewComponent {
+  readonly view = input.required<MeaningView>();
+  readonly interactive = input(false);
+  readonly numbers = input<Map<number, number>>();
+  readonly changeMode = output<boolean>();
+  readonly openSense = output<DiscoverSense>();
+  protected readonly missingDefinition = $localize`No definition available`;
+  protected readonly partOfSpeechLabel = partOfSpeechLabel;
+}

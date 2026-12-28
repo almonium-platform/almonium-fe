@@ -1,0 +1,41 @@
+@if (view().canSwitch) {
+  <div class="modes" role="group" aria-label="Show meanings by" i18n-aria-label>
+    <button type="button" [attr.aria-pressed]="!view().definitions" (click)="changeMode.emit(false)" i18n>Translations</button>
+    <button type="button" [attr.aria-pressed]="view().definitions" (click)="changeMode.emit(true)" i18n>Definitions</button>
+  </div>
+}
+@if (view().grouped) {
+  @for (group of view().groups; track group) {
+    @let first = group.senses[0];
+    @let previous = view().groups[$index - 1]?.senses?.[0];
+    @if (interactive() || $index) {
+      @if (first.lexeme !== previous?.lexeme || first.partOfSpeech !== previous?.partOfSpeech || first.headword !== previous?.headword) {
+        <p class="word">{{ first.headword }}@if (first.partOfSpeech) { · {{ partOfSpeechLabel(first.partOfSpeech) }} }</p>
+      }
+    }
+    <ng-template #senses>
+      @for (sense of group.senses; track sense.index) {
+        @let number = numbers()?.get(sense.index) ?? sense.index;
+        @let meaning = sense.definition || sense.examples[0]?.text || missingDefinition;
+        @if (interactive()) {
+          <button type="button" class="detail" (click)="openSense.emit(sense)">
+            <span>{{ number }}</span> {{ meaning }} <span class="arrow" aria-label="Open sense" i18n-aria-label>→</span>
+          </button>
+        } @else {
+          <div class="detail"><span>{{ number }}</span> {{ meaning }}</div>
+        }
+      }
+    </ng-template>
+    @if (group.glosses.length) {
+      <details>
+        <summary>
+          <span class="translation">{{ group.glosses.join(', ') }}</span>
+          @if (group.senses.length > 1) { <small i18n>{{ group.senses.length }} senses</small> }
+        </summary>
+        <ng-container [ngTemplateOutlet]="senses" />
+      </details>
+    } @else {
+      <ng-container [ngTemplateOutlet]="senses" />
+    }
+  }
+}

@@ -11,7 +11,8 @@ import {
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
-import {CEFRLevel, SenseLead} from '../../models/userinfo.model';
+import {MeaningView} from './meaning-view';
+import {MeaningViewComponent} from './meaning-view.component';
 import {CardDto} from '../../models/card.model';
 import {CardService} from '../../services/card.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
@@ -40,7 +41,7 @@ import {EntryReport} from './report/entry-report.service';
 import {dictionaryPath, shareLink, shareUrl} from './entry-share';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
 import {ShownBookExample, shownBookExample} from './book-examples';
-import {SENSES_SHOWN, SenseGroup, SenseRow, cardFor, frequencyBand, frequencyBars, groupSenses, keptCard, hiddenCounts, leadsWithDefinition, toGroups} from './word-sheet';
+import {SENSES_SHOWN, SenseGroup, SenseRow, cardFor, frequencyBand, frequencyBars, groupSenses, keptCard, hiddenCounts, toGroups} from './word-sheet';
 
 /** The letter ring on offer: the position of the letter just typed, its ring, and which of it is in the text. */
 interface LetterChip {
@@ -63,7 +64,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
-  imports: [AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
@@ -123,6 +124,8 @@ export class DiscoverComponent implements OnInit {
   protected comparisonSense: number | null = null;
   /** True while the two entries of a comparison are being fetched, which the loading line says. */
   protected comparing = false;
+  protected meanings?: MeaningView;
+  protected sheetNumbers = new Map<number, number>();
   /** The sheet's senses in display order; `selectedRow` indexes it. */
   protected senseRows: SenseRow[] = [];
   protected pronunciationTable: PronunciationTable = {columns: [], rows: [], pending: 0};
@@ -220,7 +223,6 @@ export class DiscoverComponent implements OnInit {
   };
   protected readonly noRecordingTitle = $localize`No recording yet`;
   protected readonly unverifiedClipTitle = $localize`The machine check did not confirm that this clip says the word.`;
-  protected readonly meaningFallback = $localize`Meaning not supplied`;
 
   protected get signedIn(): boolean {
     return this.userInfoService.currentUserInfo !== null;
@@ -292,12 +294,17 @@ export class DiscoverComponent implements OnInit {
     return this.senseRows[this.selectedRow]?.sense ?? null;
   }
 
-  /** Settings → Learning, applied with the learner's level in the language looked up. */
-  protected get definitionLeads(): boolean {
-    const user = this.userInfoService.currentUserInfo;
-    const lead: SenseLead = user?.uiPreferences?.learning?.senseLead ?? 'level';
-    const level: CEFRLevel | null = user?.learners.find(learner => learner.language === this.lookup?.language)?.selfReportedLevel ?? null;
-    return leadsWithDefinition(lead, level);
+  protected showDefinitions(definitions: boolean): void {
+    if (!this.meanings || this.meanings.definitions === definitions) return;
+    this.meanings.definitions = definitions;
+    if (typeof this.reporting === 'number') this.closeReport();
+  }
+
+  protected openSense(sense: DiscoverSense): void {
+    this.showDefinitions(true);
+    this.selectedRow = this.sheetNumbers.get(sense.index)! - 1;
+    if (!this.expanded && this.selectedRow >= SENSES_SHOWN) this.toggleMore();
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.sense.selected')?.focus(), {injector: this.injector});
   }
 
   protected get hiddenRows(): SenseRow[] {
@@ -881,20 +888,6 @@ export class DiscoverComponent implements OnInit {
     this.senseGroups = this.visibleGroups();
   }
 
-  /** The sense line the reader's setting puts first; the other one, when there is one, goes under it. */
-  protected senseLead(sense: DiscoverSense): string {
-    const translation = sense.translations.join(', ');
-    const definition = sense.definition ?? '';
-    return (this.definitionLeads ? definition || translation : translation || definition) || this.meaningFallback;
-  }
-
-  protected senseSub(sense: DiscoverSense): string {
-    const translation = sense.translations.join(', ');
-    const definition = sense.definition ?? '';
-    if (!translation || !definition) return '';
-    return this.definitionLeads ? translation : definition;
-  }
-
   /** The sheet number of a sense by its index: a form or a relation that belongs to some senses names them by it. */
   protected senseNumbers(indexes: number[]): string {
     const numbers = this.senseRows.filter(row => indexes.includes(row.sense.index)).map(row => row.number).sort((a, b) => a - b);
@@ -1119,6 +1112,9 @@ export class DiscoverComponent implements OnInit {
     this.comparison = null;
     this.lookup = lookup;
     this.senseRows = groupSenses(lookup.senses);
+    this.sheetNumbers = new Map(this.senseRows.map(row => [row.sense.index, row.number]));
+    this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senseRows.map(row => row.sense));
+    if ((senseId || targetLexemeId) && this.meanings.hasOverlap) this.meanings.definitions = true;
     const varietyName = (tag: string) => this.varietyLabel(tag);
     this.senseFacts = new Map(lookup.senses.map(sense => [sense.index, senseFacts(sense, lookup.language, varietyName, this.locale)]));
     this.lexemeFacts = new Map(lookup.lexemes.map(lexeme => [lexeme.index, lexemeFacts(lexeme, lookup.language, varietyName, lookup.senses, this.locale)]));
@@ -1257,6 +1253,7 @@ export class DiscoverComponent implements OnInit {
     if (!this.lookup || this.loading || event.ctrlKey || event.metaKey || event.altKey) return false;
     const shown = this.expanded ? this.senseRows.length : Math.min(SENSES_SHOWN, this.senseRows.length);
     const key = event.key.toLowerCase();
+    if (this.meanings?.grouped && key !== 'p') return false;
     if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && shown && !event.shiftKey) {
       const step = event.key === 'ArrowDown' ? 1 : -1;
       this.selectedRow = Math.min(Math.max(this.selectedRow + step, 0), shown - 1);
