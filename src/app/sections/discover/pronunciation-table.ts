@@ -67,10 +67,7 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   for (const pronunciation of pronunciations) {
     byVariety.set(pronunciation.variety, [...byVariety.get(pronunciation.variety) ?? [], pronunciation]);
   }
-  const readings = new Map(pronunciations.map(pronunciation => [pronunciation, {
-    pronunciation, key: speakerKey(pronunciation),
-    playable: !!pronunciation.form || !!pronunciation.clipUrl || (!pronunciation.matchesContext && byVariety.get(pronunciation.variety)![0] === pronunciation),
-  }]));
+  const readings = pronunciationReadings(pronunciations);
   const columns = senseColumns(pronunciations.filter(p => !p.form), senseRows, partOfSpeechLabel);
   const learner = byVariety.values().next().value ?? [];
   const rows: PronunciationRow[] = Array.from(byVariety, ([variety, said]) => {
@@ -99,6 +96,19 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   const groups = !shared?.sound && accents.length < pronunciations.length
     ? accents.map(group => group.map(p => readings.get(p)!)) : undefined;
   return {columns, rows, pending: shown.size, shared, groups};
+}
+
+/** Determine synthesis eligibility before filtering by sense: only the first reading of an accent is safe. */
+export function pronunciationReadings(pronunciations: DiscoverPronunciation[]): Map<DiscoverPronunciation, PronunciationReading> {
+  const first = new Set<string>();
+  return new Map(pronunciations.map(pronunciation => {
+    const primary = !first.has(pronunciation.variety);
+    first.add(pronunciation.variety);
+    return [pronunciation, {
+      pronunciation, key: speakerKey(pronunciation),
+      playable: !!pronunciation.form || !!pronunciation.clipUrl || (!pronunciation.matchesContext && primary),
+    }];
+  }));
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {

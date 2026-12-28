@@ -165,20 +165,13 @@ button:disabled { cursor: not-allowed; }
 .homophones a:hover, .homophones a:focus-visible { text-decoration: underline; }
 // "Compare" (design Compare 1e) after a word the sheet's word is mixed up with or said like: it sets the two side by side.
 .word-facts a.compare, .homophones a.compare, .said-with a.compare { border-bottom-color: transparent; color: var(--brand-primary); font: 600 13px/1.5 var(--font-family); }
-.speaker:disabled { border-color: var(--hairline-color); background: var(--nested-color); color: var(--idle-speaker-color); cursor: not-allowed; opacity: 1; }
 .pronunciations .variety { color: var(--metadata-color); font-size: 12.5px; line-height: 30px; }
 // The learner's own accent comes first and is named in ink (design 9a).
 .pronunciations .accent:first-child .variety, .pronunciations .head + .accent .variety { color: var(--text-color); font-weight: 600; }
 .pronunciations .transcription { white-space: nowrap; }
 .pronunciations .or { color: var(--metadata-color); font-size: 12.5px; }
 .differs { padding: 0 1px; border-radius: 3px; background: var(--chat-selected-color); color: var(--brand-primary); }
-.speaker { display: flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; min-height: 0; padding: 0;
-  border: 1px solid var(--control-border-color); border-radius: 50%; background: var(--card-color); color: var(--brand-primary); cursor: pointer; }
-.speaker.small { width: 24px; height: 24px; border-color: var(--hairline-color); color: var(--metadata-color); }
-.speaker:hover { border-color: var(--brand-primary); }
-.speaker.on { border-color: var(--brand-primary); background: var(--brand-primary); color: var(--on-brand-color); }
-.slow { color: var(--brand-primary); font: 11px var(--font-family-ui); }
-.unverified { color: var(--metadata-color); font-size: .68rem; cursor: help; text-decoration: underline dotted; }
+@import 'speaker.less';
 .senses { display: flex; flex-direction: column; gap: 4px; }
 .group { display: flex; flex-direction: column; gap: 2px; }
 .part-of-speech { margin: 0; padding: 14px 16px 6px 60px; color: var(--link-color); font: italic 15px var(--font-family-reading); }

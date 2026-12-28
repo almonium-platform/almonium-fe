@@ -182,8 +182,8 @@
   }
 
   @if (comparison && !loading) {
-    <app-word-comparison [first]="comparison[0]" [second]="comparison[1]" [firstSense]="comparisonSense" [playing]="playing" (listen)="listenCompared($event)"></app-word-comparison>
-    @if (audioError) { <p class="message error" role="alert">{{ audioError }}</p> }
+    <app-word-comparison [first]="comparison[0]" [second]="comparison[1]" [firstSense]="comparisonSense" [playing]="player.playing()" (listen)="listenCompared($event)"></app-word-comparison>
+    @if (player.audioError()) { <p class="message error" role="alert">{{ player.audioError() }}</p> }
   }
 
   @if (lookup && !loading && lookup.requestedLanguage) {
@@ -243,19 +243,6 @@
               </div>
             }
           }
-          <ng-template #speaker let-voice>
-            @let pronunciation = voice.pronunciation;
-            <button type="button" class="speaker" [class.on]="playing === voice.key" [disabled]="!voice.playable"
-                    [attr.title]="voice.playable ? null : noRecordingTitle"
-                    (click)="listen(pronunciation)" [attr.aria-label]="listenLabel(pronunciation)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                   stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
-            </button>
-            @if (playing === voice.key && slow) { <span i18n class="slow">slow</span> }
-            @if (pronunciation.clipStatus === 'unverified') {
-              <small i18n class="unverified" [title]="unverifiedClipTitle">unverified</small>
-            }
-          </ng-template>
           @if (table.groups; as groups) {
             <div class="pronunciations grouped" aria-label="Pronunciations" i18n-aria-label role="group">
               @for (group of groups; track group) {
@@ -274,7 +261,7 @@
                   @for (voice of group; track voice.key) {
                     <span class="accent">
                       <span class="variety">{{ varietyLabel(voice.pronunciation.variety) }}</span>
-                      <ng-container [ngTemplateOutlet]="speaker" [ngTemplateOutletContext]="{$implicit: voice}" />
+                      <app-pronunciation-speaker [voice]="voice" [word]="selectedSense?.headword ?? lookup.entry" [label]="varietyLabel(voice.pronunciation.variety)" />
                     </span>
                   }
                   @if (reading.qualifier) { <small class="reading-context">{{ reading.qualifier }}</small> }
@@ -331,7 +318,7 @@
                                   <span class="transcription">{{ pronunciation.ipa }}</span>
                                 }
                               }
-                              <ng-container [ngTemplateOutlet]="speaker" [ngTemplateOutletContext]="{$implicit: voice}" />
+                              <app-pronunciation-speaker [voice]="voice" [word]="selectedSense?.headword ?? lookup.entry" [label]="varietyLabel(voice.pronunciation.variety)" />
                               @if (pronunciation.qualifier) { <small class="reading-context">{{ pronunciation.qualifier }}</small> }
                               @if (pronunciation.context) { <small class="reading-context">{{ pronunciation.context }}</small> }
                             </span>
@@ -385,7 +372,7 @@
             }
           </p>
         }
-        @if (audioError) { <p class="message error" role="alert">{{ audioError }}</p> }
+        @if (player.audioError()) { <p class="message error" role="alert">{{ player.audioError() }}</p> }
         @if (reporting === 'word' && reportTarget) {
           <app-entry-report [target]="reportTarget" [subject]="reportSubject" (closed)="closeReport()"></app-entry-report>
         }
@@ -498,13 +485,13 @@
                     @if (row.example; as example) {
                       @let key = 'example:' + row.sense.index;
                       <div class="example">
-                        <button type="button" class="speaker small" [class.on]="playing === key" (click)="listenExample(row, $event)"
+                        <button type="button" class="speaker small" [class.on]="player.playing() === key" (click)="listenExample(row, $event)"
                                 aria-label="Play example" i18n-aria-label>
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
                                stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
                         </button>
                         <span class="example-text">{{ example.before }}<span class="word">{{ example.word }}</span>{{ example.after }}</span>
-                        @if (playing === key && slow) { <span i18n class="slow">slow</span> }
+                        @if (player.playing() === key && player.slow()) { <span i18n class="slow">slow</span> }
                       </div>
                     }
                     @if (row.sense.examples[0]?.translation; as translated) { <span class="sub">{{ translated }}</span> }

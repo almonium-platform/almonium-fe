@@ -9,7 +9,8 @@ import {
   switchMap,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {AppConstants} from '../../app.constants';
+import {PronunciationPlayer} from './pronunciation-player';
+import {PronunciationSpeakerComponent} from './pronunciation-speaker.component';
 import {LanguageCode} from '../../models/language.enum';
 import {MeaningView} from './meaning-view';
 import {MeaningViewComponent} from './meaning-view.component';
@@ -56,15 +57,13 @@ type SuggestionQuery = {prefix: string; language: LanguageCode; glossLanguage: L
 /** The article a German noun is shown with in the suggestion rows. */
 const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 'das'};
 
-/** A second click on a speaker while it plays replays at this rate (design 5a). */
-const SLOW_RATE = 0.6;
-
 export {ENTRY_HOLD_SECONDS, ENTRY_WAIT_MS, ENTRY_UNHELD_PAUSE_MS, ENTRY_FAILED_PAUSE_MS} from './entry-progress';
 import {entryProgressLabel, followEntry} from './entry-progress';
 
 @Component({
   selector: 'app-discover',
-  imports: [MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  providers: [PronunciationPlayer],
+  imports: [PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
@@ -165,16 +164,11 @@ export class DiscoverComponent implements OnInit {
   /** The share button that has just been used, and how it went; the note beside it goes away by itself. */
   protected shared: {at: 'word' | number; note: string; copied: boolean} | null = null;
   private sharedTimer?: ReturnType<typeof setTimeout>;
-  /** The speaker playing, and whether it is the slow replay. */
-  protected playing: string | null = null;
-  protected slow = false;
-  private playToken = 0;
+  protected readonly player = inject(PronunciationPlayer);
   protected loading = false;
   /** The asking how far an entry being written has come; unsubscribing stops it and drops the question in flight. */
   private waiting: Subscription | null = null;
   protected errorMessage = '';
-  protected audioError = '';
-  private audio: HTMLAudioElement | null = null;
   protected currentLanguage = LanguageCode.EN;
   private preferredLanguage = LanguageCode.EN;
   private sourceLanguage: LanguageCode | null = null;
@@ -221,9 +215,6 @@ export class DiscoverComponent implements OnInit {
     idiom: $localize`Idiom`,
     order: $localize`Word order`,
   };
-  protected readonly noRecordingTitle = $localize`No recording yet`;
-  protected readonly unverifiedClipTitle = $localize`The machine check did not confirm that this clip says the word.`;
-
   protected get signedIn(): boolean {
     return this.userInfoService.currentUserInfo !== null;
   }
@@ -348,11 +339,6 @@ export class DiscoverComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Leaving the page silences it, so a sound from here never plays over the next visit's.
-    this.destroyRef.onDestroy(() => {
-      this.playToken++;
-      this.stopPlaying();
-    });
     this.suggestionQueries.pipe(
       distinctUntilChanged((a, b) => a?.prefix === b?.prefix && a?.language === b?.language && a?.glossLanguage === b?.glossLanguage),
       switchMap(query => query
@@ -583,8 +569,7 @@ export class DiscoverComponent implements OnInit {
     if (this.affix) {
       this.wordLookup?.unsubscribe();
       this.stopWaiting();
-      this.stopPlaying();
-      this.playing = null;
+      this.player.stop();
       this.lookup = null;
       this.comparison = null;
       this.breakdown = null;
@@ -750,8 +735,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   private showComparison(pair: [DiscoverLookup, DiscoverLookup]): void {
-    this.stopPlaying();
-    this.playing = null;
+    this.player.stop();
     this.lookup = null;
     this.breakdown = null;
     this.privateText = null;
@@ -777,7 +761,7 @@ export class DiscoverComponent implements OnInit {
 
   /** A speaker of the comparison table plays through the page's one player. */
   protected listenCompared(sound: ComparedSound): void {
-    this.play(sound.key, sound.text, sound.variety, sound.clipUrl);
+    this.player.play(sound.key, sound.text, sound.variety, sound.clipUrl);
   }
 
   /** Whether the reader can switch the field's active language to `language` with one click. */
@@ -948,7 +932,7 @@ export class DiscoverComponent implements OnInit {
   /** The senses taking the reading under the pointer, or the one playing (touch has no hover), lit in the list. */
   protected get litSenses(): number[] {
     if (!this.pronunciationTable.columns.length) return [];
-    const playing = this.pronunciations.find(pronunciation => speakerKey(pronunciation) === this.playing);
+    const playing = this.pronunciations.find(pronunciation => speakerKey(pronunciation) === this.player.playing());
     return (this.hoveredReading ?? playing)?.senses ?? [];
   }
 
@@ -1014,22 +998,11 @@ export class DiscoverComponent implements OnInit {
     return this.pronunciationTable.columns.findIndex(column => sense !== undefined && column.senses.includes(sense));
   }
 
-  /** The headword in a pronunciation's variety: its recording first, synthesis without one. */
-  protected listen(pronunciation: DiscoverPronunciation, slow = false): void {
-    const word = this.selectedSense?.headword ?? this.lookup?.entry ?? '';
-    this.play(speakerKey(pronunciation), pronunciation.form ?? (pronunciation.matchesContext ? '' : word), pronunciation.variety, pronunciation.clipUrl, slow);
-  }
-
-  protected listenLabel(pronunciation: DiscoverPronunciation): string {
-    if (pronunciation.form) return $localize`Play ${pronunciation.form}:form: in ${this.varietyLabel(pronunciation.variety)}:variety:`;
-    return $localize`Play the ${this.varietyLabel(pronunciation.variety)}:variety: pronunciation`;
-  }
-
   protected listenExample(row: SenseRow, event: Event): void {
     event.stopPropagation();
     if (!row.example) return;
     const variety = this.pronunciations[0]?.variety ?? this.lookup?.language.toLowerCase() ?? '';
-    this.play(`example:${row.sense.index}`, row.example.text, variety, null);
+    this.player.play(`example:${row.sense.index}`, row.example.text, variety, null);
   }
 
   /** "British" for en-GB; the bare tag when this build does not know the variety. */
@@ -1037,77 +1010,8 @@ export class DiscoverComponent implements OnInit {
     return varietyLabel(this.lookup?.language ?? this.fieldLanguage, tag);
   }
 
-  /**
-   * Plays one speaker. A second click while it plays replays it at 0.6×, and a third click while the slow replay plays
-   * stops it; the clip is tried first and synthesis in the variety's voice takes over when there is no clip or it will
-   * not play.
-   */
-  private play(key: string, text: string, variety: string, clipUrl: string | null, forceSlow = false): void {
-    const again = this.playing === key;
-    if (again && this.slow && !forceSlow) {
-      this.playToken++;
-      this.stopPlaying();
-      this.playing = null;
-      this.slow = false;
-      return;
-    }
-    const slow = forceSlow || again;
-    this.stopPlaying();
-    const token = ++this.playToken;
-    this.playing = key;
-    this.slow = slow;
-    this.audioError = '';
-    const done = () => {
-      if (this.playToken !== token) return;
-      this.playing = null;
-      this.slow = false;
-    };
-    const synthesise = () => {
-      const synthesis = typeof window === 'undefined' ? undefined : window.speechSynthesis;
-      if (!synthesis || typeof SpeechSynthesisUtterance === 'undefined' || !text) {
-        this.audioError = $localize`The clip could not be played. Please try again.`;
-        done();
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = variety;
-      utterance.rate = slow ? SLOW_RATE : 1;
-      // Chrome's network voices start late, and cancel() can miss a line still waiting to start: a line that starts
-      // after a newer click silences itself, so it never speaks over the clip that click plays.
-      utterance.onstart = () => {
-        if (this.playToken !== token) synthesis.cancel();
-      };
-      utterance.onend = done;
-      utterance.onerror = done;
-      synthesis.speak(utterance);
-    };
-    if (!clipUrl) {
-      synthesise();
-      return;
-    }
-    const audio = this.audio = new Audio(`${AppConstants.API_URL}${clipUrl}`);
-    audio.playbackRate = slow ? SLOW_RATE : 1;
-    audio.onended = done;
-    // An AbortError says the play was interrupted, not that the clip cannot play: a browser extension that re-plays
-    // media (Plasma Browser Integration) aborts our call while the clip plays on, so synthesis would speak over it.
-    audio.play().catch((error: unknown) => {
-      if (this.playToken === token && !(error instanceof DOMException && error.name === 'AbortError')) synthesise();
-    });
-  }
-
-  private stopPlaying(): void {
-    this.audio?.pause();
-    this.audio = null;
-    try {
-      window.speechSynthesis?.cancel();
-    } catch {
-      // No synthesis in this browser: nothing is speaking.
-    }
-  }
-
   private showLookup(lookup: DiscoverLookup, senseId?: string, targetLexemeId?: string): void {
-    this.stopPlaying();
-    this.playing = null;
+    this.player.stop();
     this.comparison = null;
     this.lookup = lookup;
     this.senseRows = groupSenses(lookup.senses);
@@ -1259,7 +1163,7 @@ export class DiscoverComponent implements OnInit {
     } else if (key === 'k' && !event.shiftKey && this.senseRows[this.selectedRow]) {
       this.toggleKeep(this.senseRows[this.selectedRow]);
     } else if (key === 'p' && this.selectedReading) {
-      this.listen(this.selectedReading, event.shiftKey);
+      this.player.listen(this.selectedReading, this.selectedSense?.headword ?? this.lookup.entry, event.shiftKey);
     } else {
       return false;
     }
