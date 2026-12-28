@@ -9,26 +9,33 @@
 
   <h2 class="plate__word">{{ headword }}</h2>
 
-  @let readings = conditionedReadings;
-  @let common = sharedPronunciation(readings);
-  @if (common?.syllables; as parts) { <app-syllables [parts]="parts" /> }
-  @for (accents of pronunciationGroups(readings); track accents[0]) {
-    @let reading = accents[0];
-    <div class="plate__line" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
+  @if (readings?.syllables; as parts) { <app-syllables [parts]="parts" /> }
+  @for (group of readings?.groups; track group.reading) {
+    @let reading = group.reading;
+    <div class="plate__line plate__pronunciation" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
       @if (reading.form) { <strong>{{ readingLabel(reading, lookup?.lexemes) }}</strong> }
-      @if (!common && reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
-      <span class="plate__ipa">{{ reading.ipa }}</span>
-      <small>
-        @for (accent of accents; track accent.variety) {{{ varietyLabel(lookup?.language ?? language, accent.variety) }}@if (!$last) {, }}
-        @if (reading.context) { · {{ reading.context }} }
-      </small>
+      @if (!readings?.syllables && reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
+      @if (group.transcription) { <span class="plate__ipa">{{ group.transcription }}</span> }
+      @for (voice of group.voices; track voice.key) {
+        @let label = varietyLabel(lookup?.language ?? language, voice.pronunciation.variety);
+        <span class="plate__accent">
+          <small>{{ label }}</small>
+          <app-pronunciation-speaker [voice]="voice" [word]="firstSense?.headword || lookup?.entry || entry" [label]="label" />
+        </span>
+      }
+      @if (reading.qualifier) { <small class="plate__note">{{ reading.qualifier }}</small> }
+      @if (reading.context) { <small class="plate__note">{{ reading.context }}</small> }
     </div>
   }
+  @if (readings?.pending; as pending) {
+    <p i18n class="plate__note">{pending, plural, =1 {The greyed one has no recording yet.} other {The greyed ones have no recording yet.}}</p>
+  }
+  @if (player.audioError()) { <p class="plate__error" role="alert">{{ player.audioError() }}</p> }
   <div class="plate__line">
-    @if (!readings.length) {
+    @if (!readings?.groups?.length) {
       @if (syllablesFor(lookup?.pronunciations, firstSense?.transcription); as parts) { <app-syllables [parts]="parts" /> }
     }
-    @if (!readings.length && transcription) { <span class="plate__ipa">{{ transcription }}</span> }
+    @if (!readings?.groups?.length && transcription) { <span class="plate__ipa">{{ transcription }}</span> }
     @if (partOfSpeech) { <span class="plate__pos">{{ partOfSpeech }}</span> }
     @if (article) { <span class="plate__article">{{ article }}</span> }
     @if (loading) { <span i18n class="plate__loading">Looking it up…</span> }

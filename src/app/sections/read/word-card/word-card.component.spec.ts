@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {NEVER, of} from 'rxjs';
+import {AppConstants} from '../../../app.constants';
 import {LanguageCode} from '../../../models/language.enum';
 import {UserInfo} from '../../../models/userinfo.model';
 import {CardService} from '../../../services/card.service';
@@ -91,8 +92,59 @@ describe('WordCardComponent', () => {
     const weak = {...strong, ipa: '/de/', context: 'forma débil', senses: [1]};
     const element = render(false, {...lookup, language: LanguageCode.ES, pronunciations: [strong, weak, {...strong, variety: 'es-MX'}, {...weak, variety: 'es-MX'}]});
     expect(Array.from(element.querySelectorAll('.plate__ipa'), el => el.textContent)).toEqual(['/ˈde/', '/de/']);
-    expect(Array.from(element.querySelectorAll('.plate__line small'), el => el.textContent?.trim()))
-      .toEqual(['Spain, Mexico', 'Spain, Mexico · forma débil']);
+    expect(Array.from(element.querySelectorAll('.plate__accent small'), el => el.textContent?.trim()))
+      .toEqual(['Spain', 'Mexico', 'Spain', 'Mexico']);
+    expect(element.querySelector('.plate__note')?.textContent).toBe('forma débil');
+    const speakers = element.querySelectorAll<HTMLButtonElement>('button.speaker');
+    expect(Array.from(speakers, button => button.disabled)).toEqual([false, false, true, true]);
+    expect(element.querySelector('p.plate__note')?.textContent).toContain('no recording yet');
+    const speak = spyOn(window.speechSynthesis, 'speak');
+    speakers[1].click();
+    expect(speak.calls.mostRecent().args[0].lang).toBe('es-MX');
+  });
+
+  it('plays ordinary regional clips, replays slowly and stops on a word change or close', () => {
+    const play = spyOn(HTMLMediaElement.prototype, 'play').and.resolveTo();
+    const pause = spyOn(HTMLMediaElement.prototype, 'pause');
+    const german = {variety: 'de-DE', ipa: '/baŋk/', clipUrl: '/de', clipStatus: 'verified' as const, segments: null, senses: [1]};
+    const element = render(false, {...lookup, pronunciations: [german, {...german, variety: 'de-AT', clipUrl: '/at'}]});
+    const speakers = element.querySelectorAll<HTMLButtonElement>('button.speaker');
+    expect(speakers[1].getAttribute('aria-label')).toBe('Play the Austria pronunciation');
+    speakers[1].click();
+    expect((play.calls.mostRecent().object as HTMLAudioElement).src).toBe(AppConstants.API_URL + '/at');
+    speakers[1].click();
+    expect((play.calls.mostRecent().object as HTMLAudioElement).playbackRate).toBe(0.6);
+    fixture.detectChanges();
+    expect(element.querySelector('.slow')).not.toBeNull();
+    pause.calls.reset();
+    fixture.componentRef.setInput('entry', 'Banken');
+    fixture.detectChanges();
+    expect(pause).toHaveBeenCalledTimes(1);
+    element.querySelector<HTMLButtonElement>('button.speaker')!.click();
+    expect((play.calls.mostRecent().object as HTMLAudioElement).src).toBe(AppConstants.API_URL + '/de');
+    fixture.destroy();
+    expect(pause).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a failed clip after the card has switched words', async () => {
+    const speak = spyOn(window.speechSynthesis, 'speak');
+    spyOn(HTMLMediaElement.prototype, 'play').and.rejectWith(new DOMException('no source', 'NotSupportedError'));
+    const element = render(false, {...lookup, pronunciations: [
+      {variety: 'de-DE', ipa: '/baŋk/', clipUrl: '/de', clipStatus: 'verified', segments: null, senses: [1]},
+    ]});
+    element.querySelector<HTMLButtonElement>('button.speaker')!.click();
+    fixture.componentRef.setInput('entry', 'Banken');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it('never synthesises a secondary reading just because its sense was selected', () => {
+    const main = {variety: 'de-DE', ipa: '/a/', clipUrl: null, clipStatus: null, segments: null, senses: [1]};
+    const element = render(false, {...lookup, pronunciations: [main, {...main, ipa: '/b/', senses: [2]}]}, 'key-2');
+    expect(element.querySelectorAll('button.speaker').length).toBe(1);
+    expect(element.querySelector<HTMLButtonElement>('button.speaker')?.disabled).toBeTrue();
+    expect(element.querySelector('p.plate__note')?.textContent).toContain('no recording yet');
   });
 
   it('opens the matched occurrence first and keeps ordinary order for a retired sense', () => {

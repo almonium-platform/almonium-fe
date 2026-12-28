@@ -11,6 +11,9 @@ import {varietyLabel} from '../../../shared/language-varieties';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
+import {PronunciationPlayer} from '../../discover/pronunciation-player';
+import {PronunciationSpeakerComponent} from '../../discover/pronunciation-speaker.component';
+import {pronunciationReadings} from '../../discover/pronunciation-table';
 import {MeaningView} from '../../discover/meaning-view';
 import {MeaningViewComponent} from '../../discover/meaning-view.component';
 import {plainLettersChosen, pronunciationGroups, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
@@ -20,6 +23,26 @@ import {EntryReportComponent} from '../../discover/report/entry-report.component
 import {SyllablesComponent} from '../../discover/syllables.component';
 import {EntryDraftComponent} from '../../discover/entry-draft.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
+
+/** Use the full entry to decide which readings can be synthesised before narrowing to the card's sense. */
+function cardReadings(lookup: DiscoverLookup) {
+  const all = lookup.pronunciations;
+  const voices = pronunciationReadings(all);
+  const matched = all.find(p => p.matchesContext);
+  const selected = matched?.senses ?? [lookup.senses[0]?.index];
+  const readings = all.filter(p => !p.senses.length || p.senses.some(id => selected.includes(id)));
+  const conditioned = readings.some(p => Boolean(p.context) || p.matchesContext);
+  const plain = plainLettersChosen();
+  const common = sharedPronunciation(readings, plain);
+  const groups = pronunciationGroups(readings, plain).map(accents => {
+    const reading = accents[0];
+    const transcription = conditioned || reading.form
+      ? reading.ipa
+      : saidOnOneLine({pronunciations: [reading], pronunciationGuide: lookup.pronunciationGuide}, reading.ipa, plain);
+    return {reading, transcription, voices: accents.map(accent => voices.get(accent)!)};
+  });
+  return {groups, syllables: common?.syllables, pending: readings.filter(p => !voices.get(p)!.playable).length};
+}
 
 /** The articles that carry gender in the languages the dictionary returns them for. */
 const ARTICLE_GENDERS: Record<string, string> = {
@@ -41,15 +64,16 @@ const ARTICLE_GENDERS: Record<string, string> = {
  */
 @Component({
   selector: 'app-word-card',
-  imports: [MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  providers: [PronunciationPlayer],
+  imports: [PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordCardComponent implements OnChanges {
   protected readonly varietyLabel = varietyLabel;
-  protected readonly pronunciationGroups = pronunciationGroups;
-  protected readonly sharedPronunciation = sharedPronunciation;
+  protected readonly player = inject(PronunciationPlayer);
+  protected readings?: ReturnType<typeof cardReadings>;
   protected readonly syllablesFor = syllablesFor;
   protected readonly readingLabel = readingLabel;
   @Input({required: true}) entry = '';
@@ -129,13 +153,6 @@ export class WordCardComponent implements OnChanges {
     const [first, ...rest] = raw.split(/\s+/);
     if (rest.length === 0) return null;
     return first.toLowerCase() in ARTICLE_GENDERS ? first : null;
-  }
-
-  protected get conditionedReadings() {
-    const all = this.lookup?.pronunciations ?? [];
-    const matched = all.find(p => p.matchesContext);
-    const readings = all.filter(p => matched ? p.senses.some(id => matched.senses.includes(id)) : p.senses.includes(this.firstSense?.index ?? 0));
-    return readings.some(p => Boolean(p.context) || p.matchesContext) ? readings : [];
   }
 
   /**
@@ -220,6 +237,7 @@ export class WordCardComponent implements OnChanges {
   }
 
   private load(refresh = false, resolve = false): void {
+    this.player.stop();
     this.reading?.unsubscribe();
     this.following?.unsubscribe();
     const entry = this.entry.trim();
@@ -230,6 +248,7 @@ export class WordCardComponent implements OnChanges {
       this.saved = false;
       this.saveError = '';
       this.lookup = null;
+      this.readings = undefined;
       this.senses = [];
       this.meanings = undefined;
     }
@@ -249,6 +268,7 @@ export class WordCardComponent implements OnChanges {
           if (matched && matched !== lookup.senses[0]) {
             lookup = {...lookup, senses: [matched, ...lookup.senses.filter(sense => sense !== matched)]};
           }
+          this.readings = cardReadings(lookup);
           this.senses = lookup.senses.filter(sense => sense.translations.length > 0 || !!sense.definition);
           this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senses);
           this.lookup = refresh && entryBeingWritten(lookup) ? {...lookup, wanted: {...lookup.wanted!, state: 'LATER'}} : lookup;

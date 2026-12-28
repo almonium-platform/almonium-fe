@@ -2956,6 +2956,391 @@ tui-data-list button[tuiOption].context-button.negative {
   font-size: 0.8125rem;
   line-height: 1.55;
 }
+.scope-word-card :host {
+  display: block;
+}
+.scope-word-card .plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 2.125rem 1.75rem;
+  border-radius: var(--radius-sheet);
+  background: var(--card-color);
+  box-shadow: var(--overlay-shadow);
+  color: var(--text-color);
+  font-family: var(--font-family-ui);
+}
+.scope-word-card .plate__close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.8rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--metadata-color);
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.scope-word-card .plate__close:hover {
+  background: var(--state-hover);
+  color: var(--text-color);
+}
+.scope-word-card .plate__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+  padding-right: 2rem;
+}
+.scope-word-card .plate__kicker {
+  color: var(--link-color);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.scope-word-card .plate__band {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--success-bg-color);
+  color: var(--success-color);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.scope-word-card .plate__word {
+  margin: 0;
+  color: var(--brand-ink);
+  font-family: var(--font-family-reading);
+  font-size: clamp(2.125rem, 6vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.scope-word-card .plate__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 0.625rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--hairline-color);
+  min-height: 1.4rem;
+}
+.scope-word-card .plate__line:empty {
+  min-height: 0;
+  margin-top: 0.875rem;
+  padding: 0;
+}
+.scope-word-card .plate__pronunciation {
+  align-items: center;
+  row-gap: 0.35rem;
+  padding-bottom: 0.625rem;
+}
+.scope-word-card .plate__accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.scope-word-card .plate__note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--subhead-color);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.scope-word-card p.plate__note {
+  margin-top: 0.5rem;
+}
+.scope-word-card .plate__ipa {
+  color: var(--subhead-color);
+  font-family: var(--font-family-reading);
+  font-size: 0.875rem;
+}
+.scope-word-card .plate__pos {
+  color: var(--subhead-color);
+  font-family: var(--font-family-reading);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+.scope-word-card .plate__article {
+  color: var(--link-color);
+  font-family: var(--font-family-reading);
+  font-size: 0.875rem;
+}
+.scope-word-card .plate__loading {
+  color: var(--metadata-color);
+  font-size: 0.78rem;
+}
+.scope-word-card .plate__senses {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+}
+.scope-word-card .plate__senses li {
+  display: flex;
+  gap: 0.75rem;
+}
+.scope-word-card .plate__index {
+  padding-top: 0.15rem;
+  color: var(--metadata-color);
+  font-family: var(--font-family-reading);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 0.8125rem;
+}
+.scope-word-card .plate__sense {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.scope-word-card .plate__meaning {
+  color: var(--brand-ink);
+  font-family: var(--font-family-reading);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.scope-word-card .plate__gloss {
+  color: var(--subhead-color);
+  font-size: 0.8125rem;
+}
+.scope-word-card .plate__empty {
+  margin: 0.875rem 0 1rem;
+  color: var(--subhead-color);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.scope-word-card .plate__hint {
+  margin: 0.5rem 0 0;
+  color: var(--subhead-color);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.scope-word-card .plate__error {
+  margin: 0.8rem 0 0;
+  color: var(--danger-text-color);
+  font-size: 0.8rem;
+}
+.scope-word-card .plate__context {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline-color);
+}
+.scope-word-card .plate__context-kicker {
+  color: var(--subhead-color);
+  font: 500 0.8125rem/1.3 var(--font-family-ui);
+}
+.scope-word-card .plate__context blockquote {
+  margin: 0;
+  padding-left: 0.875rem;
+  border-left: 2px solid color-mix(in srgb, var(--dark-raspberry) 6%, var(--parallel-tint));
+  font-family: var(--font-family-reading);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.scope-word-card .plate__context q {
+  quotes: auto;
+}
+.scope-word-card .plate__context mark {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--parallel-tint);
+  color: var(--dark-raspberry);
+}
+.scope-word-card .plate__source {
+  padding-left: 1rem;
+  color: var(--metadata-color);
+  font-size: 0.75rem;
+}
+.scope-word-card .plate__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 1.375rem;
+}
+.scope-word-card .plate__save {
+  display: inline-flex;
+  flex: 1;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--action-color);
+  color: var(--on-brand-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+.scope-word-card .plate__save:hover {
+  background: var(--action-hover);
+}
+.scope-word-card .plate__save--busy {
+  cursor: progress;
+  opacity: 0.8;
+}
+.scope-word-card .plate__save--done {
+  background: var(--success-color);
+  color: var(--card-color);
+  cursor: default;
+}
+.scope-word-card .plate__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link-color);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+}
+.scope-word-card .plate__link:hover {
+  text-decoration: underline;
+}
+.scope-word-card .plate__fold {
+  display: grid;
+  width: 2.875rem;
+  height: 2.875rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0.55rem;
+  border: 1px solid var(--text-color);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+}
+.scope-word-card .plate__fold:hover {
+  background: var(--state-hover);
+}
+.scope-word-card .plate__fold app-emblem {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.scope-word-card .plate__senses li {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.scope-word-card .plate__sense {
+  flex: 1;
+  min-width: 0;
+}
+.scope-word-card .plate__report {
+  flex-basis: 100%;
+}
+.scope-word-card .plate__flag {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--metadata-color);
+  cursor: pointer;
+}
+.scope-word-card .plate__flag:hover,
+.scope-word-card .plate__flag.on {
+  background: var(--state-hover);
+  color: var(--link-color);
+}
+.scope-word-card .plate__senses .plate__flag {
+  opacity: 0;
+}
+.scope-word-card .plate__senses li:hover .plate__flag,
+.scope-word-card .plate__senses li:focus-within .plate__flag,
+.scope-word-card .plate__senses .plate__flag.on {
+  opacity: 1;
+}
+@media (hover: none) {
+  .scope-word-card .plate__senses .plate__flag {
+    opacity: 0.7;
+  }
+}
+.scope-word-card .plate__flag--word {
+  width: 2.875rem;
+  height: 2.875rem;
+}
+.scope-word-card .plate__line.context-match {
+  border-inline-start: 3px solid var(--brand-primary);
+  padding-inline-start: 6px;
+  font-weight: 600;
+}
+@media (max-width: 599px) {
+  .scope-word-card .plate {
+    padding: 0.625rem 1.375rem calc(1.5rem + env(safe-area-inset-bottom));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  }
+  .scope-word-card .plate::before {
+    width: 2.375rem;
+    height: 4px;
+    flex: 0 0 auto;
+    align-self: center;
+    margin-bottom: 0.875rem;
+    border-radius: 999px;
+    background: var(--control-border-color);
+    content: '';
+  }
+}
+.scope-speaker .speaker:disabled {
+  border-color: var(--hairline-color);
+  background: var(--nested-color);
+  color: var(--idle-speaker-color);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.scope-speaker .speaker {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--control-border-color);
+  border-radius: 50%;
+  background: var(--card-color);
+  color: var(--brand-primary);
+  cursor: pointer;
+}
+.scope-speaker .speaker.small {
+  width: 24px;
+  height: 24px;
+  border-color: var(--hairline-color);
+  color: var(--metadata-color);
+}
+.scope-speaker .speaker:hover {
+  border-color: var(--brand-primary);
+}
+.scope-speaker .speaker.on {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--on-brand-color);
+}
+.scope-speaker .slow {
+  color: var(--brand-primary);
+  font: 11px var(--font-family-ui);
+}
+.scope-speaker .unverified {
+  color: var(--metadata-color);
+  font-size: 0.68rem;
+  cursor: help;
+  text-decoration: underline dotted;
+}
 .scope-discover :host {
   display: block;
   min-height: calc(100vh - var(--header-height));
@@ -5946,10 +6331,32 @@ tui-data-list button[tuiOption].context-button.negative {
         </div>
       </div>
   </section>
+  <section class="harness-card" id="reader-alternative-speaker">
+    <header>
+      <h2>Reader — a pronunciation without a recording</h2>
+      <p class="harness-source">word-card.component.html, pronunciation-speaker.component.ts</p>
+      <p class="harness-rule">A weak form needs its own recording. The browser voice can only read the main form.</p>
+      <label class="harness-toggle">
+        <input type="checkbox" data-card="reader-alternative-speaker" checked>
+        <code>weak form has no clip</code>
+      </label>
+    </header>
+
+      <div class="scope-word-card scope-speaker harness-frame">
+        <div class="plate__line plate__pronunciation">
+          <span class="plate__ipa">/de/</span>
+          <span class="plate__accent"><small>Spain</small>
+            <button type="button" class="speaker" data-blocked aria-label="Play the Spain pronunciation"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
+          </span>
+          <small class="plate__note">forma débil, habitual en el habla seguida</small>
+        </div>
+        <p class="plate__note" data-note>The greyed one has no recording yet.</p>
+      </div>
+  </section>
   <section class="harness-card" id="discover-alternative-speaker">
     <header>
       <h2>Discover — the speaker of an alternative with no recording</h2>
-      <p class="harness-source">discover.component.html:180,198</p>
+      <p class="harness-source">discover.component.html, pronunciation-speaker.component.ts</p>
       <p class="harness-rule">Synthesis can only say the spelling, so past the first an alternative plays only from its own clip; until then it is greyed and the row says why.</p>
       <label class="harness-toggle">
         <input type="checkbox" data-card="discover-alternative-speaker" checked>

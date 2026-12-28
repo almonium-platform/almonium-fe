@@ -10,6 +10,10 @@
 .plate__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; margin-top: .625rem; padding-bottom: .875rem; border-bottom: 1px solid var(--hairline-color); min-height: 1.4rem; }
 // Nothing to say between the word and its senses: the hairline alone (J6).
 .plate__line:empty { min-height: 0; margin-top: .875rem; padding: 0; }
+.plate__pronunciation { align-items: center; row-gap: .35rem; padding-bottom: .625rem; }
+.plate__accent { display: inline-flex; align-items: center; gap: .3rem; }
+.plate__note { flex-basis: 100%; margin: 0; color: var(--subhead-color); font-size: .78rem; line-height: 1.45; }
+p.plate__note { margin-top: .5rem; }
 .plate__ipa { color: var(--subhead-color); font-family: var(--font-family-reading); font-size: .875rem; }
 .plate__pos { color: var(--subhead-color); font-family: var(--font-family-reading); font-size: .875rem; font-style: italic; }
 .plate__article { color: var(--link-color); font-family: var(--font-family-reading); font-size: .875rem; }
