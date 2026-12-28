@@ -2549,7 +2549,6 @@
     "2222119281428662005": "{$headwords} different ones",
     "2127901520182992897": "about {$count} words a sentence",
     "2537484641887188107": "Building your review queue…",
-    "4267963415690864736": "Review · {$INTERPOLATION}",
     "548212521892909902": "{$INTERPOLATION} of them make a session. The rest keep their place; there is no debt to clear.",
     "4315002185443496863": "Nothing is due right now",
     "8953385625460304422": "Your queue is caught up for {$INTERPOLATION}. Almo brings words back when there is useful work in them.",

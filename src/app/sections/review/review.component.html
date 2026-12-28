@@ -7,7 +7,6 @@
     <section class="overview-shell">
       <header class="overview-header">
         <div class="overview-copy">
-          <p i18n class="eyebrow">Review · {{ displayLanguageName }}</p>
           @if (summary.dueCount > 0) {
             <h1>{{ dueHeading(summary.dueCount) }}</h1>
             <p i18n>{{ sessionSizeWord(summary.sessionSize) }} of them make a session. The rest keep their place; there is no debt to clear.</p>
