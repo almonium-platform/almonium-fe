@@ -19,7 +19,7 @@ import {TargetLanguageDropdownService} from '../../services/target-language-drop
 import {UserInfoService} from '../../services/user-info.service';
 import {getErrorMessage} from '../../shared/http-error';
 import {CHROME_STORE_URL} from '../../shared/store-links';
-import {varietyRow} from '../../shared/language-varieties';
+import {varietyLabel} from '../../shared/language-varieties';
 import {
   DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
 } from './discover.service';
@@ -1034,8 +1034,7 @@ export class DiscoverComponent implements OnInit {
 
   /** "British" for en-GB; the bare tag when this build does not know the variety. */
   protected varietyLabel(tag: string): string {
-    const language = this.lookup?.language ?? this.fieldLanguage;
-    return varietyRow(language)?.varieties.find(variety => variety.tag.toLowerCase() === tag.toLowerCase())?.label ?? tag;
+    return varietyLabel(this.lookup?.language ?? this.fieldLanguage, tag);
   }
 
   /**

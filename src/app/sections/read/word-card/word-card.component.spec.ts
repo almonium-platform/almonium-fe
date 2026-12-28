@@ -78,21 +78,21 @@ describe('WordCardComponent', () => {
       variety: 'en-GB', ipa: '/ˈhæ.pi/', clipUrl: null, clipStatus: null, segments: null, senses: [1], matchesContext: true,
       syllables: [{text: 'hap', stress: 'primary' as const}, {text: 'py'}],
     };
-    const element = render(false, {...lookup, pronunciations: [reading, {...reading, variety: 'en-US'}]});
+    const element = render(false, {...lookup, language: LanguageCode.EN, pronunciations: [reading, {...reading, variety: 'en-US'}]});
     expect(element.querySelectorAll('app-syllables').length).toBe(1);
     expect(element.querySelectorAll('.plate__ipa').length).toBe(1);
     const line = element.querySelector('[aria-current=true]')?.textContent;
-    expect(line).toContain('en-GB');
-    expect(line).toContain('en-US');
+    expect(line).toContain('British');
+    expect(line).toContain('American');
   });
 
   it('shows strong and weak readings once each across regions', () => {
     const strong = {variety: 'es-ES', ipa: '/ˈde/', clipUrl: null, clipStatus: null, segments: null, senses: [1, 2]};
     const weak = {...strong, ipa: '/de/', context: 'forma débil', senses: [1]};
-    const element = render(false, {...lookup, pronunciations: [strong, weak, {...strong, variety: 'es-MX'}, {...weak, variety: 'es-MX'}]});
+    const element = render(false, {...lookup, language: LanguageCode.ES, pronunciations: [strong, weak, {...strong, variety: 'es-MX'}, {...weak, variety: 'es-MX'}]});
     expect(Array.from(element.querySelectorAll('.plate__ipa'), el => el.textContent)).toEqual(['/ˈde/', '/de/']);
     expect(Array.from(element.querySelectorAll('.plate__line small'), el => el.textContent?.trim()))
-      .toEqual(['es-ES, es-MX', 'es-ES, es-MX · forma débil']);
+      .toEqual(['Spain, Mexico', 'Spain, Mexico · forma débil']);
   });
 
   it('opens the matched occurrence first and keeps ordinary order for a retired sense', () => {

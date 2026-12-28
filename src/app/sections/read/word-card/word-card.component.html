@@ -19,7 +19,7 @@
       @if (!common && reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
       <span class="plate__ipa">{{ reading.ipa }}</span>
       <small>
-        @for (accent of accents; track accent.variety) {{{ accent.variety }}@if (!$last) {, }}
+        @for (accent of accents; track accent.variety) {{{ varietyLabel(lookup?.language ?? language, accent.variety) }}@if (!$last) {, }}
         @if (reading.context) { · {{ reading.context }} }
       </small>
     </div>

@@ -111,3 +111,8 @@ export function varietyOf(language: LanguageCode, tag: string | null | undefined
   if (!row) return null;
   return row.varieties.find(variety => variety.tag.toLowerCase() === tag?.toLowerCase()) ?? row.varieties[0];
 }
+
+/** Keep an unfamiliar pronunciation tag visible instead of labelling it as the default accent. */
+export function varietyLabel(language: LanguageCode, tag: string): string {
+  return varietyRow(language)?.varieties.find(variety => variety.tag.toLowerCase() === tag.toLowerCase())?.label ?? tag;
+}

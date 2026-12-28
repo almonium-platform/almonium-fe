@@ -7,6 +7,7 @@ import {CardService} from '../../../services/card.service';
 import {LanguageNameService} from '../../../services/language-name.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {ReturnPathService} from '../../../services/return-path.service';
+import {varietyLabel} from '../../../shared/language-varieties';
 import {getErrorMessage} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
@@ -46,6 +47,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordCardComponent implements OnChanges {
+  protected readonly varietyLabel = varietyLabel;
   protected readonly pronunciationGroups = pronunciationGroups;
   protected readonly sharedPronunciation = sharedPronunciation;
   protected readonly syllablesFor = syllablesFor;
