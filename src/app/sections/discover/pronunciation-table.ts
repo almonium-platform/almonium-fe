@@ -1,5 +1,5 @@
 import {DiscoverPronunciation} from './discover.service';
-import {sharedPronunciation} from './said';
+import {pronunciationGroups, sharedPronunciation} from './said';
 import {SenseRow} from './word-sheet';
 
 /** A transcription with its own speaker; `playable` is false when it has no clip and synthesis would say another. */
@@ -43,6 +43,8 @@ export interface PronunciationTable {
   /** Empty for a one-column word. */
   columns: PronunciationColumn[];
   rows: PronunciationRow[];
+  /** When only some readings coincide, show one line per sound with all its speakers. */
+  groups?: PronunciationReading[][];
   shared?: ReturnType<typeof sharedPronunciation>;
   /** Speakers greyed for want of a clip, which the one line under the table accounts for. */
   pending: number;
@@ -92,7 +94,11 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
       if (shared && cells.every(cell => cell.lines.length)) cells.forEach(cell => cell.shared = shared);
     });
   }
-  return {columns, rows, pending: shown.size, shared: columns.length ? null : sharedPronunciation(pronunciations, plainLetters)};
+  const shared = columns.length ? null : sharedPronunciation(pronunciations, plainLetters);
+  const accents = pronunciationGroups(pronunciations, plainLetters);
+  const groups = !shared?.sound && accents.length < pronunciations.length
+    ? accents.map(group => group.map(p => readings.get(p)!)) : undefined;
+  return {columns, rows, pending: shown.size, shared, groups};
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {

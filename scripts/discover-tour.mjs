@@ -37,8 +37,8 @@ try {
     const title = await sheet.locator('#entry-title').innerText();
     const accents = sheet.locator('.other-accents');
     if (await accents.isVisible()) await accents.click();
-    const readings = [];
-    for (const accent of await sheet.locator('.accent').all()) {
+    const readings = await sheet.locator('.pronunciations.grouped .voice:visible').allInnerTexts();
+    for (const accent of await sheet.locator('.pronunciations:not(.grouped) .accent').all()) {
       const label = await accent.locator('.variety').innerText();
       for (const voice of await accent.locator('.voice:visible').allInnerTexts()) readings.push(label + ' ' + voice);
     }

@@ -12,16 +12,15 @@
   @let readings = conditionedReadings;
   @let common = sharedPronunciation(readings);
   @if (common?.syllables; as parts) { <app-syllables [parts]="parts" /> }
-  @for (reading of common?.sound ? readings.slice(0, 1) : readings; track $index) {
+  @for (accents of pronunciationGroups(readings); track accents[0]) {
+    @let reading = accents[0];
     <div class="plate__line" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
       @if (reading.form) { <strong>{{ readingLabel(reading, lookup?.lexemes) }}</strong> }
       @if (!common && reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
       <span class="plate__ipa">{{ reading.ipa }}</span>
       <small>
-        @if (common?.sound) {
-          @for (accent of readings; track accent.variety) { {{ accent.variety }}@if (!$last) {, } }
-        } @else { {{ reading.variety }} }
-        {{ reading.context }}
+        @for (accent of accents; track accent.variety) {{{ accent.variety }}@if (!$last) {, }}
+        @if (reading.context) { · {{ reading.context }} }
       </small>
     </div>
   }

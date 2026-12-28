@@ -579,15 +579,27 @@ describe('DiscoverComponent', () => {
     const niche = (variety: string, ipa: string, clipUrl: string | null = null, senses = [1, 2]): DiscoverPronunciation =>
       ({variety, ipa, clipUrl, clipStatus: clipUrl ? 'verified' : null, segments: [{text: ipa, differs: true}], senses});
 
-    it('holds them on its row joined by "or", each with its own speaker', async () => {
+    it('groups identical alternatives in the preferred order and keeps each accent’s own playback eligibility', async () => {
       const element = await render(lookupOf([niche('en-GB', '/ˈniːʃ/'), niche('en-GB', '/ˈnɪtʃ/'),
-        niche('en-US', '/ˈnɪtʃ/'), niche('en-US', '/ˈniːʃ/')]), null);
-      const rows = pronunciationRows(element);
-      expect(rows.length).toBe(2);
-      expect(Array.from(rows[0].querySelectorAll('.transcription')).map(span => span.textContent)).toEqual(['/ˈniːʃ/', '/ˈnɪtʃ/']);
-      expect(Array.from(rows[1].querySelectorAll('.transcription')).map(span => span.textContent)).toEqual(['/ˈnɪtʃ/', '/ˈniːʃ/']);
-      expect(rows[0].querySelectorAll('.or').length).toBe(1);
-      expect(element.querySelectorAll('.pronunciations button.speaker').length).toBe(4);
+        niche('en-US', '/ˈnɪtʃ/'), niche('en-US', '/ˈniːʃ/')]), 'en-US');
+      const voices = Array.from(element.querySelectorAll('.pronunciations .voice'));
+      expect(voices.map(row => row.querySelector('.transcription')?.textContent)).toEqual(['/ˈnɪtʃ/', '/ˈniːʃ/']);
+      expect(voices.map(row => Array.from(row.querySelectorAll('.variety'), label => label.textContent))).toEqual([
+        ['American', 'British'], ['American', 'British'],
+      ]);
+      expect(voices.map(row => Array.from(row.querySelectorAll<HTMLButtonElement>('button.speaker'), button => button.disabled)))
+        .toEqual([[false, true], [true, false]]);
+    });
+
+    it('shows a shared conditional reading once with its own meaning range and keeps a third accent distinct', async () => {
+      const strong = niche('en-GB', '/ˈde/');
+      const weak = {...niche('en-GB', '/de/', null, [1]), context: 'weak form'};
+      const element = await render(lookupOf([strong, weak, {...strong, variety: 'en-US'}, {...weak, variety: 'en-US'},
+        niche('en-AU', '/dɛ/')]), null);
+      expect(Array.from(element.querySelectorAll('.pronunciations .transcription'), el => el.textContent)).toEqual(['/ˈde/', '/de/', '/dɛ/']);
+      expect(element.querySelectorAll('.reading-context').length).toBe(1);
+      expect(element.querySelector('.reading-context')?.parentElement?.textContent).toContain('meaning 1');
+      expect(element.querySelectorAll('.pronunciations .speaker').length).toBe(5);
     });
 
     it('greys the speaker of an alternative with no clip past the first, and says why under the row', async () => {

@@ -12,7 +12,7 @@ import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {readingLabel} from '../../discover/entry-shape';
 import {MeaningView} from '../../discover/meaning-view';
 import {MeaningViewComponent} from '../../discover/meaning-view.component';
-import {plainLettersChosen, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
+import {plainLettersChosen, pronunciationGroups, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
 import {entryProgressLabel, followEntry} from '../../discover/entry-progress';
 import {EntryReportComponent} from '../../discover/report/entry-report.component';
@@ -46,6 +46,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WordCardComponent implements OnChanges {
+  protected readonly pronunciationGroups = pronunciationGroups;
   protected readonly sharedPronunciation = sharedPronunciation;
   protected readonly syllablesFor = syllablesFor;
   protected readonly readingLabel = readingLabel;

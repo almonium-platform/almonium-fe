@@ -86,6 +86,15 @@ describe('WordCardComponent', () => {
     expect(line).toContain('en-US');
   });
 
+  it('shows strong and weak readings once each across regions', () => {
+    const strong = {variety: 'es-ES', ipa: '/ˈde/', clipUrl: null, clipStatus: null, segments: null, senses: [1, 2]};
+    const weak = {...strong, ipa: '/de/', context: 'forma débil', senses: [1]};
+    const element = render(false, {...lookup, pronunciations: [strong, weak, {...strong, variety: 'es-MX'}, {...weak, variety: 'es-MX'}]});
+    expect(Array.from(element.querySelectorAll('.plate__ipa'), el => el.textContent)).toEqual(['/ˈde/', '/de/']);
+    expect(Array.from(element.querySelectorAll('.plate__line small'), el => el.textContent?.trim()))
+      .toEqual(['es-ES, es-MX', 'es-ES, es-MX · forma débil']);
+  });
+
   it('opens the matched occurrence first and keeps ordinary order for a retired sense', () => {
     expect(render(false, lookup, 'key-2').querySelector('.plate__meaning')?.textContent).toBe('bank');
     TestBed.resetTestingModule();

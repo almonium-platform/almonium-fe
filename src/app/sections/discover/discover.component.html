@@ -243,82 +243,114 @@
               </div>
             }
           }
-          <!-- Accents are rows, meanings are columns (design 7a); a one-column word has no header row (5c). -->
-          <div class="pronunciations" [class.shared-sound]="!!commonSound" [class.by-meaning]="columns" role="table" aria-label="Pronunciations" i18n-aria-label
-               [style.grid-template-columns]="'minmax(64px, max-content) repeat(' + (columns || 1) + ', max-content)'">
-            @if (columns) {
-              @if (litColumn >= 0) {
-                <span class="band" aria-hidden="true" [style.grid-area]="'1 / ' + (litColumn + 2) + ' / ' + (table.rows.length + 2) + ' / ' + (litColumn + 3)"></span>
-              }
-              <div class="head" role="row">
-                @for (column of table.columns; track $index) {
-                  <span class="column-head" role="columnheader" [style.grid-area]="'1 / ' + ($index + 2)">
-                    {{ column.partsOfSpeech }} <span class="numbers">{{ column.numbers }}</span>
-                  </span>
-                }
-              </div>
-            }
-            @for (row of table.rows; track row.variety; let rowIndex = $index) {
-              <div class="accent" role="row" [class.folded]="rowIndex > 0 && !otherAccentsOpen && !commonSound">
-                <span class="variety" role="rowheader" [style.grid-area]="(rowIndex + firstRow) + ' / 1'">{{ varietyLabel(row.variety) }}</span>
-                @for (cell of row.cells; track cell.column) {
-                  <div class="cell" role="cell" [class.lit]="cellLit(cell)"
-                       [style.grid-area]="(rowIndex + firstRow) + ' / ' + (cell.column + 2) + ' / auto / span ' + cell.span">
-                    @if (columns && cell.span === 1) {
-                      <span class="column-head in-cell">{{ table.columns[cell.column].partsOfSpeech }} <span class="numbers">{{ table.columns[cell.column].numbers }}</span></span>
-                    }
-                    @for (line of cell.lines; track $index; let firstLine = $first) {
-                      <span class="voice-line">
-                        @for (voice of line; track voice.key; let first = $first) {
-                          @let pronunciation = voice.pronunciation;
-                          <!-- "or" travels with the reading after it, so a wrapped line starts with it (design 7c). -->
-                          <span class="alternative">
-                          @if (!(first && firstLine) && !pronunciation.context && !pronunciation.form) { <span i18n class="or">or</span> }
-                          <!-- Pointing at a reading lights the senses that take it; the speaker inside is the control. -->
-                          <span class="voice" [class.context-match]="pronunciation.matchesContext" [attr.aria-current]="pronunciation.matchesContext || null" [class.hovered]="columns && hoveredReading === pronunciation"
-                                (mouseenter)="hoveredReading = pronunciation" (mouseleave)="hoveredReading = null"
-                                (focusin)="hoveredReading = pronunciation" (focusout)="hoveredReading = null">
-                            @if (pronunciation.form) { <strong class="form">{{ readingLabel(pronunciation, lookup?.lexemes) }}</strong> }
-                            @if (pronunciation.spelling && pronunciation.spelling !== pronunciation.reading) { <strong>{{ pronunciation.spelling }}</strong> }
-                            @if (pronunciation.reading) { <span class="native-reading">{{ pronunciation.reading }}</span> }
-                            @if (!table.shared?.syllables && (!cell.shared?.syllables || rowIndex === 0) && pronunciation.syllables; as parts) { <app-syllables [parts]="parts" /> }
-                            @if (transcriptionShown && !commonSound && (!cell.shared?.sound || rowIndex === 0)) {
-                              @if (plainLetters && pronunciation.respelling) {
-                                <span class="transcription respelling">{{ pronunciation.respelling }}</span>
-                              } @else if (pronunciation.segments) {
-                                <span class="transcription">@for (segment of pronunciation.segments; track $index) {<span [class.differs]="segment.differs">{{ segment.text }}</span>}</span>
-                              } @else if (pronunciation.ipa) {
-                                <span class="transcription">{{ pronunciation.ipa }}</span>
-                              }
-                            }
-                            <button type="button" class="speaker" [class.on]="playing === voice.key" [disabled]="!voice.playable"
-                                    [attr.title]="voice.playable ? null : noRecordingTitle"
-                                    (click)="listen(pronunciation)" [attr.aria-label]="listenLabel(pronunciation)">
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                   stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
-                            </button>
-                            @if (pronunciation.qualifier) { <small class="reading-context">{{ pronunciation.qualifier }}</small> }
-                            @if (pronunciation.context) { <small class="reading-context">{{ pronunciation.context }}</small> }
-                            @if (playing === voice.key && slow) { <span i18n class="slow">slow</span> }
-                            @if (pronunciation.clipStatus === 'unverified') {
-                              <small i18n class="unverified" [title]="unverifiedClipTitle">unverified</small>
-                            }
-                          </span>
-                          </span>
-                        }
-                      </span>
-                    }
-                  </div>
-                }
-              </div>
-            }
-          </div>
-          @if (table.rows.length > 1 && !otherAccentsOpen && !commonSound) {
-            <button type="button" class="other-accents" (click)="otherAccentsOpen = true">
-              {{ otherAccents }}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                   stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          <ng-template #speaker let-voice>
+            @let pronunciation = voice.pronunciation;
+            <button type="button" class="speaker" [class.on]="playing === voice.key" [disabled]="!voice.playable"
+                    [attr.title]="voice.playable ? null : noRecordingTitle"
+                    (click)="listen(pronunciation)" [attr.aria-label]="listenLabel(pronunciation)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                   stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
             </button>
+            @if (playing === voice.key && slow) { <span i18n class="slow">slow</span> }
+            @if (pronunciation.clipStatus === 'unverified') {
+              <small i18n class="unverified" [title]="unverifiedClipTitle">unverified</small>
+            }
+          </ng-template>
+          @if (table.groups; as groups) {
+            <div class="pronunciations grouped" aria-label="Pronunciations" i18n-aria-label role="group">
+              @for (group of groups; track group) {
+                @let reading = group[0].pronunciation;
+                <div class="voice" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null"
+                     (mouseenter)="hoveredReading = reading" (mouseleave)="hoveredReading = null"
+                     (focusin)="hoveredReading = reading" (focusout)="hoveredReading = null">
+                  @if (reading.form) { <strong>{{ readingLabel(reading, lookup?.lexemes) }}</strong> }
+                  @if (reading.spelling && reading.spelling !== reading.reading) { <strong>{{ reading.spelling }}</strong> }
+                  @if (reading.reading) { <span class="native-reading">{{ reading.reading }}</span> }
+                  @if (!table.shared?.syllables && reading.syllables; as parts) { <app-syllables [parts]="parts" /> }
+                  @if (transcriptionShown) {
+                    <span class="transcription" [class.respelling]="plainLetters && reading.respelling">{{ (plainLetters && reading.respelling) || reading.ipa }}</span>
+                  }
+                  @if (columns) { <small>{{ senseNumbers(reading.senses) }}</small> }
+                  @for (voice of group; track voice.key) {
+                    <span class="accent">
+                      <span class="variety">{{ varietyLabel(voice.pronunciation.variety) }}</span>
+                      <ng-container [ngTemplateOutlet]="speaker" [ngTemplateOutletContext]="{$implicit: voice}" />
+                    </span>
+                  }
+                  @if (reading.qualifier) { <small class="reading-context">{{ reading.qualifier }}</small> }
+                  @if (reading.context) { <small class="reading-context">{{ reading.context }}</small> }
+                </div>
+              }
+            </div>
+          } @else {
+            <!-- Accents are rows, meanings are columns (design 7a); a one-column word has no header row (5c). -->
+            <div class="pronunciations" [class.shared-sound]="!!commonSound" [class.by-meaning]="columns" role="table" aria-label="Pronunciations" i18n-aria-label
+                 [style.grid-template-columns]="'minmax(64px, max-content) repeat(' + (columns || 1) + ', max-content)'">
+              @if (columns) {
+                @if (litColumn >= 0) {
+                  <span class="band" aria-hidden="true" [style.grid-area]="'1 / ' + (litColumn + 2) + ' / ' + (table.rows.length + 2) + ' / ' + (litColumn + 3)"></span>
+                }
+                <div class="head" role="row">
+                  @for (column of table.columns; track $index) {
+                    <span class="column-head" role="columnheader" [style.grid-area]="'1 / ' + ($index + 2)">
+                      {{ column.partsOfSpeech }} <span class="numbers">{{ column.numbers }}</span>
+                    </span>
+                  }
+                </div>
+              }
+              @for (row of table.rows; track row.variety; let rowIndex = $index) {
+                <div class="accent" role="row" [class.folded]="rowIndex > 0 && !otherAccentsOpen && !commonSound">
+                  <span class="variety" role="rowheader" [style.grid-area]="(rowIndex + firstRow) + ' / 1'">{{ varietyLabel(row.variety) }}</span>
+                  @for (cell of row.cells; track cell.column) {
+                    <div class="cell" role="cell" [class.lit]="cellLit(cell)"
+                         [style.grid-area]="(rowIndex + firstRow) + ' / ' + (cell.column + 2) + ' / auto / span ' + cell.span">
+                      @if (columns && cell.span === 1) {
+                        <span class="column-head in-cell">{{ table.columns[cell.column].partsOfSpeech }} <span class="numbers">{{ table.columns[cell.column].numbers }}</span></span>
+                      }
+                      @for (line of cell.lines; track $index; let firstLine = $first) {
+                        <span class="voice-line">
+                          @for (voice of line; track voice.key; let first = $first) {
+                            @let pronunciation = voice.pronunciation;
+                            <!-- "or" travels with the reading after it, so a wrapped line starts with it (design 7c). -->
+                            <span class="alternative">
+                            @if (!(first && firstLine) && !pronunciation.context && !pronunciation.form) { <span i18n class="or">or</span> }
+                            <!-- Pointing at a reading lights the senses that take it; the speaker inside is the control. -->
+                            <span class="voice" [class.context-match]="pronunciation.matchesContext" [attr.aria-current]="pronunciation.matchesContext || null" [class.hovered]="columns && hoveredReading === pronunciation"
+                                  (mouseenter)="hoveredReading = pronunciation" (mouseleave)="hoveredReading = null"
+                                  (focusin)="hoveredReading = pronunciation" (focusout)="hoveredReading = null">
+                              @if (pronunciation.form) { <strong class="form">{{ readingLabel(pronunciation, lookup?.lexemes) }}</strong> }
+                              @if (pronunciation.spelling && pronunciation.spelling !== pronunciation.reading) { <strong>{{ pronunciation.spelling }}</strong> }
+                              @if (pronunciation.reading) { <span class="native-reading">{{ pronunciation.reading }}</span> }
+                              @if (!table.shared?.syllables && (!cell.shared?.syllables || rowIndex === 0) && pronunciation.syllables; as parts) { <app-syllables [parts]="parts" /> }
+                              @if (transcriptionShown && !commonSound && (!cell.shared?.sound || rowIndex === 0)) {
+                                @if (plainLetters && pronunciation.respelling) {
+                                  <span class="transcription respelling">{{ pronunciation.respelling }}</span>
+                                } @else if (pronunciation.segments) {
+                                  <span class="transcription">@for (segment of pronunciation.segments; track $index) {<span [class.differs]="segment.differs">{{ segment.text }}</span>}</span>
+                                } @else if (pronunciation.ipa) {
+                                  <span class="transcription">{{ pronunciation.ipa }}</span>
+                                }
+                              }
+                              <ng-container [ngTemplateOutlet]="speaker" [ngTemplateOutletContext]="{$implicit: voice}" />
+                              @if (pronunciation.qualifier) { <small class="reading-context">{{ pronunciation.qualifier }}</small> }
+                              @if (pronunciation.context) { <small class="reading-context">{{ pronunciation.context }}</small> }
+                            </span>
+                            </span>
+                          }
+                        </span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+            @if (table.rows.length > 1 && !otherAccentsOpen && !commonSound) {
+              <button type="button" class="other-accents" (click)="otherAccentsOpen = true">
+                {{ otherAccents }}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+            }
           }
           @if (transcriptionFolds || (transcriptionShown && canRespell)) {
             <p class="said-as">

@@ -79,3 +79,15 @@ export function sharedPronunciation(readings: DiscoverPronunciation[], plainLett
     ? first : null;
   return first.syllables || sound ? {syllables: first.syllables, sound} : null;
 }
+
+/** Each alternative has its own set of accents. Preserve the first accent's order and
+ * keep recordings separate even when their transcription and usage are shared. */
+export function pronunciationGroups(readings: DiscoverPronunciation[], plainLetters = false): DiscoverPronunciation[][] {
+  const groups: DiscoverPronunciation[][] = [];
+  for (const reading of readings) {
+    const group = groups.find(accents => sharedPronunciation([...accents, reading], plainLetters)?.sound);
+    if (group) group.push(reading);
+    else groups.push([reading]);
+  }
+  return groups;
+}
