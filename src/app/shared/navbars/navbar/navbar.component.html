@@ -329,25 +329,7 @@
                  #dropdown="tuiDropdown"
                  [tuiDropdown]="dropdownTemplate"
             >
-              <!-- The panel already floats; a hover card off it would be a third layer over the row
-                   that spawned it, repeating the row's own actions. The avatar is a link instead. -->
-              @if (isBookRow(notification)) {
-                <span class="notification-cover" aria-hidden="true">
-                  <app-book-cover [title]="notification.contextTitle ?? notification.title" [author]="''" [workSlug]="notification.referenceId" [coverUrl]="notification.pictureUrl"></app-book-cover>
-                </span>
-              } @else {
-                <button type="button"
-                        class="notification-avatar"
-                        [attr.aria-label]="senderProfileLabel(notification)"
-                        (click)="openSenderProfile(notification)">
-                  <app-avatar
-                    [avatarUrl]="notification.pictureUrl"
-                    [username]="notification.senderUsername"
-                  ></app-avatar>
-                </button>
-              }
-
-              <div class="notification-content" (keydown.enter)="onNotificationClick(notification)" tabindex="0" (click)="onNotificationClick(notification)">
+              <ng-template #summary>
                 <div class="notification-row">
                   <div class="notification-message" [innerHTML]="notificationSummary(notification)"></div>
                   <div class="notification-meta">
@@ -357,24 +339,49 @@
                     }
                   </div>
                 </div>
-                <!-- The bell row is the fastest path to accepting; Requests in People is
-                     the same list for when the bell has already been cleared. -->
-                @if (bookActionLabel(notification); as action) {
-                  <span class="notification-action">{{ action }}</span>
-                }
-                @if (isActionableRequest(notification)) {
-                  <div class="notification-actions">
-                    <button i18n type="button"
-                            class="request-action accept"
-                            [disabled]="requestActionInProgressIds.has(notification.referenceId)"
-                            (click)="acceptFriendRequest(notification, $event)">Accept</button>
-                    <button i18n type="button"
-                            class="request-action decline"
-                            [disabled]="requestActionInProgressIds.has(notification.referenceId)"
-                            (click)="declineFriendRequest(notification, $event)">Decline</button>
+              </ng-template>
+              @if (isBookRow(notification)) {
+                <a class="notification-book" [routerLink]="notification.bookLink" (click)="onNotificationClick(notification)">
+                  <span class="notification-cover" aria-hidden="true">
+                    <app-book-cover [title]="notification.contextTitle ?? notification.title" [author]="''" [workSlug]="notification.referenceId" [coverUrl]="notification.pictureUrl"></app-book-cover>
+                  </span>
+                  <div class="notification-content">
+                    <ng-container *ngTemplateOutlet="summary" />
+                    @if (notification.bookLink) {
+                      <span class="notification-action" (contextmenu)="$event.stopPropagation()">{{ bookActionLabel(notification) }}</span>
+                    }
                   </div>
-                }
-              </div>
+                </a>
+              } @else {
+                <!-- The panel already floats; a hover card off it would be a third layer over the row
+                     that spawned it, repeating the row's own actions. The avatar is a link instead. -->
+                <button type="button"
+                        class="notification-avatar"
+                        [attr.aria-label]="senderProfileLabel(notification)"
+                        (click)="openSenderProfile(notification)">
+                  <app-avatar
+                    [avatarUrl]="notification.pictureUrl"
+                    [username]="notification.senderUsername"
+                  ></app-avatar>
+                </button>
+                <div class="notification-content" (keydown.enter)="onNotificationClick(notification)" tabindex="0" (click)="onNotificationClick(notification)">
+                  <ng-container *ngTemplateOutlet="summary" />
+                  <!-- The bell row is the fastest path to accepting; Requests in People is
+                       the same list for when the bell has already been cleared. -->
+                  @if (isActionableRequest(notification)) {
+                    <div class="notification-actions">
+                      <button i18n type="button"
+                              class="request-action accept"
+                              [disabled]="requestActionInProgressIds.has(notification.referenceId)"
+                              (click)="acceptFriendRequest(notification, $event)">Accept</button>
+                      <button i18n type="button"
+                              class="request-action decline"
+                              [disabled]="requestActionInProgressIds.has(notification.referenceId)"
+                              (click)="declineFriendRequest(notification, $event)">Decline</button>
+                    </div>
+                  }
+                </div>
+              }
             </div>
           }
         }

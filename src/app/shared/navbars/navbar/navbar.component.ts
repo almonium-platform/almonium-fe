@@ -1,8 +1,8 @@
 import {getErrorMessage} from '../../http-error';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject, ChangeDetectionStrategy } from '@angular/core';
 import {FormsModule} from "@angular/forms";
-import {NgClass, NgStyle} from "@angular/common";
-import {Router, RouterLink} from "@angular/router";
+import {NgClass, NgStyle, NgTemplateOutlet} from "@angular/common";
+import {Router, RouterLink, UrlTree} from "@angular/router";
 import {EmblemComponent} from "../../emblem/emblem.component";
 import {DEFAULT_UI_PREFERENCES, UIPreferences, UserInfo} from "../../../models/userinfo.model";
 import {LanguageCode} from "../../../models/language.enum";
@@ -35,6 +35,8 @@ import {LanguageNameService} from "../../../services/language-name.service";
 import {SocialService} from "../../../sections/social/social.service";
 import {RelationshipAction} from "../../relationship.model";
 
+type NotificationRow = Notification & {bookLink: UrlTree | null};
+
 const RECENT_LANGUAGES_KEY = 'recent_target_languages';
 const LANGUAGE_CREST_SESSIONS_KEY = 'language_crest_hint_sessions';
 const LANGUAGE_CREST_SESSION_KEY = 'language_crest_hint_seen';
@@ -50,6 +52,7 @@ const REQUEST_ANSWER_FAILED = $localize`Could not answer the friend request`;
     FormsModule,
     NgClass,
     NgStyle,
+    NgTemplateOutlet,
     NgClickOutsideDirective,
     RouterLink,
     AvatarComponent,
@@ -123,7 +126,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   protected hasUnreadMessages = false;
   protected unreadNotificationsCount = 0;
 
-  protected notifications: Notification[] = [];
+  protected notifications: NotificationRow[] = [];
   protected readonly requestActionInProgressIds = new Set<string>();
   private pendingRequestIds = new Set<string>();
   private readonly notificationGroupIds = new Map<string, string[]>();
@@ -300,7 +303,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     });
   }
 
-  private collapseNotifications(notifications: Notification[]): Notification[] {
+  private collapseNotifications(notifications: Notification[]): NotificationRow[] {
     const groups = new Map<string, Notification[]>();
 
     for (const notification of notifications) {
@@ -315,7 +318,12 @@ export class NavbarComponent implements OnInit, OnDestroy {
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       )[0];
       this.notificationGroupIds.set(newest.id, group.map(notification => notification.id));
-      return {...newest, readAt: group.every(notification => notification.readAt) ? newest.readAt : null};
+      const path = isBookNotification(newest) ? this.bookNotificationPath(newest) : null;
+      return {
+        ...newest,
+        bookLink: path ? this.router.parseUrl(path) : null,
+        readAt: group.every(notification => notification.readAt) ? newest.readAt : null,
+      };
     });
 
     return collapsed.sort(
@@ -721,10 +729,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
       case NotificationType.FRIENDSHIP_REQUESTED:
         void this.router.navigate(['/social'], {queryParams: {requests: 'received'}}).then();
         break;
-      default: {
-        const path = this.bookNotificationPath(notification);
-        if (path) void this.router.navigateByUrl(path);
-      }
     }
     this.markNotificationAsRead(notification);
   }

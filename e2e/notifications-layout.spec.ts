@@ -31,8 +31,26 @@ const user = {
   },
 };
 
+const book = {
+  id: '01989f47-4c2a-7a10-9e5b-751983624a25',
+  editionSlug: 'les-trois-mousquetaires-en-parallel',
+  workSlug: 'les-trois-mousquetaires',
+  title: 'The Three Musketeers',
+  author: 'Alexandre Dumas',
+  description: '',
+  language: 'EN',
+  cefrLevel: 'C1',
+  publicationYear: 1844,
+  coverUrl: null,
+  wordCount: 200000,
+  progressPercentage: null,
+  isTranslation: true,
+  hasTranslation: true,
+  hasParallelTranslation: true,
+};
+
 const titles = [
-  'The Turn of the Screw',
+  book.title,
   'The Thirty-nine Steps',
   'The Secret Garden',
   'The Scarlet Letter',
@@ -53,25 +71,27 @@ const notifications = titles.map((title, index) => ({
   message: 'You asked for it in October.',
   createdAt: new Date(Date.now() - 14 * 60_000).toISOString(),
   readAt: null,
-  referenceId: `slug-${index}`,
+  referenceId: `01989f47-4c2a-7a10-9e5b-751983624b${String(index).padStart(2, '0')}`,
   pictureUrl: null,
   senderId: null,
   senderUsername: null,
-  actionPath: `/read/slug-${index}`,
+  actionPath: index === 0 ? `/books/${book.editionSlug}` : `/books/slug-${index}`,
   contextTitle: title,
 }));
 
-test('notifications popover renders many book rows without squishing or clipping them', async ({page}) => {
+test.beforeEach(async ({page}) => {
   await page.addInitScript(() => {
     localStorage.setItem('current_language', JSON.stringify('EN'));
     localStorage.setItem('read_library_view', JSON.stringify('covers'));
   });
 
-  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+  await page.context().route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/users/me')) await route.fulfill({json: user});
     else if (path.endsWith('/public/csrf/token')) await route.fulfill({body: 'token'});
     else if (path.endsWith('/notifications')) await route.fulfill({json: notifications});
+    else if (path.endsWith('/public/library')) await route.fulfill({json: {authors: [], series: []}});
+    else if (path.endsWith(`/public/books/${book.editionSlug}`)) await route.fulfill({json: book});
     else if (path.endsWith('/books/language/EN')) await route.fulfill({json: {continueReading: [], available: [], favorites: []}});
     else if (path.endsWith('/book-imports')) await route.fulfill({json: []});
     else if (path.endsWith('/book-imports/quota')) await route.fulfill({json: {limit: 10, used: 0}});
@@ -89,7 +109,33 @@ test('notifications popover renders many book rows without squishing or clipping
 
   const popover = page.locator('.notifications-popover');
   await expect(popover).toBeVisible();
+});
 
+for (const activation of ['click', 'Enter']) {
+  test(`Open the book links to the requested edition by ${activation}`, async ({page}) => {
+    const link = page.getByRole('link', {name: /The Three Musketeers.*Open the book/});
+    await expect(link).toHaveAttribute('href', notifications[0].actionPath);
+    const read = page.waitForRequest(request => request.method() === 'PATCH'
+      && request.url().endsWith(`/notifications/${notifications[0].id}/read`));
+    if (activation === 'click') await link.getByText('Open the book').click();
+    else await link.press('Enter');
+    await read;
+    await expect(page.locator('.notifications-popover')).toBeHidden();
+    await expect(page).toHaveURL(notifications[0].actionPath);
+    await expect(page.locator('.book-title')).toHaveText(book.title);
+  });
+}
+
+test('Open the book can open a new tab without leaving the shelf', async ({page, context}) => {
+  const newTab = context.waitForEvent('page');
+  await page.getByRole('link', {name: /The Three Musketeers/}).click({modifiers: ['ControlOrMeta']});
+  const tab = await newTab;
+  await expect(tab.locator('.book-title')).toHaveText(book.title);
+  await expect(page).toHaveURL('/read');
+});
+
+test('notifications popover renders many book rows without squishing or clipping them', async ({page}) => {
+  const popover = page.locator('.notifications-popover');
   const items = popover.locator('.notification-item');
   await expect(items).toHaveCount(notifications.length);
 
