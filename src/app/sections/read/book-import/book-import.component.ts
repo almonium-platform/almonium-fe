@@ -339,7 +339,7 @@ export class BookImportComponent implements OnInit, OnDestroy {
   /** Where a detail came from, so a reader knows which values deserve a second look. */
   protected provenanceOf(field: BookImportMetadataField): string {
     switch (this.bookImport?.metadataProvenance[field]) {
-      case 'ai': return $localize`Suggested by AI`;
+      case 'ai': return $localize`Automatic suggestion`;
       case 'source': return $localize`From the file`;
       case 'user': return $localize`Yours`;
       default: return '';

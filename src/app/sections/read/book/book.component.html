@@ -56,7 +56,11 @@
             <span i18n class="pill">{pages, plural, =1 {1 page} other {{{pages}} pages}}</span>
             @if (book.publicationYear) { <span i18n class="pill">Published {{ book.publicationYear }}</span> }
             @if (spelling; as label) { <span class="pill">{{ label }}</span> }
-            @if (book.isTranslation && book.translator) { <span i18n class="pill">Translated by {{ book.translator }}</span> }
+            @if (book.editionType === 'machine_translation') {
+              <span i18n class="pill">Machine translation</span>
+            } @else if (book.editionType === 'human_translation' && book.translator) {
+              <span i18n class="pill">Translated by {{ book.translator }}</span>
+            }
           </div>
           @if (spellingNote; as note) { <p class="book-note">{{ note }}</p> }
         </div>

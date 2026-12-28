@@ -187,7 +187,7 @@ export class LexiconApiComponent implements OnInit, OnDestroy {
       $localize`1–4s latency; recurring token cost per uncached lookup`,
     ]},
     {label: $localize`Commercial & caching terms`, cells: [
-      $localize`Commercial licence; live lookup only, no persistent caching or AI/ML training`,
+      $localize`Commercial licence for live lookups only. No persistent caching or model training.`,
       $localize`Often custom contracts, mandatory branding (e.g., MW), and strict no-caching clauses`,
       $localize`Commercial tiers available; enterprise for bulk/custom`,
       $localize`CC-BY-SA share-alike obligations`,

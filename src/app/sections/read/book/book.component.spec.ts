@@ -66,6 +66,19 @@ describe('BookComponent', () => {
     return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen, purchaseEdition};
   }
 
+  it('labels machine translations without showing the translator metadata', () => {
+    const {host} = setup(() => of({...book, isTranslation: true, editionType: 'machine_translation', translator: 'AI (neutral)'}));
+    const pills = host.querySelector('.book-pills')!.textContent;
+    expect(pills).toContain('Machine translation');
+    expect(pills).not.toContain('Translated by');
+    expect(pills).not.toContain('AI');
+  });
+
+  it('credits a human translator by name', () => {
+    const {host} = setup(() => of({...book, isTranslation: true, editionType: 'human_translation', translator: 'Jane Doe'}));
+    expect(host.querySelector('.book-pills')!.textContent).toContain('Translated by Jane Doe');
+  });
+
   function paidOrder(): TranslationOrder {
     return {
       id: '01989f47-4c2a-7a10-9e5b-7519836240aa', bookId: book.id, bookTitle: book.title, bookAuthor: book.author,

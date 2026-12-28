@@ -125,7 +125,6 @@
         } @else {
           <button type="button" class="explain" [disabled]="explaining()" (click)="explain()">
             @if (explaining()) { <ng-container i18n>Writing…</ng-container> } @else { <ng-container i18n>Explain the difference</ng-container> }
-            <span i18n class="ai">AI</span>
           </button>
           @if (explainError()) { <p class="error" role="alert">{{ explainError() }}</p> }
         }
