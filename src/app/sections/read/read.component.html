@@ -202,6 +202,34 @@
     </section>
   }
 
+  @if (collection; as chosen) {
+    <div class="book-shelf">
+      <button class="filter-chip active" type="button" (click)="selectCollection(null)">{{ chosen.label }}&ngsp; ×<span class="sr-only" i18n>Remove collection</span></button>
+    </div>
+  } @else if (collections.length && !filtersSet && !emptySearchTerm && !authorSlug) {
+    <section class="book-shelf" aria-labelledby="collections-heading">
+      <div class="kicker-row">
+        <h2 i18n id="collections-heading" class="kicker">Collections</h2><span class="rule" aria-hidden="true"></span>
+        @if (collections.length > 1) {
+          <button type="button" class="browse-collections" aria-label="Previous collections" i18n-aria-label (click)="rail.scrollBy({left: -rail.clientWidth * 0.8, behavior: 'smooth'})">←</button>
+          <button type="button" class="browse-collections" aria-label="Next collections" i18n-aria-label (click)="rail.scrollBy({left: rail.clientWidth * 0.8, behavior: 'smooth'})">→</button>
+        }
+      </div>
+      <div #rail class="collections">
+        @for (row of collections; track row.label) {
+          <button type="button" class="collection" (click)="selectCollection(row)">
+            <span class="collection__covers" aria-hidden="true">
+              @for (book of row.covers; track book.workSlug) {
+                <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" />
+              }
+            </span>
+            <span>{{ row.label }}<small i18n>{{ row.works.size }} books</small></span>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
   <section class="book-shelf book-shelf--library" aria-labelledby="library-heading">
     <div class="kicker-row">
       <h2 id="library-heading" class="kicker">@if (isAuthenticated) { <ng-container i18n>Library</ng-container>@if (tiles.length > 0) {&ngsp;<span class="kicker__count">· {{ tiles.length }}</span> } } @else if (tiles.length > 0) { <ng-container i18n>{tiles.length, plural, =1 {1 book} other {{{ tiles.length }} books}}</ng-container> }</h2>

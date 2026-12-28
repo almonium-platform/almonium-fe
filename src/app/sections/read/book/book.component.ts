@@ -1,3 +1,4 @@
+import {discover, Match, Tag} from '../discovery';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {logger} from "../../../shared/logger";
 import {getErrorMessage, isUnavailableInCountry} from '../../../shared/http-error';
@@ -169,12 +170,34 @@ export class BookComponent implements OnInit, OnDestroy {
   /** Chapters the reader opened or closed, by number; the rest open only where the reader left off. */
   private readonly toggled = new Map<number, boolean>();
 
+  private readonly discoverySource = new Subject<Book>();
+  protected links: Tag[] = [];
+  protected similar: Match<Book>[] = [];
+
+  protected subjectParams(tag: Tag) {
+    return {[tag.kind]: tag.key, language: this.book?.language};
+  }
+
   ngOnInit() {
     const user = this.userInfoService.currentUserInfo;
     this.authenticated = user !== null;
     this.premium = user?.premium ?? false;
     this.fluentLanguages = user?.fluentLangs ?? [];
     this.interfaceLanguage = user?.uiLang ?? null;
+    this.discoverySource.pipe(
+      switchMap(book => {
+        const level = user?.learners?.find(item => item.language === book.language)?.selfReportedLevel;
+        return this.readService.getBooks().pipe(
+          map(shelf => discover(book, shelf, level)),
+          catchError(() => of({links: [], similar: []})),
+        );
+      }),
+      takeUntil(this.destroy$),
+    ).subscribe(({links, similar}) => {
+      this.links = links;
+      this.similar = similar;
+      this.cdr.markForCheck();
+    });
     this.activatedRoute.paramMap
       .pipe(
         map(params => params.get('slug')),
@@ -182,6 +205,12 @@ export class BookComponent implements OnInit, OnDestroy {
         distinctUntilChanged(),
         switchMap(slug => {
           logger.debug(`Route changed or initial load. Fetching book slug: ${slug}`);
+          // A recommendation reuses this component while the reader is at the foot of the previous book.
+          if (this.bookSlug) {
+            this.book = null;
+            this.bookLoading = true;
+            window.scrollTo(0, 0);
+          }
           this.bookSlug = slug;
           this.unavailable = false;
           return this.readService.getPublicBook(slug).pipe(
@@ -207,6 +236,9 @@ export class BookComponent implements OnInit, OnDestroy {
         if (book) {
           this.book = book;
           this.bookId = book.id;
+          this.links = [];
+          this.similar = [];
+          this.discoverySource.next(book);
           this.describePage(book);
           this.loadEditionWants();
           this.bookLanguage = this.languageNameService.getLanguageName(book.language);

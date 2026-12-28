@@ -1,3 +1,4 @@
+import {Collection, collectionsOn} from './discovery';
 import {LibraryNavComponent} from './library-nav.component';
 import {DirectoryService} from './directory/directory.service';
 import {Directory, matchingWorks} from './directory/directory';
@@ -217,6 +218,14 @@ export class ReadComponent implements OnInit, OnDestroy {
    * read off the shelf, so a name with no book under it is never offered, and none are offered until works have
    * been described.
    */
+  protected collections: Collection<Book>[] = [];
+  protected collection: Collection<Book> | null = null;
+
+  protected selectCollection(row: Collection<Book> | null): void {
+    this.collection = row;
+    this.applyFiltersAndSort();
+  }
+
   protected genre: string | null = null;
   protected theme: string | null = null;
   protected place: string | null = null;
@@ -263,7 +272,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     } else {
       // Nobody is known to be signed in, so the public shelf is asked for at once and not after the answer to
       // "who is this". When the server has already said nobody, that question is not asked a second time.
-      this.language = this.rememberedLanguage();
+      this.language = this.language || this.rememberedLanguage();
       this.fetchPublicBooks();
       if (!this.userInfoService.knownVisitor) {
         this.userInfoService.loadUserInfo().pipe(take(1), takeUntil(this.destroy$)).subscribe(user => {
@@ -326,6 +335,8 @@ export class ReadComponent implements OnInit, OnDestroy {
     // already the language they learn
     if (!this.isAuthenticated) books = putForward(books, Boolean(!!author || shelfFilter.language || shelfFilter.term));
 
+    const collection = this.collection;
+    if (collection) books = books.filter(book => collection.works.has(book.workSlug));
     this.filteredBooks = books;
     this.continueBooks = this.continueReading.filter(book => books.includes(book)).slice(0, 3);
     this.tiles = groupIntoWorks(books, this.tilePreferences)
@@ -353,6 +364,8 @@ export class ReadComponent implements OnInit, OnDestroy {
     // A name is counted over the books it would show: a visitor who has chosen no language is not shown a quiet
     // one, so its books are not counted under a genre or a country until they are.
     const told = this.isAuthenticated ? inLanguage : putForward(inLanguage, Boolean(shelfLanguage));
+    this.collections = collectionsOn(told);
+    this.collection = this.collections.find(row => row.label === this.collection?.label) ?? null;
     const genres = subjectCounts(told, GENRES);
     this.genreChips = genres.slice(0, GENRE_CHIPS);
     this.moreGenres = genres.slice(GENRE_CHIPS).sort((a, b) => a.label.localeCompare(b.label));
@@ -484,7 +497,14 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   /** `/read?q=…` opens the library already searched: the landing's own search and its covers hand over this way. */
   private searchFromLink(): void {
-    const query = this.router.parseUrl(this.router.url).queryParamMap.get('q')?.trim();
+    const params = this.router.parseUrl(this.router.url).queryParamMap;
+    this.genre = params.get('genre');
+    this.theme = params.get('theme');
+    this.place = params.get('place');
+    this.period = params.get('period');
+    this.language = Object.values(LanguageCode).find(code => code === params.get('language')) ?? '';
+    if (this.genre || this.theme || this.place || this.period) window.scrollTo(0, 0);
+    const query = params.get('q')?.trim();
     if (query) this.titleFormControl.setValue(query);
   }
 
@@ -638,12 +658,12 @@ export class ReadComponent implements OnInit, OnDestroy {
    */
   protected get filtersSet(): boolean {
     return this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle
-      || this.genre !== null || this.theme !== null || this.place !== null || this.period !== null;
+      || !!this.collection || this.genre !== null || this.theme !== null || this.place !== null || this.period !== null;
   }
 
   /** How many choices are lit, for the phone's one button: there the lit chips themselves are out of sight. */
   protected get filterCount(): number {
-    const single = [this.authorSlug, this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle, !this.isAuthenticated && this.language];
+    const single = [this.collection, this.authorSlug, this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle, !this.isAuthenticated && this.language];
     return this.kinds.size + single.filter(Boolean).length;
   }
 
@@ -695,6 +715,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     const parts: string[] = [];
     if (!this.isAuthenticated && this.language) parts.push($localize`in ${this.languageName(this.language)}:language:`);
     const about = [
+      this.collection?.label ?? null,
       this.chosen([...this.genreChips, ...this.moreGenres], this.genre),
       this.chosen(this.themeChoices, this.theme),
     ].filter((label): label is string => label !== null);
@@ -924,6 +945,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.spelling = null;
     this.length = null;
     this.parallelTranslationToggle = false;
+    this.collection = null;
     this.genre = this.theme = this.place = this.period = null;
     this.applyFiltersAndSort();
   }

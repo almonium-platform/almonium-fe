@@ -125,6 +125,19 @@ describe('ReadComponent', () => {
     .find(button => button.textContent?.trim().startsWith(label))!;
   const tap = (label: string) => { chip(label).click(); fixture.detectChanges(); };
 
+  it('opens a collection, keeps it through other filters and clears it', () => {
+    const gothic = ['A', 'B', 'C'].map(title => ({...walden, title, workSlug: title, subjects: ['FKC', 'FYL']}));
+    setup({books: of([...gothic, walden])});
+    host.querySelector<HTMLButtonElement>('.collection')!.click();
+    fixture.detectChanges();
+    expect(titles()).toEqual(['A', 'B', 'C']);
+    tap('Horror');
+    expect(titles()).toEqual(['A', 'B', 'C']);
+    tap('Horror');
+    tap('Gothic nights');
+    expect(titles()).toEqual(['A', 'B', 'C', 'Walden']);
+  });
+
   it('asks for the public shelf without asking who the visitor is, once the server has said nobody', () => {
     setup({knownVisitor: true});
     expect(getBooks).toHaveBeenCalledTimes(1);

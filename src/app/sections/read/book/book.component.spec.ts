@@ -44,6 +44,7 @@ describe('BookComponent', () => {
           snapshot: {queryParamMap: convertToParamMap(options.made ? {made: options.made} : {})},
         }},
         {provide: ReadService, useValue: {
+          getBooks: () => of([]),
           getPublicBook: () => of(shown),
           getChapters: () => of([]),
           getTranslationOrders: () => of(options.orders ?? []),
@@ -83,7 +84,7 @@ describe('BookComponent', () => {
         provideRouter([]),
         {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug})), snapshot: {queryParamMap: convertToParamMap({})}}},
-        {provide: ReadService, useValue: {getPublicBook, getChapters: () => of(chapters)}},
+        {provide: ReadService, useValue: {getBooks: () => of([]), getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
         {provide: PageSeoService, useValue: {describe: described, clear: () => undefined}},
