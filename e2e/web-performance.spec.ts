@@ -1,10 +1,16 @@
-import {expect, test} from '@playwright/test';
+import {expect, Page, test} from '@playwright/test';
 
 test.use({serviceWorkers: 'block'});
+
+/** Playwright marks its browser as automated, and the startup monitor does not report those. */
+function browseAsVisitor(page: Page): Promise<unknown> {
+  return page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', {value: false}));
+}
 
 test('reports only grouped timings from a document, without a referrer or cookies', async ({page, context, baseURL}) => {
   const reports: URLSearchParams[] = [];
   const headers: Record<string, string>[] = [];
+  await browseAsVisitor(page);
   await context.addCookies([{name: 'private-cookie', value: 'test', url: baseURL!}]);
   await page.route('**/_rum?*', async route => {
     const request = route.request();
@@ -39,6 +45,7 @@ test('reports only grouped timings from a document, without a referrer or cookie
 
 for (const [signal, value] of [['doNotTrack', '1'], ['globalPrivacyControl', true]] as const) {
   test(`respects ${signal} for browser performance reports`, async ({page}) => {
+    await browseAsVisitor(page);
     await page.addInitScript(([key, setting]) => {
       Object.defineProperty(navigator, key, {value: setting});
     }, [signal, value] as const);
@@ -58,8 +65,21 @@ for (const [signal, value] of [['doNotTrack', '1'], ['globalPrivacyControl', tru
 test.describe('before Angular starts', () => {
   test.skip(!process.env['E2E_DIST'], 'Only the deployed HTML includes the startup monitor.');
 
+  test('an automated browser sees the recovery dialog and reports nothing', async ({page}) => {
+    const reports: string[] = [];
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === '/_rum') reports.push(request.url());
+    });
+    await page.route('**/main-*.js', route => route.abort());
+    await page.goto('/discover/en');
+    await expect(page.getByRole('dialog')).toHaveAccessibleName(/couldn’t open/);
+    await page.waitForLoadState('networkidle');
+    expect(reports).toEqual([]);
+  });
+
   for (const outcome of ['SCRIPT', 'ERROR', 'TIMEOUT', 'EXIT']) {
     test(`reports BOOT_${outcome} once with no exception or lookup content`, async ({page}) => {
+      await browseAsVisitor(page);
       const reports: URL[] = [];
       await page.route('**/_rum?*', async route => {
         reports.push(new URL(route.request().url()));
@@ -110,6 +130,7 @@ test.describe('before Angular starts', () => {
   test('a private visitor can retry a broken deep link without changing the address', async ({page}) => {
     const requests: string[] = [];
     const reports: string[] = [];
+    await browseAsVisitor(page);
     await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', {value: true}));
     await page.setViewportSize({width: 360, height: 640});
     await page.emulateMedia({colorScheme: 'dark'});
@@ -134,6 +155,7 @@ test.describe('before Angular starts', () => {
   });
 
   test('a late main bundle dismisses recovery without another navigation', async ({page}) => {
+    await browseAsVisitor(page);
     await page.clock.install();
     let resume!: () => void;
     const delayed = new Promise<void>(resolve => resume = resolve);

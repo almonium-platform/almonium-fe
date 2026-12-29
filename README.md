@@ -141,7 +141,9 @@ scripts. The monitor reports one outcome and elapsed milliseconds from
 navigation start. It distinguishes a successful bootstrap, script load
 failure, startup exception, a 15-second visible timeout and an early page
 departure. A timeout or departure can occur without an error. The monitor
-never transmits exception messages, stacks or script URLs.
+never transmits exception messages, stacks or script URLs. It reports nothing
+from an automated browser (`navigator.webdriver`), and the collector does not
+log known crawlers.
 
 If a bundle or bootstrap fails, the same inline script shows a retry
 dialog immediately. A stalled page shows it after 15 continuous visible

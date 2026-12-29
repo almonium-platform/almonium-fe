@@ -20,7 +20,8 @@
   let reported = false;
 
   function report(outcome) {
-    if (reported || navigator.doNotTrack === '1' || navigator.globalPrivacyControl || !window.fetch) return;
+    // Our own scripts and tests drive production too; an automated browser is not a visitor.
+    if (reported || navigator.webdriver || navigator.doNotTrack === '1' || navigator.globalPrivacyControl || !window.fetch) return;
     reported = true;
     const ms = Math.min(999999, Math.round(performance.now()));
     const endpoint = '/_rum?page=' + page + '&screen=' + screen + '&metric=BOOT_' + outcome + '&value=' + ms;
