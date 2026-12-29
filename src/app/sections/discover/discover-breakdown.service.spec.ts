@@ -20,6 +20,26 @@ describe('DiscoverBreakdownService', () => {
     http.verify();
   }));
 
+  it('picks up a late answer from the public cache without reserving another trial', fakeAsync(() => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    let completed = false;
+    resolveContext(TestBed.inject(HttpClient), LanguageCode.EN, 'bank and bank', 'bank', 9)
+      .subscribe(() => completed = true);
+    const signed = http.expectOne(`${AppConstants.API_URL}/discover/resolve/EN`);
+    tick(119000);
+    signed.flush({status: 'pending'});
+    tick(2000);
+    const cache = `${AppConstants.PUBLIC_URL}/discover/resolve/EN`;
+    const late = http.expectOne(cache);
+    expect(late.request.body).toEqual({text: 'bank and bank', entry: 'bank', wordStart: 9});
+    late.flush({status: 'unresolved'});
+    tick(5000);
+    http.expectOne(cache).flush({status: 'completed'});
+    expect(completed).toBeTrue();
+    http.verify();
+  }));
+
   it('opens an uncached sentence without starting a paid job', () => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);

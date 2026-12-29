@@ -1,7 +1,7 @@
 import {Injectable, inject} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {AppConstants} from '../../app.constants';
-import {EMPTY, Observable, catchError, timeout, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
+import {EMPTY, Observable, catchError, timeout, throwError, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
 import {delay} from 'rxjs/operators';
 import {LanguageCode} from '../../models/language.enum';
 
@@ -74,18 +74,29 @@ export function sentenceParts(text: string, units: ResolvedUnit[]): SentencePart
 }
 
 export function resolveContext(http: HttpClient, language: LanguageCode, text: string, entry?: string, wordStart?: number): Observable<Resolution> {
-  const request = defer(() => http.post<Resolution>(
-    `${AppConstants.API_URL}/discover/resolve/${language}`, entry ? {text, entry, wordStart} : {text}, {withCredentials: true}));
-  return request.pipe(
-    expand(result => result.status === 'pending' ? timer(2000).pipe(switchMap(() => request)) : EMPTY),
-    filter(result => result.status !== 'pending'),
-    take(1),
-    timeout(120000),
-    map(result => {
-      if (result.status !== 'completed') throw new Error($localize`Could not find the meaning in context. Try again.`);
-      return result;
-    }),
-  );
+  const payload = entry ? {text, entry, wordStart} : {text};
+  return defer(() => {
+    const started = Date.now();
+    // A trial reservation covers three minutes. Never risk reserving again on a long wait.
+    const readOnly = () => Date.now() - started >= 120_000;
+    const poll = defer(() => {
+      const base = readOnly() ? AppConstants.PUBLIC_URL : AppConstants.API_URL;
+      return http.post<Resolution>(`${base}/discover/resolve/${language}`, payload, {withCredentials: true});
+    });
+    const waiting = (result: Resolution) => result.status === 'pending' || result.status === 'unresolved';
+    return poll.pipe(
+      expand(result => waiting(result) ? timer(readOnly() ? 5000 : 2000).pipe(switchMap(() => poll)) : EMPTY),
+      filter(result => !waiting(result)),
+      take(1),
+      timeout({first: 300_000, with: () => throwError(() => new Error(
+        $localize`This is taking longer than usual. Reopen the word or text later to check for a saved result.`,
+      ))}),
+      map(result => {
+        if (result.status !== 'completed') throw new Error($localize`Could not find the meaning in context. Try again.`);
+        return result;
+      }),
+    );
+  });
 }
 
 @Injectable({providedIn: 'root'})

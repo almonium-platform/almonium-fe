@@ -207,6 +207,7 @@ export class DiscoverComponent implements OnInit {
   private resolving?: Subscription;
   private wordLookup?: Subscription;
   protected breakingDown = false;
+  protected findingMeaning = false;
   /** The language the field was set to before a breakdown found the text plainly in another. */
   protected correctedFrom: LanguageCode | null = null;
   protected privateText: PrivateText | null = null;
@@ -685,11 +686,11 @@ export class DiscoverComponent implements OnInit {
   protected resolveSelectedWord(target: WordTarget): void {
     this.wordLookup?.unsubscribe();
     this.stopWaiting();
-    this.loading = true;
+    this.findingMeaning = true;
     this.errorMessage = '';
     this.wordLookup = this.discoverService.resolveWord(target.entry, target.language,
       this.translationLanguage(target.language), this.context, target.wordStart)
-      .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
+      .pipe(finalize(() => this.findingMeaning = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => this.showLookup(lookup),
         error: error => {

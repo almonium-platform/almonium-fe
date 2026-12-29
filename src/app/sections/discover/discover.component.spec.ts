@@ -152,6 +152,21 @@ describe('DiscoverComponent', () => {
       expect(view.querySelector('.sense.selected .number')?.textContent?.trim()).toBe('1');
     });
 
+    it('leaves the entry readable while finding a contextual meaning', async () => {
+      const sheet = lookupOf([]);
+      const view = await render(sheet, 'en-GB', word, sheet, true);
+      const pending = new Subject<DiscoverLookup>();
+      resolveWord.and.returnValue(pending);
+      request(view);
+      expect(view.querySelector('.sentence-card [role=status]')?.textContent).toContain('Finding the meaning');
+      expect(view.querySelector('.sense')).not.toBeNull();
+      expect(view.querySelector('.sense.selected, app-word-context-menu, .resolve-context')).toBeNull();
+      pending.next({...sheet, resolutionStatus: 'matched'});
+      pending.complete();
+      fixture.detectChanges();
+      expect(view.querySelector('.sense.selected')).not.toBeNull();
+    });
+
     it('keeps unmatched results neutral', async () => {
       const view = await render({...lookupOf([]), resolutionStatus: 'unmatched'}, 'en-GB', word);
       expect(view.querySelector('.sense.selected')).toBeNull();
