@@ -19,10 +19,11 @@ import {DiscoverService} from './discover.service';
       <span role="status" i18n>Checking free attempts…</span>
     } @else {
       <button type="button" (click)="request()">
-        @if (!user.currentUserInfo) { <span i18n>Sign in to find the meaning in context</span> }
-        @else if (remaining()) { <span i18n>Use one free attempt ({{ remaining() }} left)</span> }
-        @else if (compact()) { <span i18n>Find meaning in context</span> }
-        @else { <span i18n>Find meaning of “{{ target().entry }}”</span> }
+        @if (remaining()) { <span i18n>Use one free attempt ({{ remaining() }} left)</span> }
+        @else if (secondary()) { <span i18n>Check meaning in context</span> }
+        @else if (!user.currentUserInfo) { <span i18n>Sign in to find the meaning in context</span> }
+        @else if (senseCount() > 1) { <span i18n>Find the meaning in this sentence</span> }
+        @else { <span i18n>Find meaning in context</span> }
       </button>
     }
     @if (failed()) { <span role="alert" i18n>Could not check your free attempts. Try again.</span> }
@@ -39,6 +40,8 @@ import {DiscoverService} from './discover.service';
 export class WordContextActionComponent implements OnChanges {
   readonly target = input.required<{entry: string}>();
   readonly compact = input(false);
+  readonly secondary = input(false);
+  readonly senseCount = input(0);
   readonly exhausted = input(false);
   readonly signIn = output<void>();
   readonly resolve = output<void>();

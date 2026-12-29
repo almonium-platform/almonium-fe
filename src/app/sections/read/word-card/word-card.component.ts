@@ -11,6 +11,7 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {varietyLabel} from '../../../shared/language-varieties';
 import {getErrorMessage, httpStatus} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
+import {WordContextMenuComponent} from '../../discover/word-context-menu.component';
 import {WordContextActionComponent} from '../../discover/word-context-action.component';
 import {senseCardKey} from '../../discover/word-sheet';
 import {partOfSpeechLabel, readingLabel} from '../../discover/entry-shape';
@@ -70,7 +71,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [NgTemplateOutlet, WordContextActionComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -270,9 +271,13 @@ export class WordCardComponent implements OnChanges {
   private reading?: Subscription;
   private following?: Subscription;
 
+  protected get hasWordContext(): boolean {
+    const word = this.highlight.trim() || this.entry.trim();
+    return !!this.context.trim() && this.context.trim().toLowerCase() !== word.toLowerCase();
+  }
+
   protected get canResolve(): boolean {
-    return !!this.lookup && !this.contextual && !this.lookup.resolutionStatus && !this.beingWritten
-      && !!this.context.trim() && this.context.trim().toLowerCase() !== this.entry.trim().toLowerCase();
+    return this.hasWordContext && !!this.lookup && !this.contextual && !this.lookup.resolutionStatus && !this.beingWritten;
   }
 
   protected resolveMeaning(): void {

@@ -144,12 +144,12 @@
         </div>
       }
       @if (lookup && !loading && wordTarget && context) {
-        @if (lookup.resolutionStatus === 'matched') {
+        @if (contextMatch) {
           <small i18n>Contextual meaning shown first</small>
-        } @else if (lookup.resolutionStatus === 'unmatched') {
+        } @else if (lookup.resolutionStatus === 'unmatched' || wordTarget.resolved) {
           <small i18n>No exact meaning found in this context.</small>
-        } @else {
-          <app-word-context-action [target]="wordTarget" [exhausted]="!!wordTarget.exhausted"
+        } @else if (lookup.senses.length !== 1 || wordTarget.exhausted) {
+          <app-word-context-action [senseCount]="lookup.senses.length" [target]="wordTarget" [exhausted]="!!wordTarget.exhausted"
                                    (signIn)="signInForWord(wordTarget)" (resolve)="resolveSelectedWord(wordTarget)" />
         }
       }
@@ -227,6 +227,11 @@
             @if (canReport) {
               <button type="button" class="flag word-flag" [class.on]="reporting === 'word'" [attr.aria-expanded]="reporting === 'word'"
                       [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(null, $event)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
+            }
+            @if (wordTarget && context) {
+              <app-word-context-menu [target]="wordTarget" [match]="contextMatch" [exhausted]="!!wordTarget.exhausted"
+                                     [unmatched]="lookup.resolutionStatus === 'unmatched' || !!wordTarget.resolved"
+                                     (signIn)="signInForWord(wordTarget)" (resolve)="resolveSelectedWord(wordTarget)" />
             }
           </div>
         </div>

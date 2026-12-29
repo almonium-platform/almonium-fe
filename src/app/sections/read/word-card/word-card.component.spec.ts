@@ -54,10 +54,51 @@ describe('WordCardComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('uses the menu alone for a single sense and confirms before spending a trial', () => {
+    const view = render(true, {...lookup, senses: [lookup.senses[0]]});
+    expect(view.querySelector('.plate__resolve')).toBeNull();
+    expect(view.querySelector('.plate__meaning')?.textContent).toBe('bench');
+    view.querySelector<HTMLButtonElement>('app-word-context-menu .trigger')!.click();
+    fixture.detectChanges();
+    expect(allowance).not.toHaveBeenCalled();
+    const action = () => view.querySelector<HTMLButtonElement>('app-word-context-menu .actions button')!;
+    expect(action().textContent).toContain('Check meaning in context');
+    action().click();
+    fixture.detectChanges();
+    expect(action().textContent).toContain('3 left');
+    expect(resolveWord).not.toHaveBeenCalled();
+    action().click();
+    fixture.detectChanges();
+    expect(resolveWord).toHaveBeenCalledTimes(1);
+    expect(view.querySelector('.plate__matched')).not.toBeNull();
+  });
+
+  it('keeps lookup available for missing meanings, but never for the word alone', () => {
+    const view = render(true, {...lookup, senses: []});
+    expect(view.querySelector('.plate__resolve button')?.textContent).toContain('Find meaning in context');
+    fixture.componentRef.setInput('context', 'Bank');
+    fixture.detectChanges();
+    expect(view.querySelector('app-word-context-menu')).toBeNull();
+    expect(view.querySelector('.plate__resolve')).toBeNull();
+  });
+
+  it('checks a linked meaning locally even when the selected meaning changes', () => {
+    const view = render(false, lookup, 'key-2');
+    view.querySelector<HTMLButtonElement>('.plate__others .plate__choice')!.click();
+    fixture.detectChanges();
+    view.querySelector<HTMLButtonElement>('app-word-context-menu .trigger')!.click();
+    fixture.detectChanges();
+    view.querySelector<HTMLButtonElement>('app-word-context-menu .actions button')!.click();
+    fixture.detectChanges();
+    expect(view.querySelector('.actions [role=status]')?.textContent).toContain('bank');
+    expect(allowance).not.toHaveBeenCalled();
+    expect(resolveWord).not.toHaveBeenCalled();
+  });
+
   it('resolves immediately on a Premium member’s explicit request', () => {
     const view = render(true, lookup, undefined, true);
     const action = view.querySelector<HTMLButtonElement>('.plate__resolve button')!;
-    expect(action.textContent).toContain('Find meaning in context');
+    expect(action.textContent).toContain('Find the meaning in this sentence');
     action.click();
     fixture.detectChanges();
     expect(view.textContent).toContain('In this sentence');

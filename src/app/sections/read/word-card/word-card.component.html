@@ -7,7 +7,13 @@
     @if (frequencyBand) { <span class="plate__band">{{ frequencyBand }}</span> }
   </header>
 
-  <h2 class="plate__word">{{ headword }}</h2>
+  <div class="plate__title">
+    <h2 class="plate__word">{{ headword }}</h2>
+    @if (!loading && lookup && hasWordContext && !beingWritten) {
+      <app-word-context-menu [target]="lookup" [match]="contextual" [unmatched]="lookup.resolutionStatus === 'unmatched'"
+                             [exhausted]="exhausted" (signIn)="askForAccount('sign-in', false)" (resolve)="resolveMeaning()" />
+    }
+  </div>
 
   @if (readings?.syllables; as parts) { <app-syllables [parts]="parts" /> }
   @for (group of otherAccents ? readings?.groups : readings?.primary; track group.reading) {
@@ -45,12 +51,12 @@
 
   @if (error) { <p class="plate__error" role="alert">{{ error }}</p> }
 
-  @if (canResolve || lookup?.resolutionStatus === 'unmatched') {
+  @if ((canResolve && (lookup?.senses?.length !== 1 || exhausted || contextError)) || lookup?.resolutionStatus === 'unmatched') {
     <div class="plate__resolve">
       @if (lookup?.resolutionStatus === 'unmatched') {
         <span class="plate__source" i18n>No exact meaning found in this context.</span>
       } @else if (!loading && canResolve && lookup) {
-        <app-word-context-action [target]="lookup" [compact]="true" [exhausted]="exhausted"
+        <app-word-context-action [target]="lookup" [senseCount]="lookup.senses.length" [compact]="true" [exhausted]="exhausted"
                                  (signIn)="askForAccount('sign-in', false)" (resolve)="resolveMeaning()" />
       }
       @if (contextError) { <span class="plate__error" role="alert">{{ contextError }}</span> }

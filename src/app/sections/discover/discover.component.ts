@@ -19,6 +19,7 @@ import {CardService} from '../../services/card.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
 import {ReturnPathService} from '../../services/return-path.service';
+import {WordContextMenuComponent} from './word-context-menu.component';
 import {WordContextActionComponent} from './word-context-action.component';
 import {getErrorMessage, httpStatus} from '../../shared/http-error';
 import {CHROME_STORE_URL} from '../../shared/store-links';
@@ -65,7 +66,7 @@ import {entryProgressLabel, followEntry} from './entry-progress';
 @Component({
   selector: 'app-discover',
   providers: [PronunciationPlayer],
-  imports: [WordContextActionComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
@@ -117,7 +118,7 @@ export class DiscoverComponent implements OnInit {
   }
   /** The sentence a looked-up word came from; kept with the word when it is kept. */
   protected context = '';
-  protected wordTarget?: {entry: string; language: LanguageCode; exhausted?: boolean};
+  protected wordTarget?: {entry: string; language: LanguageCode; exhausted?: boolean; resolved?: boolean; senseId?: string};
   protected affix: string | null = null;
   protected lookup: DiscoverLookup | null = null;
   /** The two sheets of "affect vs effect", shown as one table in place of a sheet. */
@@ -645,6 +646,12 @@ export class DiscoverComponent implements OnInit {
     return sentence.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);
   }
 
+  protected get contextMatch(): DiscoverSense | undefined {
+    if (this.lookup?.resolutionStatus === 'matched') return this.lookup.senses[0];
+    const key = this.wordTarget?.senseId;
+    return key ? this.lookup?.senses.find(sense => sense.key === key) : undefined;
+  }
+
   protected signInForWord(target: {entry: string; language: LanguageCode}): void {
     const path = this.router.createUrlTree(['/discover', target.language.toLowerCase()], {
       queryParams: {
@@ -684,8 +691,8 @@ export class DiscoverComponent implements OnInit {
     if (!entry) return;
     this.wordLookup?.unsubscribe();
     this.context = context;
-    this.wordTarget = !resolved && context && context.trim().toLowerCase() !== entry.toLowerCase()
-      ? {entry, language} : undefined;
+    this.wordTarget = context.trim() && context.trim().toLowerCase() !== entry.toLowerCase()
+      ? {entry, language, resolved, senseId} : undefined;
     this.loading = true;
     this.errorMessage = '';
     this.stopWaiting();

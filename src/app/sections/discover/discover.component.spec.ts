@@ -144,6 +144,40 @@ describe('DiscoverComponent', () => {
       fixture.detectChanges();
     }
 
+    it('hides the sign-in prompt for a single sense and gates the optional check', async () => {
+      const single = lookupOf([]);
+      single.senses = single.senses.slice(0, 1);
+      const view = await render(single, null, word);
+      const navigate = spyOn(TestBed.inject(Router), 'navigate');
+      spyOn(TestBed.inject(ReturnPathService), 'remember');
+      expect(view.querySelector('app-word-context-action')).toBeNull();
+      expect(view.textContent).not.toContain('Sign in to find');
+      view.querySelector<HTMLButtonElement>('app-word-context-menu .trigger')!.click();
+      fixture.detectChanges();
+      expect(view.querySelector('.actions')?.textContent).toContain('Check meaning in context');
+      expect(navigate).not.toHaveBeenCalled();
+      request(view);
+      expect(navigate).toHaveBeenCalledWith(['/auth'], {fragment: 'sign-in'});
+      expect(allowance).not.toHaveBeenCalled();
+      expect(resolveWord).not.toHaveBeenCalled();
+    });
+
+    it('offers the default context action for a miss', async () => {
+      const view = await render({...lookupOf([]), senses: []}, 'en-GB', word);
+      expect(view.querySelector('.sentence-card app-word-context-action')?.textContent).toContain('Find meaning in context');
+    });
+
+    it('reopens a cached result without signing in or resolving again', async () => {
+      const view = await render({...lookupOf([]), resolutionStatus: 'matched'}, null, word);
+      view.querySelector<HTMLButtonElement>('app-word-context-menu .trigger')!.click();
+      fixture.detectChanges();
+      view.querySelector<HTMLButtonElement>('app-word-context-menu .actions button')!.click();
+      fixture.detectChanges();
+      expect(view.querySelector('.actions [role=status]')?.textContent).toContain('property of an object');
+      expect(resolveWord).not.toHaveBeenCalled();
+      expect(allowance).not.toHaveBeenCalled();
+    });
+
     it('returns guests to their word and passage without asking for a resolution', async () => {
       const passage = word.context + ' It looks blue.';
       const view = await render(lookupOf([]), null, {...word, passage});
@@ -197,7 +231,8 @@ describe('DiscoverComponent', () => {
       late.next({premium: true, remaining: 0});
       fixture.detectChanges();
       expect(resolveWord).not.toHaveBeenCalled();
-      expect(view.querySelector('app-word-context-action')?.textContent).toContain('What');
+      expect(view.querySelector('.sentence-copy .active')?.textContent).toBe('What');
+      expect(view.querySelector('app-word-context-action')?.textContent).toContain('Find the meaning in this sentence');
     });
 
     it('handles the last attempt having been spent elsewhere without losing the sheet', async () => {
