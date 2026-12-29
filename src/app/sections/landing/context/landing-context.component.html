@@ -1,0 +1,28 @@
+<div class="context-demo">
+  <div class="context-top">
+    <div class="context-picker" role="group" aria-label="Example sentence" i18n-aria-label>
+      @for (option of sentences; track option.label; let i = $index) {
+        <button type="button" [attr.aria-pressed]="i === index()" (click)="open(i)">{{ option.label }}</button>
+      }
+    </div>
+    <span i18n class="context-hint">Tap any word.</span>
+  </div>
+  <p class="context-sentence" [attr.lang]="sentence().language">@for (token of sentence().tokens; track $index) {@if (token.unit === undefined) {{{ token.text }}} @else {<button type="button" [class.joined]="token.unit === word().unit" [class.tapped]="$index === picked()" [attr.aria-pressed]="$index === picked()" (click)="picked.set($index)">{{ token.text }}</button>}}</p>
+  <div class="context-answers" [class.single]="!alone()" aria-live="polite">
+    @if (alone(); as lookup) {
+      <div class="answer alone">
+        <small i18n>The word looked up alone</small>
+        <div class="answer-word"><b [attr.lang]="sentence().language">{{ lookup.headword }}</b><em>{{ lookup.facts }}</em></div>
+        @if (lookup.gloss) { <p class="gloss">{{ lookup.gloss }}</p> }
+        <p class="definition" [class.under-gloss]="lookup.gloss" [attr.lang]="sentence().language">{{ lookup.definition }}</p>
+      </div>
+    }
+    <div class="answer here">
+      <small i18n>Read in this sentence</small>
+      <div class="answer-word"><b [attr.lang]="sentence().language">{{ unit().headword }}</b><em>{{ unit().facts }}</em></div>
+      @if (unit().alone) { <span class="pieces" [attr.lang]="sentence().language">{{ pieces() }}</span> }
+      @if (unit().gloss) { <p class="gloss">{{ unit().gloss }}</p> }
+      <p class="definition" [class.under-gloss]="unit().gloss" [attr.lang]="sentence().language">{{ unit().definition }}</p>
+    </div>
+  </div>
+</div>

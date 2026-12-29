@@ -100,7 +100,13 @@ These were designed in code on 27 December 2026 and are the source for a drawing
   book, chapter or summary that does not exist. It repeats the same bar.
 - **Book not found** (`public/book-not-found.html`): nginx answers with it for a
   book, chapter or summary that does not exist. It repeats the same bar.
-- **The browser extension**: a section on the landing page after the dictionary, a
+- **A word that is a piece of an expression** (`sections/landing/context`): a section on
+  the landing page after the dictionary, added 30 December 2026. One sentence, every word
+  a button; the pieces of the tapped word's expression are tinted and the tapped one is
+  underlined in raspberry. Under it, the word looked up alone (grey, left) beside what the
+  resolver read in the sentence (right), or one answer when the word stands by itself.
+  The three sentences and their answers are the resolver's own, copied in.
+- **The browser extension**: a section on the landing page after that one, a
   line in its last call, one on the empty Discover page and one on dictionary
   pages. All are hidden until `chromeStoreUrl` (here) and `app.chrome-store-url`
   (backend) hold the store address, and on touch screens always.

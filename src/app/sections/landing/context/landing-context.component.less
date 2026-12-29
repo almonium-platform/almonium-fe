@@ -1,0 +1,47 @@
+:host { display: block; }
+* { box-sizing: border-box; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; border-radius: 4px; }
+p { margin: 0; }
+
+.context-demo { margin-top: 27px; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 1px 3px rgba(44, 37, 48, .1); }
+.context-top { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 20px 28px 0; }
+.context-picker { display: flex; gap: 2px; border-radius: 999px; padding: 3px; background: #f3edf2; }
+.context-picker button { min-height: 34px; border: 0; border-radius: 999px; padding: 0 15px; background: none; white-space: nowrap; color: var(--copy); font: 500 13px var(--font-family-ui); }
+.context-picker button:hover { color: var(--ink); }
+.context-picker button:focus-visible { border-radius: 999px; }
+.context-picker button[aria-pressed='true'] { background: #fff; color: var(--plum); box-shadow: 0 1px 3px rgba(44, 37, 48, .14); }
+.context-hint { color: var(--muted); font-size: 13px; }
+
+.context-sentence { padding: 30px 28px 34px; color: #33292e; font: clamp(23px, 3.4vw, 31px)/1.55 var(--font-family-reading); }
+// The padding is taken back by the margin, so the words keep the spacing of plain text.
+.context-sentence button { margin: 0 -3px; border: 0; border-bottom: 2px solid transparent; border-radius: 4px 4px 0 0; padding: 1px 3px; background: none; color: inherit; }
+.context-sentence button:hover { background: #fbf0f4; }
+/* Every piece of the expression lights; the one that was tapped is underlined as well. */
+.context-sentence .joined { background: rgba(135, 38, 87, .12); }
+.context-sentence .tapped { border-bottom-color: var(--berry); }
+
+.context-answers { display: grid; min-height: 176px; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.context-answers.single { grid-template-columns: 1fr; }
+.answer { display: flex; flex-direction: column; gap: 6px; padding: 22px 28px 26px; }
+.answer small { color: var(--copy); font-size: 12.5px; }
+.alone { border-right: 1px solid var(--line); background: #fdfbfa; }
+.alone .answer-word b, .alone .gloss { color: var(--copy); }
+.here small { color: var(--berry); font-weight: 600; }
+.answer-word { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.answer-word b { font: 600 25px/1.2 var(--font-family-reading); }
+.answer-word em { color: var(--muted); font-size: 12.5px; font-style: normal; }
+.pieces { align-self: flex-start; border-radius: 4px; padding: 1px 6px; background: rgba(135, 38, 87, .12); color: #33292e; font: 15px/1.5 var(--font-family-reading); }
+.gloss { font: 600 17px/1.4 var(--font-family-reading); }
+.definition { max-width: 46ch; color: #33292e; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.alone .definition, .definition.under-gloss { color: var(--copy); }
+.definition.under-gloss { font-size: 13.5px; }
+
+@media (max-width: 700px) {
+  .context-top { padding: 18px 20px 0; }
+  .context-picker button { min-height: 40px; padding: 0 13px; }
+  .context-sentence { padding: 24px 18px 28px; }
+  .context-answers { grid-template-columns: 1fr; }
+  .answer { padding: 20px 20px 22px; }
+  .alone { border-right: 0; border-bottom: 1px solid var(--line); }
+}

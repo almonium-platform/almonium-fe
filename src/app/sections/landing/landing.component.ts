@@ -7,13 +7,14 @@ import {PaywallComponent} from '../../shared/paywall/paywall.component';
 import {CHROME_STORE_URL} from '../../shared/store-links';
 import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
 import {LandingBooksComponent} from './books/landing-books.component';
+import {LandingContextComponent} from './context/landing-context.component';
 import {LandingFeedbackComponent} from './feedback/landing-feedback.component';
 import {LandingLexiconComponent} from './lexicon/landing-lexicon.component';
 import {LandingReaderComponent} from './reader/landing-reader.component';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, PublicFooterComponent, LandingFeedbackComponent, LandingBooksComponent, LandingLexiconComponent, LandingReaderComponent],
+  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, PublicFooterComponent, LandingFeedbackComponent, LandingBooksComponent, LandingLexiconComponent, LandingReaderComponent, LandingContextComponent],
   templateUrl: './landing.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './landing.component.less'
