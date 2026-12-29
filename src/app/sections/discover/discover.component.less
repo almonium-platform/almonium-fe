@@ -211,7 +211,9 @@ app-word-context-action { margin: .65rem 0; }
 .mark { background: var(--nested-color); color: var(--subhead-color); }
 .sense.selected .cefr, .sense.lit .cefr, .sense:hover .mark, .sense.selected .mark, .sense.lit .mark { background: var(--card-color); }
 .mark.hazard, .sense:hover .mark.hazard, .sense.selected .mark.hazard, .sense.lit .mark.hazard { background: var(--danger-bg-color); color: var(--chat-failed-ink); }
-.sub { color: var(--subhead-color); font-size: 14.5px; line-height: 1.5; }
+// A line in the reader's own language is laid out by its letters (dir="auto": Arabic and Persian run right to left)
+// and still starts under the sense's number, as every other line of this left-to-right sheet does.
+.sub { color: var(--subhead-color); font-size: 14.5px; line-height: 1.5; text-align: left; }
 .sub.note { font-size: 13.5px; }
 // A word of the entry's language inside a line in the display language: "said of montre or horloge".
 .grammar .cited { font-style: italic; }

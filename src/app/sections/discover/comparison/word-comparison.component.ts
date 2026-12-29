@@ -12,6 +12,7 @@ import {varietyLabel} from '../../../shared/language-varieties';
 import {DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, SenseComparison} from '../discover.service';
 import {languageName, partOfSpeechLabel} from '../entry-shape';
 import {speakerKey} from '../pronunciation-table';
+import {translationLine} from '../translation-line';
 import {
   ComparedSide, Comparison, ComparisonRowKind, SpellingPart, compare, frameParts, nothingToCompare, soundOf, spellingParts,
   startingPair, summaryParts,
@@ -343,13 +344,13 @@ export class WordComparisonComponent {
 
   /** The line a meaning is named by: the one the reader's setting puts first, as on the sheet. */
   private lead(sense: DiscoverSense, lookup: DiscoverLookup): string {
-    const translation = sense.translations.join(', ');
+    const translation = translationLine(sense.translations);
     const definition = sense.definition ?? '';
     return (this.definitionLeads(lookup) ? definition || translation : translation || definition) || $localize`Meaning not supplied`;
   }
 
   private sub(sense: DiscoverSense, lookup: DiscoverLookup): string {
-    const translation = sense.translations.join(', ');
+    const translation = translationLine(sense.translations);
     const definition = sense.definition ?? '';
     if (!translation || !definition) return '';
     return this.definitionLeads(lookup) ? translation : definition;

@@ -18,7 +18,7 @@
       @for (word of apart(); track $index) {
         <a class="apart-row" [routerLink]="['/discover', word.lookup.language.toLowerCase()]" [queryParams]="{text: word.headword}">
           <span class="headword">{{ word.headword }}</span>
-          <span class="lead">{{ word.lead }}</span>
+          <span class="lead" dir="auto">{{ word.lead }}</span>
           @if (word.cefr) { <span class="cefr">{{ word.cefr }}</span> }
         </a>
       }
@@ -77,10 +77,10 @@
             <span class="part">{{ column.partOfSpeech }}@if (column.language) { <span class="language">{{ column.language }}</span> }</span>
           }
           <div class="lead-line">
-            <span class="lead">{{ column.lead }}</span>
+            <span class="lead" dir="auto">{{ column.lead }}</span>
             @if (column.sense.cefr) { <span class="cefr">{{ column.sense.cefr }}</span> }
           </div>
-          @if (column.sub) { <span class="sub">{{ column.sub }}</span> }
+          @if (column.sub) { <span class="sub" dir="auto">{{ column.sub }}</span> }
           <div class="actions">
             @if (isKept(side, column)) {
               <button type="button" class="kept" [disabled]="isKeeping(side, column)" (click)="toggleKeep(side, column)">
@@ -104,7 +104,7 @@
                 <button type="button" [class.selected]="meaning.at === column.selected" [attr.aria-pressed]="meaning.at === column.selected"
                         (click)="pick(side, meaning.at)">
                   <span class="number">{{ meaning.number }}</span>
-                  <span class="text">{{ meaning.lead }}@if (meaning.partOfSpeech) { <span class="of">{{ meaning.partOfSpeech }}</span> }</span>
+                  <span class="text"><span dir="auto">{{ meaning.lead }}</span>@if (meaning.partOfSpeech) { <span class="of">{{ meaning.partOfSpeech }}</span> }</span>
                 </button>
               }
             </div>

@@ -67,7 +67,7 @@
               <li [id]="'discover-suggestion-' + i" role="option" [attr.aria-selected]="i === activeSuggestion" [class.active]="i === activeSuggestion">
                 <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="openSuggestion(suggestion)" (mouseenter)="activeSuggestion = i">
                   <span class="headword">{{ suggestionLabel(suggestion) }}</span>
-                  @if (suggestion.gloss) { <span class="gloss">{{ suggestion.gloss }}</span> }
+                  @if (suggestion.gloss) { <span class="gloss" dir="auto">{{ suggestion.gloss }}</span> }
                   <span class="availability" [class.available]="suggestion.availability === 'SERVED_BY_LEXICON'">
                     {{ availabilityLabels[suggestion.availability] }}
                   </span>
@@ -477,16 +477,16 @@
                   <span class="number">{{ row.number }}</span>
                   <div class="body">
                     <div class="lead-line">
-                      <span class="lead">{{ meanings?.lead(row.sense) }}</span>
+                      <span class="lead" dir="auto">{{ meanings?.lead(row.sense) }}</span>
                       @if (row.sense.cefr) { <span class="cefr">{{ row.sense.cefr }}</span> }
                       <!-- How and where the sense is used: what a learner could be hurt by first, in its own tone (Entry Shape 1c). -->
                       @for (tag of facts?.tags ?? []; track $index) { <span class="mark" [class.hazard]="tag.hazard">{{ tag.text }}</span> }
                     </div>
-                    @if (meanings?.sub(row.sense); as sub) { <span class="sub">{{ sub }}</span> }
+                    @if (meanings?.sub(row.sense); as sub) { <span class="sub" dir="auto">{{ sub }}</span> }
                     @if (row.sense.senseSpellings?.length) {
                       <p class="said-with"><span i18n class="label">Spelled</span><span class="values">{{ row.sense.senseSpellings?.join(' · ') }}</span></p>
                     }
-                    @for (note of row.sense.glossNotes; track $index) { <span class="sub note">{{ note }}</span> }
+                    @for (note of row.sense.glossNotes; track $index) { <span class="sub note" dir="auto">{{ note }}</span> }
                     @for (hint of row.sense.hints; track $index) {
                       <p class="said-with plain"><span i18n class="label">Hint</span><span class="values">{{ hint }}</span></p>
                     }

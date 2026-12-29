@@ -3,6 +3,7 @@ import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
 import {DiscoverSense} from './discover.service';
 import {partOfSpeechLabel} from './entry-shape';
 import {MeaningView} from './meaning-view';
+import {translationLine} from './translation-line';
 
 @Component({
   selector: 'app-meaning-view',
@@ -20,4 +21,5 @@ export class MeaningViewComponent {
   readonly openSense = output<DiscoverSense>();
   protected readonly missingDefinition = $localize`No definition available`;
   protected readonly partOfSpeechLabel = partOfSpeechLabel;
+  protected readonly line = translationLine;
 }

@@ -23,8 +23,9 @@ p.plate__note { margin-top: .5rem; }
 .plate__senses li { display: flex; gap: .75rem; }
 .plate__index { padding-top: .15rem; color: var(--metadata-color); font-family: var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums; font-size: .8125rem; }
 .plate__sense { display: flex; flex-direction: column; gap: .125rem; }
-.plate__meaning { color: var(--brand-ink); font-family: var(--font-family-reading); font-size: 1rem; line-height: 1.5; }
-.plate__gloss { color: var(--subhead-color); font-size: .8125rem; }
+// Arabic and Persian run right to left inside the line (dir="auto") and the line still starts beside its number.
+.plate__meaning { color: var(--brand-ink); font-family: var(--font-family-reading); font-size: 1rem; line-height: 1.5; text-align: left; }
+.plate__gloss { color: var(--subhead-color); font-size: .8125rem; text-align: left; }
 .plate__empty { margin: .875rem 0 1rem; color: var(--subhead-color); font-size: .875rem; line-height: 1.55; }
 .plate__hint { margin: .5rem 0 0; color: var(--subhead-color); font-size: .8125rem; line-height: 1.5; text-align: center; }
 .plate__error { margin: .8rem 0 0; color: var(--danger-text-color); font-size: .8rem; }

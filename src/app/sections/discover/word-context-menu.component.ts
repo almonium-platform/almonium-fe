@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, ElementRef, OnChanges, inject, input, output, signal, viewChild} from '@angular/core';
 import {DiscoverSense} from './discover.service';
+import {translationLine} from './translation-line';
 import {WordContextActionComponent} from './word-context-action.component';
 
 @Component({
@@ -28,7 +29,7 @@ import {WordContextActionComponent} from './word-context-action.component';
               <div role="status">
                 @if (match(); as sense) {
                   <strong i18n>In this sentence</strong>
-                  <div>{{ sense.definition || sense.translations.join(', ') }}</div>
+                  <div dir="auto">{{ sense.definition || line(sense.translations) }}</div>
                 } @else {
                   <span i18n>No exact meaning found in this context.</span>
                 }
@@ -51,10 +52,11 @@ import {WordContextActionComponent} from './word-context-action.component';
       max-width: min(15rem, 60vw); background: var(--card-color); box-shadow: var(--overlay-shadow);
       border: 1px solid var(--hairline-color); border-radius: var(--radius-block); font: .85rem/1.45 var(--font-family-ui); overflow-wrap: anywhere; }
     .actions button { min-height: 44px; }
-    [role=status] { padding-bottom: .5rem; color: var(--text-color); }
+    [role=status] { padding-bottom: .5rem; color: var(--text-color); text-align: left; }
   `,
 })
 export class WordContextMenuComponent implements OnChanges {
+  protected readonly line = translationLine;
   readonly target = input.required<{entry: string}>();
   readonly match = input<DiscoverSense>();
   readonly unmatched = input(false);

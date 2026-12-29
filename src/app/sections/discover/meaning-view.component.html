@@ -32,7 +32,7 @@
     @if (group.glosses.length) {
       <details>
         <summary>
-          <span class="translation">{{ group.glosses.join(', ') }}</span>
+          <span class="translation" dir="auto">{{ line(group.glosses) }}</span>
           @if (group.senses.length > 1) { <small i18n>{{ group.senses.length }} senses</small> }
         </summary>
         <ng-container [ngTemplateOutlet]="senses" />

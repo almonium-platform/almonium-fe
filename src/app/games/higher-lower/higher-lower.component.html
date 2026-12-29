@@ -34,7 +34,7 @@
               <a class="run-row" [routerLink]="['/discover', discoverLanguage()]" [queryParams]="{text: row.word.headword}">
                 <span class="row-word">{{ row.word.headword }}</span>
                 @if (row.word.gloss) {
-                  <span class="row-gloss">{{ row.word.gloss }}</span>
+                  <span class="row-gloss" dir="auto">{{ row.word.gloss }}</span>
                 }
                 @if (row.missed) {
                   <span i18n class="chip chip-missed">Missed</span>
@@ -48,7 +48,7 @@
                 <a class="run-row" [routerLink]="['/discover', discoverLanguage()]" [queryParams]="{text: row.word.headword}">
                   <span class="row-word">{{ row.word.headword }}</span>
                   @if (row.word.gloss) {
-                    <span class="row-gloss">{{ row.word.gloss }}</span>
+                    <span class="row-gloss" dir="auto">{{ row.word.gloss }}</span>
                   }
                   @if (row.missed) {
                     <span i18n class="chip chip-missed">Missed</span>
@@ -72,7 +72,7 @@
                 <div class="pair-word">
                   <span class="word" lang="{{ discoverLanguage() }}">{{ known.headword }}</span>
                   @if (known.gloss) {
-                    <span class="gloss">{{ known.gloss }}</span>
+                    <span class="gloss" dir="auto">{{ known.gloss }}</span>
                   }
                 </div>
                 <div class="pair-figure">
@@ -85,7 +85,7 @@
                 <div class="pair-word">
                   <span class="word" lang="{{ discoverLanguage() }}">{{ placing.headword }}</span>
                   @if (placing.gloss) {
-                    <span class="gloss">{{ placing.gloss }}</span>
+                    <span class="gloss" dir="auto">{{ placing.gloss }}</span>
                   }
                 </div>
                 <div class="pair-figure">

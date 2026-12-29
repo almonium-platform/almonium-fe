@@ -69,8 +69,8 @@
         <button class="plate__choice" type="button" [attr.aria-pressed]="selected === sense" (click)="select(sense)">
           <span class="plate__index">{{ sense.index }}</span>
           <span class="plate__sense">
-            <span class="plate__meaning">{{ meanings?.lead(sense) }}</span>
-            @if (sense === contextual && meanings?.sub(sense); as sub) { <span class="plate__gloss">{{ sub }}</span> }
+            <span class="plate__meaning" dir="auto">{{ meanings?.lead(sense) }}</span>
+            @if (sense === contextual && meanings?.sub(sense); as sub) { <span class="plate__gloss" dir="auto">{{ sub }}</span> }
             @if (sense.headword && sense.headword !== activeSense?.headword) { <span class="plate__gloss">{{ sense.headword }}</span> }
           </span>
           @if (selected === sense) { <span class="plate__tick" aria-hidden="true">✓</span> }
@@ -140,7 +140,7 @@
     @if (selected && selected !== contextual && (meanings?.grouped || contextual)) {
       <div class="plate__target">
         <span class="plate__index">{{ selected.index }}</span>
-        <span>{{ selected.definition || selected.translations.join(', ') }}</span>
+        <span dir="auto">{{ selected.definition || line(selected.translations) }}</span>
       </div>
     }
     <footer class="plate__actions">

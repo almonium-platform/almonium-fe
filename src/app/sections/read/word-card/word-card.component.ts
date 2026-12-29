@@ -19,6 +19,7 @@ import {PronunciationPlayer} from '../../discover/pronunciation-player';
 import {PronunciationSpeakerComponent} from '../../discover/pronunciation-speaker.component';
 import {pronunciationReading} from '../../discover/pronunciation-table';
 import {MeaningView} from '../../discover/meaning-view';
+import {translationLine} from '../../discover/translation-line';
 import {MeaningViewComponent} from '../../discover/meaning-view.component';
 import {plainLettersChosen, pronunciationGroups, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
 import {DiscoverLookup, DiscoverSense, DiscoverService, entryBeingWritten} from '../../discover/discover.service';
@@ -78,6 +79,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
 })
 export class WordCardComponent implements OnChanges {
   protected readonly varietyLabel = varietyLabel;
+  protected readonly line = translationLine;
   protected readonly player = inject(PronunciationPlayer);
   protected readings?: ReturnType<typeof cardReadings>;
   protected readonly syllablesFor = syllablesFor;

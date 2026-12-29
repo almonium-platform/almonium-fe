@@ -1,5 +1,6 @@
 import {UserInfo} from '../../models/userinfo.model';
 import {DiscoverLookup, DiscoverSense} from './discover.service';
+import {translationLine} from './translation-line';
 import {leadsWithDefinition} from './word-sheet';
 
 export interface TranslationGroup {
@@ -47,14 +48,14 @@ export class MeaningView {
   }
 
   lead(sense: DiscoverSense): string {
-    const translation = sense.translations.join(', ');
+    const translation = translationLine(sense.translations);
     const definition = sense.definition ?? '';
     return (this.definitions ? definition || translation : translation || definition) || $localize`Meaning not supplied`;
   }
 
   sub(sense: DiscoverSense): string {
     if (!sense.definition || !sense.translations.length) return '';
-    return this.definitions ? sense.translations.join(', ') : sense.definition;
+    return this.definitions ? translationLine(sense.translations) : sense.definition;
   }
 
   get grouped(): boolean {
