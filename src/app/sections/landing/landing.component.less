@@ -30,9 +30,10 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .eyebrow { color: var(--plum); }
 .section-label { color: var(--copy); }
 .section { padding-block: 88px; scroll-margin-top: 24px; }
-.section-heading { display: flex; max-width: 64ch; flex-direction: column; gap: 9px; }
-.section-heading h2 { font-size: clamp(31px, 4vw, 38px); font-weight: 600; line-height: 1.15; }
-.section-heading p { margin: 0; color: var(--copy); font-size: 16px; line-height: 1.65; }
+/* The reading measure belongs to the paragraph; the heading runs the column so a short title stays on one line. */
+.section-heading { display: flex; flex-direction: column; gap: 9px; }
+.section-heading h2 { font-size: clamp(31px, 4vw, 38px); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+.section-heading p { max-width: 64ch; margin: 0; color: var(--copy); font-size: 16px; line-height: 1.65; }
 .review-section { background: #2c2530; color: #f9f6f5; }
 .ladder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
 .ladder-grid article { display: flex; flex-direction: column; gap: 14px; border-radius: var(--radius-block); padding: 26px 28px; background: #fff; box-shadow: 0 1px 3px rgba(44, 37, 48, .1); }

@@ -6,9 +6,9 @@ p { margin: 0; }
 
 .container { width: min(calc(100% - 64px), 1056px); margin-inline: auto; }
 .books-head { display: flex; flex-direction: column; gap: 22px; }
-.section-heading { display: flex; max-width: 62ch; flex-direction: column; gap: 9px; }
-h2 { margin: 0; font: 600 clamp(31px, 4vw, 38px)/1.15 var(--font-family-reading); }
-.section-heading p { color: var(--copy); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
+.section-heading { display: flex; flex-direction: column; gap: 9px; }
+h2 { margin: 0; font: 600 clamp(31px, 4vw, 38px)/1.15 var(--font-family-reading); text-wrap: balance; }
+.section-heading p { max-width: 62ch; color: var(--copy); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
 
 .book-search { display: flex; max-width: 620px; flex-direction: column; gap: 10px; }
 .book-search input { width: 100%; border: 1px solid #d8cfd6; border-radius: 999px; padding: 16px 22px; background: #fff; color: var(--ink); font: 16px var(--font-family-reading); }
