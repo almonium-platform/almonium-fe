@@ -12,8 +12,8 @@ honestly instead of filling the sheet with mock lexical content.
   sentence travels with the lookup.
 - Structured dictionary senses when the configured translation provider returns
   them, including part of speech and transcription.
-- Corpus-frequency band, relative score, and `ngrams.dev` corpus provenance for
-  the currently supported English, German, and Russian corpora.
+- General-frequency band and score from the lexicon's `wordfreq` Zipf value, for
+  single words in every language it measures.
 - Signed-in sense-level saving through `POST /v1/cards`, with source context,
   item type, selected sense, and the Understand/Produce/Disambiguate intents.
 - The create-card response now returns the persisted card, so clients can confirm
@@ -35,8 +35,7 @@ honestly instead of filling the sheet with mock lexical content.
    not prevented, and two senses cannot yet share a canonical entry record.
 3. **Morphology and word-family graph.** Prefix/root/stem fields, living-family edges,
    compounds, ordering by frequency, and family-vs-confusion edge types do not exist.
-4. **Frequency methodology.** The shipped evidence is a relative `ngrams.dev` score and
-   corpus label. Per-million counts, ranks, print-vs-speech comparison, language-specific
+4. **Frequency methodology.** The shipped evidence is the lexicon's `wordfreq` Zipf value. Per-million counts, ranks, print-vs-speech comparison, language-specific
    calibrated thresholds, lemma-vs-form provenance, and stored snapshots are absent.
 5. **Contextual sense disambiguation.** Pasting a sentence stores context and lets the
    user choose a word, but it does not automatically select the correct sense. Doing so

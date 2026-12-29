@@ -34,7 +34,7 @@ describe('DiscoverService', () => {
     expect(request.request.params.get('context')).toBe('Die Ausgabe erschien.');
     request.flush({
       entry: 'Ausgabe', sourceContext: 'Die Ausgabe erschien.', language: 'DE', translationLanguage: 'EN', provider: 'dictionary',
-      frequency: {score: 64, band: 'Common in books', provenance: 'ngrams.dev · ger corpus · relative frequency'},
+      frequency: {score: 64, band: 'Common', provenance: 'wordfreq · Zipf 4.6'},
       senses: [{index: 1, headword: 'die Ausgabe', partOfSpeech: 'noun', transcription: 'aʊsɡaːbə', translations: ['edition']}],
     });
     expect((await result).senses[0].translations).toEqual(['edition']);
