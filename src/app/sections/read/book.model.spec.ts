@@ -1,7 +1,7 @@
 import {LanguageCode} from '../../models/language.enum';
 import {ApiContractError} from '../../shared/runtime-validation';
 import {CEFRLevel} from '../../models/userinfo.model';
-import {parseBook, parseBookMiniDetails, parseBookshelfView} from './book.model';
+import {parseBook, sampleLabel, parseBookMiniDetails, parseBookshelfView} from './book.model';
 
 describe('book API runtime validation', () => {
   const book = {
@@ -84,6 +84,11 @@ describe('book API runtime validation', () => {
   it('reads that only the first chapter is here, and takes a server that says nothing for a whole book', () => {
     expect(parseBook({...book, sample: {chapters: 1, of: 21, next: 2}}).sample).toEqual({chapters: 1, of: 21, next: 2});
     expect(parseBook({...book, sample: null}).sample).toBeUndefined();
+    // a collection: the story that is here need not be the first
+    const story = parseBook({...book, sample: {chapters: 1, of: 8, next: 3, oneStory: true}});
+    expect(story.sample).toEqual({chapters: 1, of: 8, next: 3, oneStory: true});
+    expect(sampleLabel(story)).toBe('one story');
+    expect(sampleLabel(parseBook({...book, sample: {chapters: 1, of: 21, next: 2}}))).toBe('first chapter');
     expect(parseBook(book).sample).toBeUndefined();
   });
 

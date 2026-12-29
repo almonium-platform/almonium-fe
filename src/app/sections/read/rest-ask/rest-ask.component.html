@@ -1,14 +1,17 @@
 <section class="rest-ask" aria-labelledby="rest-ask-title">
-  <h2 id="rest-ask-title" class="rest-ask__title" i18n>{sample.chapters, plural, =1 {That was chapter 1} other {Those were the first {{ sample.chapters }} chapters}} of {{ sample.of }}.</h2>
+  @if (sample.oneStory) { <h2 id="rest-ask-title" class="rest-ask__title" i18n>{sample.chapters, plural, =1 {That was one story} other {Those were {{ sample.chapters }} stories}} from this book.</h2> }
+  @else { <h2 id="rest-ask-title" class="rest-ask__title" i18n>{sample.chapters, plural, =1 {That was chapter 1} other {Those were the first {{ sample.chapters }} chapters}} of {{ sample.of }}.</h2> }
   @if (asked) {
-    <p class="rest-ask__copy" role="status" i18n>You asked for the rest. We’ll let you know when the whole book is here, and it will open where this chapter ends.</p>
+    @if (sample.oneStory) { <p class="rest-ask__copy" role="status" i18n>You asked for the other stories. We’ll let you know when the whole book is here.</p> }
+    @else { <p class="rest-ask__copy" role="status" i18n>You asked for the rest. We’ll let you know when the whole book is here, and it will open where this chapter ends.</p> }
     <div class="rest-ask__actions">
       <button type="button" class="rest-ask__quiet" [disabled]="busy" (click)="takeBack()" i18n>I changed my mind</button>
       @if (originalSlug && sample.next !== null) { <a class="rest-ask__link" [routerLink]="['/books', originalSlug, sample.next]" i18n>Read on in the original</a> }
     </div>
   } @else {
     <p class="rest-ask__copy">
-      @if (level) { <span i18n>The rest is not at {{ level }} yet: we write it when readers ask for it.</span> }
+      @if (sample.oneStory && level) { <span i18n>The rest of its stories is not at {{ level }} yet: we write it when readers ask for it.</span> }
+      @else if (level) { <span i18n>The rest is not at {{ level }} yet: we write it when readers ask for it.</span> }
       @else { <span i18n>The rest is not here yet: we write it when readers ask for it.</span> }
       {{ ' ' }}
       @if (signedIn) { <span i18n>Ask, and we’ll let you know when it’s ready.</span> }

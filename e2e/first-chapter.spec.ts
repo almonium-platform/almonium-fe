@@ -21,7 +21,7 @@ const user = {
   uiPreferences: {navbar: {discover: true, review: true, play: true, read: true, write: true, notifications: true, social: true}},
 };
 
-async function serve(page: Page, signedIn: boolean): Promise<string[]> {
+async function serve(page: Page, signedIn: boolean, sampled: object = book): Promise<string[]> {
   const calls: string[] = [];
   let asked = false;
   await page.addInitScript(() => localStorage.setItem('current_language', JSON.stringify('FR')));
@@ -32,7 +32,7 @@ async function serve(page: Page, signedIn: boolean): Promise<string[]> {
     else if (path.endsWith('/public/csrf/token')) await route.fulfill({body: 'token'});
     else if (path.endsWith('/public/books/colomba-fr-b1/chapters')) await route.fulfill({json: chapters});
     else if (path.endsWith('/public/books/colomba-fr-b1/text')) await route.fulfill({contentType: 'text/html', body: text});
-    else if (path.endsWith('/public/books/colomba-fr-b1')) await route.fulfill({json: book});
+    else if (path.endsWith('/public/books/colomba-fr-b1')) await route.fulfill({json: sampled});
     else if (path.includes('/vocabulary')) await route.fulfill({json: {chapterId: bookId, chapterSequence: 1, language: 'fr', status: 'unavailable', words: []}});
     else if (path.endsWith(`/books/${bookId}/rest`)) {
       if (request.method() !== 'GET') { asked = request.method() === 'PUT'; calls.push(request.method()); }
@@ -81,4 +81,16 @@ test('back with an account, the ask is made once and can be taken back', async (
   await expect(ask.getByRole('status')).toBeVisible();
   // the end of a first chapter is not the end of the book: no certificate is asked for
   expect(calls).toEqual(['PUT', 'DELETE', 'PUT']);
+});
+
+test('a story out of a collection is called one, wherever it stands in the book', async ({page}, testInfo) => {
+  await serve(page, false, {...book, sample: {...sample, of: 8, next: 4, oneStory: true}});
+  await page.goto('/books/colomba-fr-b1');
+  await expect(page.getByText('One story from this book')).toBeVisible();
+  await page.goto('/books/colomba-fr-b1/1');
+  const ask = page.getByRole('region', {name: 'That was one story from this book.'});
+  await toTheEnd(page);
+  await expect(ask).toContainText('The rest of its stories is not at B1 yet: we write it when readers ask for it. Create a free account');
+  await expect(ask.getByRole('link', {name: 'Read on in the original'})).toHaveAttribute('href', '/books/colomba-fr/4');
+  await page.screenshot({path: testInfo.outputPath('one-story-guest.png'), animations: 'disabled'});
 });

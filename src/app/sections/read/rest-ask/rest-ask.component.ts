@@ -10,7 +10,7 @@ import {BookSample} from '../book.model';
 import {ReadService} from '../read.service';
 
 /**
- * The end of a level that has only its first chapter so far. The reader has just finished it, so this is where we
+ * The end of a level that has only its first chapter so far, or one story of a collection. The reader has just finished it, so this is where we
  * say plainly that the rest is not written yet, that it is written for those who ask, and take the ask: a member in
  * one tap, a guest through a free account, after which the ask is made for them (`askNow`).
  */

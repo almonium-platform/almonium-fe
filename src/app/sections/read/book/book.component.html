@@ -53,7 +53,7 @@
           <p class="book-meta">{{ bookLanguage }}<br><app-connections mode="byline" [book]="book" /></p>
           <div class="book-pills">
             @if (book.levelProvisional) { <span i18n class="pill">Level not rated yet</span> } @else { <span class="pill pill--level">{{ book.cefrLevel }}</span> }
-            @if (book.sample; as sample) { <span i18n class="pill">{sample.chapters, plural, =1 {First chapter} other {First {{ sample.chapters }} chapters}} of {{ sample.of }}</span> }
+            @if (book.sample; as sample) { @if (sample.oneStory) { <span i18n class="pill">{sample.chapters, plural, =1 {One story} other {{{ sample.chapters }} stories}} from this book</span> } @else { <span i18n class="pill">{sample.chapters, plural, =1 {First chapter} other {First {{ sample.chapters }} chapters}} of {{ sample.of }}</span> } }
             <span i18n class="pill">{pages, plural, =1 {1 page} other {{{pages}} pages}}</span>
             @if (book.publicationYear) { <span i18n class="pill">Published {{ book.publicationYear }}</span> }
             @if (spelling; as label) { <span class="pill">{{ label }}</span> }
@@ -64,7 +64,7 @@
             }
           </div>
           @if (spellingNote; as note) { <p class="book-note">{{ note }}</p> }
-          @if (book.sample) { <p i18n class="book-note">The rest of the book at this level is written when readers ask for it. You can ask at the end of the chapter.</p> }
+          @if (book.sample?.oneStory) { <p i18n class="book-note">The other stories at this level are written when readers ask for them. You can ask at the end of this one.</p> } @else if (book.sample) { <p i18n class="book-note">The rest of the book at this level is written when readers ask for it. You can ask at the end of the chapter.</p> }
         </div>
         <div class="book-head__actions">
           <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>

@@ -250,6 +250,8 @@ shelf, the book page and the editions list say "first chapter".
   made for them as soon as they are signed in; `rest` is then dropped from the address.
 - **A member** asks with one button and can take it back (`PUT` and `DELETE /books/{id}/rest`).
 - **Both** can read on in the original where the chapter stopped (`next`).
+- **Of a collection** (`sample.oneStory`) the chapter is a story complete in itself and not always the book's first,
+  so nothing counts chapters: "one story", "That was one story from this book."
 - When the whole level is published it takes the same address, and whoever asked is told by notification and email.
 
 Checked by the "first chapter" tests in `reader.component.spec.ts` and by `e2e/first-chapter.spec.ts`.

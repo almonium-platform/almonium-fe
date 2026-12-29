@@ -31,6 +31,8 @@ export interface BookSample {
   chapters: number;
   of: number;
   next: number | null;
+  /** A collection: what is here is a story complete in itself, and not always the book's first. */
+  oneStory?: boolean;
 }
 
 export interface Book {
@@ -232,14 +234,16 @@ function parseSample(value: unknown): {sample?: BookSample} {
       chapters: expectNumber(data['chapters'], 'sample.chapters'),
       of: expectNumber(data['of'], 'sample.of'),
       next: data['next'] == null ? null : expectNumber(data['next'], 'sample.next'),
+      ...(data['oneStory'] === true ? {oneStory: true} : {}),
     },
   };
 }
 
-/** "first chapter", beside a level that holds nothing more yet; nothing for a whole book. */
+/** "first chapter", or "one story" of a collection, beside a level that holds nothing more yet; nothing for a whole book. */
 export function sampleLabel(edition: {sample?: BookSample}): string | null {
   const sample = edition.sample;
   if (!sample) return null;
+  if (sample.oneStory) return sample.chapters === 1 ? $localize`one story` : $localize`${sample.chapters}:count: stories`;
   return sample.chapters === 1 ? $localize`first chapter` : $localize`first ${sample.chapters}:count: chapters`;
 }
 
