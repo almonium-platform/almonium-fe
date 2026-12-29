@@ -307,9 +307,10 @@ export class DiscoverService {
       .pipe(map(data => parseAffixes(data, language)));
   }
 
-  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false): Observable<DiscoverLookup> {
+  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false, wordStart?: number): Observable<DiscoverLookup> {
     let params = new HttpParams().set('entry', entry);
     if (context) params = params.set('context', context);
+    if (wordStart !== undefined) params = params.set('wordStart', wordStart);
     if (contextResolved) params = params.set('contextResolved', 'true');
     if (senseId) params = params.set('senseId', senseId);
     if (!requestEntry) params = params.set('requestEntry', 'false');
@@ -330,9 +331,9 @@ export class DiscoverService {
     return this.http.get<{premium: boolean; remaining: number}>(`${AppConstants.API_URL}/discover/context-allowance`, {withCredentials: true});
   }
 
-  resolveWord(entry: string, language: LanguageCode, translation: LanguageCode, context: string): Observable<DiscoverLookup> {
-    return resolveContext(this.http, language, context, entry).pipe(
-      switchMap(() => this.lookup(entry, language, translation, context, false)),
+  resolveWord(entry: string, language: LanguageCode, translation: LanguageCode, context: string, wordStart?: number): Observable<DiscoverLookup> {
+    return resolveContext(this.http, language, context, entry, wordStart).pipe(
+      switchMap(() => this.lookup(entry, language, translation, context, false, undefined, false, wordStart)),
     );
   }
 

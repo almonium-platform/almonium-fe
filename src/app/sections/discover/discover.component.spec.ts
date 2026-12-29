@@ -203,10 +203,25 @@ describe('DiscoverComponent', () => {
       expect(view.textContent).toContain('2 left');
       expect(resolveWord).not.toHaveBeenCalled();
       request(view);
-      expect(resolveWord).toHaveBeenCalledOnceWith('colour', LanguageCode.EN, LanguageCode.UK, word.context);
+      expect(resolveWord).toHaveBeenCalledOnceWith('colour', LanguageCode.EN, LanguageCode.UK, word.context, undefined);
       expect(view.textContent).toContain('Contextual meaning shown first');
       expect(view.querySelector('.sense.selected')).not.toBeNull();
       expect(view.querySelector('app-word-context-action')).toBeNull();
+    });
+
+    it('highlights and resolves only the selected occurrence after an emoji', async () => {
+      const context = '🙂 colour by colour.';
+      const sheet = lookupOf([]);
+      const view = await render(sheet, 'en-GB', {...word, context, wordStart: '2'}, sheet, true);
+      const buttons = view.querySelectorAll<HTMLButtonElement>('.sentence-copy button');
+      expect(buttons[0].classList.contains('active')).toBeTrue();
+      buttons[2].click();
+      fixture.detectChanges();
+      expect(view.querySelectorAll('.sentence-copy .active').length).toBe(1);
+      expect(buttons[2].classList.contains('active')).toBeTrue();
+      expect(lookupSpy.calls.mostRecent().args[7]).toBe(12);
+      request(view);
+      expect(resolveWord).toHaveBeenCalledOnceWith('colour', LanguageCode.EN, LanguageCode.UK, context, 12);
     });
 
     it('drops confirmation on a different word and offers Premium when exhausted', async () => {
@@ -272,7 +287,7 @@ describe('DiscoverComponent', () => {
 
   it('forwards the confirmed reader sense when opening the full sheet', async () => {
     await render(lookupOf([]), null, {language: 'FR', text: 'six', context: 'six heures', senseId: 'saved'});
-    expect(lookupSpy.calls.mostRecent().args.slice(3)).toEqual(['six heures', false, 'saved', true]);
+    expect(lookupSpy.calls.mostRecent().args.slice(3)).toEqual(['six heures', false, 'saved', true, undefined]);
   });
 
   for (const target of ['second', 'retired']) {

@@ -27,7 +27,7 @@ import {varietyLabel} from '../../shared/language-varieties';
 import {
   DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
 } from './discover.service';
-import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText, SentencePart, splitSentences} from './discover-breakdown.service';
+import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText, readWordStart, SentencePart, splitSentences} from './discover-breakdown.service';
 import {ComparedSound, WordComparisonComponent} from './comparison/word-comparison.component';
 import {
   DiscoverTier, GUEST_CAP, GUEST_LANGUAGES, MEMBER_CAP, addRecent, alternativesOf, comparisonOf, forgetRecents, guessGuestLanguage, readRecents,
@@ -62,6 +62,16 @@ const GERMAN_ARTICLES: Record<string, string> = {Masc: 'der', Fem: 'die', Neut: 
 
 export {ENTRY_HOLD_SECONDS, ENTRY_WAIT_MS, ENTRY_UNHELD_PAUSE_MS, ENTRY_FAILED_PAUSE_MS} from './entry-progress';
 import {entryProgressLabel, followEntry} from './entry-progress';
+
+interface WordTarget {
+  entry: string;
+  language: LanguageCode;
+  wordStart?: number;
+  exhausted?: boolean;
+  resolved?: boolean;
+  senseId?: string;
+  unit?: SentencePart['unit'];
+}
 
 @Component({
   selector: 'app-discover',
@@ -118,7 +128,7 @@ export class DiscoverComponent implements OnInit {
   }
   /** The sentence a looked-up word came from; kept with the word when it is kept. */
   protected context = '';
-  protected wordTarget?: {entry: string; language: LanguageCode; exhausted?: boolean; resolved?: boolean; senseId?: string};
+  protected wordTarget?: WordTarget;
   protected affix: string | null = null;
   protected lookup: DiscoverLookup | null = null;
   /** The two sheets of "affect vs effect", shown as one table in place of a sheet. */
@@ -403,6 +413,7 @@ export class DiscoverComponent implements OnInit {
       const senseId = params.get('senseId');
       if (this.context && this.queryText && !this.unknownLanguage) {
         this.lookupWord(this.queryText, this.context, this.fieldLanguage, {
+          wordStart: readWordStart(params.get('wordStart'), this.context, this.queryText),
           senseId: senseId ?? undefined, resolved: !!senseId, selectedSense: params.get('selectedSense') ?? undefined,
         });
       } else if (target && this.queryText && !this.unknownLanguage) this.lookupWord(this.queryText, '', this.fieldLanguage, {targetLexemeId: target});
@@ -632,18 +643,24 @@ export class DiscoverComponent implements OnInit {
   }
 
   /** Opens a word of the breakdown, with its sentence attached as context. */
-  protected openToken(token: string, sentence: string): void {
-    this.lookupWord(token, sentence, this.breakdown?.language ?? this.fieldLanguage);
+  protected openToken(token: string, sentence: string, wordStart: number): void {
+    this.lookupWord(token, sentence, this.breakdown?.language ?? this.fieldLanguage, {wordStart});
   }
 
   protected openPart(part: SentencePart, sentence: string): void {
     if (part.unit) this.lookupWord(part.unit.parts.length === 1 ? part.text : part.unit.headword || part.text, sentence, this.breakdown?.language ?? this.fieldLanguage,
-      {senseId: part.unit.senseId, resolved: true});
+      {senseId: part.unit.senseId, resolved: true, unit: part.unit,
+        wordStart: part.unit.parts.length === 1 ? part.unit.parts[0][0] : undefined});
   }
 
-  protected tokens(sentence: string): string[] {
+  protected tokens(sentence: string) {
     // Capturing groups keep whitespace and punctuation between tappable words.
-    return sentence.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u);
+    let position = 0;
+    return sentence.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u).map(text => {
+      const start = position;
+      position += Array.from(text).length;
+      return {text, start};
+    });
   }
 
   protected get contextMatch(): DiscoverSense | undefined {
@@ -652,10 +669,10 @@ export class DiscoverComponent implements OnInit {
     return key ? this.lookup?.senses.find(sense => sense.key === key) : undefined;
   }
 
-  protected signInForWord(target: {entry: string; language: LanguageCode}): void {
+  protected signInForWord(target: WordTarget): void {
     const path = this.router.createUrlTree(['/discover', target.language.toLowerCase()], {
       queryParams: {
-        text: target.entry, context: this.context,
+        text: target.entry, context: this.context, wordStart: target.wordStart,
         passage: this.breakdown && this.breakdown.sentences.length > 1 ? this.breakdown.unresolvedText : undefined,
         book: this.sourceBook || undefined, bookTitle: this.sourceBookTitle || undefined,
         chapter: this.sourceChapter || undefined, chapterTitle: this.sourceChapterTitle || undefined,
@@ -665,13 +682,13 @@ export class DiscoverComponent implements OnInit {
     void this.router.navigate(['/auth'], {fragment: 'sign-in'});
   }
 
-  protected resolveSelectedWord(target: {entry: string; language: LanguageCode}): void {
+  protected resolveSelectedWord(target: WordTarget): void {
     this.wordLookup?.unsubscribe();
     this.stopWaiting();
     this.loading = true;
     this.errorMessage = '';
     this.wordLookup = this.discoverService.resolveWord(target.entry, target.language,
-      this.translationLanguage(target.language), this.context)
+      this.translationLanguage(target.language), this.context, target.wordStart)
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => this.showLookup(lookup),
@@ -683,22 +700,22 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected lookupWord(word: string, context = '', language = this.fieldLanguage, options: {
-    resolved?: boolean; senseId?: string; selectedSense?: string; targetLexemeId?: string;
+    wordStart?: number; unit?: SentencePart['unit']; resolved?: boolean; senseId?: string; selectedSense?: string; targetLexemeId?: string;
   } = {}): void {
-    const {resolved, senseId, selectedSense, targetLexemeId} = options;
+    const {resolved, senseId, selectedSense, targetLexemeId, wordStart, unit} = options;
     this.affix = null;
     const entry = word.trim();
     if (!entry) return;
     this.wordLookup?.unsubscribe();
     this.context = context;
     this.wordTarget = context.trim() && context.trim().toLowerCase() !== entry.toLowerCase()
-      ? {entry, language, resolved, senseId} : undefined;
+      ? {entry, language, resolved, senseId, wordStart, unit} : undefined;
     this.loading = true;
     this.errorMessage = '';
     this.stopWaiting();
     const translation = this.translationLanguage(language);
-    const ask = () => resolved
-      ? this.discoverService.lookup(entry, language, translation, context || undefined, false, senseId, true)
+    const ask = () => resolved || wordStart !== undefined
+      ? this.discoverService.lookup(entry, language, translation, context || undefined, !resolved, senseId, !!resolved, wordStart)
       : this.discoverService.lookup(entry, language, translation, context || undefined);
     this.wordLookup = ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))

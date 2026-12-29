@@ -266,7 +266,7 @@
       <aside class="reader-rail">
         @if (railView === 'card' && wordCard; as card) {
           @let other = card.language && card.language !== cardLanguage;
-          <app-word-card [entry]="card.entry" [senseId]="card.senseId" [context]="card.context" [highlight]="card.highlight" [autoSave]="card.autoSave" [saveSense]="card.saveSense"
+          <app-word-card [entry]="card.entry" [senseId]="card.senseId" [context]="card.context" [highlight]="card.highlight" [wordStart]="card.wordStart" [autoSave]="card.autoSave" [saveSense]="card.saveSense"
                          [language]="card.language ?? cardLanguage" [translationLanguage]="card.language === cardTranslationLanguage ? cardLanguage : cardTranslationLanguage"
                          [source]="other ? '' : bookTitle"
                          [sourceBookId]="other ? companionEdition?.id ?? null : bookSlug ? bookId : null"

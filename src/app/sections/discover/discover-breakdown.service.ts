@@ -40,6 +40,13 @@ interface ResolvedUnit {
   senseId?: string;
 }
 
+/** Query parameters can come from a guest return path or a shared Reader link. */
+export function readWordStart(raw: string | null, text: string, word: string): number | undefined {
+  if (!raw || !/^\d{1,7}$/.test(raw) || !word) return undefined;
+  const start = Number(raw);
+  return Array.from(text).slice(start).join('').slice(0, word.length).toLowerCase() === word.toLowerCase() ? start : undefined;
+}
+
 export interface SentencePart {
   text: string;
   unit?: ResolvedUnit;
@@ -66,9 +73,9 @@ export function sentenceParts(text: string, units: ResolvedUnit[]): SentencePart
   return result;
 }
 
-export function resolveContext(http: HttpClient, language: LanguageCode, text: string, entry?: string): Observable<Resolution> {
+export function resolveContext(http: HttpClient, language: LanguageCode, text: string, entry?: string, wordStart?: number): Observable<Resolution> {
   const request = defer(() => http.post<Resolution>(
-    `${AppConstants.API_URL}/discover/resolve/${language}`, entry ? {text, entry} : {text}, {withCredentials: true}));
+    `${AppConstants.API_URL}/discover/resolve/${language}`, entry ? {text, entry, wordStart} : {text}, {withCredentials: true}));
   return request.pipe(
     expand(result => result.status === 'pending' ? timer(2000).pipe(switchMap(() => request)) : EMPTY),
     filter(result => result.status !== 'pending'),

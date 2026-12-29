@@ -114,6 +114,22 @@ describe('WordCardComponent', () => {
     expect(view.querySelector('.plate__resolve button')).toBeNull();
   });
 
+  it('marks and remembers the second occurrence for sign-in', () => {
+    const element = render(false);
+    fixture.componentRef.setInput('context', '🙂 Bank und Bank.');
+    fixture.componentRef.setInput('wordStart', 11);
+    fixture.detectChanges();
+    const prefix = document.createRange();
+    prefix.selectNodeContents(element.querySelector('blockquote q')!);
+    prefix.setEndBefore(element.querySelector('blockquote mark')!);
+    expect(prefix.toString()).toBe('🙂 Bank und ');
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+    const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
+    element.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
+    expect(router.parseUrl(remember.calls.mostRecent().args[0]).queryParamMap.get('wordStart')).toBe('11');
+  });
+
   it('asks a guest to sign in without saving a card or resolving automatically', () => {
     const element = render(false);
     fixture.componentRef.setInput('highlight', 'Bänke');
@@ -170,13 +186,15 @@ describe('WordCardComponent', () => {
   it('opens Discover with the tapped form and a manual selection separate from a confirmed match', () => {
     const view = render(true);
     fixture.componentRef.setInput('highlight', 'Bänke');
+    fixture.componentRef.setInput('context', 'Bänke und Bänke.');
+    fixture.componentRef.setInput('wordStart', 10);
     fixture.detectChanges();
     const navigate = spyOn(TestBed.inject(Router), 'navigate');
     view.querySelectorAll<HTMLButtonElement>('.plate__choice')[1].click();
     fixture.detectChanges();
     view.querySelector<HTMLButtonElement>('.plate__fold')!.click();
     expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({
-      text: 'Bänke', senseId: undefined, selectedSense: 'key-2',
+      text: 'Bänke', wordStart: 10, senseId: undefined, selectedSense: 'key-2',
     }));
   });
 

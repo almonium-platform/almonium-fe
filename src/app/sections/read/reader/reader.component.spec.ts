@@ -12,7 +12,7 @@ import {DEFAULT_UI_PREFERENCES} from '../../../models/userinfo.model';
 import {CardService} from '../../../services/card.service';
 import {ParallelModeService} from '../parallel-mode.service';
 import {ReadService} from '../read.service';
-import {ReaderComponent, glossHeadword, sentenceAround} from './reader.component';
+import {ReaderComponent, glossHeadword, sentenceAround, wordContext} from './reader.component';
 import {ReaderDomService} from './reader-dom.service';
 import {PASSAGE_HIGHLIGHT} from './passage-search';
 import {ReaderProgressTracker} from './reader-progress-tracker.service';
@@ -556,6 +556,16 @@ describe('sentenceAround', () => {
     component.toggleOtherEditionTranslations();
     component.companionSlug = null;
     expect(component.availableEditions).toEqual([original, inherited, direct]);
+  });
+
+  it('keeps the selected occurrence when cutting a sentence or a long excerpt', () => {
+    const paragraph = 'A bank. 🙂 The river bank by the bank. Later.';
+    expect(wordContext(paragraph, 'bank', paragraph.lastIndexOf('bank')))
+      .toEqual({context: '🙂 The river bank by the bank.', wordStart: 24});
+    const long = 'bank ' + '🙂'.repeat(300) + ' bank.';
+    const {context, wordStart} = wordContext(long, 'bank', long.lastIndexOf('bank'));
+    expect(context.length).toBeLessThanOrEqual(500);
+    expect(Array.from(context).slice(wordStart).join('')).toBe('bank.');
   });
 
   it('cuts the paragraph to the sentence that holds the word', () => {

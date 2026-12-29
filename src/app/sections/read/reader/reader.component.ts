@@ -1,3 +1,4 @@
+import {readWordStart} from '../../discover/discover-breakdown.service';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
 import {RightsReportComponent} from '../rights/rights-report.component';
@@ -73,7 +74,7 @@ function wordAtPoint(x: number, y: number, target: Element, language: string) {
     range.setStart(node, word.index);
     range.setEnd(node, word.index + word.segment.length);
     if (Array.from(range.getClientRects()).some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) {
-      return {word: word.segment, wider: abbreviationsAround(node.data, word.index, word.index + word.segment.length)};
+      return {word: word.segment, range, wider: abbreviationsAround(node.data, word.index, word.index + word.segment.length)};
     }
   }
   return undefined;
@@ -96,6 +97,7 @@ interface GlossNote {
 }
 
 interface WordCardRequest {
+  wordStart?: number;
   saveSense?: string;
   senseId?: string;
   language?: LanguageCode;
@@ -437,6 +439,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       senseId: senseId && isUuid(senseId) ? senseId : undefined,
       language: Object.values(LanguageCode).find(language => language === query.get('wordLanguage')),
       context: (query.get('context') ?? '').slice(0, 500),
+      wordStart: readWordStart(query.get('wordStart'), (query.get('context') ?? '').slice(0, 500), word),
       highlight: (query.get('wordForm') ?? '').slice(0, 500),
       saveSense: query.get('saveSense') ?? undefined,
       autoSave: query.get('save') === '1' && this.signedIn,
@@ -607,7 +610,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.showWordCard(pending, false);
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {word: null, wordForm: null, context: null, save: null, saveSense: null, senseId: null, wordLanguage: null},
+      queryParams: {word: null, wordStart: null, wordForm: null, context: null, save: null, saveSense: null, senseId: null, wordLanguage: null},
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -984,7 +987,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       else if (event instanceof MouseEvent && event.target instanceof HTMLElement &&
         event.target.closest('p, h2, h3, li, blockquote') && !event.target.closest('a, button') && Intl.Segmenter) {
         const tapped = wordAtPoint(event.clientX, event.clientY, event.target, this.cardLanguage);
-        if (tapped) this.openTappedWord(event.target, tapped.word, tapped.wider);
+        if (tapped) this.openTappedWord(event.target, tapped.word, tapped.range, tapped.wider);
       }
       return;
     }
@@ -1116,13 +1119,24 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   /** An inline run or an open translation can sit inside the primary paragraph. Keep the two texts separate. */
-  private lookupPassage(element: Element | null, fallback: string) {
+  private lookupPassage(element: Element | null, fallback: string, range?: Range) {
     const companion = element?.closest('.companion-run, .companion-paragraph, .companion-block, .sbs-cell--companion');
     const language = companion ? this.companionEdition?.language : this.cardLanguage;
     const source = companion ?? element?.closest('.segment, .sbs-segment, p, h2, h3, li, blockquote, div');
-    const copy = source?.cloneNode(true) as Element | undefined;
-    if (!companion) copy?.querySelectorAll('.companion-run, .companion-source, .companion-block').forEach(node => node.remove());
-    return {language, paragraph: (copy?.textContent ?? '').trim().replace(/\s+/g, ' ') || fallback};
+    const normalized = (copy: Element | DocumentFragment) => {
+      if (!companion) copy.querySelectorAll('.companion-run, .companion-source, .companion-block').forEach(node => node.remove());
+      return (copy.textContent ?? '').trimStart().replace(/\s+/g, ' ');
+    };
+    const paragraph = source ? normalized(source.cloneNode(true) as Element).trimEnd() || fallback : fallback;
+    if (!range || !source?.contains(range.startContainer)) return {language, paragraph};
+    const prefix = document.createRange();
+    prefix.selectNodeContents(source);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    // A recognized abbreviation can begin before the tapped segment.
+    const at = normalized(prefix.cloneContents()).length;
+    const index = paragraph.lastIndexOf(fallback, at);
+    const start = index >= 0 && index + fallback.length > at ? index : at + (/^\s*/.exec(paragraph.slice(at))?.[0].length ?? 0);
+    return {language, paragraph, index: paragraph.startsWith(fallback, start) ? start : undefined};
   }
 
   /**
@@ -1130,23 +1144,25 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
    * knows it, the widest it knows, and the word alone when it knows none ("No. Yes." looks the same) or cannot be
    * asked.
    */
-  private openTappedWord(target: HTMLElement, word: string, wider: string[] = []): void {
+  private openTappedWord(target: HTMLElement, word: string, range: Range, wider: string[] = []): void {
     const {language} = this.lookupPassage(target, word);
     const [first, ...rest] = wider;
     if (!first || !language) {
-      this.openMarkedWord(target, word);
+      this.openMarkedWord(target, word, range);
       return;
     }
     this.discover.recognizes(first, language).subscribe({
-      next: known => (known ? this.openMarkedWord(target, first) : this.openTappedWord(target, word, rest)),
-      error: () => this.openMarkedWord(target, word),
+      next: known => (known ? this.openMarkedWord(target, first, range) : this.openTappedWord(target, word, range, rest)),
+      error: () => this.openMarkedWord(target, word, range),
     });
   }
 
-  private openMarkedWord(mark: HTMLElement, text = mark.textContent?.trim()): void {
+  private openMarkedWord(mark: HTMLElement, text = mark.textContent?.trim(), tapped?: Range): void {
     if (!text || text.length > 80) return;
-    const {paragraph, language} = this.lookupPassage(mark, text);
-    this.showWordCard({entry: text, context: sentenceAround(paragraph, text).slice(0, 500), highlight: text,
+    const range = tapped ?? document.createRange();
+    if (!tapped) range.selectNodeContents(mark);
+    const {paragraph, language, index} = this.lookupPassage(mark, text, range);
+    this.showWordCard({entry: text, ...wordContext(paragraph, text, index), highlight: text,
       senseId: mark.dataset['senseId'], language, autoSave: false}, false);
   }
 
@@ -1164,14 +1180,14 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.openMarkedWord(mark);
       return;
     }
-    const {paragraph, language} = this.lookupPassage(range.startContainer instanceof Element
-      ? range.startContainer : range.startContainer.parentElement, text);
-    const context = sentenceAround(paragraph, text).slice(0, 500);
+    const {paragraph, language, index} = this.lookupPassage(range.startContainer instanceof Element
+      ? range.startContainer : range.startContainer.parentElement, text, range);
+    const {context, wordStart} = wordContext(paragraph, text, index);
     // A word or a short phrase opens the card in place; a longer stretch goes to Discover as a sentence.
     if (text.split(' ').length <= 3) {
       this.selectedLookupText = '';
       this.selectedLookupContext = '';
-      this.showWordCard({entry: text, language, context, highlight: '', autoSave: false}, false);
+      this.showWordCard({entry: text, language, context, wordStart, highlight: '', autoSave: false}, false);
     } else {
       this.selectedLookupText = text;
       this.selectedLookupContext = context;
@@ -2057,8 +2073,12 @@ export function glossHeadword(quote: string): string | null {
 }
 
 export function sentenceAround(paragraph: string, hit: string): string {
-  const index = paragraph.toLowerCase().indexOf(hit.toLowerCase());
-  if (index < 0) return paragraph;
+  return wordContext(paragraph, hit).context;
+}
+
+export function wordContext(paragraph: string, hit: string, position?: number): {context: string; wordStart?: number} {
+  const index = position ?? paragraph.toLowerCase().indexOf(hit.toLowerCase());
+  if (index < 0) return {context: paragraph.slice(0, 500)};
   const boundary = /[.!?…]["”»']?\s/g;
   let start = 0;
   let end = paragraph.length;
@@ -2071,5 +2091,11 @@ export function sentenceAround(paragraph: string, hit: string): string {
       break;
     }
   }
-  return paragraph.slice(start, end).trim();
+  start = Math.max(start, Math.min(index - 200, end - 500));
+  if (start > 0 && /[\uDC00-\uDFFF]/.test(paragraph[start])) start++;
+  end = Math.min(end, start + 500);
+  if (end < paragraph.length && /[\uDC00-\uDFFF]/.test(paragraph[end])) end--;
+  const context = paragraph.slice(start, end).trim();
+  const wordStart = position === undefined ? undefined : Array.from(paragraph.slice(start, index).trimStart()).length;
+  return {context, wordStart};
 }

@@ -40,6 +40,17 @@ describe('DiscoverService', () => {
     expect((await result).senses[0].translations).toEqual(['edition']);
   });
 
+  it('keeps offset zero when reading back a targeted answer', async () => {
+    const result = firstValueFrom(service.resolveWord('Bank', LanguageCode.DE, LanguageCode.EN, 'Bank und Bank.', 0));
+    const resolve = http.expectOne(req => req.url.endsWith('/discover/resolve/DE'));
+    expect(resolve.request.body).toEqual({text: 'Bank und Bank.', entry: 'Bank', wordStart: 0});
+    resolve.flush({status: 'completed'});
+    const read = http.expectOne(req => req.url.endsWith('/discover/lookup/DE/EN'));
+    expect(read.request.params.get('wordStart')).toBe('0');
+    read.flush({entry: 'Bank', language: 'DE', translationLanguage: 'EN', senses: []});
+    expect((await result).entry).toBe('Bank');
+  });
+
   it('waits for a contextual decision before parsing the sheet', async () => {
     const result = firstValueFrom(service.lookup('down', LanguageCode.EN, LanguageCode.DE, 'They turned it down.'));
     const lookup = () => http.expectOne(req => req.url.endsWith('/discover/lookup/EN/DE'));

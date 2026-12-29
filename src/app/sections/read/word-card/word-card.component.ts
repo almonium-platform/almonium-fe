@@ -85,6 +85,7 @@ export class WordCardComponent implements OnChanges {
   @Input({required: true}) entry = '';
   @Input() senseId?: string;
   @Input() context = '';
+  @Input() wordStart?: number;
   @Input({required: true}) language: LanguageCode = LanguageCode.EN;
   @Input({required: true}) translationLanguage: LanguageCode = LanguageCode.EN;
   /** Where the sentence comes from: the book's title, shown under the quotation. */
@@ -148,7 +149,7 @@ export class WordCardComponent implements OnChanges {
   protected readonly reportLabel = $localize`Report a problem`;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['entry'] || changes['saveSense'] || changes['senseId'] || changes['language'] || changes['translationLanguage'] || changes['context']) {
+    if (changes['wordStart'] || changes['entry'] || changes['saveSense'] || changes['senseId'] || changes['language'] || changes['translationLanguage'] || changes['context']) {
       this.load();
     }
   }
@@ -225,11 +226,13 @@ export class WordCardComponent implements OnChanges {
 
   /** The sentence with the looked-up word marked, split so the template needs no innerHTML. */
   protected get contextParts(): {text: string; hit: boolean}[] {
-    const context = this.nonBlank(this.lookup?.sourceContext) ?? this.context;
+    const context = this.wordStart === undefined ? this.nonBlank(this.lookup?.sourceContext) ?? this.context : this.context;
     if (!context) return [];
     const needle = (this.highlight || this.entry).trim();
     if (!needle) return [{text: context, hit: false}];
-    let index = context.toLowerCase().indexOf(needle.toLowerCase());
+    let index = this.wordStart === undefined
+      ? context.toLowerCase().indexOf(needle.toLowerCase())
+      : Array.from(context).slice(0, this.wordStart).join('').length;
     if (index < 0 && this.highlight) index = context.toLowerCase().indexOf(this.entry.trim().toLowerCase());
     if (index < 0) return [{text: context, hit: false}];
     return [
@@ -307,8 +310,8 @@ export class WordCardComponent implements OnChanges {
     this.closeReport();
     this.cdr.markForCheck();
     const request = resolve
-      ? this.discoverService.resolveWord(this.highlight.trim() || entry, this.language, this.translationLanguage, this.context)
-      : this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined, true, this.senseId);
+      ? this.discoverService.resolveWord(this.highlight.trim() || entry, this.language, this.translationLanguage, this.context, this.wordStart)
+      : this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined, true, this.senseId, false, this.wordStart);
     this.reading = request
       .pipe(finalize(() => {
         this.loading = false;
@@ -357,7 +360,7 @@ export class WordCardComponent implements OnChanges {
       queryParamsHandling: 'merge',
       preserveFragment: true,
       queryParams: {
-        word: this.entry, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 500) || undefined,
+        word: this.entry, wordStart: this.wordStart, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 500) || undefined,
         wordForm: this.highlight && this.highlight !== this.entry ? this.highlight : undefined,
         save: save ? 1 : undefined, saveSense: save && this.selected ? this.key(this.selected) : undefined,
       },
@@ -450,7 +453,7 @@ export class WordCardComponent implements OnChanges {
   protected openInDiscover(): void {
     void this.router.navigate(['/discover', this.language.toLowerCase()], {
       queryParams: {
-        text: this.highlight.trim() || this.entry, context: this.context || undefined,
+        text: this.highlight.trim() || this.entry, context: this.context || undefined, wordStart: this.wordStart,
         senseId: this.contextual?.key ?? undefined,
         selectedSense: this.selected !== (this.contextual ?? this.lookup?.senses[0]) ? this.selected?.key : undefined,
         book: this.bookSlug ?? undefined, bookTitle: this.source || undefined,

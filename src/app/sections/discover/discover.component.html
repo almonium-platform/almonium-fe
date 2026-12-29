@@ -118,16 +118,16 @@
             @if (sentence.parts; as parts) {
               @for (part of parts; track $index) {
                 @if (part.unit) {
-                  <button type="button" [title]="part.unit.headword" [class.active]="lookup?.entry === part.unit.headword && context === sentence.text"
+                  <button type="button" [title]="part.unit.headword" [class.active]="wordTarget?.unit === part.unit"
                           (click)="openPart(part, sentence.text)">{{ part.text }}</button>
                 } @else {<span>{{ part.text }}</span>}
               }
             } @else {
               @for (token of tokens(sentence.text); track $index) {
                 @if ($odd) {
-                  <button type="button" [class.active]="wordTarget?.entry === token && context === sentence.text"
-                          (click)="openToken(token, sentence.text)">{{ token }}</button>
-                } @else {<span>{{ token }}</span>}
+                  <button type="button" [class.active]="wordTarget?.wordStart === token.start && context === sentence.text"
+                          (click)="openToken(token.text, sentence.text, token.start)">{{ token.text }}</button>
+                } @else {<span>{{ token.text }}</span>}
               }
             }
           </p>

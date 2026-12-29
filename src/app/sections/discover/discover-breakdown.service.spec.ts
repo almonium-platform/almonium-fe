@@ -9,10 +9,10 @@ describe('DiscoverBreakdownService', () => {
   it('keeps the selected component across premium polls', fakeAsync(() => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);
-    resolveContext(TestBed.inject(HttpClient), LanguageCode.EN, 'Turn it down.', 'down').subscribe();
+    resolveContext(TestBed.inject(HttpClient), LanguageCode.EN, 'Turn it down.', 'down', 8).subscribe();
     for (const status of ['pending', 'completed']) {
       const req = http.expectOne(`${AppConstants.API_URL}/discover/resolve/EN`);
-      expect(req.request.body).toEqual({text: 'Turn it down.', entry: 'down'});
+      expect(req.request.body).toEqual({text: 'Turn it down.', entry: 'down', wordStart: 8});
       expect(req.request.withCredentials).toBeTrue();
       req.flush({status});
       tick(2000);
