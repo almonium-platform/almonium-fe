@@ -42,6 +42,21 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .ladder-grid p { margin: 0; color: #33292e; font: 17px/1.7 var(--font-family-reading); }
 .ladder-grid mark { background: rgba(135, 38, 87, .1); color: inherit; }
 .ladder-note { max-width: 74ch; margin: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+/* How an adapted edition is checked: one correction from the library, followed from the author's sentence to the published one. */
+.balanced { text-wrap: balance; }
+.proof { margin-top: 27px; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 1px 3px rgba(44, 37, 48, .1); }
+.proof-pair { display: grid; grid-template-columns: 1fr 1fr; }
+.proof-pair > div, .proof-final { padding: 24px 28px 26px; }
+.proof-pair > div + div { border-left: 1px solid var(--line); background: #fdfbfa; }
+.proof small { display: block; margin-bottom: 8px; color: var(--copy); font-size: 12.5px; }
+.proof p { margin: 0; }
+.proof p[lang] { color: #33292e; font: 17px/1.7 var(--font-family-reading); }
+.proof .proof-note { border-block: 1px solid var(--line); padding: 16px 28px; background: #f9f4f7; color: var(--copy); font-size: 14.5px; line-height: 1.6; text-wrap: pretty; }
+.proof-final small { color: var(--berry); font-weight: 600; }
+.proof-final p[lang] { font-size: 19px; }
+.proof .proof-then { max-width: 58ch; margin-top: 12px; color: var(--copy); font-size: 13px; line-height: 1.6; }
+.proof-then span { margin-left: .3em; font: italic 15.5px/1.6 var(--font-family-reading); }
+.kept { background: #e7dcee; color: #48177d; }
 .founder-byline { display: flex; align-items: center; gap: 11px; margin-top: 4px; color: var(--copy); font-size: 13.5px; }
 /* The founder's note closes the pricing section: a drawn portrait beside four sentences, under the paywall's own footnote. */
 .founder { display: flex; max-width: 62ch; gap: 18px; align-items: flex-start; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 26px; scroll-margin-top: 24px; }
@@ -210,6 +225,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 }
 @media (max-width: 700px) {
   .container { width: min(calc(100% - 36px), 1056px); }
+  .proof-pair { grid-template-columns: 1fr; } .proof-pair > div, .proof-final { padding: 20px 20px 22px; } .proof-pair > div + div { border-top: 1px solid var(--line); border-left: 0; } .proof .proof-note { padding: 14px 20px; } .proof-final p[lang] { font-size: 17px; }
   .hero { padding-block: 50px 30px; } .hero-copy > p { font-size: 17px; } .cta-row { align-items: flex-start; flex-direction: column; }
   .section { padding-block: 65px; } .section-minor { padding-block: 52px; } .section-flush-top { padding-top: 0; }
   .books-section, .section-flush { padding-bottom: 65px; }
