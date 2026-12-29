@@ -4,6 +4,7 @@ import {AppConstants} from '../../app.constants';
 import {EMPTY, Observable, catchError, retry, timeout, throwError, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
 import {httpStatus} from '../../shared/http-error';
 import {delay} from 'rxjs/operators';
+import {translationLine} from './translation-line';
 import {LanguageCode} from '../../models/language.enum';
 
 export type BreakdownNoteKind = 'tense' | 'case' | 'idiom' | 'order';
@@ -147,6 +148,20 @@ export class DiscoverBreakdownService {
           text, parts: sentenceParts(text, units), rows: breakdownRows(text, units),
         }))};
       }),
+    );
+  }
+
+  translations(breakdown: DiscoverBreakdown, fluent: LanguageCode): Observable<Map<string, string>> {
+    const ids = new Set<string>();
+    for (const sentence of breakdown.sentences) {
+      for (const {unit} of sentence.rows ?? []) {
+        if (unit.status === 'matched' && unit.senseId) ids.add(unit.senseId);
+      }
+    }
+    if (!ids.size) return of(new Map<string, string>());
+    const url = `${AppConstants.PUBLIC_URL}/discover/translations/${breakdown.language}/${fluent}`;
+    return this.http.post<Record<string, string[]>>(url, [...ids]).pipe(
+      map(result => new Map(Object.entries(result).map(([id, words]) => [id, translationLine(words)]))),
     );
   }
 

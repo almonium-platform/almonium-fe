@@ -12,6 +12,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PronunciationPlayer} from './pronunciation-player';
 import {PronunciationSpeakerComponent} from './pronunciation-speaker.component';
 import {LanguageCode} from '../../models/language.enum';
+import {MeaningModeComponent} from './meaning-mode.component';
 import {MeaningView} from './meaning-view';
 import {MeaningViewComponent} from './meaning-view.component';
 import {CardDto} from '../../models/card.model';
@@ -76,7 +77,7 @@ interface WordTarget {
 @Component({
   selector: 'app-discover',
   providers: [PronunciationPlayer],
-  imports: [WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
@@ -205,6 +206,11 @@ export class DiscoverComponent implements OnInit {
   protected recents: string[] = [];
   protected breakdown: DiscoverBreakdown | null = null;
   protected showBreakdown = false;
+  protected breakdownDefinitions = true;
+  protected breakdownLines: Map<string, string> | null = null;
+  protected translationsPending = false;
+  protected translationsFailed = false;
+  private translationRequest?: Subscription;
   private resolving?: Subscription;
   private wordLookup?: Subscription;
   protected breakingDown = false;
@@ -647,6 +653,20 @@ export class DiscoverComponent implements OnInit {
   /** Opens a word of the breakdown, with its sentence attached as context. */
   protected openToken(token: string, sentence: string, wordStart: number): void {
     this.lookupWord(token, sentence, this.breakdown?.language ?? this.fieldLanguage, {wordStart});
+  }
+
+  protected setBreakdownMode(definitions: boolean): void {
+    this.breakdownDefinitions = definitions;
+    const passage = this.breakdown;
+    if (definitions || !passage || this.breakdownLines || this.translationsPending) return;
+    this.translationsFailed = false;
+    this.translationsPending = true;
+    this.translationRequest = this.breakdownService.translations(passage, this.translationLanguage(passage.language))
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.translationsPending = false))
+      .subscribe({
+        next: lines => this.breakdownLines = lines,
+        error: () => this.translationsFailed = true,
+      });
   }
 
   protected openPart(part: SentencePart, sentence: string): void {
@@ -1241,6 +1261,10 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected breakDown(text: string, generate = false): void {
+    this.translationRequest?.unsubscribe();
+    this.breakdownDefinitions = true;
+    this.breakdownLines = null;
+    this.translationsFailed = false;
     this.wordLookup?.unsubscribe();
     this.resolving?.unsubscribe();
     const asked = this.fieldLanguage;

@@ -122,6 +122,15 @@
           <p i18n class="section-label" id="sentence-title">{breakdown.sentences.length, plural, =1 {Your sentence} other {Your text, sentence by sentence}}</p>
         }
       </header>
+      @if (showBreakdown && breakdown.sentences[0]?.rows) {
+        <app-meaning-mode [definitions]="breakdownDefinitions" (changeMode)="setBreakdownMode($event)" />
+        @if (!breakdownDefinitions && translationsPending) {
+          <small role="status" i18n>Loading translations…</small>
+        } @else if (!breakdownDefinitions && translationsFailed) {
+          <small role="status" i18n>Translations are unavailable. Showing definitions.</small>
+          <button type="button" class="correction-action" (click)="setBreakdownMode(false)" i18n>Try again</button>
+        }
+      }
       @for (sentence of breakdown.sentences; track $index) {
         <div class="sentence">
           <p class="sentence-copy">
@@ -148,7 +157,12 @@
                   <button type="button" [class.active]="wordTarget?.unit === row.unit" (click)="openPart(row, sentence.text)">
                     <span class="surface" dir="auto">{{ row.text }}</span>
                     <span class="meaning" dir="auto">
-                      @if (row.unit.definition) { {{ row.unit.definition }} }
+                      @let translation = !breakdownDefinitions && row.unit.senseId && breakdownLines?.get(row.unit.senseId);
+                      @if (translation) { {{ translation }} }
+                      @else if (row.unit.definition) {
+                        {{ row.unit.definition }}
+                        @if (!breakdownDefinitions && breakdownLines) { <small i18n>No translation available</small> }
+                      }
                       @else if (row.unit.meaning) { {{ row.unit.meaning }} <small i18n>No dictionary match</small> }
                       @else if (row.unit.status === 'matched') { <span i18n>Open dictionary entry</span> }
                       @else if (row.unit.status === 'skip') { <span i18n>Not analyzed</span> }

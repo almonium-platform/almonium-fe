@@ -1,8 +1,5 @@
 @if (view().canSwitch) {
-  <div class="modes" role="group" aria-label="Show meanings by" i18n-aria-label>
-    <button type="button" [attr.aria-pressed]="!view().definitions" (click)="changeMode.emit(false)" i18n>Translations</button>
-    <button type="button" [attr.aria-pressed]="view().definitions" (click)="changeMode.emit(true)" i18n>Definitions</button>
-  </div>
+  <app-meaning-mode [definitions]="view().definitions" (changeMode)="changeMode.emit($event)" />
 }
 @if (view().grouped) {
   @for (group of view().groups; track group) {

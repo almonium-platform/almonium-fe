@@ -2,12 +2,13 @@ import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
 import {DiscoverSense} from './discover.service';
 import {partOfSpeechLabel} from './entry-shape';
+import {MeaningModeComponent} from './meaning-mode.component';
 import {MeaningView} from './meaning-view';
 import {translationLine} from './translation-line';
 
 @Component({
   selector: 'app-meaning-view',
-  imports: [NgTemplateOutlet],
+  imports: [MeaningModeComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meaning-view.component.html',
   styleUrl: './meaning-view.component.less',

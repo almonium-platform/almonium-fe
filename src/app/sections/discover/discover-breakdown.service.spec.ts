@@ -6,6 +6,24 @@ import {LanguageCode} from '../../models/language.enum';
 import {resolveContext, DiscoverBreakdown, DiscoverBreakdownService} from './discover-breakdown.service';
 
 describe('DiscoverBreakdownService', () => {
+  it('reads distinct matched sense IDs in one batch and keeps right-to-left alternatives together', () => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    const rows = ['shore', 'finance', 'shore', 'unknown'].map(senseId => ({
+      text: 'bank', unit: {headword: 'bank', status: senseId === 'unknown' ? 'uncertain' as const : 'matched' as const,
+        senseId, parts: []},
+    }));
+    const passage = {language: LanguageCode.EN, sentences: [{text: 'bank', translation: null, rows, notes: []}]};
+    let lines: Map<string, string> | undefined;
+    TestBed.inject(DiscoverBreakdownService).translations(passage, LanguageCode.AR).subscribe(result => lines = result);
+    const request = http.expectOne(`${AppConstants.PUBLIC_URL}/discover/translations/EN/AR`);
+    expect(request.request.body).toEqual(['shore', 'finance']);
+    request.flush({finance: ['بنك', 'مصرف'], shore: ['ضفة']});
+    expect(lines?.get('shore')).toBe('ضفة');
+    expect(lines?.get('finance')).toBe('بنك، مصرف');
+    http.verify();
+  });
+
   it('keeps the selected component across premium polls', fakeAsync(() => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);

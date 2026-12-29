@@ -119,6 +119,8 @@ describe('DiscoverComponent', () => {
     const breakdown = spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of({
       language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null}],
     }));
+    const translations = spyOn(DiscoverBreakdownService.prototype, 'translations')
+      .and.returnValues(throwError(() => new Error('offline')), of(new Map([['shore', 'берег']])));
     const view = await render(lookupOf([]), null, {text});
     const toggle = view.querySelector<HTMLButtonElement>('.breakdown-toggle')!;
     expect(toggle.textContent).toContain('Show full breakdown');
@@ -130,6 +132,25 @@ describe('DiscoverComponent', () => {
     expect(buttons.length).toBe(2);
     expect(buttons[0].textContent).toContain('Land by water');
     expect(buttons[1].textContent).toContain('A financial institution');
+    const modes = view.querySelectorAll<HTMLButtonElement>('.sentence-card .modes button');
+    expect(translations).not.toHaveBeenCalled();
+    modes[0].click();
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Translations are unavailable');
+    expect(buttons[0].textContent).toContain('Land by water');
+    view.querySelector<HTMLButtonElement>('.sentence-card .correction-action')!.click();
+    fixture.detectChanges();
+    expect(modes[0].getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[0].textContent).toContain('берег');
+    expect(buttons[1].textContent).toContain('A financial institution');
+    expect(buttons[1].textContent).toContain('No translation available');
+    modes[1].click();
+    fixture.detectChanges();
+    expect(buttons[0].textContent).toContain('Land by water');
+    modes[0].click();
+    fixture.detectChanges();
+    expect(translations).toHaveBeenCalledTimes(2);
+    expect(translations.calls.mostRecent().args[1]).toBe(LanguageCode.UK);
     buttons[1].click();
     fixture.detectChanges();
     expect(lookupSpy.calls.mostRecent().args.slice(4)).toEqual([false, 'finance', true, 26]);
