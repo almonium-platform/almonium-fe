@@ -292,8 +292,14 @@ export class WordCardComponent implements OnChanges {
 
   /** The auth sheet returns to this exact word, and the save happens without a second tap. */
   protected askForAccount(fragment: 'sign-up' | 'sign-in' = 'sign-up'): void {
-    const tree = this.router.parseUrl(this.router.url);
-    tree.queryParams = {...tree.queryParams, word: this.entry, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 300) || undefined, save: 1};
+    const tree = this.router.createUrlTree([], {
+      queryParamsHandling: 'merge',
+      preserveFragment: true,
+      queryParams: {
+        word: this.entry, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 300) || undefined,
+        save: 1,
+      },
+    });
     this.returnPath.remember(this.router.serializeUrl(tree));
     void this.router.navigate(['/auth'], {fragment});
   }

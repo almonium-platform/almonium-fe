@@ -1,11 +1,12 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
+import {Router, provideRouter} from '@angular/router';
 import {NEVER, of} from 'rxjs';
 import {AppConstants} from '../../../app.constants';
 import {LanguageCode} from '../../../models/language.enum';
 import {UserInfo} from '../../../models/userinfo.model';
 import {CardService} from '../../../services/card.service';
 import {LanguageNameService} from '../../../services/language-name.service';
+import {ReturnPathService} from '../../../services/return-path.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {DiscoverLookup, DiscoverService, NO_ENTRY} from '../../discover/discover.service';
 import {EntryReportService} from '../../discover/report/entry-report.service';
@@ -63,6 +64,22 @@ describe('WordCardComponent', () => {
     const view = render(false, {...lookup, resolutionStatus: 'matched'});
     expect(view.textContent).toContain('Contextual meaning shown first');
     expect(view.querySelector('.plate__context button')).toBeNull();
+  });
+
+  it('keeps the reading position and save request but drops missing word details on sign-up', async () => {
+    const element = render(false);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?parallel=de&senseId=old&context=old#paragraph');
+    const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
+    spyOn(router, 'navigate');
+    fixture.componentRef.setInput('context', '');
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.plate__save')!.click();
+    const path = router.parseUrl(remember.calls.mostRecent().args[0]);
+    expect(path.fragment).toBe('paragraph');
+    expect(path.queryParams).toEqual(jasmine.objectContaining({parallel: 'de', word: 'Bank', wordLanguage: 'DE', save: '1'}));
+    expect(path.queryParamMap.has('senseId')).toBeFalse();
+    expect(path.queryParamMap.has('context')).toBeFalse();
   });
 
   it('shows the conditions on the readings of the displayed headword sense', () => {
