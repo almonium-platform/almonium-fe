@@ -125,7 +125,8 @@
             } @else {
               @for (token of tokens(sentence.text); track $index) {
                 @if ($odd) {
-                  <button type="button" (click)="openToken(token, sentence.text)">{{ token }}</button>
+                  <button type="button" [class.active]="wordTarget?.entry === token && context === sentence.text"
+                          (click)="openToken(token, sentence.text)">{{ token }}</button>
                 } @else {<span>{{ token }}</span>}
               }
             }
@@ -147,15 +148,16 @@
           <small i18n>Contextual meaning shown first</small>
         } @else if (lookup.resolutionStatus === 'unmatched') {
           <small i18n>No exact meaning found in this context.</small>
-        } @else if (canResolve) {
-          <button type="button" class="resolve-context" i18n (click)="resolveSelectedWord(wordTarget)">Find meaning of “{{ wordTarget.entry }}”</button>
+        } @else {
+          <app-word-context-action [target]="wordTarget" [exhausted]="!!wordTarget.exhausted"
+                                   (signIn)="signInForWord(wordTarget)" (resolve)="resolveSelectedWord(wordTarget)" />
         }
       }
-      @if (canResolve && !loading) {
+      @if (canResolvePassage && !loading) {
         @if (breakdown.unresolvedText; as text) {
-          <button type="button" class="resolve-context" i18n (click)="breakDown(text, true)">Find meanings in context</button>
+          <button type="button" class="resolve-context" i18n (click)="breakDown(text, true)">Find meanings for the whole text</button>
         } @else if (context && !breakdown.sentences[0]?.parts && context.length <= 2000) {
-          <button type="button" class="resolve-context" i18n (click)="breakDown(context, true)">Find meanings in context</button>
+          <button type="button" class="resolve-context" i18n (click)="breakDown(context, true)">Find meanings for the whole text</button>
         }
       }
       <small i18n>Tap a word to open its sheet. Its sentence is kept with it as context.</small>

@@ -444,7 +444,12 @@ export class WordCardComponent implements OnChanges {
   /** The fold: many becoming one. It opens the full sheet, where the reader chooses senses and intents. */
   protected openInDiscover(): void {
     void this.router.navigate(['/discover', this.language.toLowerCase()], {
-      queryParams: {text: this.entry, senseId: this.selected?.key ?? undefined, context: this.context || undefined, book: this.bookSlug ?? undefined, bookTitle: this.source || undefined},
+      queryParams: {
+        text: this.highlight.trim() || this.entry, context: this.context || undefined,
+        senseId: this.contextual?.key ?? undefined,
+        selectedSense: this.selected !== (this.contextual ?? this.lookup?.senses[0]) ? this.selected?.key : undefined,
+        book: this.bookSlug ?? undefined, bookTitle: this.source || undefined,
+      },
     });
   }
 

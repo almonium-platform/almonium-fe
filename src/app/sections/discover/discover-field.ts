@@ -8,7 +8,7 @@ export type DiscoverTier = 'empty' | 'word' | 'compare' | 'sentence' | 'passage'
 
 /** Members break down up to this many characters; past it the text goes to the reader instead. */
 export const MEMBER_CAP = 2000;
-/** Guests stop here: lookups are served from the database, breakdowns are model calls. */
+/** Guest input limit. Opening a breakdown only checks for an existing analysis. */
 export const GUEST_CAP = 400;
 const SENTENCE_LIMIT = 400;
 const WORD_LIMIT = 60;
@@ -22,8 +22,8 @@ export const GUEST_LANGUAGES: readonly LanguageCode[] = [
 ];
 
 /**
- * A word or expression is up to three words and 60 characters with no closing punctuation. Phrases the
- * dictionary holds up to six words belong here too, once the lexicon can be asked whether it holds one.
+ * Short expressions go straight to lookup. Before splitting a longer one, Discover checks whether
+ * the dictionary recognizes the whole input (up to 200 characters).
  */
 function isExpression(text: string): boolean {
   return text.split(/\s+/).length <= 3 && text.length <= WORD_LIMIT && !/[.!?…。！？]$/.test(text);

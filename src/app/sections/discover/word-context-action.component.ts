@@ -9,6 +9,7 @@ import {DiscoverService} from './discover.service';
 @Component({
   selector: 'app-word-context-action',
   imports: [RouterLink],
+  host: {'[class.compact]': 'compact()'},
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (exhausted() || remaining() === 0) {
@@ -30,6 +31,7 @@ import {DiscoverService} from './discover.service';
     :host { display: grid; justify-items: start; gap: .35rem; color: var(--subhead-color); font-size: .85rem; }
     a, button { color: var(--link-color); font: inherit; font-weight: 600; text-align: left; }
     button { background: transparent; padding: 0; border: 0; cursor: pointer; }
+    :host:not(.compact) button { min-height: 44px; }
     button:hover { text-decoration: underline; }
     [role=alert] { color: var(--danger-text-color); }
   `,

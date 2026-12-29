@@ -126,6 +126,19 @@ describe('WordCardComponent', () => {
     expect(element.querySelector('.plate__save--done')).toBeNull();
   });
 
+  it('opens Discover with the tapped form and a manual selection separate from a confirmed match', () => {
+    const view = render(true);
+    fixture.componentRef.setInput('highlight', 'Bänke');
+    fixture.detectChanges();
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    view.querySelectorAll<HTMLButtonElement>('.plate__choice')[1].click();
+    fixture.detectChanges();
+    view.querySelector<HTMLButtonElement>('.plate__fold')!.click();
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({
+      text: 'Bänke', senseId: undefined, selectedSense: 'key-2',
+    }));
+  });
+
   it('remembers a guest’s selected meaning separately from the contextual match', () => {
     const element = render(false);
     const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');

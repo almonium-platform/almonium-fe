@@ -18,6 +18,15 @@ describe('DiscoverService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads the shared word allowance with session credentials without submitting a passage', async () => {
+    const result = firstValueFrom(service.contextAllowance());
+    const request = http.expectOne(`${AppConstants.API_URL}/discover/context-allowance`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.withCredentials).toBeTrue();
+    request.flush({premium: false, remaining: 2});
+    expect((await result).remaining).toBe(2);
+  });
+
   it('requests a public lookup with source context', async () => {
     const result = firstValueFrom(service.lookup('Ausgabe', LanguageCode.DE, LanguageCode.EN, 'Die Ausgabe erschien.'));
     const request = http.expectOne(req => req.url === `${AppConstants.PUBLIC_URL}/discover/lookup/DE/EN`);

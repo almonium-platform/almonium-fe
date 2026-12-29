@@ -1,6 +1,9 @@
 import {ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router, convertToParamMap, provideRouter} from '@angular/router';
 import {BehaviorSubject, Observable, Subject, of, throwError} from 'rxjs';
+import {HttpErrorResponse} from '@angular/common/http';
+import {AppHttpError} from '../../shared/app-http-error';
+import {ReturnPathService} from '../../services/return-path.service';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {CEFRLevel, DEFAULT_UI_PREFERENCES, Learner, UserInfo} from '../../models/userinfo.model';
@@ -40,6 +43,8 @@ describe('DiscoverComponent', () => {
   }
 
   let fixture: ComponentFixture<DiscoverComponent>;
+  let allowance: jasmine.Spy;
+  let resolveWord: jasmine.Spy;
   let lookupSpy: jasmine.Spy;
   let recognizesSpy: jasmine.Spy;
   let requestEntrySpy: jasmine.Spy;
@@ -77,7 +82,9 @@ describe('DiscoverComponent', () => {
     recognizesSpy = jasmine.createSpy('recognizes').and.returnValue(of(false));
     requestEntrySpy = jasmine.createSpy('requestEntry').and.returnValue(of({word: 'look upon', state: 'QUEUED'}));
     bookExamplesSpy = jasmine.createSpy('bookExamples').and.callFake(() => bookExamplesAnswer());
-    const discoverService = {affixes: () => of([{
+    allowance = jasmine.createSpy('contextAllowance').and.returnValue(of({premium: false, remaining: 2}));
+    resolveWord = jasmine.createSpy('resolveWord').and.returnValue(of({...lookup, resolutionStatus: 'matched'}));
+    const discoverService = {contextAllowance: allowance, resolveWord, affixes: () => of([{
       form: '-ness', language: 'en', kind: 'suffix', variants: [], caution: 'Watch the spelling.',
       patterns: [{baseClass: 'adjective', resultClass: 'noun', meaning: 'A quality', productivity: 'Works with many adjectives.',
         examples: [{base: 'happy', word: 'happiness', gloss: 'the state of being happy', baseAvailable: false, wordAvailable: true}]}],
@@ -128,6 +135,104 @@ describe('DiscoverComponent', () => {
   it('does not guess a formation from a matching ending', async () => {
     const view = await render({...lookupOf([]), entry: 'business', provider: 'lexicon'}, 'en-GB', {text: 'business'});
     expect(view.querySelector('.formation')).toBeNull();
+  });
+
+  describe('meaning in context', () => {
+    const word = {language: 'EN', text: 'colour', context: 'What colour is the sky?'};
+    function request(view: HTMLElement) {
+      view.querySelector<HTMLButtonElement>('app-word-context-action button')!.click();
+      fixture.detectChanges();
+    }
+
+    it('returns guests to their word and passage without asking for a resolution', async () => {
+      const passage = word.context + ' It looks blue.';
+      const view = await render(lookupOf([]), null, {...word, passage});
+      const router = TestBed.inject(Router);
+      const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
+      const navigate = spyOn(router, 'navigate');
+      expect(view.querySelectorAll('.sentence-copy').length).toBe(2);
+      request(view);
+      const path = router.parseUrl(remember.calls.mostRecent().args[0]);
+      expect(path.queryParams).toEqual({text: word.text, context: word.context, passage});
+      expect(navigate).toHaveBeenCalledWith(['/auth'], {fragment: 'sign-in'});
+      expect(allowance).not.toHaveBeenCalled();
+      expect(resolveWord).not.toHaveBeenCalled();
+    });
+
+    it('confirms one Free attempt for the selected surface only and reveals a match', async () => {
+      const lookup = lookupOf([]);
+      lookup.senses[1] = {...lookup.senses[0], index: 2};
+      const view = await render(lookup, 'en-GB', word);
+      expect(view.querySelector('.resolve-context')).toBeNull();
+      expect(allowance).not.toHaveBeenCalled();
+      request(view);
+      expect(view.textContent).toContain('2 left');
+      expect(resolveWord).not.toHaveBeenCalled();
+      request(view);
+      expect(resolveWord).toHaveBeenCalledOnceWith('colour', LanguageCode.EN, LanguageCode.UK, word.context);
+      expect(view.textContent).toContain('Contextual meaning shown first');
+      expect(view.querySelector('.sense.selected')).not.toBeNull();
+      expect(view.querySelector('app-word-context-action')).toBeNull();
+    });
+
+    it('drops confirmation on a different word and offers Premium when exhausted', async () => {
+      const view = await render(lookupOf([]), 'en-GB', word);
+      request(view);
+      view.querySelector<HTMLButtonElement>('.sentence-copy button')!.click();
+      fixture.detectChanges();
+      expect(view.textContent).not.toContain('2 left');
+      allowance.and.returnValue(of({premium: false, remaining: 0}));
+      request(view);
+      expect(resolveWord).not.toHaveBeenCalled();
+      expect(view.querySelector('app-word-context-action a')?.getAttribute('href')).toBe('/pricing');
+    });
+
+    it('ignores a late allowance for the previous word', async () => {
+      const view = await render(lookupOf([]), 'en-GB', word);
+      const late = new Subject<{premium: boolean; remaining: number}>();
+      allowance.and.returnValue(late);
+      request(view);
+      view.querySelector<HTMLButtonElement>('.sentence-copy button')!.click();
+      fixture.detectChanges();
+      late.next({premium: true, remaining: 0});
+      fixture.detectChanges();
+      expect(resolveWord).not.toHaveBeenCalled();
+      expect(view.querySelector('app-word-context-action')?.textContent).toContain('What');
+    });
+
+    it('handles the last attempt having been spent elsewhere without losing the sheet', async () => {
+      const view = await render(lookupOf([]), 'en-GB', word);
+      resolveWord.and.returnValue(throwError(() => new AppHttpError(new HttpErrorResponse({status: 403}))));
+      request(view);
+      request(view);
+      expect(view.querySelector('app-word-context-action a')).not.toBeNull();
+      expect(view.querySelector('.word-sheet')).not.toBeNull();
+    });
+
+    it('keeps a manual Reader selection eligible for a fresh match', async () => {
+      const lookup = lookupOf([]);
+      lookup.senses[1].key = 'manual';
+      const view = await render(lookup, 'en-GB', {...word, selectedSense: 'manual'});
+      expect(lookupSpy.calls.mostRecent().args.slice(3)).toEqual([word.context]);
+      expect(view.querySelector('.sense.selected .number')?.textContent?.trim()).toBe('2');
+      expect(view.querySelector('app-word-context-action')).not.toBeNull();
+    });
+
+    it('allows Premium to choose a word directly or analyze the whole passage', async () => {
+      const sheet = lookupOf([]);
+      const view = await render(sheet, 'en-GB', word, sheet, true);
+      expect(view.querySelector('.resolve-context')).not.toBeNull();
+      request(view);
+      expect(allowance).not.toHaveBeenCalled();
+      expect(resolveWord).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows existing matches without prompting or charging', async () => {
+      const view = await render({...lookupOf([]), resolutionStatus: 'matched'}, null, word);
+      expect(view.querySelector('app-word-context-action')).toBeNull();
+      expect(allowance).not.toHaveBeenCalled();
+      expect(resolveWord).not.toHaveBeenCalled();
+    });
   });
 
   it('forwards the confirmed reader sense when opening the full sheet', async () => {
@@ -1557,7 +1662,7 @@ describe('DiscoverComponent', () => {
       localFixture.detectChanges();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
-        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null, senseId: null},
+        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null, senseId: null, selectedSense: null, passage: null},
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -1606,7 +1711,7 @@ describe('DiscoverComponent', () => {
       localFixture.detectChanges();
 
       expect(navigateSpy).toHaveBeenCalledWith(['/discover', 'en'], {
-        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null, senseId: null},
+        queryParams: {language: null, text: null, context: null, sense: null, lexeme: null, senseId: null, selectedSense: null, passage: null},
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
