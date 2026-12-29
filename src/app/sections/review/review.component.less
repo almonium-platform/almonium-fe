@@ -5,20 +5,14 @@ h1, h2 { margin: 0; font-family: var(--font-family-reading); font-weight: 600; }
 p { margin: 0; }
 .eyebrow { margin-bottom: .5rem; }
 
-// The index has no cards (Review 2a): a headline with its one action, a rule, and columns parted by hairlines.
+// The index has no cards (Review 2a): a headline with its one action under it, then a rule and the words that would not stick.
 .overview-shell { padding-top: 2.5rem; }
-.overview-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.875rem; padding-bottom: 2.5rem; }
+.overview-header { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding-bottom: 2.5rem; }
 .overview-copy h1 { margin-bottom: .625rem; font-size: 2.125rem; line-height: 1.1; }
 .overview-copy > p { max-width: 70ch; color: var(--subhead-color); font-size: .9375rem; line-height: 1.6; }
-.overview-columns { display: grid; grid-template-columns: 1.35fr 1fr; border-top: 1px solid var(--ground-hairline-color); }
-.overview-columns > * { padding: 1.625rem 2.5rem 0 0; }
-.overview-columns > * + * { padding: 1.625rem 0 0 2.25rem; border-left: 1px solid var(--ground-hairline-color); }
-.overview-columns .section-label { margin-bottom: 1.25rem; }
-.intent-row { display: flex; align-items: baseline; gap: 1.125rem; }
-.intent-row + .intent-row { margin-top: 1.125rem; }
-.intent-row > strong { flex: 0 0 2.5rem; font: 600 2.125rem/1 var(--font-family-reading); text-align: right; }
-.intent-row h2 { margin-bottom: .1875rem; font: 600 .9375rem/1.3 var(--font-family-ui); }
-.intent-row p, .leeches > p:not(.section-label) { max-width: 62ch; color: var(--subhead-color); font-size: .9375rem; line-height: 1.55; }
+.leeches { max-width: 40rem; padding-top: 1.625rem; border-top: 1px solid var(--ground-hairline-color); }
+.leeches .section-label { margin-bottom: 1.25rem; }
+.leeches > p:not(.section-label) { color: var(--subhead-color); font-size: .9375rem; line-height: 1.55; }
 .leech-list { margin: 0 0 1rem; padding: 0; list-style: none; }
 .leech-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.875rem; }
 .leech-list li + li { border-top: 1px solid var(--ground-hairline-color); }
@@ -119,11 +113,8 @@ blockquote { margin: .5rem 0 0; color: var(--reader-text-color); font-family: va
   .error-banner, .loading-card, .overview-shell, .session-body, .complete-shell { width: calc(100% - 2rem); }
   .paper-card { border-radius: var(--radius-block); }
   .overview-shell { padding-top: 1.5rem; }
-  .overview-header { flex-direction: column; align-items: flex-start; gap: 1.25rem; padding-bottom: 1.75rem; }
+  .overview-header { gap: 1.25rem; padding-bottom: 1.75rem; }
   .overview-copy h1 { font-size: 1.625rem; }
-  .overview-columns { grid-template-columns: 1fr; }
-  .overview-columns > * { padding-right: 0; }
-  .overview-columns > * + * { margin-top: 1.75rem; padding-left: 0; border-top: 1px solid var(--ground-hairline-color); border-left: 0; }
   .session-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; padding: 0 1rem; }
   .progress-pips { flex: 1; max-width: 12rem; gap: .1875rem; }
   .progress-pips i { flex: 1; width: auto; min-width: 0; height: .4375rem; }

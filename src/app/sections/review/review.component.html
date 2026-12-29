@@ -22,29 +22,16 @@
         }
       </header>
 
-      @if (summary.dueCount > 0 || summary.leechCount > 0) {
-        <div class="overview-columns">
-          @if (summary.dueCount > 0) {
-            <section class="intents" aria-labelledby="intent-title">
-              <p i18n class="section-label" id="intent-title">What this session asks of you</p>
-              <div class="intent-row"><strong>{{ summary.understandCount }}</strong><div><h2 i18n>Understand</h2><p i18n>You want to recognise these when they turn up in a page. You will read them and say what they mean.</p></div></div>
-              <div class="intent-row"><strong>{{ summary.produceCount }}</strong><div><h2 i18n>Produce</h2><p i18n>You already understand these. Here you have to come up with them from the meaning, which is a different skill and a harder one.</p></div></div>
-              <div class="intent-row"><strong>{{ summary.disambiguateCount }}</strong><div><h2 i18n>Tell apart</h2><p i18n>Separate words that have crossed before.</p></div></div>
-            </section>
-          }
-
-          @if (summary.leechCount > 0) {
-            <aside class="leeches" aria-labelledby="leeches-title">
-              <p class="section-label" id="leeches-title">{{ leechHeading(summary.leechCount) }}</p>
-              <ul class="leech-list">
-                @for (item of summary.leeches; track item.itemId) {
-                  <li><strong>{{ item.entry }}</strong><button i18n type="button" (click)="reencounter(item.itemId)" [disabled]="submitting">Meet it another way</button></li>
-                }
-              </ul>
-              <p i18n>The same prompt has failed four times without sticking. Asking a fifth time the same way will not work, so it stays out of the queue until it returns in a different form.</p>
-            </aside>
-          }
-        </div>
+      @if (summary.leechCount > 0) {
+        <section class="leeches" aria-labelledby="leeches-title">
+          <p class="section-label" id="leeches-title">{{ leechHeading(summary.leechCount) }}</p>
+          <ul class="leech-list">
+            @for (item of summary.leeches; track item.itemId) {
+              <li><strong>{{ item.entry }}</strong><button i18n type="button" (click)="reencounter(item.itemId)" [disabled]="submitting">Meet it another way</button></li>
+            }
+          </ul>
+          <p i18n>The same prompt has failed four times without sticking. Asking a fifth time the same way will not work, so it stays out of the queue until it returns in a different form.</p>
+        </section>
       }
     </section>
   } @else if (stage === 'session' && session && currentItem) {
