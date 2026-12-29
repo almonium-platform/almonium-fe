@@ -16,7 +16,8 @@ a { color: inherit; text-decoration: none; }
 .hero { padding-block: 72px 40px; }
 .hero-copy { display: flex; flex-direction: column; gap: 34px; }
 h1, h2, h3 { margin: 0; font-family: var(--font-family-reading); }
-h1 { max-width: 24ch; font-size: clamp(46px, 6vw, 66px); font-weight: 600; line-height: 1.05; letter-spacing: -.5px; }
+/* Two sentences, one to a line where the column is wide enough; on a phone each breaks in two even halves. */
+h1 { font-size: clamp(40px, 5.4vw, 58px); font-weight: 600; line-height: 1.08; letter-spacing: -.5px; text-wrap: balance; }
 .hero-copy > p { max-width: 62ch; margin: 0; color: var(--copy); font-size: 19px; line-height: 1.6; }
 .cta-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .cta-row > span { color: var(--copy); font-size: 14px; line-height: 1.5; }
@@ -226,7 +227,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 @media (max-width: 700px) {
   .container { width: min(calc(100% - 36px), 1056px); }
   .proof-pair { grid-template-columns: 1fr; } .proof-pair > div, .proof-final { padding: 20px 20px 22px; } .proof-pair > div + div { border-top: 1px solid var(--line); border-left: 0; } .proof .proof-note { padding: 14px 20px; } .proof-final p[lang] { font-size: 17px; }
-  .hero { padding-block: 50px 30px; } .hero-copy > p { font-size: 17px; } .cta-row { align-items: flex-start; flex-direction: column; }
+  .hero { padding-block: 50px 30px; } h1 { font-size: clamp(28px, 8.4vw, 40px); } .hero-copy > p { font-size: 17px; } .cta-row { align-items: flex-start; flex-direction: column; }
   .section { padding-block: 65px; } .section-minor { padding-block: 52px; } .section-flush-top { padding-top: 0; }
   .books-section, .section-flush { padding-bottom: 65px; }
   .confusion-card { padding: 22px 20px; } .friend-stage { padding: 12px; } .friend-card { padding: 20px 20px 18px; }

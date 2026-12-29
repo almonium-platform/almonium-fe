@@ -19,7 +19,7 @@ import {RouterLink} from '@angular/router';
               <img class="brand-emblem" src="/assets/img/logo/logo-flat-tint.svg" alt="">
               <img class="brand-wordmark" src="/assets/img/titles/wordmark-cream.svg" alt="">
             </a>
-            <span class="tagline" i18n>Read anything. Keep every word.</span>
+            <span class="tagline" i18n>Read a classic at your level. Then in the author’s own words.</span>
           </div>
           <nav aria-label="Footer navigation" i18n-aria-label>
             <a i18n routerLink="/read">Books</a>
@@ -58,7 +58,7 @@ import {RouterLink} from '@angular/router';
     .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
     .brand-emblem { display: block; width: 25px; height: 25px; }
     .brand-wordmark { display: block; height: 18px; width: auto; }
-    .tagline { font-size: 13.5px; color: #a99aa8; white-space: nowrap; flex-shrink: 0; }
+    .tagline { font-size: 13.5px; color: #a99aa8; text-wrap: balance; }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 13.5px; }
     nav a { color: #c9c0cc; }
     .footer-legal {
