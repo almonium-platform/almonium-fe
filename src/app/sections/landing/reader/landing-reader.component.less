@@ -23,7 +23,8 @@ button:focus-visible, a:focus-visible, [role='button']:focus-visible { outline: 
 .person { display: inline; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline 1px #766a75; text-underline-offset: 4px; }
 
 [data-mode='side'] {
-  .demo-page { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  // The reader's own split (primaryColumnShare) for this passage: the longer German takes the wider column, so both end level.
+  .demo-page { display: grid; grid-template-columns: 46fr 54fr; gap: 56px; }
   .under { display: none; }
 }
 [data-mode='demand'], [data-mode='inline'] {
