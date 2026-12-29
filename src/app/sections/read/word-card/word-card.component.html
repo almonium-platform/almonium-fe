@@ -52,19 +52,9 @@
     <div class="plate__resolve">
       @if (lookup?.resolutionStatus === 'unmatched') {
         <span class="plate__source" i18n>No exact meaning found in this context.</span>
-      } @else if (!loading && canResolve) {
-        @if (remaining === 0) {
-          <span class="plate__note" i18n>You’ve used your free attempts. Find more meanings in context with Premium.</span>
-          <a class="plate__link" routerLink="/pricing" i18n>See Premium</a>
-        } @else if (checking) {
-          <span class="plate__note" role="status" i18n>Checking free attempts…</span>
-        } @else {
-          <button type="button" class="plate__link" (click)="resolveMeaning()">
-            @if (!signedIn) { <span i18n>Sign in to find the meaning in context</span> }
-            @else if (remaining) { <span i18n>Use one free attempt ({{ remaining }} left)</span> }
-            @else { <span i18n>Find meaning in context</span> }
-          </button>
-        }
+      } @else if (!loading && canResolve && lookup) {
+        <app-word-context-action [target]="lookup" [compact]="true" [exhausted]="exhausted"
+                                 (signIn)="askForAccount('sign-in', false)" (resolve)="resolveMeaning()" />
       }
       @if (contextError) { <span class="plate__error" role="alert">{{ contextError }}</span> }
     </div>

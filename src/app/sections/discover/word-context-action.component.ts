@@ -1,0 +1,72 @@
+import {ChangeDetectionStrategy, Component, DestroyRef, OnChanges, inject, input, output, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {Subscription, finalize} from 'rxjs';
+import {RouterLink} from '@angular/router';
+import {UserInfoService} from '../../services/user-info.service';
+import {DiscoverService} from './discover.service';
+
+/** Reader and Discover share an allowance. A confirmation belongs to just the current lookup. */
+@Component({
+  selector: 'app-word-context-action',
+  imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (exhausted() || remaining() === 0) {
+      <span i18n>You’ve used your free attempts. Find more meanings in context with Premium.</span>
+      <a routerLink="/pricing" i18n>See Premium</a>
+    } @else if (checking()) {
+      <span role="status" i18n>Checking free attempts…</span>
+    } @else {
+      <button type="button" (click)="request()">
+        @if (!user.currentUserInfo) { <span i18n>Sign in to find the meaning in context</span> }
+        @else if (remaining()) { <span i18n>Use one free attempt ({{ remaining() }} left)</span> }
+        @else if (compact()) { <span i18n>Find meaning in context</span> }
+        @else { <span i18n>Find meaning of “{{ target().entry }}”</span> }
+      </button>
+    }
+    @if (failed()) { <span role="alert" i18n>Could not check your free attempts. Try again.</span> }
+  `,
+  styles: `
+    :host { display: grid; justify-items: start; gap: .35rem; color: var(--subhead-color); font-size: .85rem; }
+    a, button { color: var(--link-color); font: inherit; font-weight: 600; text-align: left; }
+    button { background: transparent; padding: 0; border: 0; cursor: pointer; }
+    button:hover { text-decoration: underline; }
+    [role=alert] { color: var(--danger-text-color); }
+  `,
+})
+export class WordContextActionComponent implements OnChanges {
+  readonly target = input.required<{entry: string}>();
+  readonly compact = input(false);
+  readonly exhausted = input(false);
+  readonly signIn = output<void>();
+  readonly resolve = output<void>();
+  protected readonly user = inject(UserInfoService);
+  private readonly discover = inject(DiscoverService);
+  private readonly destroyRef = inject(DestroyRef);
+  private allowance?: Subscription;
+  protected readonly remaining = signal<number | undefined>(undefined);
+  protected readonly checking = signal(false);
+  protected readonly failed = signal(false);
+
+  ngOnChanges(): void {
+    this.allowance?.unsubscribe();
+    this.remaining.set(undefined);
+    this.failed.set(false);
+  }
+
+  protected request(): void {
+    if (!this.user.currentUserInfo) return this.signIn.emit();
+    if (this.user.currentUserInfo.premium || this.remaining()) return this.resolve.emit();
+    this.checking.set(true);
+    this.failed.set(false);
+    this.allowance = this.discover.contextAllowance().pipe(
+      takeUntilDestroyed(this.destroyRef), finalize(() => this.checking.set(false)),
+    ).subscribe({
+      next: allowance => {
+        if (allowance.premium) this.resolve.emit();
+        else this.remaining.set(allowance.remaining);
+      },
+      error: () => this.failed.set(true),
+    });
+  }
+}

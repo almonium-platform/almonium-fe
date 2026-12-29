@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {Router, RouterLink} from '@angular/router';
+import {Router} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subscription, finalize} from 'rxjs';
 import {LanguageCode} from '../../../models/language.enum';
@@ -11,6 +11,7 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {varietyLabel} from '../../../shared/language-varieties';
 import {getErrorMessage, httpStatus} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
+import {WordContextActionComponent} from '../../discover/word-context-action.component';
 import {senseCardKey} from '../../discover/word-sheet';
 import {partOfSpeechLabel, readingLabel} from '../../discover/entry-shape';
 import {PronunciationPlayer} from '../../discover/pronunciation-player';
@@ -72,7 +73,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [NgTemplateOutlet, RouterLink, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [NgTemplateOutlet, WordContextActionComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -125,10 +126,8 @@ export class WordCardComponent implements OnChanges {
   protected contextual?: DiscoverSense;
   protected otherAccents = false;
   protected otherMeanings = false;
-  protected remaining?: number;
-  protected checking = false;
+  protected exhausted = false;
   protected contextError = '';
-  private allowance?: Subscription;
   private savedKeys = new Set<string>();
   private savingKeys = new Set<string>();
 
@@ -280,31 +279,11 @@ export class WordCardComponent implements OnChanges {
   }
 
   protected resolveMeaning(): void {
-    if (!this.signedIn) {
-      this.askForAccount('sign-in', false);
-      return;
-    }
-    if (this.userInfoService.currentUserInfo?.premium || this.remaining) {
-      this.load(false, true);
-      return;
-    }
-    this.checking = true;
-    this.contextError = '';
-    this.allowance = this.discoverService.contextAllowance().pipe(takeUntilDestroyed(this.destroyRef), finalize(() => {
-      this.checking = false;
-      this.cdr.markForCheck();
-    })).subscribe({
-      next: allowance => {
-        if (allowance.premium) this.load(false, true);
-        else this.remaining = allowance.remaining;
-      },
-      error: () => this.contextError = $localize`Could not check your free attempts. Try again.`,
-    });
+    this.load(false, true);
   }
 
   private load(refresh = false, resolve = false): void {
     this.player.stop();
-    this.allowance?.unsubscribe();
     this.reading?.unsubscribe();
     this.following?.unsubscribe();
     const entry = this.entry.trim();
@@ -312,7 +291,7 @@ export class WordCardComponent implements OnChanges {
     this.loading = !refresh;
     this.error = '';
     this.contextError = '';
-    this.remaining = undefined;
+    this.exhausted = false;
     if (!refresh && !resolve) {
       this.savedKeys = new Set();
       this.savingKeys = new Set();
@@ -364,7 +343,7 @@ export class WordCardComponent implements OnChanges {
         },
         error: error => {
           if (!resolve) this.error = getErrorMessage(error, $localize`This word could not be looked up. Try again.`);
-          else if (httpStatus(error) === 403) this.remaining = 0;
+          else if (httpStatus(error) === 403) this.exhausted = true;
           else this.contextError = $localize`Could not find the meaning in context. Try again.`;
         },
       });
