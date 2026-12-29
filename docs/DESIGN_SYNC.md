@@ -44,6 +44,15 @@ app changes.
 - **Paragraphs in the reader** have a gap and no indent.
 - **A menu that floats outside the reader** wears the page's theme (`data-reader-theme` on the menu).
 
+## The phone app, brought to the website on 29 December 2026
+
+The iPhone and Android app (`almonium-mobile`) follows the rules above; its own version of them is in its
+`AGENTS.md`, "Visual system". The design's Mobile page still shows the app before that day: tall solid covers, capital
+labels, bright green, three stacked buttons on a book, and the "Understand it / Say it too" choice, which was taken out
+of the app the same day. A word is no longer asked what it is being learned for on any client.
+
+The app has no shelf of series or of summaries. A series opens from its author or its book.
+
 ## Pages with no drawing
 
 These were designed in code on 27 December 2026 and are the source for a drawing:
