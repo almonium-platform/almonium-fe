@@ -1,0 +1,40 @@
+// The one ask at the end of a first chapter: a block on the page, the size of the decision it asks for.
+.rest-ask {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1.5rem 1.625rem;
+  border-radius: var(--radius-block);
+  background: var(--float-color);
+  box-shadow: var(--box-shadow);
+  font-family: var(--font-family-ui);
+}
+
+.rest-ask__title { margin: 0; color: var(--brand-ink); font: 600 1.375rem/1.3 var(--font-family-reading); }
+.rest-ask__copy { max-width: 34rem; margin: 0; color: var(--text-color); font-size: .9375rem; line-height: 1.55; }
+.rest-ask__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: .25rem; }
+
+.rest-ask__action {
+  min-height: 2.75rem;
+  padding: .6rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--action-color);
+  color: var(--on-brand-color);
+  cursor: pointer;
+  font: 600 .9375rem/1.2 var(--font-family-ui);
+
+  &:hover { background: var(--action-hover); }
+  &:disabled { cursor: default; opacity: .6; }
+}
+
+.rest-ask__quiet, .rest-ask__link { padding: .5rem 0; border: 0; background: none; color: var(--link-color); cursor: pointer; font: 500 .875rem/1.25rem var(--font-family-ui); text-decoration: none; }
+.rest-ask__quiet { color: var(--subhead-color); }
+.rest-ask__quiet:hover, .rest-ask__link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.rest-ask__action:focus-visible, .rest-ask__quiet:focus-visible, .rest-ask__link:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 3px; }
+.rest-ask__error { margin: 0; color: var(--danger-text-color); font-size: .8125rem; }
+
+@media (max-width: 599px) {
+  .rest-ask { padding: 1.25rem 1.125rem; }
+  .rest-ask__actions { flex-direction: column; align-items: stretch; text-align: center; }
+}

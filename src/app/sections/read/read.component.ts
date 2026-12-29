@@ -880,9 +880,9 @@ export class ReadComponent implements OnInit, OnDestroy {
     return tiles.slice(0, this.shownCount);
   }
 
-  /** Read to the end: the bar is full and the tile offers the certificate instead of a place to continue from. */
+  /** Read to the end: the bar is full and the tile offers the certificate instead of a place to continue from. The end of a first chapter is not the end of a book. */
   protected isFinished(book: Book): boolean {
-    return (book.progressPercentage ?? 0) >= 100;
+    return !book.sample && (book.progressPercentage ?? 0) >= 100;
   }
 
   protected openCertificate(book: Book): void {

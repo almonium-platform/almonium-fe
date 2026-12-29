@@ -16,7 +16,7 @@ import {SharedLucideIconsModule} from "../../../shared/shared-lucide-icons.modul
 import {ButtonComponent} from "../../../shared/button/button.component";
 import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {BookLanguageVariant} from "../book.model";
+import {BookLanguageVariant, BookSample} from "../book.model";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
 import {ParallelFormatPipe, primaryColumnShare} from "./parallel-format.pipe";
 import {LoadingIndicatorComponent} from "../../../shared/loading-indicator/loading-indicator.component";
@@ -49,6 +49,7 @@ import {BookSource} from '../book-source';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
+import {RestAskComponent} from '../rest-ask/rest-ask.component';
 import {CharacterBrief} from './character-cast';
 import {ChapterPage, bookPercentage, placeForPercentage, splitBookChapters, storyStart} from './chapter-split';
 import {clearPassageHighlight, findPassage, highlightPassage, readPassage} from './passage-search';
@@ -134,6 +135,7 @@ interface WordCardRequest {
     WordCardComponent,
     ChapterVocabularyComponent,
     CertificateMomentComponent,
+    RestAskComponent,
     UnavailableInCountryComponent,
     ReaderAppearanceComponent,
   ],
@@ -271,6 +273,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected signedIn = false;
   /** The end of the last chapter has been reached by a member: the certificate arrives under the final paragraph (K3). */
   protected bookFinished = false;
+  /** Only the first chapter of this level is here: its end asks for the rest instead of closing the book. */
+  protected sample: BookSample | null = null;
+  /** A guest asked for the rest, signed up, and is back: the ask is made for them. */
+  protected askForRest = false;
 
   // --- Native Scroll State ---
   protected currentScrollPercentage = 0;
@@ -490,6 +496,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.bookId = null;
     this.trackProgress = false;
     this.bookFinished = false;
+    this.sample = null;
+    this.askForRest = false;
     this.cdRef.markForCheck();
   }
 
@@ -507,6 +515,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         this.bookTitle = book.title;
         this.bookAuthor = book.author;
         this.bookLevel = book.cefrLevel;
+        this.sample = book.sample ?? null;
+        this.askForRest = this.signedIn && this.route.snapshot.queryParamMap.get('rest') === '1';
         this.unchecked = book.levelProvisional ? {from: book.arrivedFrom ?? null, at: book.arrivedAt ?? null} : null;
         this.primaryEdition = book.languageVariants.find(variant => variant.id === book.id);
         // Companions are other-language editions only; switching within the language is the book page's Edition row.
@@ -915,6 +925,19 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected readFree(): void {
     this.returnPath.remember(this.router.url);
     void this.router.navigate(['/auth'], {fragment: 'sign-up'});
+  }
+
+  /** The same way out for the rest of the book; the address carries the ask back. */
+  protected signUpForRest(): void {
+    const url = this.router.parseUrl(this.router.url);
+    url.queryParams = {...url.queryParams, rest: '1'};
+    this.returnPath.remember(this.router.serializeUrl(url));
+    void this.router.navigate(['/auth'], {fragment: 'sign-up'});
+  }
+
+  /** The ask is made once: a page opened again from this address does not repeat it. */
+  protected restAskMade(): void {
+    void this.router.navigate([], {relativeTo: this.route, queryParams: {rest: null}, queryParamsHandling: 'merge', replaceUrl: true});
   }
 
   /** The mode the text is laid out in: the chosen one, unless Side by side lacks the window for it. */
@@ -1470,7 +1493,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       if (!this.initialScrollApplied || pagesAway < 1) return;
       this.endPassageLook();
     }
-    if (state.isAtBottom && this.initialScrollApplied && this.trackProgress && this.bookSlug && this.bookId && this.currentIndex >= 0 && !this.nextChapter) {
+    if (state.isAtBottom && this.initialScrollApplied && this.trackProgress && this.bookSlug && this.bookId && this.currentIndex >= 0 && !this.nextChapter && !this.sample) {
       this.bookFinished = true;
     }
 

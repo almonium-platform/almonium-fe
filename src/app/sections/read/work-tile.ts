@@ -1,6 +1,6 @@
 import {CEFRLevel} from '../../models/userinfo.model';
 import {LanguageCode} from '../../models/language.enum';
-import {Book, levelLabel, ratedLevel} from './book.model';
+import {Book, levelLabel, ratedLevel, sampleLabel} from './book.model';
 import {editionKind, editionKindLabel} from './edition-kind';
 
 /**
@@ -83,6 +83,9 @@ export function pickTileEdition(editions: readonly Book[], preferences: TilePref
   const self = levelRank(preferences.selfLevel);
   if (self > 0) {
     const atOrBelow = byLevel.filter(edition => editionRank(edition) <= self);
+    // a whole book before the first chapter of one, where both can be read
+    const whole = atOrBelow.filter(edition => !edition.sample);
+    if (whole.length > 0) return whole[whole.length - 1];
     if (atOrBelow.length > 0) return atOrBelow[atOrBelow.length - 1];
   }
   return lowest;
@@ -99,17 +102,20 @@ export function tileEditionsLabel(editions: readonly Book[]): string {
   );
   // a book nobody has judged reads "Not rated" alone: its kind adds nothing a reader can use yet
   const labels = sorted.map(edition => ratedLevel(edition)
-    ? [editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' ')
+    ? [[editionKindLabel(edition.editionType, edition.literaryRegister), edition.cefrLevel].filter(Boolean).join(' '), sampleLabel(edition)]
+      .filter(Boolean).join(', ')
     : levelLabel(edition));
   return [...new Set(labels)].join(' · ');
 }
 
 /**
  * The levels the work reaches on this shelf, as one short word for a card: "B2", or "B1–C1" from the easiest to the
- * hardest. Null when nobody has judged any of its editions.
+ * hardest. Null when nobody has judged any of its editions. A first chapter promises no level of the book, unless
+ * there is nothing else.
  */
 export function tileLevelRange(editions: readonly Book[]): string | null {
-  const levels = [...new Set(editions.map(ratedLevel).filter(level => level !== null))]
+  const whole = editions.filter(edition => !edition.sample);
+  const levels = [...new Set((whole.length > 0 ? whole : editions).map(ratedLevel).filter(level => level !== null))]
     .sort((a, b) => levelRank(a) - levelRank(b));
   if (levels.length === 0) return null;
   return levels.length === 1 ? levels[0] : `${levels[0]}–${levels[levels.length - 1]}`;

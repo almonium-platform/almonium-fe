@@ -62,7 +62,7 @@
               @if (row.editions.length) {
                 <ul class="editions" aria-label="Editions" i18n-aria-label>
                   @for (b of row.editions; track b.editionSlug) {
-                    <li><a class="edition" [routerLink]="['/books', b.editionSlug]">@if (!b.levelProvisional) { <strong>{{ b.cefrLevel }}</strong> }{{ kindWord(b.editionType) }}</a></li>
+                    <li><a class="edition" [routerLink]="['/books', b.editionSlug]">@if (!b.levelProvisional) { <strong>{{ b.cefrLevel }}</strong> }{{ kindWord(b.editionType) }}@if (b.sample) {, {{ sampleLabel(b) }} }</a></li>
                   }
                 </ul>
               } @else {

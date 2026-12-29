@@ -22,6 +22,17 @@ export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed' | 'de-1996' | 'de-1901
 
 const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed', 'de-1996', 'de-1901', 'pt-BR', 'pt-PT'];
 
+/**
+ * A level published as its first chapter alone; the rest is written when readers ask for it. `next` is the piece of
+ * the original where the story goes on.
+ */
+export interface BookSample {
+  /** How many chapters are here: nearly always one. */
+  chapters: number;
+  of: number;
+  next: number | null;
+}
+
 export interface Book {
   id: string;
   editionSlug: string;
@@ -76,6 +87,8 @@ export interface Book {
   place: ChapterPlace | null;
   /** How many chapters the author wrote; null for an edition published before the processor said. */
   chapterCount: number | null;
+  /** Only the first chapter of this level is here; absent for a whole book. */
+  sample?: BookSample;
   isTranslation: boolean;
   hasParallelTranslation: boolean;
   hasTranslation: boolean;
@@ -113,6 +126,7 @@ export interface BookLanguageVariant {
   editionNote?: string;
   vocabulary?: VocabularyProfile;
   spelling?: EditionSpelling;
+  sample?: BookSample;
 }
 
 export interface BookshelfView {
@@ -185,6 +199,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     currentChapter: data['currentChapter'] === undefined ? null : expectNullableNumber(data['currentChapter'], `${path}.currentChapter`),
     place: parseChapterPlace(data['place'], `${path}.place`),
     chapterCount: data['chapterCount'] === undefined ? null : expectNullableNumber(data['chapterCount'], `${path}.chapterCount`),
+    ...parseSample(data['sample']),
     isTranslation: expectBoolean(data['isTranslation'], `${path}.isTranslation`),
     hasParallelTranslation: expectBoolean(
       data['hasParallelTranslation'],
@@ -207,6 +222,25 @@ export function parseBook(value: unknown, path = 'book'): Book {
 /** A label a newer server invents is read as no label: it is a fact beside the book, never a reason to refuse it. */
 function parseSpelling(value: unknown): {spelling?: EditionSpelling} {
   return typeof value === 'string' && SPELLINGS.includes(value) ? {spelling: value as EditionSpelling} : {};
+}
+
+function parseSample(value: unknown): {sample?: BookSample} {
+  if (value == null) return {};
+  const data = expectRecord(value, 'sample');
+  return {
+    sample: {
+      chapters: expectNumber(data['chapters'], 'sample.chapters'),
+      of: expectNumber(data['of'], 'sample.of'),
+      next: data['next'] == null ? null : expectNumber(data['next'], 'sample.next'),
+    },
+  };
+}
+
+/** "first chapter", beside a level that holds nothing more yet; nothing for a whole book. */
+export function sampleLabel(edition: {sample?: BookSample}): string | null {
+  const sample = edition.sample;
+  if (!sample) return null;
+  return sample.chapters === 1 ? $localize`first chapter` : $localize`first ${sample.chapters}:count: chapters`;
 }
 
 /** The selling texts are extras beside the book: a server that sends none, or something that is no text, leaves the book as it was. */
@@ -234,6 +268,7 @@ function parseLanguageVariants(value: unknown, path: string): BookLanguageVarian
       ...(data['editionNote'] == null ? {} : {editionNote: expectString(data['editionNote'], `${itemPath}.editionNote`)}),
       ...parseVocabulary(data['vocabulary'], `${itemPath}.vocabulary`),
       ...parseSpelling(data['spelling']),
+      ...parseSample(data['sample']),
     };
   });
 }

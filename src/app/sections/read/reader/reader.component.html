@@ -211,7 +211,7 @@
           <!-- The chapter end (J3): the words, then the next chapter, then the one ask a guest sees. -->
           <footer class="chapter-end">
             <!-- The moment (K3): the last page, then the certificate, then the decision. -->
-            @if (!nextChapter && bookSlug) { <app-connections mode="next" [edition]="bookSlug" /> }
+            @if (!nextChapter && bookSlug && !sample) { <app-connections mode="next" [edition]="bookSlug" /> }
             @if (bookFinished && bookId) {
               <app-certificate-moment [bookId]="bookId" [endLine]="endLine" />
             }
@@ -235,7 +235,11 @@
                 }
               </nav>
             }
-            @if (!signedIn) {
+            @if (sample && bookId && !nextChapter && currentChapter) {
+              <!-- The end of a first chapter: the rest of the book is what this reader wants, so it is the one ask. -->
+              <app-rest-ask [bookId]="bookId" [sample]="sample" [level]="bookLevel" [originalSlug]="primaryEdition?.sourceEditionSlug ?? null" [signedIn]="signedIn"
+                            [askNow]="askForRest" (signUp)="signUpForRest()" (askedForThem)="restAskMade()" />
+            } @else if (!signedIn) {
               <aside class="chapter-end__account">
                 <p i18n>Your place is kept on this device. A free account keeps it everywhere and lets you save words.</p>
                 <button i18n type="button" (click)="readFree()">Read free</button>

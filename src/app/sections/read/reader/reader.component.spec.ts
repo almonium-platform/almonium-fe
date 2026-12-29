@@ -220,6 +220,18 @@ describe('ReaderComponent', () => {
     expect(mark.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('ends a first chapter by asking for the rest, and only where nothing follows it', () => {
+    const service = TestBed.inject(ReadService) as unknown as {getPublicBook: () => unknown};
+    const sampled = {id: '01989f47-4c2a-7a10-9e5b-751983624a25', title: 'Modern Flirtations', author: 'Catherine Sinclair', language: 'EN', cefrLevel: 'B1', languageVariants: [], sample: {chapters: 1, of: 21, next: 13}};
+    service.getPublicBook = () => of(sampled);
+    const host = loadBook();
+    expect(host.querySelector('app-rest-ask')).toBeNull();
+    paramMap.next(convertToParamMap({slug: 'modern-flirtations', sequence: '12'}));
+    fixture.detectChanges();
+    expect(host.querySelector('app-rest-ask')?.textContent).toContain('That was chapter 1 of 21.');
+    expect(host.querySelector('.chapter-end__account')).toBeNull();
+  });
+
   it('shows the chapter the route names: a four-line header, its text, and the next chapter after it', () => {
     const host = loadBook();
     expect(host.querySelector('.chapter-head__book')?.textContent).toContain('Modern Flirtations');

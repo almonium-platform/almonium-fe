@@ -80,6 +80,21 @@ describe('work tiles', () => {
   });
 });
 
+describe('a level that has only its first chapter', () => {
+  const first = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a30', editionSlug: 'frankenstein-en-b1', cefrLevel: CEFRLevel.B1, editionType: 'adaptation', sample: {chapters: 1, of: 24, next: 2}});
+
+  it('is opened by a reader who has no whole edition they can read, and by nobody else', () => {
+    expect(pickTileEdition([original, first], {...member, selfLevel: CEFRLevel.B1})).toBe(first);
+    expect(pickTileEdition([original, adapted, first], member)).toBe(adapted);
+    expect(pickTileEdition([original, first], {...member, selfLevel: null, guest: true})).toBe(original);
+  });
+
+  it('says what it is and does not stretch the levels of the book', () => {
+    expect(tileEditionsLabel([original, first])).toBe('Original C1 · Adapted B1, first chapter');
+    expect(tileLevelRange([original, first])).toBe('C1');
+  });
+});
+
 describe('the tile caption', () => {
   it('distinguishes a same-level modernisation from the original', () => {
     expect(tileEditionsLabel([modernised, original])).toBe('Original C1 · Lightly modernised C1');

@@ -110,7 +110,7 @@ const born = (tile: AuthorTile) => Number(tile.years.slice(0, 4)) || 9999;
 export function startingPoint(books: Book[]): Book | undefined {
   const source = books.filter(b => b.editionType === 'original' || b.editionType === 'adaptation');
   const choices = new Set(books.map(b => b.language)).size > 1 && source.length ? source : books;
-  return choices.filter(b => !b.levelProvisional && b.cefrLevel && b.wordCount > 0)
+  return choices.filter(b => !b.sample && !b.levelProvisional && b.cefrLevel && b.wordCount > 0)
     .sort((a, b) => a.cefrLevel.localeCompare(b.cefrLevel) || a.wordCount - b.wordCount)[0];
 }
 

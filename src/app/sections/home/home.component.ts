@@ -11,7 +11,7 @@ import {LanguageNameService} from '../../services/language-name.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
 import {BookCoverComponent} from '../read/book-cover/book-cover.component';
-import {Book, BookshelfView, ratedLevel} from '../read/book.model';
+import {Book, BookshelfView, ratedLevel, sampleLabel} from '../read/book.model';
 import {ReadService} from '../read/read.service';
 import {ReviewService} from '../review/review.service';
 import {HarnessComponent} from '../../shared/rhythm/harness/harness.component';
@@ -245,6 +245,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   protected progressLabel(book: Book): string {
+    if (book.sample) return sampleLabel(book)!;
     if (book.place && book.chapterCount) {
       return $localize`section ${book.place.chapter}:chapter: of ${book.chapterCount}:count:`;
     }

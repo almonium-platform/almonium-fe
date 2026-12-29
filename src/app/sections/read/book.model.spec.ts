@@ -81,6 +81,12 @@ describe('book API runtime validation', () => {
     expect(view.available[0].whyRead).toBeNull();
   });
 
+  it('reads that only the first chapter is here, and takes a server that says nothing for a whole book', () => {
+    expect(parseBook({...book, sample: {chapters: 1, of: 21, next: 2}}).sample).toEqual({chapters: 1, of: 21, next: 2});
+    expect(parseBook({...book, sample: null}).sample).toBeUndefined();
+    expect(parseBook(book).sample).toBeUndefined();
+  });
+
   it('rejects an unknown language before it reaches reader state', () => {
     expect(() => parseBook({...book, language: 'INVALID'})).toThrowError(ApiContractError);
   });

@@ -1,0 +1,25 @@
+<section class="rest-ask" aria-labelledby="rest-ask-title">
+  <h2 id="rest-ask-title" class="rest-ask__title" i18n>{sample.chapters, plural, =1 {That was chapter 1} other {Those were the first {{ sample.chapters }} chapters}} of {{ sample.of }}.</h2>
+  @if (asked) {
+    <p class="rest-ask__copy" role="status" i18n>You asked for the rest. We’ll let you know when the whole book is here, and it will open where this chapter ends.</p>
+    <div class="rest-ask__actions">
+      <button type="button" class="rest-ask__quiet" [disabled]="busy" (click)="takeBack()" i18n>I changed my mind</button>
+      @if (originalSlug && sample.next !== null) { <a class="rest-ask__link" [routerLink]="['/books', originalSlug, sample.next]" i18n>Read on in the original</a> }
+    </div>
+  } @else {
+    <p class="rest-ask__copy">
+      @if (level) { <span i18n>The rest is not at {{ level }} yet: we write it when readers ask for it.</span> }
+      @else { <span i18n>The rest is not here yet: we write it when readers ask for it.</span> }
+      {{ ' ' }}
+      @if (signedIn) { <span i18n>Ask, and we’ll let you know when it’s ready.</span> }
+      @else { <span i18n>Create a free account to ask for it, and we’ll email you when it’s ready. Your place and the words you save stay with you.</span> }
+    </p>
+    <div class="rest-ask__actions">
+      <button type="button" class="rest-ask__action" [disabled]="busy" (click)="ask()">
+        @if (signedIn) { <ng-container i18n>Ask for the rest</ng-container> } @else { <ng-container i18n>Sign up free for the rest</ng-container> }
+      </button>
+      @if (originalSlug && sample.next !== null) { <a class="rest-ask__link" [routerLink]="['/books', originalSlug, sample.next]" i18n>Read on in the original</a> }
+    </div>
+  }
+  @if (error) { <p class="rest-ask__error" role="alert">{{ error }}</p> }
+</section>

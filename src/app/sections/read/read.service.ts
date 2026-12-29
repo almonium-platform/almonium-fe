@@ -29,7 +29,7 @@ import {
   parseTranslationRequestQuota,
 } from './translation-order.model';
 import {concat, EMPTY, Observable, of} from "rxjs";
-import {expectRecord} from '../../shared/runtime-validation';
+import {expectBoolean, expectRecord} from '../../shared/runtime-validation';
 import {parseSessionUrlResponse} from '../../models/plan.model';
 import {BookChapter, parseBookChapters} from './book-chapter.model';
 import {BookSource, bookSourceUrl, ProgressTarget, progressUrl} from './book-source';
@@ -287,6 +287,21 @@ export class ReadService {
       .pipe(map(parseBookCertificate));
   }
 
+  // --- The rest of a book whose first chapter is here ---
+
+  /** Whether this reader has asked for the rest. */
+  restAsked(bookId: string): Observable<boolean> {
+    return this.http.get<unknown>(`${AppConstants.BOOKS_URL}/${bookId}/rest`, {withCredentials: true}).pipe(map(parseRestAsked));
+  }
+
+  askForRest(bookId: string): Observable<boolean> {
+    return this.http.put<unknown>(`${AppConstants.BOOKS_URL}/${bookId}/rest`, {}, {withCredentials: true}).pipe(map(parseRestAsked));
+  }
+
+  takeBackRest(bookId: string): Observable<boolean> {
+    return this.http.delete<unknown>(`${AppConstants.BOOKS_URL}/${bookId}/rest`, {withCredentials: true}).pipe(map(parseRestAsked));
+  }
+
   // --- Progress Methods ---
   deleteProgress(bookId: string): Observable<void> { // Return void for clarity
     const url = `${AppConstants.BOOKS_URL}/${bookId}/progress`;
@@ -338,4 +353,8 @@ export class ReadService {
       return false;
     }
   }
+}
+
+function parseRestAsked(value: unknown): boolean {
+  return expectBoolean(expectRecord(value, 'rest')['asked'], 'rest.asked');
 }

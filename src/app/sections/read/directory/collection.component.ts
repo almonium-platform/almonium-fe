@@ -8,6 +8,7 @@ import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {LanguageNameService} from '../../../services/language-name.service';
 import {LocalStorageService} from '../../../services/local-storage.service';
 import {editionKindWord} from '../edition-kind';
+import {sampleLabel} from '../book.model';
 import {pagesOf} from '../shelf-filter';
 import {languageName} from '../summaries/summary.model';
 import {AuthorFollowComponent} from './author-follow.component';
@@ -29,6 +30,7 @@ export class CollectionComponent implements OnDestroy {
   protected readonly languageName = languageName;
   protected readonly names = inject(LanguageNameService);
   protected readonly kindWord = editionKindWord;
+  protected readonly sampleLabel = sampleLabel;
   protected readonly pagesOf = pagesOf;
   private readonly storage = inject(LocalStorageService);
   private readonly address = toSignal(this.route.queryParamMap);

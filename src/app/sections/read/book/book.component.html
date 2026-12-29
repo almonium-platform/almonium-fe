@@ -53,6 +53,7 @@
           <p class="book-meta">{{ bookLanguage }}<br><app-connections mode="byline" [book]="book" /></p>
           <div class="book-pills">
             @if (book.levelProvisional) { <span i18n class="pill">Level not rated yet</span> } @else { <span class="pill pill--level">{{ book.cefrLevel }}</span> }
+            @if (book.sample; as sample) { <span i18n class="pill">{sample.chapters, plural, =1 {First chapter} other {First {{ sample.chapters }} chapters}} of {{ sample.of }}</span> }
             <span i18n class="pill">{pages, plural, =1 {1 page} other {{{pages}} pages}}</span>
             @if (book.publicationYear) { <span i18n class="pill">Published {{ book.publicationYear }}</span> }
             @if (spelling; as label) { <span class="pill">{{ label }}</span> }
@@ -63,6 +64,7 @@
             }
           </div>
           @if (spellingNote; as note) { <p class="book-note">{{ note }}</p> }
+          @if (book.sample) { <p i18n class="book-note">The rest of the book at this level is written when readers ask for it. You can ask at the end of the chapter.</p> }
         </div>
         <div class="book-head__actions">
           <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
@@ -118,7 +120,7 @@
             @for (row of editionRows; track row.editionSlug) {
               <li>
                 <a class="edition" [class.edition--current]="row.selected" [routerLink]="['/books', row.editionSlug]" [attr.aria-current]="row.selected ? 'page' : null">
-                  <span class="edition__name">{{ row.kind }}@if (row.progress; as progress) {&ngsp;<small i18n class="edition__progress">{{ progress }}% read</small> }</span>
+                  <span class="edition__name">{{ row.kind }}@if (row.sample; as part) {, {{ part }} }@if (row.progress; as progress) {&ngsp;<small i18n class="edition__progress">{{ progress }}% read</small> }</span>
                   <span class="edition__level">{{ row.level }}</span>
                   <span class="edition__track" [class.edition__track--empty]="row.width === null || editionRows.length === 1" aria-hidden="true"><i class="edition__bar" [style.width.%]="row.width ?? 0"></i></span>
                   <span class="edition__words">{{ row.words }}</span>

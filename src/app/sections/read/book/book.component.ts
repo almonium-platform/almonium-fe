@@ -11,7 +11,7 @@ import {ReadService} from "../read.service";
 import {EditionWants, readersLabel} from "../wanted/wanted.model";
 import {WantedService} from "../wanted/wanted.service";
 import {EditionPrice, EditionPriceService} from "../edition-price.service";
-import {Book, BookLanguageVariant} from "../book.model";
+import {Book, BookLanguageVariant, sampleLabel} from "../book.model";
 import {LanguageCode} from "../../../models/language.enum";
 import {TranslationOrder, TranslationOrderStatus, TranslationRequestQuota} from "../translation-order.model";
 import {TuiSkeleton} from "@taiga-ui/kit/directives";
@@ -85,6 +85,8 @@ interface EditionRow {
   editionSlug: string;
   kind: string;
   level: string;
+  /** "first chapter", for a level that holds nothing more yet. */
+  sample: string | null;
   selected: boolean;
   /** Percent read, when this reader has started the edition; null otherwise. */
   progress: number | null;
@@ -471,6 +473,7 @@ export class BookComponent implements OnInit, OnDestroy {
         editionSlug: edition.editionSlug,
         kind: editionKindLabel(edition.editionType, edition.literaryRegister),
         level: edition.cefrLevel ?? '',
+        sample: sampleLabel(edition),
         selected: edition.id === book.id,
         progress: this.editionProgress(edition),
         words: row ? `${row.words.toLocaleString()}${row.beyond ? '+' : ''}` : '',

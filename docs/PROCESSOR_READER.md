@@ -238,3 +238,18 @@ public chapter list's `sequence`, which is the reader's chapter key (the `chapte
 
 Checked by `passage-search.spec.ts`, the "opened at a passage" tests in `reader.component.spec.ts`, and
 `e2e/book-examples.spec.ts`.
+
+## A level published as its first chapter
+
+A level can be out as its first chapter alone; the edition then carries `sample` (`{chapters, of, next}`) and the
+shelf, the book page and the editions list say "first chapter".
+
+- **The end of that chapter is an ask, not a finish.** The book is never marked read and offers no certificate. The
+  reader says how much of the book was read, and that the rest is written when readers ask for it.
+- **A signed-out reader** is asked for a free account. The address they come back to carries `rest=1`, so the ask is
+  made for them as soon as they are signed in; `rest` is then dropped from the address.
+- **A member** asks with one button and can take it back (`PUT` and `DELETE /books/{id}/rest`).
+- **Both** can read on in the original where the chapter stopped (`next`).
+- When the whole level is published it takes the same address, and whoever asked is told by notification and email.
+
+Checked by the "first chapter" tests in `reader.component.spec.ts` and by `e2e/first-chapter.spec.ts`.
