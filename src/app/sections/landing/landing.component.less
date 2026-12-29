@@ -23,19 +23,9 @@ h1 { max-width: 24ch; font-size: clamp(46px, 6vw, 66px); font-weight: 600; line-
 .phone-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: -14px; color: var(--copy); font-size: 14px; }
 .store-chip { border: 1px solid #d8cfd6; border-radius: 999px; padding: 7px 16px; color: var(--ink); font-size: 13.5px; font-weight: 600; }
 .store-chip:hover { border-color: var(--ink); }
-.reader-demo { position: relative; margin-top: 50px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sheet); background: #fff; box-shadow: var(--box-shadow); }
 .demo-bar { display: flex; height: 48px; align-items: center; gap: 7px; padding: 0 18px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .demo-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d8cfd6; }
-.demo-bar span { margin-left: 13px; color: var(--ink); font-family: var(--font-family-reading); font-weight: 600; }
-.demo-bar small { margin-left: auto; font: 10px var(--font-family-ui); letter-spacing: .1em; }
-.reader-columns { display: grid; grid-template-columns: 1fr 1fr; min-height: 366px; }
-.reader-columns article { padding: 38px 48px 48px; }
-.reader-columns article + article { border-left: 1px solid var(--line); background: #fdfbfa; }
-.reader-columns p { margin: 12px 0 0; font: 16px/1.8 var(--font-family-reading); }
-.reader-columns .faded { color: #9d939b; }
 mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e; }
-/* On the empty foot of the page, never over a line being read. */
-.word-chip { position: absolute; bottom: 14px; left: 50%; white-space: nowrap; translate: -50% 0; border: 1px solid #e2d3ea; border-radius: 999px; padding: 8px 14px; background: #fff; color: var(--plum); box-shadow: 0 7px 20px rgba(44, 37, 48, .12); font-size: 12px; font-weight: 600; }
 /* The landing never takes the dark theme, so its eyebrow and section label keep the colours the page pins rather than the token the theme remaps. */
 .eyebrow { color: var(--plum); }
 .section-label { color: var(--copy); }
@@ -222,7 +212,6 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 @media (max-width: 700px) {
   .container { width: min(calc(100% - 36px), 1056px); }
   .hero { padding-block: 50px 30px; } .hero-copy > p { font-size: 17px; } .cta-row { align-items: flex-start; flex-direction: column; }
-  .reader-demo { margin-top: 38px; } .reader-columns { grid-template-columns: 1fr; } .reader-columns article { padding: 27px 25px 32px; } .reader-columns article + article { border-top: 1px solid var(--line); border-left: 0; } .reader-columns .faded { display: none; } .reader-columns article:last-child { padding-bottom: 62px; }
   .section { padding-block: 65px; } .section-minor { padding-block: 52px; } .section-flush-top { padding-top: 0; }
   .books-section, .section-flush { padding-bottom: 65px; }
   .confusion-card { padding: 22px 20px; } .friend-stage { padding: 12px; } .friend-card { padding: 20px 20px 18px; }

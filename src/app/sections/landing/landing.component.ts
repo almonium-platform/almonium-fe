@@ -9,10 +9,11 @@ import {PublicFooterComponent} from '../../shared/public-footer/public-footer.co
 import {LandingBooksComponent} from './books/landing-books.component';
 import {LandingFeedbackComponent} from './feedback/landing-feedback.component';
 import {LandingLexiconComponent} from './lexicon/landing-lexicon.component';
+import {LandingReaderComponent} from './reader/landing-reader.component';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, PublicFooterComponent, LandingFeedbackComponent, LandingBooksComponent, LandingLexiconComponent],
+  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, PublicFooterComponent, LandingFeedbackComponent, LandingBooksComponent, LandingLexiconComponent, LandingReaderComponent],
   templateUrl: './landing.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './landing.component.less'

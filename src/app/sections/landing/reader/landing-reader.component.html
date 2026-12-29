@@ -1,0 +1,36 @@
+<div class="reader-demo" [attr.data-mode]="mode()" role="group" aria-label="Try the reader" i18n-aria-label>
+  <div class="demo-head">
+    <div class="demo-top">
+      <span class="demo-book"><b>{{ 'Frankenstein' }}</b> · {{ 'Mary Shelley' }}</span>
+      <div class="demo-modes" role="group" aria-label="Reading mode" i18n-aria-label>
+        @for (option of modes; track option.mode) {
+          <button type="button" [attr.data-option]="option.mode" [attr.aria-pressed]="mode() === option.mode" (click)="mode.set(option.mode)">{{ option.label }}</button>
+        }
+      </div>
+    </div>
+    <strong class="demo-title">{{ 'Chapter IV' }}</strong>
+    <p i18n>The narrator looks back on his student years at Ingolstadt. He describes how he became absorbed in chemistry and the study of life, and how his ambition took over his days and his relationships.</p>
+  </div>
+  <div class="demo-page">
+    <p class="demo-source" lang="en">
+      @for (unit of units; track $index; let index = $index) {
+        <!-- Tab stops once per unit, at its first words; a character inside it is a button of its own. -->
+        <span class="unit" [class.lit]="selected() === index">@for (part of unit.source; track $index; let first = $first) {@if (part.character; as person) {<button type="button" class="person" (click)="character.set(person)">{{ part.text }}</button>} @else {<span role="button" [tabindex]="first ? 0 : -1" [attr.aria-pressed]="selected() === index" (click)="toggle(index)" (keydown.enter)="toggle(index)" (keydown.space)="toggle(index); $event.preventDefault()">{{ part.text }}</span>}}</span>{{ ' ' }}
+        <span class="under" [class.open]="selected() === $index" lang="de">{{ unit.companion }}{{ ' ' }}</span>
+      }
+    </p>
+    <p class="demo-companion" lang="de">
+      @for (unit of units; track $index) {
+        <span class="unit" role="button" tabindex="0" [class.lit]="selected() === $index" [attr.aria-pressed]="selected() === $index" (click)="toggle($index)" (keydown.enter)="toggle($index)" (keydown.space)="toggle($index); $event.preventDefault()">{{ unit.companion }}</span>{{ ' ' }}
+      }
+    </p>
+  </div>
+  <div class="demo-note" aria-live="polite">
+    <span i18n class="demo-label">Character</span>
+    <p><b>{{ note().name }}</b> {{ note().text }}</p>
+  </div>
+  <div class="demo-foot">
+    <span>{{ hint() }}</span>
+    <a i18n routerLink="/books/shelley-frankenstein-en-orig/10" [queryParams]="{parallel: 'shelley-frankenstein-de-parallel'}">Open this chapter &rarr;</a>
+  </div>
+</div>

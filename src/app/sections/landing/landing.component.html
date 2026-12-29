@@ -10,24 +10,7 @@
         </div>
         <div class="phone-row"><span i18n>Also on your phone:</span><a i18n class="store-chip" [href]="appStoreUrl" target="_blank" rel="noopener">App Store</a><a i18n class="store-chip" [href]="playStoreUrl" target="_blank" rel="noopener">Google Play</a></div>
       </div>
-      <div class="reader-demo" aria-label="Preview of the parallel reader" i18n-aria-label>
-        <div class="demo-bar"><i></i><i></i><i></i><span i18n>Die Verwandlung</span><small i18n>German / English</small></div>
-        <div class="reader-columns">
-          <article lang="de">
-            <span i18n class="eyebrow">Deutsch</span>
-            <p>{{ 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheuren Ungeziefer ' }}<mark>{{ 'verwandelt' }}</mark>.</p>
-            <p>{{ 'Er lag auf seinem panzerartig harten Rücken und sah, wenn er den Kopf ein wenig hob, seinen gewölbten, braunen Bauch.' }}</p>
-            <p class="faded">{{ 'Seine vielen, im Vergleich zu seinem sonstigen Umfang kläglich dünnen Beine flimmerten ihm hilflos vor den Augen.' }}</p>
-          </article>
-          <article lang="en">
-            <span i18n class="eyebrow">English</span>
-            <p i18n>When Gregor Samsa woke one morning from uneasy dreams, he found himself <mark>transformed</mark> in his bed into a monstrous insect.</p>
-            <p i18n>He lay on his armour-like back and, if he lifted his head a little, could see his domed brown belly.</p>
-            <p i18n class="faded">His many legs, pitifully thin compared with the rest of him, waved helplessly before his eyes.</p>
-          </article>
-        </div>
-        <span i18n class="word-chip">{{ 'verwandelt' }} &nbsp;·&nbsp; transformed</span>
-      </div>
+      <app-landing-reader />
     </section>
 
     <section class="section container" id="levels">

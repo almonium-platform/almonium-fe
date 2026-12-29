@@ -72,8 +72,8 @@ try {
     // Wait for the verified session before offering sign-in or account actions.
     navbar.querySelector('.nav-actions').style.visibility = 'hidden';
     const styles = [...document.querySelectorAll('style')]
-      .filter(style => style.textContent.includes('.hero-copy') || style.textContent.includes('.public-brand'));
-    if (styles.length !== 2) throw new Error('Missing public navigation or landing styles');
+      .filter(style => style.textContent.includes('.hero-copy') || style.textContent.includes('.demo-source') || style.textContent.includes('.public-brand'));
+    if (styles.length !== 3) throw new Error('Missing public navigation or landing styles');
     return '<div id="landing-preview">' + styles.map(style => style.outerHTML).join('')
       + '<style>@media(max-width:690px){#landing-preview .public-links{display:none}}</style>'
       + navbar.outerHTML + main.closest('app-landing').outerHTML + '</div>';
