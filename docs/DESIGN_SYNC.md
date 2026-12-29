@@ -49,8 +49,8 @@ app changes.
 The iPhone and Android app (`almonium-mobile`) follows the rules above; its own version of them is in its
 `AGENTS.md`, "Visual system". The design's Mobile page has the app's present screens at the top, in
 section 6a, taken from the released app. Everything below them (5a to 1a) is older and kept for history: tall solid
-covers, capital labels, bright green, three stacked buttons on a book. Section 6a does not redraw the reader, the cards
-inside a review session or the chat. The "Understand it / Say it too" choice was taken out of the app the same day.
+covers, capital labels, bright green, three stacked buttons on a book. Section 6a has the reader, the cards inside a
+review session and the chat as well. The "Understand it / Say it too" choice was taken out of the app the same day.
 A word is no longer asked what it is being learned for on any client.
 
 The app has no shelf of series or of summaries. A series opens from its author or its book.
