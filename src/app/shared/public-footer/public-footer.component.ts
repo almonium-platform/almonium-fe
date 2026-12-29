@@ -1,10 +1,9 @@
 import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {APP_STORE_URL, PLAY_STORE_URL} from '../store-links';
 
 /**
  * The dark footer under every public marketing surface: the landing and the legal pages. It
- * carries what the public navbar does not: the language table, the Lexicon API, the store pages
+ * carries what the public navbar does not: the language table, the Lexicon API
  * and the legal pages, and names the seller, which Paddle's reviewers look for on every page.
  * Refunds and account deletion sit in the legal row: Paddle and Google Play both follow a link to them.
  */
@@ -32,8 +31,6 @@ import {APP_STORE_URL, PLAY_STORE_URL} from '../store-links';
             <a i18n href="/dictionary">Dictionary</a>
             <a i18n routerLink="/lexicon-api">Lexicon API</a>
             <a i18n routerLink="/about">About</a>
-            <a i18n [href]="appStoreUrl" target="_blank" rel="noopener">iOS</a>
-            <a i18n [href]="playStoreUrl" target="_blank" rel="noopener">Android</a>
             <a i18n routerLink="/terms-of-use">Terms</a>
             <a i18n routerLink="/privacy-policy">Privacy</a>
           </nav>
@@ -83,7 +80,4 @@ import {APP_STORE_URL, PLAY_STORE_URL} from '../store-links';
     }
   `],
 })
-export class PublicFooterComponent {
-  protected readonly appStoreUrl = APP_STORE_URL;
-  protected readonly playStoreUrl = PLAY_STORE_URL;
-}
+export class PublicFooterComponent {}

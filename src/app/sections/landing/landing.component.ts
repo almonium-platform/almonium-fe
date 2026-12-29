@@ -4,7 +4,7 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {LANDING_ACCOUNT_DELETED_PARAM} from '../../authentication/logout/logout-reason';
 import {PaywallComponent} from '../../shared/paywall/paywall.component';
-import {APP_STORE_URL, CHROME_STORE_URL, PLAY_STORE_URL} from '../../shared/store-links';
+import {CHROME_STORE_URL} from '../../shared/store-links';
 import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
 import {LandingBooksComponent} from './books/landing-books.component';
 import {LandingFeedbackComponent} from './feedback/landing-feedback.component';
@@ -23,8 +23,6 @@ export class LandingComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly alerts = inject(TuiNotificationService);
 
-  protected readonly appStoreUrl = APP_STORE_URL;
-  protected readonly playStoreUrl = PLAY_STORE_URL;
   protected readonly chromeStoreUrl = CHROME_STORE_URL;
 
   /** The crossword card's drawing: ATTENDRE across, with four words hanging from it. */
