@@ -201,7 +201,7 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 - Lexicon API: old copy and coverage numbers. Should say: numbers are counted live.
 - Legal, Refund, Delete Account: older text and dates. Should copy the live text.
 - Mono type on several pages. Should say: UI font (commit 8136623d).
-- Landing hero: a recording. Should say: a drawn reader demo.
+- Landing hero: a recording. Should say: a reader to try, one Frankenstein passage in three modes (since 29 December 2026).
 - Auth B1: square-ended Continue button. Should say: pill, outlined until the field is valid (Foundations).
 
 ### Drawn, not built
