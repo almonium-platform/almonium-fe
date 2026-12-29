@@ -1,6 +1,6 @@
 import {CEFRLevel} from '../../models/userinfo.model';
 import {DiscoverSense, NO_ENTRY} from './discover.service';
-import {exampleParts, frequencyBars, groupSenses, hiddenCounts, leadsWithDefinition, toGroups} from './word-sheet';
+import {exampleParts, frequencyBand, frequencyBars, groupSenses, hiddenCounts, leadsWithDefinition, toGroups} from './word-sheet';
 
 describe('word sheet', () => {
   const sense = (index: number, partOfSpeech: string): DiscoverSense =>
@@ -29,6 +29,7 @@ describe('word sheet', () => {
 
   it('fills one bar per fifth of the score, never none', () => {
     expect([0, 20, 21, 67, 100].map(frequencyBars)).toEqual([1, 1, 2, 4, 5]);
+    expect([0, 1, 25, 50, 75].map(frequencyBand)).toEqual(['super rare', 'rare', 'less common', 'common', 'very common']);
   });
 
   it('sets the headword apart in its example, inflected or capitalised', () => {

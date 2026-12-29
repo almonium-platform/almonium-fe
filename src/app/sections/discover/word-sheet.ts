@@ -90,7 +90,8 @@ export function frequencyBand(score: number): string {
   if (score >= 75) return $localize`very common`;
   if (score >= 50) return $localize`common`;
   if (score >= 25) return $localize`less common`;
-  return $localize`rare`;
+  if (score >= 1) return $localize`rare`;
+  return $localize`super rare`;
 }
 
 /** Finds the headword in its example, as typed or inflected (it begins the matched word), to set it apart. */
