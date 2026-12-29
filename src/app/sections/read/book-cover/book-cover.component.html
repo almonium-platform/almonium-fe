@@ -1,7 +1,7 @@
 @if (art; as picture) {
   <div class="two-part art-cover" [style.--cover-ink]="ink" role="img" [attr.aria-label]="coverLabel">
     <span class="art-cover__plate" aria-hidden="true">
-      <span class="art-cover__image" [style.background-image]="artImage(picture)" [style.background-position]="picture.focusX + '% ' + picture.focusY + '%'"></span>
+      <img class="art-cover__image" alt="" loading="lazy" decoding="async" [src]="artImage(picture)" [style.object-position]="picture.focusX + '% ' + picture.focusY + '%'">
       <span class="art-cover__ink"></span>
     </span>
     <span class="cover-block">

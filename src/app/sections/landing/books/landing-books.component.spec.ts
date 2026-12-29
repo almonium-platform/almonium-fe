@@ -37,7 +37,7 @@ describe('LandingBooksComponent', () => {
     const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a.cover'));
     const pass = ['der-prozess', 'cuentos-de-la-selva', 'another-work', 'alices-adventures-in-wonderland'];
     expect(links.map(link => link.pathname)).toEqual([...pass, ...pass].map(slug => `/books/${slug}-original`));
-    expect(links[0].querySelector<HTMLElement>('.art-cover__image')?.style.backgroundImage)
+    expect(links[0].querySelector<HTMLImageElement>('.art-cover__image')?.src)
       .toContain('/covers/der-prozess/image?v=v1');
     http.verify();
   });

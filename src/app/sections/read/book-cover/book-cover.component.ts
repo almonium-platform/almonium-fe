@@ -23,9 +23,7 @@ export class BookCoverComponent implements OnChanges {
     return this.workSlug ? this.coverArt.for(this.workSlug) : null;
   }
 
-  protected artImage(picture: CoverArt): string {
-    return `url("${coverImageUrl(picture)}")`;
-  }
+  protected readonly artImage = coverImageUrl;
 
   /** The ink is the book's own hue, darkened until an engraving reads in it. */
   protected get ink(): string {

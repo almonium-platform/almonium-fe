@@ -43,8 +43,8 @@ describe('BookCoverComponent', () => {
       expect(request.request.credentials).toBe('omit');
       request.flush([{workSlug: 'frankenstein', imageVersion: 'abc', focusX: 45, focusY: 20}]);
       fixture.detectChanges();
-      const image = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLElement;
-      expect(image.style.backgroundImage).toContain(url + '/frankenstein/image?v=abc');
+      const image = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLImageElement;
+      expect(image.src).toBe(url + '/frankenstein/image?v=abc');
     } finally {
       Object.assign(environment, original);
     }
@@ -67,9 +67,10 @@ describe('BookCoverComponent', () => {
       .flush([{workSlug: 'frankenstein', imageVersion: 'abc', focusX: 45, focusY: 20}]);
     fixture.detectChanges();
 
-    const image = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLElement;
-    expect(image.style.backgroundImage).toContain('/public/covers/frankenstein/image?v=abc');
-    expect(image.style.backgroundPosition).toBe('45% 20%');
+    const image = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLImageElement;
+    expect(image.loading).toBe('lazy');
+    expect(image.src).toContain('/public/covers/frankenstein/image?v=abc');
+    expect(image.style.objectPosition).toBe('45% 20%');
     expect(fixture.debugElement.query(By.css('.typographic-cover'))).toBeNull();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mary Shelley');
   });
@@ -85,16 +86,16 @@ describe('BookCoverComponent', () => {
     service.warm();
     fixture.detectChanges();
     publish('first', 10);
-    const plate = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLElement;
-    const original = plate.style.backgroundImage;
+    const plate = fixture.debugElement.query(By.css('.art-cover__image')).nativeElement as HTMLImageElement;
+    const original = plate.src;
     service.warm();
     publish('first', 80);
-    expect(plate.style.backgroundImage).toBe(original);
-    expect(plate.style.backgroundPosition).toBe('80% 50%');
+    expect(plate.src).toBe(original);
+    expect(plate.style.objectPosition).toBe('80% 50%');
     service.warm();
     publish('second', 80);
-    expect(plate.style.backgroundImage).toContain('/image?v=second');
-    expect(plate.style.backgroundImage).not.toBe(original);
+    expect(plate.src).toContain('/image?v=second');
+    expect(plate.src).not.toBe(original);
     http.verify();
   });
 

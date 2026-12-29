@@ -23,9 +23,10 @@ test('a work with cover art is printed in its ink, and one without keeps the typ
   const art = tiles.filter({hasText: 'Mary Shelley'}).locator('.art-cover');
   await expect(art).toHaveCount(1);
   const image = art.locator('.art-cover__image');
-  await expect(image).toHaveCSS('background-position', '45% 20%');
+  await expect(image).toHaveCSS('object-position', '45% 20%');
   await expect(image).toHaveCSS('mix-blend-mode', 'multiply');
-  expect(await image.evaluate(element => getComputedStyle(element).backgroundImage)).toContain('/public/covers/frankenstein/image?v=version-a');
+  await expect(image).toHaveAttribute('src', /\/public\/covers\/frankenstein\/image\?v=version-a$/);
+  await expect(image).toHaveCSS('object-fit', 'cover');
   // One ink: the block's rule and the title are the colour the plate is screened with.
   const ink = await art.locator('.art-cover__ink').evaluate(element => getComputedStyle(element).backgroundColor);
   expect(await art.locator('.cover-name').evaluate(element => getComputedStyle(element).color)).toBe(ink);
@@ -34,6 +35,35 @@ test('a work with cover art is printed in its ink, and one without keeps the typ
   await expect(plain.locator('.typographic-cover')).toHaveCount(1);
   await expect(plain.locator('.art-cover')).toHaveCount(0);
   await page.screenshot({path: testInfo.outputPath('cover-art.png'), animations: 'disabled'});
+});
+
+test('a cover far down the shelf is fetched only when the reader comes near it', async ({page}) => {
+  // A phone's shelf is some 9,000 px tall; Chrome fetches lazy images up to about 3,000 px ahead.
+  await page.setViewportSize({width: 390, height: 844});
+  await page.addInitScript(() => localStorage.setItem('read_library_view', JSON.stringify('covers')));
+  const books = Array.from({length: 42}, (_, i) => ({
+    ...emma, id: `01989f47-4c2a-7a10-9e5b-${String(i).padStart(12, '0')}`, workSlug: `work-${i}`, editionSlug: `work-${i}-en-original`, title: `Book ${i}`,
+  }));
+  const fetched = new Set<string>();
+  await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/books')) await route.fulfill({json: books});
+    else if (path.endsWith('/public/covers')) await route.fulfill({json: books.map(book => ({workSlug: book.workSlug, imageVersion: 'v', focusX: 50, focusY: 50}))});
+    else if (/\/public\/covers\/.+\/image$/.test(path)) {
+      fetched.add(path);
+      await route.fulfill({contentType: 'image/png', body: pixel});
+    } else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
+  });
+
+  await page.goto('/read');
+  const images = page.locator('.book-shelf--library .cover-book .art-cover__image');
+  await expect.poll(() => fetched.size).toBeGreaterThan(0);
+  const last = images.last();
+  const path = new URL((await last.getAttribute('src'))!).pathname;
+  expect(fetched.has(path)).toBe(false);
+
+  await last.scrollIntoViewIfNeeded();
+  await expect.poll(() => fetched.has(path)).toBe(true);
 });
 
 test('the landing showcases live illustrated works first and searches the whole public shelf', async ({page}) => {
@@ -58,8 +88,8 @@ test('the landing showcases live illustrated works first and searches the whole 
   const covers = page.locator('app-landing-books .roll-track .cover');
   await expect(covers).toHaveCount(28);
   await expect(covers.first()).toHaveAttribute('href', '/books/frankenstein-en-c1');
-  await expect(covers.first().locator('.art-cover__image')).toHaveCSS('background-position', '45% 20%');
-  await expect(covers.first().locator('.art-cover__image')).toHaveCSS('background-image', /image\?v=version-a/);
+  await expect(covers.first().locator('.art-cover__image')).toHaveCSS('object-position', '45% 20%');
+  await expect(covers.first().locator('.art-cover__image')).toHaveAttribute('src', /image\?v=version-a/);
   await expect(covers.nth(1).locator('.typographic-cover')).toHaveCount(1);
   await expect(covers.locator('.art-cover')).toHaveCount(2);
 
