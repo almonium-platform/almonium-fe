@@ -8,7 +8,7 @@ import {LanguageCode} from '../../../models/language.enum';
 import {CardService} from '../../../services/card.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {getErrorMessage} from '../../../shared/http-error';
-import {varietyRow} from '../../../shared/language-varieties';
+import {varietyLabel} from '../../../shared/language-varieties';
 import {DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, SenseComparison} from '../discover.service';
 import {languageName, partOfSpeechLabel} from '../entry-shape';
 import {speakerKey} from '../pronunciation-table';
@@ -129,7 +129,7 @@ export class WordComparisonComponent {
     return this.lookups().map((lookup, at) => ({
       lookup,
       sense: this.senses()[at][selection[at]].sense,
-      varietyName: (tag: string) => varietyLabel(lookup, tag),
+      varietyName: (tag: string) => varietyLabel(lookup.language, tag, this.locale),
     }));
   });
 
@@ -362,9 +362,4 @@ export class WordComparisonComponent {
 
 function keepKey(side: number, sense: DiscoverSense): string {
   return `${side}:${sense.index}`;
-}
-
-/** "British" for en-GB; the bare tag when this build does not know the variety. */
-function varietyLabel(lookup: DiscoverLookup, tag: string): string {
-  return varietyRow(lookup.language)?.varieties.find(variety => variety.tag.toLowerCase() === tag.toLowerCase())?.label ?? tag;
 }

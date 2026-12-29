@@ -74,6 +74,13 @@ describe('WordCardComponent', () => {
     expect(element.textContent).not.toContain('other sense');
   });
 
+  it('names the region on the card and speaker even without a variety setting', () => {
+    const reading = {variety: 'ru-RU', ipa: '/bank/', clipUrl: null, clipStatus: null, segments: null, senses: [1]};
+    const element = render(false, {...lookup, language: LanguageCode.RU, pronunciations: [reading]});
+    expect(element.querySelector('.plate__accent small')?.textContent).toBe('Russia');
+    expect(element.querySelector('button.speaker')?.getAttribute('aria-label')).toBe('Play the Russia pronunciation');
+  });
+
   it('shows a shared contextual pronunciation once and names both accents', () => {
     const reading = {
       variety: 'en-GB', ipa: '/ˈhæ.pi/', clipUrl: null, clipStatus: null, segments: null, senses: [1], matchesContext: true,

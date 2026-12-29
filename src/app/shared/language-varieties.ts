@@ -112,7 +112,29 @@ export function varietyOf(language: LanguageCode, tag: string | null | undefined
   return row.varieties.find(variety => variety.tag.toLowerCase() === tag?.toLowerCase()) ?? row.varieties[0];
 }
 
-/** Keep an unfamiliar pronunciation tag visible instead of labelling it as the default accent. */
-export function varietyLabel(language: LanguageCode, tag: string): string {
-  return varietyRow(language)?.varieties.find(variety => variety.tag.toLowerCase() === tag.toLowerCase())?.label ?? tag;
+/**
+ * The UN M.49 areas a region may name besides a country, in the words the mobile app uses for them (its
+ * `entry-shape.ts` has the same list): the browser's own names differ for two ("Northern America", "Caribbean").
+ * The backend's EntrySchema.UN_REGIONS lists the same nine.
+ */
+const UN_AREAS: Record<string, string> = {
+  '419': $localize`Latin America`, '029': $localize`the Caribbean`, '005': $localize`South America`, '013': $localize`Central America`,
+  '021': $localize`North America`, '150': $localize`Europe`, '002': $localize`Africa`, '142': $localize`Asia`, '009': $localize`Oceania`,
+};
+
+/** Name the region of a dictionary tag even when the learner has no variety to choose. */
+export function areaName(tag: string, locale: string): string {
+  try {
+    const area = new Intl.Locale(tag).region;
+    if (!area) return tag;
+    return UN_AREAS[area] ?? new Intl.DisplayNames([locale, 'en'], {type: 'region', fallback: 'none'}).of(area) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
+/** Prefer the learner-facing label ("British") over the region name ("United Kingdom"). */
+export function varietyLabel(language: LanguageCode, tag: string, locale = $localize.locale ?? 'en'): string {
+  return varietyRow(language)?.varieties.find(variety => variety.tag.toLowerCase() === tag.toLowerCase())?.label
+    ?? areaName(tag, locale);
 }

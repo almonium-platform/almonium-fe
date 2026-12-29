@@ -1005,9 +1005,8 @@ export class DiscoverComponent implements OnInit {
     this.player.play(`example:${row.sense.index}`, row.example.text, variety, null);
   }
 
-  /** "British" for en-GB; the bare tag when this build does not know the variety. */
   protected varietyLabel(tag: string): string {
-    return varietyLabel(this.lookup?.language ?? this.fieldLanguage, tag);
+    return varietyLabel(this.lookup?.language ?? this.fieldLanguage, tag, this.locale);
   }
 
   private showLookup(lookup: DiscoverLookup, senseId?: string, targetLexemeId?: string): void {
