@@ -10,7 +10,7 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {DiscoverLookup, DiscoverService, NO_ENTRY} from '../../discover/discover.service';
 import {EntryReportService} from '../../discover/report/entry-report.service';
-import {WordCardComponent} from './word-card.component';
+import {WordCardComponent, markedParts} from './word-card.component';
 
 describe('WordCardComponent', () => {
   const lookup: DiscoverLookup = {
@@ -148,6 +148,18 @@ describe('WordCardComponent', () => {
     const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
     element.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
     expect(router.parseUrl(remember.calls.mostRecent().args[0]).queryParamMap.get('wordStart')).toBe('11');
+  });
+
+  it('marks every piece of a separated expression in the quoted sentence', () => {
+    const element = render(false);
+    fixture.componentRef.setInput('context', 'She turned the job down.');
+    fixture.componentRef.setInput('wordStart', 19);
+    fixture.componentRef.setInput('marks', [{start: 19, length: 4}, {start: 4, length: 6}]);
+    fixture.detectChanges();
+    expect(Array.from(element.querySelectorAll('.plate__context mark')).map(mark => mark.textContent)).toEqual(['turned', 'down']);
+    expect(element.querySelector('.plate__context q')?.textContent).toBe('She turned the job down.');
+    expect(markedParts('abc', [{start: 1, length: 1}, {start: 1, length: 2}, {start: 2, length: 9}]))
+      .toEqual([{text: 'a', hit: false}, {text: 'b', hit: true}, {text: 'c', hit: false}]);
   });
 
   it('asks a guest to sign in without saving a card or resolving automatically', () => {

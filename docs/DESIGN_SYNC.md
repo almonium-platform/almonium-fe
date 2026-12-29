@@ -106,6 +106,10 @@ These were designed in code on 27 December 2026 and are the source for a drawing
   underlined in raspberry. Under it, the word looked up alone (grey, left) beside what the
   resolver read in the sentence (right), or one answer when the word stands by itself.
   The three sentences and their answers are the resolver's own, copied in.
+- **A separated expression in the reader** (30 December 2026): tapping one piece of an
+  expression other words come between ("turned the job down") tints every piece in the
+  page (`.is-expression-piece`, the tint of a lit sentence) while its card is open, and the
+  card's quoted sentence marks every piece.
 - **The browser extension**: a section on the landing page after that one, a
   line in its last call, one on the empty Discover page and one on dictionary
   pages. All are hidden until `chromeStoreUrl` (here) and `app.chrome-store-url`

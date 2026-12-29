@@ -42,7 +42,7 @@ import {ownLanguage} from '../own-language';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {CardService} from '../../../services/card.service';
 import {BookHtmlPipe} from './book-html.pipe';
-import {WordCardComponent} from '../word-card/word-card.component';
+import {ContextMark, WordCardComponent} from '../word-card/word-card.component';
 import {CEFRLevel} from '../../../models/userinfo.model';
 import {BookChapter} from '../book-chapter.model';
 import {ChapterGroup, ChapterPlace, chapterPlace, groupChapters, groupTitle, partLabel, placeTitle} from '../chapter-outline';
@@ -104,6 +104,8 @@ interface WordCardRequest {
   entry: string;
   context: string;
   highlight: string;
+  /** Every piece of a tapped expression other words come between, as places in `context`. */
+  marks?: ContextMark[];
   autoSave: boolean;
 }
 
@@ -224,6 +226,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected activeGloss: GlossNote | null = null;
   /** The marked phrase whose note is open; the note is placed against it. */
   private glossMark: HTMLElement | null = null;
+  /** The pieces of the expression whose card is open, lit in the page while it is. */
+  private litExpression: HTMLElement[] = [];
   private baseBookHtmlContent = '';
 
   protected isLoading = true;
@@ -879,6 +883,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected closeRail(): void {
+    this.lightExpression([]);
     this.railView = 'none';
     this.wordCard = null;
     this.railFromWords = false;
@@ -897,13 +902,15 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected backToWords(): void {
+    this.lightExpression([]);
     this.railView = 'words';
     this.wordCard = null;
     this.railFromWords = false;
     this.cdRef.markForCheck();
   }
 
-  private showWordCard(card: WordCardRequest, fromWords: boolean): void {
+  private showWordCard(card: WordCardRequest, fromWords: boolean, pieces: HTMLElement[] = []): void {
+    this.lightExpression(pieces);
     this.wordCard = card;
     this.railView = 'card';
     this.railFromWords = fromWords;
@@ -1162,8 +1169,23 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const range = tapped ?? document.createRange();
     if (!tapped) range.selectNodeContents(mark);
     const {paragraph, language, index} = this.lookupPassage(mark, text, range);
-    this.showWordCard({entry: text, ...wordContext(paragraph, text, index), highlight: text,
-      senseId: mark.dataset['senseId'], language, autoSave: false}, false);
+    const place = wordContext(paragraph, text, index);
+    const pieces = expressionPieces(mark);
+    // Each piece is found in the paragraph the way the tapped one was, then placed in the quoted sentence.
+    const marks = contextMarks(place, index, pieces.map(piece => {
+      const whole = document.createRange();
+      whole.selectNodeContents(piece);
+      const word = piece.textContent?.trim() ?? '';
+      return {index: this.lookupPassage(piece, word, whole).index, length: word.length};
+    }));
+    this.showWordCard({entry: text, ...place, highlight: text, marks,
+      senseId: mark.dataset['senseId'], language, autoSave: false}, false, pieces);
+  }
+
+  private lightExpression(pieces: HTMLElement[]): void {
+    this.litExpression.forEach(piece => piece.classList.remove('is-expression-piece'));
+    pieces.forEach(piece => piece.classList.add('is-expression-piece'));
+    this.litExpression = pieces;
   }
 
   protected captureLookupSelection(): void {
@@ -2070,6 +2092,30 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 export function glossHeadword(quote: string): string | null {
   const word = quote.trim().replace(/^(?:a|an|the)\s+/i, '').replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '');
   return /^\p{L}+(?:['’-]\p{L}+)*$/u.test(word) ? word : null;
+}
+
+/**
+ * The other pieces of a marked word's expression, with the word itself, when other words come between them
+ * ("turned the job down"). The backend numbers such pieces within their paragraph (`data-sense-unit`).
+ */
+export function expressionPieces(mark: HTMLElement): HTMLElement[] {
+  const unit = mark.dataset['senseUnit'];
+  const block = unit ? mark.closest('p, h2, h3, li, blockquote') : null;
+  if (!block) return [];
+  const pieces = Array.from(block.querySelectorAll<HTMLElement>('[data-sense-unit]'))
+    .filter(piece => piece.dataset['senseUnit'] === unit && piece.dataset['senseId'] === mark.dataset['senseId']);
+  return pieces.length > 1 ? pieces : [];
+}
+
+/** Where the pieces of an expression stand in the quoted sentence, given where they and the tapped word stand in the paragraph. */
+export function contextMarks(place: {context: string; wordStart?: number}, tapped: number | undefined,
+                             pieces: {index?: number; length: number}[]): ContextMark[] | undefined {
+  if (place.wordStart === undefined || tapped === undefined || pieces.length < 2) return undefined;
+  const start = tapped - Array.from(place.context).slice(0, place.wordStart).join('').length;
+  const marks = pieces.filter((piece): piece is {index: number; length: number} => piece.index !== undefined)
+    .map(piece => ({start: piece.index - start, length: piece.length}))
+    .filter(mark => mark.start >= 0 && mark.start + mark.length <= place.context.length);
+  return marks.length > 1 ? marks : undefined;
 }
 
 export function sentenceAround(paragraph: string, hit: string): string {

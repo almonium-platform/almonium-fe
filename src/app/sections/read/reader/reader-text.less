@@ -120,7 +120,9 @@
     .aligned-sentence, .sbs-segment, .companion-run, [data-pair] { cursor: pointer; }
     .aligned-sentence:focus-visible, .sbs-segment:focus-visible, .segment:focus-visible, .companion-run:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 1px; border-radius: 2px; }
 
-    .is-lit, .is-aligned-current {
+    // A tapped word that is one piece of a separated expression ("turned the job down") lights every piece
+    // for as long as its card is open.
+    .is-lit, .is-aligned-current, .is-expression-piece {
       border-radius: 2px;
       background: linear-gradient(var(--parallel-tint), var(--parallel-tint)) 0 calc(100% - .05em) / 100% 1.4em no-repeat;
       -webkit-box-decoration-break: clone;

@@ -69,6 +69,25 @@ const ARTICLE_GENDERS: Record<string, string> = {
  * shape. When no sense exists the primary action becomes the thing that can be done: write one.
  * No primary button on the card is ever disabled.
  */
+/** A stretch of the quoted sentence to mark, counted in the string's own units. */
+export interface ContextMark {
+  start: number;
+  length: number;
+}
+
+/** The sentence cut at every mark, in order; marks that overlap an earlier one are left out. */
+export function markedParts(context: string, marks: ContextMark[]): {text: string; hit: boolean}[] {
+  const parts: {text: string; hit: boolean}[] = [];
+  let cursor = 0;
+  for (const mark of [...marks].sort((a, b) => a.start - b.start)) {
+    if (mark.start < cursor || mark.length <= 0 || mark.start + mark.length > context.length) continue;
+    parts.push({text: context.slice(cursor, mark.start), hit: false}, {text: context.slice(mark.start, mark.start + mark.length), hit: true});
+    cursor = mark.start + mark.length;
+  }
+  parts.push({text: context.slice(cursor), hit: false});
+  return parts.filter(part => part.text.length > 0);
+}
+
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
@@ -104,6 +123,8 @@ export class WordCardComponent implements OnChanges {
   @Input() level: string | null = null;
   /** The form met in the text, when it differs from the entry; it is what the sentence marks. */
   @Input() highlight = '';
+  /** The pieces of an expression other words come between, when the sentence has to mark more than one place. */
+  @Input() marks?: ContextMark[];
   /** The word was kept the moment the account existed: save once the lookup lands, no second tap. */
   @Input() autoSave = false;
   @Input() saveSense?: string;
@@ -230,6 +251,7 @@ export class WordCardComponent implements OnChanges {
   protected get contextParts(): {text: string; hit: boolean}[] {
     const context = this.wordStart === undefined ? this.nonBlank(this.lookup?.sourceContext) ?? this.context : this.context;
     if (!context) return [];
+    if (this.marks && context === this.context) return markedParts(context, this.marks);
     const needle = (this.highlight || this.entry).trim();
     if (!needle) return [{text: context, hit: false}];
     let index = this.wordStart === undefined

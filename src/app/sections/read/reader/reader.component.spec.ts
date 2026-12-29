@@ -12,7 +12,7 @@ import {DEFAULT_UI_PREFERENCES} from '../../../models/userinfo.model';
 import {CardService} from '../../../services/card.service';
 import {ParallelModeService} from '../parallel-mode.service';
 import {ReadService} from '../read.service';
-import {ReaderComponent, glossHeadword, sentenceAround, wordContext} from './reader.component';
+import {ReaderComponent, contextMarks, expressionPieces, glossHeadword, sentenceAround, wordContext} from './reader.component';
 import {ReaderDomService} from './reader-dom.service';
 import {PASSAGE_HIGHLIGHT} from './passage-search';
 import {ReaderProgressTracker} from './reader-progress-tracker.service';
@@ -528,6 +528,43 @@ describe('glossHeadword', () => {
 
   it('is absent for a longer phrase', () => {
     expect(glossHeadword('in some degree')).toBeNull();
+  });
+});
+
+describe('expressionPieces', () => {
+  const page = (html: string) => {
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    return host;
+  };
+  const turn = 'data-sense-id="12345678-1234-1234-1234-123456789abc"';
+  const the = 'data-sense-id="22345678-1234-1234-1234-123456789abc"';
+
+  it('finds the other pieces of a separated expression in the same paragraph only', () => {
+    const host = page(`<p>She <span ${turn} data-sense-unit="1">turned</span> <span ${the}>the</span> job <span ${turn} data-sense-unit="1">down</span>,`
+      + ` then <span ${turn} data-sense-unit="2">turned</span> him <span ${turn} data-sense-unit="2">down</span>.</p>`
+      + `<p>He <span ${turn} data-sense-unit="1">turns</span> it <span ${turn} data-sense-unit="1">down</span>.</p>`);
+    const pieces = host.querySelectorAll<HTMLElement>('[data-sense-unit]');
+    expect(expressionPieces(pieces[1]).map(piece => piece.textContent)).toEqual(['turned', 'down']);
+    expect(expressionPieces(pieces[1])).toEqual([pieces[0], pieces[1]]);
+    expect(expressionPieces(pieces[2])).toEqual([pieces[2], pieces[3]]);
+    expect(expressionPieces(pieces[5])).toEqual([pieces[4], pieces[5]]);
+  });
+
+  it('leaves a word that stands by itself alone', () => {
+    const host = page(`<p>She took <span ${the}>the</span> job and <span ${the}>the</span> car.</p>`);
+    expect(expressionPieces(host.querySelector<HTMLElement>('[data-sense-id]')!)).toEqual([]);
+  });
+
+  it('places every piece in the quoted sentence', () => {
+    const paragraph = 'It rained. She turned the job down. He left.';
+    const tapped = paragraph.indexOf('down');
+    const place = wordContext(paragraph, 'down', tapped);
+    expect(place.context).toBe('She turned the job down.');
+    expect(contextMarks(place, tapped, [{index: paragraph.indexOf('turned'), length: 6}, {index: tapped, length: 4}]))
+      .toEqual([{start: 4, length: 6}, {start: 19, length: 4}]);
+    expect(contextMarks(place, tapped, [{index: tapped, length: 4}])).toBeUndefined();
+    expect(contextMarks(place, tapped, [{index: 0, length: 2}, {index: tapped, length: 4}])).toBeUndefined();
   });
 });
 
