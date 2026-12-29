@@ -1,3 +1,4 @@
+import {passwordAttempts} from './password-wait';
 import { Injectable, inject } from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {catchError, firstValueFrom, from, map, Observable, of, switchMap, tap} from 'rxjs';
@@ -49,7 +50,7 @@ export class AuthService {
 
   login(email: string, password: string): Observable<UserInfo> {
     return from(this.ready).pipe(
-      switchMap(() => from(signInWithEmailAndPassword(this.firebaseAuth, email, password))),
+      switchMap(() => passwordAttempts.check(email, () => signInWithEmailAndPassword(this.firebaseAuth, email, password))),
       switchMap(credential => this.exchangeSession(credential.user)),
     );
   }
@@ -120,9 +121,9 @@ export class AuthService {
     const email = this.userInfoService.currentUserInfo?.email;
     if (!email) throw new Error('Current user email is unavailable');
     const current = this.firebaseAuth.currentUser;
-    const authentication = current
+    const authentication = passwordAttempts.check(email, () => current
       ? reauthenticateWithCredential(current, EmailAuthProvider.credential(email, password))
-      : signInWithEmailAndPassword(this.firebaseAuth, email, password);
+      : signInWithEmailAndPassword(this.firebaseAuth, email, password));
     return from(authentication).pipe(switchMap(credential => this.exchangeSession(credential.user, 'reauth')));
   }
 

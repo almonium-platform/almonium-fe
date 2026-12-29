@@ -2082,6 +2082,407 @@ tui-data-list button[tuiOption].context-button.negative {
     width: 100%;
   }
 }
+.scope-auth {
+  /* B1: a 46px field with 14px text and a hairline, no drop shadow. */
+  /* Add margin-top only when .forgot-div is not present - for linkLocal mode*/
+}
+.scope-auth .auth-body {
+  --tui-background-accent-1: var(--brand-primary);
+  --tui-status-negative: var(--danger-text-color);
+  --tui-text-negative: var(--danger-text-color);
+  --tui-radius-l: var(--radius-block);
+}
+.scope-auth .auth-body tui-textfield[data-size='l'] {
+  --t-height: 2.875rem;
+  height: 2.875rem;
+  min-height: 2.875rem;
+  padding: 0 0.875rem;
+  box-shadow: none;
+  font-size: 14px;
+}
+.scope-auth form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+}
+.scope-auth .auth-modal-overlay:not(:has(.forgot-div)) {
+  margin-top: 1.5rem;
+  /* Adjust as needed */
+}
+.scope-auth .card {
+  width: 360px;
+  max-width: calc(100vw - 2.4rem);
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--overlay-shadow);
+}
+.scope-auth .tui-col_8 {
+  width: 100%;
+  padding: 20px 32px 26px;
+  box-sizing: border-box;
+}
+.scope-auth .tui-form__header {
+  text-align: center;
+}
+.scope-auth tui-input,
+.scope-auth tui-input-password {
+  width: 100%;
+}
+.scope-auth button[tuiButton] {
+  width: 100%;
+  display: block;
+  margin-top: 20px;
+}
+.scope-auth .switch {
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 0.9rem;
+}
+.scope-auth .switch span {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  /* Adjust padding to your preference */
+  color: var(--link-color);
+  opacity: 0.7;
+  /* Reduced opacity for inactive spans */
+  border-radius: var(--radius-block);
+  /* Add border-radius for better contour */
+  transition: all 0.3s ease;
+  /* Smooth transition for hover/active state */
+  border: 1px solid transparent;
+  /* Add a transparent border for effect */
+  margin: 0 1rem;
+  /* Add horizontal margin to create gap between buttons */
+}
+.scope-auth .switch span.active {
+  font-weight: 700;
+  color: var(--brand-margin);
+  opacity: 1;
+  /* Full opacity for active spans */
+  border-color: var(--brand-margin);
+}
+.scope-auth .switch span:hover {
+  opacity: 1;
+  /* Hover state to make it clearer */
+  border-color: var(--link-color);
+}
+.scope-auth .forgot-div {
+  margin: 18px 0;
+}
+.scope-auth .forgot-password-link {
+  text-align: center;
+  margin-left: 10px;
+  font-size: 15px;
+}
+.scope-auth .row-1 {
+  margin-bottom: 20px;
+}
+.scope-auth .auth-legal {
+  margin: 20px 0 0;
+  color: var(--subhead-color);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.scope-auth .auth-legal a {
+  color: var(--link-color);
+  font-weight: 400;
+}
+.scope-auth .greeting {
+  margin: 0 0 1.125rem;
+  color: var(--subhead-color);
+  text-align: center;
+  font-family: var(--font-family-reading);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  min-height: 1.5em;
+  text-wrap: balance;
+  transition: opacity 180ms ease;
+}
+.scope-auth .greeting.fading {
+  opacity: 0;
+}
+.scope-auth .logo-div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  margin: 1.875rem 0 0;
+}
+.scope-auth .wordmark {
+  display: block;
+  width: 9rem;
+  height: auto;
+}
+.scope-auth .wordmark-dark {
+  display: none;
+}
+.scope-auth .logo-emblem {
+  width: 2.125rem;
+  height: 2.125rem;
+  background: center / contain no-repeat var(--brand-flat-logo-image);
+}
+.scope-auth .separator {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  margin: 20px 0;
+  color: var(--metadata-color);
+  font-size: 10.5px;
+  letter-spacing: 1.4px;
+}
+.scope-auth .separator b {
+  font-weight: 600;
+}
+.scope-auth .auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.scope-auth .auth-field label,
+.scope-auth .password-label {
+  color: var(--subhead-color);
+  font-size: 12px;
+  font-weight: 500;
+}
+.scope-auth .password-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.scope-auth .password-label button {
+  color: var(--link-color);
+  font-size: 12px;
+  font-weight: 400;
+}
+.scope-auth .identified-email {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 42px;
+  margin: 0 0 18px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-block);
+  background: var(--main-bg-color);
+  color: var(--text-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13.5px;
+}
+.scope-auth .identified-email tui-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--subhead-color);
+}
+.scope-auth .identified-email span {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scope-auth .identified-email strong {
+  color: var(--link-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scope-auth .password-wait {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--subhead-color);
+}
+.scope-auth .password-wait.error {
+  color: var(--danger-text-color);
+}
+.scope-auth .password-rule {
+  margin: 0;
+  color: var(--metadata-color);
+  font-size: 11.5px;
+}
+.scope-auth .separator::before,
+.scope-auth .separator::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid var(--ground-hairline-color);
+}
+.scope-auth .auth-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(44, 37, 48, 0.6);
+  /* Semi-transparent background */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.scope-auth .modal-container {
+  border-radius: var(--radius-sheet);
+  background-color: var(--main-bg-color);
+  max-width: 500px;
+  position: relative;
+}
+.scope-reauth .reauth-card {
+  width: 392px;
+  max-width: calc(100vw - 2rem);
+  box-sizing: border-box;
+  padding: 26px;
+  border-radius: var(--radius-sheet);
+  background: var(--card-color);
+  color: var(--text-color);
+  box-shadow: var(--overlay-shadow);
+}
+.scope-reauth header {
+  margin-bottom: 18px;
+}
+.scope-reauth h2 {
+  margin: 0 0 6px;
+  color: var(--brand-ink);
+  font-family: var(--font-family-reading);
+  font-size: 20px;
+  font-weight: 600;
+}
+.scope-reauth p {
+  margin: 0;
+}
+.scope-reauth header p,
+.scope-reauth .status,
+.scope-reauth .feedback {
+  color: var(--subhead-color);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.scope-reauth header strong {
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+}
+.scope-reauth form label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--subhead-color);
+  font-size: 12px;
+  font-weight: 500;
+}
+.scope-reauth .actions {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+.scope-reauth button {
+  min-height: 46px;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scope-reauth button:disabled {
+  cursor: not-allowed;
+}
+.scope-reauth .primary {
+  border: 1px solid var(--action-color);
+  background: var(--action-color);
+  color: var(--on-brand-color);
+}
+.scope-reauth .secondary,
+.scope-reauth .provider {
+  border: 1px solid var(--secondary-control-border-color);
+  background: var(--card-color);
+  color: var(--text-color);
+}
+.scope-reauth .primary:hover:not(:disabled) {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+.scope-reauth .secondary:hover:not(:disabled),
+.scope-reauth .provider:not(.destructive):hover:not(:disabled) {
+  background: var(--state-hover);
+}
+.scope-reauth .destructive,
+.scope-reauth .provider.destructive,
+.scope-reauth .primary.destructive:hover:not(:disabled) {
+  border-color: #C4213C;
+  background: #C4213C;
+  color: #fff;
+}
+.scope-reauth .primary:disabled,
+.scope-reauth .provider:disabled {
+  border-color: var(--disabled-fill-color);
+  background: var(--disabled-fill-color);
+  color: var(--disabled-label-color);
+}
+.scope-reauth .reset-link {
+  min-height: auto;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-margin);
+  font-size: 12px;
+  font-weight: 500;
+}
+.scope-reauth .separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  color: var(--metadata-color);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.scope-reauth .separator::before,
+.scope-reauth .separator::after {
+  height: 1px;
+  flex: 1;
+  background: var(--border-color);
+  content: '';
+}
+.scope-reauth .provider-actions {
+  display: grid;
+  gap: 10px;
+}
+.scope-reauth .provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.scope-reauth .provider svg,
+.scope-reauth .provider i {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.scope-reauth .standalone-cancel {
+  margin-top: 8px;
+}
+.scope-reauth .feedback {
+  margin-top: 14px;
+}
+@media (max-width: 480px) {
+  .scope-reauth .reauth-card {
+    padding: 22px 20px;
+  }
+}
 .scope-auth-settings .base-container {
   display: flex;
   flex-direction: column;
@@ -4626,6 +5027,31 @@ tui-data-list button[tuiOption].context-button.negative {
         </section>
       </div>
   </section>
+  <section class="harness-card" id="password-wait">
+    <header>
+      <h2>Sign in and confirm identity · Password cooldown</h2>
+      <p class="harness-source">auth.component.html and recent-auth-guard.component.html</p>
+      <p class="harness-rule">The password button waits while the timer counts down. Cancel stays available.</p>
+      <label class="harness-toggle">
+        <input type="checkbox" data-card="password-wait" checked>
+        <code>wait.seconds() > 0</code>
+      </label>
+    </header>
+
+      <div class="harness-split">
+        <div class="scope-auth harness-frame">
+          <button type="submit" class="solid-button" data-blocked>Sign In</button>
+          <p class="password-wait" role="timer" data-note>Try again in 15s.</p>
+        </div>
+        <div class="scope-reauth harness-frame">
+          <div class="actions">
+            <button type="button" class="secondary">Cancel</button>
+            <button type="submit" class="primary" data-blocked>Change email</button>
+          </div>
+          <p class="status" role="timer" data-note>Try again in 15s.</p>
+        </div>
+      </div>
+  </section>
   <section class="harness-card" id="email-save">
     <header>
       <h2>Settings · Account — Save on an unchanged address</h2>
@@ -4773,10 +5199,10 @@ tui-data-list button[tuiOption].context-button.negative {
       if ('disabled' in el) el.disabled = blocked;
       el.classList.toggle('harness-off', blocked);
     });
-    const line = card.querySelector('[data-note]');
-    if (!line) return;
-    if (note !== null) line.textContent = note;
-    line.hidden = !blocked || note === '';
+    card.querySelectorAll('[data-note]').forEach(line => {
+      if (note !== null) line.textContent = note;
+      line.hidden = !blocked || note === '';
+    });
   }
 
   document.querySelectorAll('.harness-toggle input[type=checkbox]').forEach(input => {

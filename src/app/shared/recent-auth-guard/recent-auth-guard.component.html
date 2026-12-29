@@ -34,10 +34,13 @@
               type="submit"
               class="primary"
               [class.destructive]="destructive"
-              [disabled]="form.invalid || loading"
+              [disabled]="form.invalid || loading || wait.seconds() > 0"
             >{{ actionLabel }}</button>
           </div>
 
+          @if (wait.seconds(); as seconds) {
+            <p i18n class="status" role="timer">Try again in {{ seconds }}s.</p>
+          }
           @if (resets.status(email); as status) {
             <p class="status" role="timer">{{ status }}</p>
           } @else {

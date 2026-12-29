@@ -1,3 +1,4 @@
+import {passwordMessage, passwordWait} from '../../authentication/auth/password-wait';
 import {PasswordResetRequestService} from '../../authentication/auth/password-reset-request.service';
 import {getErrorMessage} from '../http-error';
 import {ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
@@ -26,6 +27,7 @@ export class RecentAuthGuardComponent implements OnInit, OnDestroy {
   private recentAuthService = inject(RecentAuthGuardService);
   private popupTemplateStateService = inject(PopupTemplateStateService);
   private authSettingsService = inject(AuthSettingsService);
+  protected readonly wait = passwordWait();
   protected readonly resets = inject(PasswordResetRequestService);
   private authService = inject(AuthService);
   private userInfoService = inject(UserInfoService);
@@ -88,7 +90,7 @@ export class RecentAuthGuardComponent implements OnInit, OnDestroy {
   }
 
   protected submitPassword(): void {
-    if (this.form.invalid || this.loading) {
+    if (this.form.invalid || this.loading || this.wait.seconds()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -123,6 +125,7 @@ export class RecentAuthGuardComponent implements OnInit, OnDestroy {
 
   private prepareCard(): void {
     this.email = this.userInfoService.currentUserInfo?.email ?? '';
+    this.wait.watch(this.email);
     this.fieldError = '';
     this.form.reset();
     this.methodsLoading = true;
@@ -154,7 +157,7 @@ export class RecentAuthGuardComponent implements OnInit, OnDestroy {
         this.recentAuthService.updateStatusAndShowAlert();
       },
       error: error => {
-        this.fieldError = getErrorMessage(error, $localize`Identity verification failed`);
+        this.fieldError = passwordMessage(error) || getErrorMessage(error, $localize`Identity verification failed`);
         this.cdr.markForCheck();
       },
     });

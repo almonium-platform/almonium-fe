@@ -76,8 +76,15 @@
             <app-button
               [label]="actionBtnText"
               [loading$]="loading$"
+              [disabled]="wait.seconds() > 0"
               [satisfiable]="emailIdentified ? authForm.valid : authForm.controls.emailValue.valid"
             ></app-button>
+            @if (passwordError) {
+              <p class="password-wait error" role="alert">{{ passwordError }}</p>
+            }
+            @if (wait.seconds(); as seconds) {
+              <p i18n class="password-wait" role="timer">Try again in {{ seconds }}s.</p>
+            }
 
             @if (!emailIdentified) {
               <div class="separator"><b i18n>OR</b></div>
@@ -155,8 +162,15 @@
                 <app-button
                   [label]="actionBtnText"
                   [loading$]="loading$"
+                  [disabled]="wait.seconds() > 0"
                   [satisfiable]="authForm.valid"
                 ></app-button>
+                @if (passwordError) {
+                  <p class="password-wait error" role="alert">{{ passwordError }}</p>
+                }
+                @if (wait.seconds(); as seconds) {
+                  <p i18n class="password-wait" role="timer">Try again in {{ seconds }}s.</p>
+                }
               </div>
             </div>
           }

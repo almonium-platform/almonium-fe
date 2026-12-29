@@ -1,3 +1,4 @@
+import {passwordMessage, passwordWait} from './password-wait';
 import {PasswordResetRequestService} from './password-reset-request.service';
 import {logger} from "../../shared/logger";
 import {getErrorMessage} from '../../shared/http-error';
@@ -60,6 +61,8 @@ const GREETING_FADE_MS = 180; // matches the .greeting opacity transition
   ]
 })
 export class AuthComponent implements OnInit, OnDestroy {
+  protected passwordError = '';
+  protected readonly wait = passwordWait();
   protected readonly resets = inject(PasswordResetRequestService);
   private authService = inject(AuthService);
   private returnPath = inject(ReturnPathService);
@@ -118,6 +121,7 @@ export class AuthComponent implements OnInit, OnDestroy {
     this.userInfoService.userInfo$
       .pipe(takeUntil(this.destroy$))
       .subscribe((info) => {
+          if (this.mode === 'embedded') this.wait.watch(info?.email ?? '');
           if (info) {
             this.userInfo = info;
 
@@ -233,6 +237,7 @@ export class AuthComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.wait.seconds()) return;
     if (!this.authForm.valid) {
       this.authForm.markAllAsTouched();
       logger.error('Button should be disabled');
@@ -264,6 +269,7 @@ export class AuthComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.loadingSubject$.next(false)))
       .subscribe({
         next: ({registered}) => {
+          this.wait.watch(registered ? email : '');
           this.accountExists = registered;
           this.isSignUp = !registered;
           this.emailIdentified = true;
@@ -277,6 +283,8 @@ export class AuthComponent implements OnInit, OnDestroy {
   }
 
   protected changeIdentifiedEmail() {
+    this.passwordError = '';
+    this.wait.watch('');
     this.emailIdentified = false;
     this.accountExists = false;
     this.isSignUp = false;
@@ -338,6 +346,7 @@ export class AuthComponent implements OnInit, OnDestroy {
   }
 
   private login(emailValue: string, passwordValue: string) {
+    this.passwordError = '';
     this.loadingSubject$.next(true);
 
     if (this.embeddedMode) {
@@ -349,7 +358,7 @@ export class AuthComponent implements OnInit, OnDestroy {
             this.popupTemplateStateService.close();
           },
           error: (error) => {
-            this.alertService.open(getErrorMessage(error, $localize`Identity verification failed`), {appearance: 'negative'}).subscribe();
+            this.passwordError = passwordMessage(error) || getErrorMessage(error, $localize`Identity verification failed`);
           },
         });
       return;
@@ -367,7 +376,7 @@ export class AuthComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          this.alertService.open(getErrorMessage(error, $localize`Login failed`), {appearance: 'negative'}).subscribe();
+          this.passwordError = passwordMessage(error) || getErrorMessage(error, $localize`Login failed`);
         },
       });
   }

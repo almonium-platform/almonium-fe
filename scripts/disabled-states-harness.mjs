@@ -26,6 +26,8 @@ const SCOPES = {
   'rights-report': 'src/app/sections/read/rights/rights-report.component.less',
   'entry-report': 'src/app/sections/discover/report/entry-report.component.less',
   'landing-feedback': 'src/app/sections/landing/feedback/landing-feedback.component.less',
+  'auth': 'src/app/authentication/auth/auth.component.less',
+  'reauth': 'src/app/shared/recent-auth-guard/recent-auth-guard.component.less',
   'auth-settings': 'src/app/sections/settings/auth/auth-settings.component.less',
   'lang-settings': 'src/app/sections/settings/lang/lang-settings.component.less',
   'ops': 'src/app/ops/ops.component.less',
@@ -404,6 +406,27 @@ const CARDS = [
       </div>`,
   },
   {
+    id: 'password-wait',
+    title: 'Sign in and confirm identity · Password cooldown',
+    source: 'auth.component.html and recent-auth-guard.component.html',
+    rule: 'The password button waits while the timer counts down. Cancel stays available.',
+    control: {label: 'wait.seconds() > 0', type: 'checkbox', checked: true},
+    body: `
+      <div class="harness-split">
+        <div class="scope-auth harness-frame">
+          <button type="submit" class="solid-button" data-blocked>Sign In</button>
+          <p class="password-wait" role="timer" data-note>Try again in 15s.</p>
+        </div>
+        <div class="scope-reauth harness-frame">
+          <div class="actions">
+            <button type="button" class="secondary">Cancel</button>
+            <button type="submit" class="primary" data-blocked>Change email</button>
+          </div>
+          <p class="status" role="timer" data-note>Try again in 15s.</p>
+        </div>
+      </div>`,
+  },
+  {
     id: 'email-save',
     title: 'Settings · Account — Save on an unchanged address',
     source: 'auth-settings.component.html:46,72',
@@ -612,10 +635,10 @@ const SCRIPT = `
       if ('disabled' in el) el.disabled = blocked;
       el.classList.toggle('harness-off', blocked);
     });
-    const line = card.querySelector('[data-note]');
-    if (!line) return;
-    if (note !== null) line.textContent = note;
-    line.hidden = !blocked || note === '';
+    card.querySelectorAll('[data-note]').forEach(line => {
+      if (note !== null) line.textContent = note;
+      line.hidden = !blocked || note === '';
+    });
   }
 
   document.querySelectorAll('.harness-toggle input[type=checkbox]').forEach(input => {
