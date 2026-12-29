@@ -77,6 +77,12 @@
             }
           }
           @if (authenticated) {
+            @if (book.onShelf !== undefined) {
+              @if (justRemoved) { <span role="status" i18n>Removed from shelf</span> }
+              <button type="button" class="own-language" (click)="toggleShelf(book)">
+                @if (book.onShelf) { <span i18n>Remove from shelf</span> } @else if (justRemoved) { <span i18n>Undo</span> } @else { <span i18n>Add to shelf</span> }
+              </button>
+            }
             <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
               <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
             </button>

@@ -3,6 +3,7 @@ import {BehaviorSubject, catchError, EMPTY, Subject, debounceTime, distinctUntil
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ReadService} from '../read.service';
 import {logger} from '../../../shared/logger';
+import {ReadingVisit} from './reading-visit';
 import {ReaderPosition} from './reader-position.model';
 import {ReaderPositionStorage} from './reader-position-storage.service';
 import {ReadingPlace} from '../book.model';
@@ -39,7 +40,12 @@ export class ReaderProgressTracker {
   private lastSaved: ProgressUpdate | null = null;
   private currentPosition: ReaderPosition | null = null;
 
+  private visit = new ReadingVisit();
+
   constructor() {
+    const pause = () => this.visit.pause();
+    document.addEventListener('visibilitychange', pause);
+    this.destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', pause));
     this.target$.pipe(
       switchMap(target => target === null ? EMPTY : this.updates$.pipe(
         debounceTime(750),
@@ -75,11 +81,22 @@ export class ReaderProgressTracker {
     this.lastSaved = null;
     this.currentPosition = null;
     this.target$.next(target);
+    const visit = this.visit = new ReadingVisit();
+    if (target && 'bookId' in target) {
+      this.readService.openReader(target.bookId).subscribe({
+        next: seconds => visit.seconds = seconds,
+        error: error => logger.error('Could not record reader opening', error),
+      });
+    }
     this.analytics.track('book_opened', {book_id: bookKey, signed_in: target !== null});
     return this.positionStorage.get(bookKey);
   }
 
   update(percentage: number, position: ReaderPosition, place: ReadingPlace | null = null): void {
+    if (this.target && 'bookId' in this.target && !document.hidden && this.visit.advance(percentage)) {
+      const visit = this.visit;
+      this.readService.changeShelf(this.target.bookId, 'QUALIFY').subscribe({error: () => visit.retry()});
+    }
     this.currentPercentage = percentage;
     this.currentPlace = place;
     this.currentPosition = position;
@@ -90,6 +107,7 @@ export class ReaderProgressTracker {
 
   saveOnExit(useBeacon: boolean): void {
     this.flushPosition();
+    if (!this.currentPosition) return;
     const update: ProgressUpdate = {percentage: this.currentPercentage, place: this.currentPlace};
     if (this.target === null || (this.lastSaved !== null && sameUpdate(update, this.lastSaved))) return;
 

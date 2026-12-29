@@ -1,0 +1,50 @@
+<div class="tabs" role="group" aria-label="Your books" i18n-aria-label>
+  @for (item of tabs; track item.name; let i = $index) {
+    <button type="button" [attr.aria-pressed]="tab() === i" (click)="tab.set(i)">{{ item.name }}</button>
+  }
+</div>
+@if (tab() === 3 && books().length) {
+  <button type="button" class="clear" i18n (click)="act(books()[0], 'CLEAR')">Clear history</button>
+}
+<div class="rail">
+  @for (book of books(); track book.id) {
+    <article class="continue-card">
+      <a [routerLink]="['/books', book.editionSlug]" [attr.aria-label]="book.title">
+        <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" />
+      </a>
+      @if (tab() !== 2) { <div class="track"><i [style.width.%]="book.progressPercentage ?? 0"></i></div> }
+      <div class="meta">
+        <span>{{ book.cefrLevel }} · {{ tab() === 2 ? (dates().get(book.id) | date:'mediumDate') : (book.progressPercentage ?? 0) + '%' }}</span>
+        <button class="more" type="button" aria-label="Actions for {{book.title}}" i18n-aria-label (click)="selected.set(book); menu.showModal()">•••</button>
+      </div>
+      @if (tab() === 2) {
+        <button type="button" i18n (click)="certificate.emit(book)">Certificate</button>
+        <button type="button" i18n (click)="act(book, 'REREAD')">Read again</button>
+      }
+    </article>
+  } @empty { <p>{{ tabs[tab()].empty }}</p> }
+</div>
+<dialog #menu aria-labelledby="actions-title" [attr.closedby]="'any'">
+  @if (selected(); as book) {
+    <div class="actions">
+      <strong id="actions-title">{{ book.title }}</strong>
+      @if (reading(book)) {
+        <button type="button" i18n (click)="menu.close(); act(book, 'REMOVE')">Remove from shelf</button>
+      } @else {
+        <button type="button" i18n (click)="menu.close(); act(book, 'ADD')">Add to shelf</button>
+      }
+      @if (tab() === 1) { <button type="button" i18n (click)="menu.close(); act(book, 'UNFAVOURITE')">Remove from favourites</button> }
+      @if (tab() === 3) { <button type="button" i18n (click)="menu.close(); act(book, 'FORGET')">Remove from Recent</button> }
+      @if (!book.sample && (!dates().has(book.id) || reading(book))) {
+        <button type="button" i18n (click)="menu.close(); act(book, 'FINISH')">Mark as finished</button>
+      }
+      @if (book.progressPercentage || book.currentChapter !== null && book.currentChapter !== undefined) {
+        <button type="button" i18n (click)="menu.close(); act(book, 'RESET')">Reset reading progress</button>
+      }
+      <button type="button" i18n (click)="menu.close()">Cancel</button>
+    </div>
+  }
+</dialog>
+@if (removed(); as book) {
+  <div role="status" class="undo"><span i18n>Removed from shelf</span><button type="button" i18n (click)="menu.close(); act(book, 'ADD')">Undo</button></div>
+}

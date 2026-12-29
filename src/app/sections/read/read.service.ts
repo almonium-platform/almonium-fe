@@ -39,6 +39,8 @@ import {ChapterVocabulary, parseChapterVocabulary} from './chapter-vocabulary.mo
 import {BookCertificate, parseBookCertificate} from './certificate/certificate.model';
 import {catchError, map, shareReplay, tap} from 'rxjs/operators';
 
+export type ShelfAction = 'ADD' | 'REMOVE' | 'FINISH' | 'REREAD' | 'FORGET' | 'QUALIFY';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -246,12 +248,12 @@ export class ReadService {
 
   favoriteBook(bookId: string, language: string): Observable<unknown> {
     const url = `${AppConstants.BOOKS_URL}/${bookId}/language/${language}/favorite`;
-    return this.http.post(url, {}, {withCredentials: true});
+    return this.http.post(url, {}, {withCredentials: true}).pipe(tap(() => this.memberShelves.clear()));
   }
 
   unfavoriteBook(bookId: string, language: string): Observable<unknown> {
     const url = `${AppConstants.BOOKS_URL}/${bookId}/language/${language}/favorite`;
-    return this.http.delete(url, {withCredentials: true});
+    return this.http.delete(url, {withCredentials: true}).pipe(tap(() => this.memberShelves.clear()));
   }
 
   loadBook(bookId: string): Observable<HttpResponse<ArrayBuffer>> {
@@ -302,6 +304,20 @@ export class ReadService {
     return this.http.delete<unknown>(`${AppConstants.BOOKS_URL}/${bookId}/rest`, {withCredentials: true}).pipe(map(parseRestAsked));
   }
 
+  openReader(bookId: string): Observable<number> {
+    return this.http.post<number>(`${AppConstants.BOOKS_URL}/${bookId}/opened`, null, {withCredentials: true});
+  }
+
+  changeShelf(bookId: string, action: ShelfAction): Observable<void> {
+    return this.http.post<void>(`${AppConstants.BOOKS_URL}/${bookId}/shelf`, null, {params: {action}, withCredentials: true})
+      .pipe(tap(() => this.memberShelves.clear()));
+  }
+
+  clearRecent(language: string): Observable<void> {
+    return this.http.delete<void>(`${AppConstants.BOOKS_URL}/language/${language}/recent`, {withCredentials: true})
+      .pipe(tap(() => this.memberShelves.clear()));
+  }
+
   // --- Progress Methods ---
   deleteProgress(bookId: string): Observable<void> { // Return void for clarity
     const url = `${AppConstants.BOOKS_URL}/${bookId}/progress`;
@@ -316,7 +332,7 @@ export class ReadService {
    */
   saveProgress(target: ProgressTarget, percentage: number, place: ReadingPlace | null = null): Observable<void> {
     const url = progressUrl(target);
-    percentage = Math.max(0, Math.min(100, Math.round(percentage)));
+    percentage = Math.max(0, Math.min(percentage < 100 ? 99 : 100, Math.round(percentage)));
     let params = new HttpParams().set('percentage', percentage.toString());
     if (place && 'bookId' in target) params = params.set('chapter', String(place.chapter));
 
@@ -335,7 +351,7 @@ export class ReadService {
       return false;
     }
 
-    percentage = Math.max(0, Math.min(100, Math.round(percentage)));
+    percentage = Math.max(0, Math.min(percentage < 100 ? 99 : 100, Math.round(percentage)));
     const placeQuery = place && 'bookId' in target ? `&chapter=${place.chapter}` : '';
     const url = `${progressUrl(target)}?percentage=${percentage}${placeQuery}`;
 

@@ -5,7 +5,8 @@ import {Directory, matchingWorks} from './directory/directory';
 import {logger} from "../../shared/logger";
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import {ReadService} from "./read.service";
-import {Book, EditionSpelling, ratedLevel} from './book.model';
+import {PersonalShelfComponent} from './personal-shelf.component';
+import {Book, BookshelfView, EditionSpelling, ratedLevel} from './book.model';
 import {putForward} from './quiet-books';
 import {Router, RouterLink} from "@angular/router";
 import {TargetLanguageDropdownService} from "../../services/target-language-dropdown.service";
@@ -73,6 +74,7 @@ interface ShelfTile extends WorkTile {
   selector: 'app-read',
   imports: [
     LibraryNavComponent,
+    PersonalShelfComponent,
     RouterLink,
     ReactiveFormsModule,
     SharedLucideIconsModule,
@@ -151,8 +153,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   protected continueReading: Book[] = [];
   /** The library's tiles, worked out when the shelf or a filter changes. */
   protected tiles: ShelfTile[] = [];
-  /** The first three books in progress that pass the filters. */
-  protected continueBooks: Book[] = [];
+  protected personalShelf: BookshelfView | null = null;
   protected readonly skeletonTiles = Array.from({length: SKELETON_TILES}, (_, index) => index);
   protected isAuthenticated = false;
   protected isPremium = false;
@@ -338,7 +339,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     const collection = this.collection;
     if (collection) books = books.filter(book => collection.works.has(book.workSlug));
     this.filteredBooks = books;
-    this.continueBooks = this.continueReading.filter(book => books.includes(book)).slice(0, 3);
+
     this.tiles = groupIntoWorks(books, this.tilePreferences)
       .sort((a, b) => this.compareBooks(a.edition, b.edition))
       .map(tile => this.describe(tile));
@@ -534,7 +535,7 @@ export class ReadComponent implements OnInit, OnDestroy {
       .subscribe(() => this.applyFiltersAndSort());
   }
 
-  private fetchBooksOnLanguageChange() {
+  protected fetchBooksOnLanguageChange() {
     this.shelfSubscription?.unsubscribe();
     this.shelfSubscription = this.targetLanguageDropdownService.currentLanguage$
       .pipe(
@@ -559,7 +560,8 @@ export class ReadComponent implements OnInit, OnDestroy {
       )
       .subscribe(({view, arrivedAgain}) => {
         this.loadingSubject$.next(false);
-        this.allBooks = [...view.continueReading, ...view.available, ...view.favorites];
+        this.personalShelf = view;
+        this.allBooks = [...new Map([...view.favorites, ...view.available, ...view.continueReading].map(book => [book.id, book])).values()];
         this.continueReading = view.continueReading;
         this.readShelfChoices();
         this.applyFiltersAndSort(arrivedAgain);
@@ -581,6 +583,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     ).subscribe(({books, arrivedAgain}) => {
       this.loadingSubject$.next(false);
       this.allBooks = books;
+      this.personalShelf = null;
       this.continueReading = [];
       this.readShelfChoices();
       this.applyFiltersAndSort(arrivedAgain);
@@ -846,11 +849,13 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   undoProgress() {
     const bookId = this.selectedBook?.id;
-    if (!bookId) return;
+    const slug = this.selectedBook?.editionSlug;
+    if (!bookId || !confirm($localize`Reset reading progress for this book?`)) return;
     this.targetLanguageDropdownService.currentLanguage$.pipe(take(1)).subscribe(() => {
       this.readService.deleteProgress(bookId)
         .subscribe({
           next: () => {
+            this.positionStorage.forget(`public:${slug}`);
             this.fetchBooksOnLanguageChange();
           },
           error: (error) => {
@@ -878,11 +883,6 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   protected shownTiles(tiles: ShelfTile[]): ShelfTile[] {
     return tiles.slice(0, this.shownCount);
-  }
-
-  /** Read to the end: the bar is full and the tile offers the certificate instead of a place to continue from. The end of a first chapter is not the end of a book. */
-  protected isFinished(book: Book): boolean {
-    return !book.sample && (book.progressPercentage ?? 0) >= 100;
   }
 
   protected openCertificate(book: Book): void {

@@ -1,0 +1,23 @@
+:host { display: block; }
+button { border: 0; background: transparent; padding: 0; color: var(--link-color); cursor: pointer; font: inherit; font-weight: 500; }
+button:hover { text-decoration: underline; }
+.tabs { display: flex; gap: clamp(.65rem, 3vw, 2rem); overflow-x: auto; border-bottom: 1px solid var(--hairline-on-ground); }
+.tabs button { min-height: 44px; font-size: clamp(.8125rem, 3.5vw, 1rem); color: var(--metadata-color); border-bottom: 2px solid transparent; }
+.tabs button[aria-pressed=true] { color: var(--link-color); border-color: currentColor; }
+.clear { display: block; margin: .75rem 0 0 auto; font-size: .875rem; }
+.rail { display: flex; overflow-x: auto; gap: 1.25rem; padding: 1rem .25rem .5rem; scroll-snap-type: x proximity; }
+article { flex: 0 0 clamp(8.5rem, 22vw, 10rem); scroll-snap-align: start; font-size: .875rem; }
+article > button { display: block; min-height: 2rem; }
+a { display: block; position: relative; aspect-ratio: 2/3; border-radius: var(--radius-paper); box-shadow: var(--shadow-book); overflow: hidden; }
+.track { margin-top: .5rem; background: var(--hairline-on-ground); height: 3px; }
+.track i { display: block; height: 100%; background: var(--link-color); }
+.meta, p { font-size: .8125rem; color: var(--metadata-color); margin: 0; }
+.meta { display: flex; align-items: center; justify-content: space-between; }
+.more { min-width: 44px; height: 44px; letter-spacing: .1em; }
+dialog, .undo { border: 0; border-radius: 1rem; color: var(--text-color, CanvasText); background: var(--card-color, Canvas); box-shadow: 0 8px 36px #22172833; }
+dialog { width: min(20rem, 86vw); padding: 0; margin: auto; }
+dialog::backdrop { background: #22172866; }
+.actions { display: grid; padding: 1.25rem; }
+.actions strong { padding-bottom: .75rem; }
+.actions button { text-align: left; min-height: 44px; border-top: 1px solid var(--hairline-on-ground); }
+.undo { position: fixed; z-index: 1000; bottom: 6rem; left: 50%; transform: translateX(-50%); padding: 1rem; display: flex; gap: 1rem; white-space: nowrap; }

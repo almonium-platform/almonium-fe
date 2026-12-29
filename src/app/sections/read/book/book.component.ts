@@ -3,7 +3,7 @@ import {ConnectionsComponent} from '../directory/connections.component';
 import {logger} from "../../../shared/logger";
 import {getErrorMessage, isUnavailableInCountry} from '../../../shared/http-error';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
-import {filter, finalize, forkJoin, of, Subject, takeUntil} from "rxjs";
+import {filter, finalize, forkJoin, of, Subject, takeUntil, timer} from "rxjs";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {TuiNotificationService} from "@taiga-ui/core/components";
 import {TuiHintDirective} from "@taiga-ui/core/portals";
@@ -238,6 +238,20 @@ export class BookComponent implements OnInit, OnDestroy {
         if (book) {
           this.book = book;
           this.bookId = book.id;
+          this.justRemoved = false;
+          book.onShelf = undefined;
+          if (user?.learners?.some(learner => learner.language === book.language)) {
+            this.readService.getBookById(book.id, book.language).pipe(takeUntil(this.destroy$)).subscribe({
+              next: personal => {
+                if (this.book !== book) return;
+                book.onShelf = personal.onShelf;
+                book.favorite = personal.favorite;
+                book.progressPercentage = personal.progressPercentage;
+                this.cdr.markForCheck();
+              },
+              error: error => logger.error('Could not load shelf membership', error),
+            });
+          }
           this.links = [];
           this.similar = [];
           this.discoverySource.next(book);
@@ -811,6 +825,25 @@ export class BookComponent implements OnInit, OnDestroy {
   }
 
   // --- Favourites ---
+
+  protected justRemoved = false;
+
+  protected toggleShelf(book: Book) {
+    const adding = !book.onShelf;
+    this.readService.changeShelf(book.id, adding ? 'ADD' : 'REMOVE').subscribe({
+      next: () => {
+        if (this.book !== book) return;
+        book.onShelf = adding;
+        this.justRemoved = !adding;
+        if (!adding) timer(6000).pipe(takeUntil(this.destroy$)).subscribe(() => {
+          this.justRemoved = false;
+          this.cdr.markForCheck();
+        });
+        this.cdr.markForCheck();
+      },
+      error: () => this.alertService.open($localize`Could not update your books. Try again.`, {appearance: 'negative'}).subscribe(),
+    });
+  }
 
   private favoriteBlocked = false;
 

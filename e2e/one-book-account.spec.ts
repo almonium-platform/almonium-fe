@@ -30,11 +30,11 @@ async function routeSignedIn(page: Page, shelf: {continueReading: object[]; avai
   });
 }
 
-test('one open book stands in Continue and on the Library shelf, and nothing else renders', async ({page}, testInfo) => {
+test('one open book stands in Reading and on the Library shelf, and nothing else renders', async ({page}, testInfo) => {
   await routeSignedIn(page, {continueReading: [book], available: []}, [readyOrder]);
   await page.goto('/read');
 
-  // Continue is a shortcut into the shelf, not a partition of it: the book appears twice.
+  // Reading is a shortcut into the shelf, not a partition of it: the book appears twice.
   await expect(page.locator('.continue-card')).toHaveCount(1);
   const library = page.locator('.book-shelf--library');
   await expect(library.locator('.cover-book')).toHaveCount(1);
@@ -50,9 +50,7 @@ test('one open book stands in Continue and on the Library shelf, and nothing els
   await expect(page.locator('.requests-card')).toHaveCount(0);
   await expect(page.locator('.notice-card')).toHaveCount(0);
 
-  // The shelves come in the order Continue, Library.
-  const kickers = await page.locator('.kicker').allTextContents();
-  expect(kickers.map(text => text.trim().split(' ')[0])).toEqual(['Continue', 'Library']);
+  await expect(page.locator('app-personal-shelf .tabs button')).toHaveText(['Reading', 'Favourites', 'Finished', 'Recent']);
   await page.screenshot({path: testInfo.outputPath('g21-one-book.png'), animations: 'disabled', fullPage: true});
 });
 
@@ -114,4 +112,40 @@ test('a started translation obeys the same filters as the rest of the library', 
   await page.getByRole('button', {name: 'Parallel text'}).click();
   await expect(page.locator('.continue-card')).toHaveCount(1);
   await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/frankenstein-en-b2');
+});
+
+test('a peek stays in Recent and removing, restoring and clearing history preserve the place', async ({page}) => {
+  const data = {continueReading: [] as object[], available: [book] as object[], recent: [book.id]};
+  await routeSignedIn(page, data);
+  await page.route('**/books/*/shelf?*', async route => {
+    const add = new URL(route.request().url()).searchParams.get('action') === 'ADD';
+    data.continueReading = add ? [book] : [];
+    data.available = add ? [] : [book];
+    await route.fulfill({status: 204});
+  });
+  await page.route('**/books/language/EN/recent', async route => {
+    expect(route.request().method()).toBe('DELETE');
+    data.recent = [];
+    await route.fulfill({status: 204});
+  });
+  await page.goto('/read');
+  const shelf = page.locator('app-personal-shelf');
+  const button = (name: string) => shelf.getByRole('button', {name, exact: true});
+  await expect(shelf.locator('article')).toHaveCount(0);
+  await button('Recent').click();
+  await shelf.locator('.more').click();
+  await button('Add to shelf').click();
+  await button('Reading').click();
+  await expect(shelf.locator('article')).toContainText('26%');
+  await shelf.locator('.more').click();
+  await button('Remove from shelf').click();
+  await expect(shelf.locator('article')).toHaveCount(0);
+  await button('Undo').click();
+  await expect(shelf.locator('article')).toContainText('26%');
+  await button('Recent').click();
+  page.once('dialog', dialog => dialog.accept());
+  await button('Clear history').click();
+  await expect(shelf.locator('article')).toHaveCount(0);
+  await button('Reading').click();
+  await expect(shelf.locator('article')).toContainText('26%');
 });

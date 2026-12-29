@@ -128,9 +128,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   protected get shelfBooks(): Book[] {
-    const unique = new Map<string, Book>();
-    [...this.shelf.continueReading, ...this.shelf.favorites].forEach(book => unique.set(book.id, book));
-    return [...unique.values()].slice(0, 4);
+    return this.shelf.continueReading.slice(0, 4);
   }
 
   protected get suggestedBooks(): Book[] {

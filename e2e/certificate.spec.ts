@@ -129,7 +129,7 @@ test('a finished book on the shelf offers Read again and the certificate', async
     const path = new URL(request.url()).pathname;
     if (path.endsWith('/users/me')) await route.fulfill({json: user});
     else if (path.endsWith('/public/csrf/token')) await route.fulfill({body: 'token'});
-    else if (path.endsWith('/books/language/EN')) await route.fulfill({json: {continueReading: [finished], available: [], favorites: []}});
+    else if (path.endsWith('/books/language/EN')) await route.fulfill({json: {continueReading: [], available: [finished], favorites: [finished], finished: [{bookId, finishedAt: certificate.finishedAt}], recent: [bookId]}});
     else if (path.endsWith('/public/books')) await route.fulfill({json: [finished]});
     else if (path.endsWith('/book-imports')) await route.fulfill({json: []});
     else if (path.endsWith('/book-imports/quota')) await route.fulfill({json: {limit: 10, used: 0}});
@@ -141,18 +141,20 @@ test('a finished book on the shelf offers Read again and the certificate', async
   });
 
   await page.goto('/read');
-  const tile = page.locator('.continue-card--finished');
-  await expect(tile).toHaveCount(1);
-  await expect(tile.locator('.continue-note')).toHaveText('Read to the end · Certificate');
-  await expect(tile.locator('.progress-hairline i')).toHaveCSS('width', /px/);
-  await expect(tile.locator('.continue-card__actions')).toHaveCSS('opacity', '0');
-  await tile.hover();
-  await expect(tile.locator('.continue-card__actions')).toHaveCSS('opacity', '1');
-  await expect(tile.getByRole('link', {name: 'Read again'})).toHaveAttribute('href', '/books/winnie-the-pooh');
+  const shelf = page.locator('app-personal-shelf');
+  const tile = shelf.locator('article');
+  await expect(tile).toHaveCount(0);
+  for (const name of ['Recent', 'Favourites', 'Finished']) {
+    await shelf.getByRole('button', {name, exact: true}).click();
+    await expect(tile).toHaveCount(1);
+  }
+  await expect(tile).toContainText('B1');
+  await expect(tile).toContainText('2026');
+  await expect(tile.getByRole('button', {name: 'Read again'})).toBeVisible();
   await page.screenshot({path: testInfo.outputPath('k4-finished-tile.png'), animations: 'disabled'});
 
   // Certificate opens the moment's sheet, without the final paragraph.
-  await tile.locator('.continue-card__actions').getByRole('button', {name: 'Certificate'}).click();
+  await tile.getByRole('button', {name: 'Certificate'}).click();
   const sheet = page.locator('.certificate-sheet');
   await expect(sheet.locator('app-certificate-card .title')).toHaveText('Winnie-the-Pooh');
   await expect(sheet.locator('.moment__end')).toHaveCount(0);

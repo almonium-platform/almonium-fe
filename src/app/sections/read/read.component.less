@@ -55,26 +55,6 @@
 .view-toggle button { padding: .3125rem .8125rem; border: 0; border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .75rem; }
 .view-toggle button.active { background: var(--chat-selected-color); color: var(--brand-margin); font-weight: 600; }
 
-// Continue: two or three books lying flat, face out, with a hairline of progress at the foot.
-.continue-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
-// Book Covers 3a: the Library cover at 156 x 234, the progress 8px under it, nothing on the cover.
-.continue-card { display: flex; width: 9.75rem; flex-direction: column; gap: .5rem; color: inherit; text-decoration: none; }
-.continue-cover { position: relative; display: block; height: 14.625rem; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book); }
-a.continue-card:hover .continue-cover { transform: translateY(-2px); }
-.progress-hairline { display: block; height: 3px; overflow: hidden; border-radius: 2px; background: var(--hairline-on-ground); }
-.progress-hairline i { display: block; height: 100%; border-radius: 2px; background: var(--book-color); }
-// The book's ink is dark enough for paper and sinks into a dark ground.
-:host-context(html[data-theme='dark']) .progress-hairline i { background: color-mix(in oklab, var(--book-color) 60%, #fff); }
-// A finished book (K4): no badge, ribbon or check mark; the full bar and the caption are the only marks. On hover
-// the cover dims to ink and two actions appear, Read again primary and Certificate outlined.
-.continue-note { color: var(--metadata-color); font-size: .75rem; }
-.continue-note__link { padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-weight: 500; }
-.continue-note__link:hover { text-decoration: underline; }
-.continue-card__actions { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: .4rem; padding: .6rem; background: rgba(44, 37, 48, .72); opacity: 0; transition: opacity 150ms ease; }
-.continue-card--finished:hover .continue-card__actions, .continue-card--finished:focus-within .continue-card__actions { opacity: 1; }
-.continue-card__action { display: block; padding: .5rem .6rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .78125rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
-.continue-card__action--primary { border: 0; background: #fff; color: #2c2530; }
-.continue-card__action--outline { border: 1.5px solid rgba(255, 255, 255, .85); background: transparent; color: #fff; }
 .sheet.certificate-sheet { width: min(92vw, 46rem); max-height: calc(100vh - 6rem); overflow-y: auto; }
 
 // The shelf. Spines stand on a hairline; thickness and height vary, colour comes from the palette.

@@ -57,7 +57,7 @@ const amok = edition({});
 const amokAdapted = edition({editionSlug: 'amok-de-b2', editionType: 'adaptation', cefrLevel: CEFRLevel.B2});
 const amokEnglish = edition({editionSlug: 'amok-en', title: 'Amok and Other Stories', language: LanguageCode.EN, editionType: 'machine_translation', isTranslation: true, spelling: 'en-GB'});
 const amokFrench = edition({editionSlug: 'amok-fr', title: 'Amok : nouvelles d’une passion', language: LanguageCode.FR, editionType: 'machine_translation', isTranslation: true, spelling: undefined});
-const walden = edition({editionSlug: 'walden-en', workSlug: 'walden', title: 'Walden', author: 'Henry David Thoreau', hook: 'Two years alone by a pond', language: LanguageCode.EN, spelling: 'en-US', wordCount: 20000});
+const walden = edition({id: '01989f47-4c2a-7a10-9e5b-751983624a26', editionSlug: 'walden-en', workSlug: 'walden', title: 'Walden', author: 'Henry David Thoreau', hook: 'Two years alone by a pond', language: LanguageCode.EN, spelling: 'en-US', wordCount: 20000});
 const SHELF = [amok, amokAdapted, amokEnglish, amokFrench, walden];
 
 /** The page as it stands in the app: inside the root that gives its context menus and hints somewhere to open. */

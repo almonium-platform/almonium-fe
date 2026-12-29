@@ -96,6 +96,7 @@ export interface Book {
   hasTranslation: boolean;
   languageVariants: BookLanguageVariant[];
   favorite: boolean;
+  onShelf?: boolean;
   originalLanguage?: LanguageCode;
   originalId?: string;
   /** The original's title when this edition is titled differently, e.g. a translation. */
@@ -135,6 +136,8 @@ export interface BookshelfView {
   continueReading: Book[];
   available: Book[];
   favorites: Book[];
+  recent?: string[];
+  finished?: {bookId: string; finishedAt: string}[];
 }
 
 export function parseBookshelfView(value: unknown): BookshelfView {
@@ -142,6 +145,11 @@ export function parseBookshelfView(value: unknown): BookshelfView {
   return {
     continueReading: parseBookArray(data['continueReading'], 'bookshelf.continueReading'),
     available: parseBookArray(data['available'], 'bookshelf.available'),
+    recent: expectArray(data['recent'] ?? [], 'bookshelf.recent').map(id => expectUuid(id, 'recent.bookId')),
+    finished: expectArray(data['finished'] ?? [], 'bookshelf.finished').map(value => {
+      const item = expectRecord(value, 'completion');
+      return {bookId: expectUuid(item['bookId'], 'completion.bookId'), finishedAt: expectString(item['finishedAt'], 'completion.finishedAt')};
+    }),
     favorites: parseBookArray(data['favorites'], 'bookshelf.favorites'),
   };
 }
@@ -211,6 +219,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     languageVariants: data['languageVariants'] === undefined
       ? []
       : parseLanguageVariants(data['languageVariants'], `${path}.languageVariants`),
+    onShelf: data['onShelf'] === true,
     favorite: data['favorite'] === undefined
       ? false
       : expectBoolean(data['favorite'], `${path}.favorite`),
