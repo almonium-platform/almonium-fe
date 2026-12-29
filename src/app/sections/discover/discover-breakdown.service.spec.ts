@@ -20,6 +20,39 @@ describe('DiscoverBreakdownService', () => {
     http.verify();
   }));
 
+  it('keeps checking an accepted whole text across a dropped connection and a gateway error', fakeAsync(() => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    const url = `${AppConstants.API_URL}/discover/resolve/EN`;
+    const text = 'I sat on the river bank opposite the bank where I keep my money';
+    let completed = false;
+    TestBed.inject(DiscoverBreakdownService).breakdown(text, LanguageCode.EN, true).subscribe(() => completed = true);
+    http.expectOne(url).flush({status: 'pending'});
+    tick(2000);
+    http.expectOne(url).error(new ProgressEvent('error'));
+    tick(1000);
+    http.expectOne(url).flush(null, {status: 502, statusText: 'Bad Gateway'});
+    tick(2000);
+    const recovered = http.expectOne(url);
+    expect(recovered.request.body).toEqual({text});
+    recovered.flush({status: 'completed', sentences: [{text, units: []}]});
+    expect(completed).toBeTrue();
+    http.verify();
+  }));
+
+  it('stops on a denied poll instead of retrying it', fakeAsync(() => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    const url = `${AppConstants.API_URL}/discover/resolve/EN`;
+    let denied = false;
+    resolveContext(TestBed.inject(HttpClient), LanguageCode.EN, 'A bank.').subscribe({error: () => denied = true});
+    http.expectOne(url).flush({status: 'pending'});
+    tick(2000);
+    http.expectOne(url).flush(null, {status: 403, statusText: 'Forbidden'});
+    expect(denied).toBeTrue();
+    http.verify();
+  }));
+
   it('picks up a late answer from the public cache without reserving another trial', fakeAsync(() => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);

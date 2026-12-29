@@ -1,7 +1,8 @@
 import {Injectable, inject} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {AppConstants} from '../../app.constants';
-import {EMPTY, Observable, catchError, timeout, throwError, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
+import {EMPTY, Observable, catchError, retry, timeout, throwError, defer, expand, filter, map, of, switchMap, take, timer} from 'rxjs';
+import {httpStatus} from '../../shared/http-error';
 import {delay} from 'rxjs/operators';
 import {LanguageCode} from '../../models/language.enum';
 
@@ -83,9 +84,19 @@ export function resolveContext(http: HttpClient, language: LanguageCode, text: s
       const base = readOnly() ? AppConstants.PUBLIC_URL : AppConstants.API_URL;
       return http.post<Resolution>(`${base}/discover/resolve/${language}`, payload, {withCredentials: true});
     });
+    // Once accepted, a dropped status check does not mean the analysis failed.
+    // Re-evaluate the trial cutoff on each retry, including across a deployment.
+    const check = poll.pipe(retry({
+      count: 3,
+      delay: (error: unknown, attempt) => {
+        const status = error instanceof HttpErrorResponse ? error.status : httpStatus(error);
+        return status !== null && [0, 408, 500, 502, 503, 504].includes(status)
+          ? timer(1000 * 2 ** (attempt - 1)) : throwError(() => error);
+      },
+    }));
     const waiting = (result: Resolution) => result.status === 'pending' || result.status === 'unresolved';
     return poll.pipe(
-      expand(result => waiting(result) ? timer(readOnly() ? 5000 : 2000).pipe(switchMap(() => poll)) : EMPTY),
+      expand(result => waiting(result) ? timer(readOnly() ? 5000 : 2000).pipe(switchMap(() => check)) : EMPTY),
       filter(result => !waiting(result)),
       take(1),
       timeout({first: 300_000, with: () => throwError(() => new Error(
