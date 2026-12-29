@@ -155,8 +155,8 @@ with `E2E_DIST=dist/almonium-fe/browser npm run test:e2e -- e2e/web-performance.
 
 After Angular starts,
 `web-performance.ts` loads the buffered Web Vitals observers. Development
-builds and browsers with Do Not Track or Global Privacy Control skip this
-collection.
+builds, automated browsers (`navigator.webdriver`) and browsers with Do Not
+Track or Global Privacy Control skip this collection.
 
 Each Angular document reports the first sample of each available metric.
 A TTFB report also includes DNS, connection, TLS and request wait times in

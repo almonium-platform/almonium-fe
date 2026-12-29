@@ -22,7 +22,8 @@ async function bootstrap(): Promise<void> {
 const initialPath = location.pathname;
 bootstrap().then(() => {
   window.dispatchEvent(new Event('almonium-ready'));
-  if (!environment.production || navigator.doNotTrack === '1'
+  // An automated browser is one of our own scripts or tests, not a visitor.
+  if (!environment.production || navigator.webdriver || navigator.doNotTrack === '1'
     || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) return;
   // Buffered observers can read earlier paints. Leave the startup requests to Angular.
   requestAnimationFrame(() => setTimeout(() => {

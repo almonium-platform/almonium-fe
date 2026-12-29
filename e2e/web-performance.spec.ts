@@ -2,7 +2,7 @@ import {expect, Page, test} from '@playwright/test';
 
 test.use({serviceWorkers: 'block'});
 
-/** Playwright marks its browser as automated, and the startup monitor does not report those. */
+/** Playwright marks its browser as automated, and those send no reports. */
 function browseAsVisitor(page: Page): Promise<unknown> {
   return page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', {value: false}));
 }
@@ -43,9 +43,9 @@ test('reports only grouped timings from a document, without a referrer or cookie
   }
 });
 
-for (const [signal, value] of [['doNotTrack', '1'], ['globalPrivacyControl', true]] as const) {
+for (const [signal, value] of [['doNotTrack', '1'], ['globalPrivacyControl', true], ['webdriver', true]] as const) {
   test(`respects ${signal} for browser performance reports`, async ({page}) => {
-    await browseAsVisitor(page);
+    if (signal !== 'webdriver') await browseAsVisitor(page);
     await page.addInitScript(([key, setting]) => {
       Object.defineProperty(navigator, key, {value: setting});
     }, [signal, value] as const);
