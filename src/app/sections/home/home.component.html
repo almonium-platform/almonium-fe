@@ -82,7 +82,7 @@
                     @if (provenance(card); as where) { <small>{{ where }}</small> }
                   </div>
                   @if (card.falseFriend) { <span i18n class="word-note warns"><i></i>false friend</span> }
-                  @else { <span class="word-note">{{ intentNote(card) }}</span> }
+                  @else if (seenNote(card); as seen) { <span class="word-note">{{ seen }}</span> }
                 </article>
               }
             </div>

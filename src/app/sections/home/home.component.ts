@@ -199,12 +199,10 @@ export class HomeComponent implements OnInit, OnDestroy {
     return parts.join(' · ');
   }
 
-  /** What the word is being learned for, in the reader's terms. */
-  protected intentNote(card: CardDto): string {
-    if (card.learningIntents?.includes('PRODUCE')) return $localize`say it too`;
+  /** How often the word has come back, once it has. */
+  protected seenNote(card: CardDto): string | null {
     const seen = card.iteration ?? 0;
-    if (seen > 1) return $localize`seen ${seen}:count: times`;
-    return $localize`understand only`;
+    return seen > 1 ? $localize`seen ${seen}:count: times` : null;
   }
 
   protected get keptThisWeek(): number {

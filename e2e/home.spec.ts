@@ -55,7 +55,7 @@ for (const width of [1360, 390]) {
 
     await expect(page.getByRole('heading', {level: 1})).toHaveText(book.title);
     await expect(page.locator('.word-row')).toHaveCount(4);
-    // The words speak for the week, name the sentence they were met in and say what each is being learned for.
+    // The words speak for the week, name the sentence they were met in and say how often each has come back.
     await expect(page.locator('#kept-title')).toHaveText('Two words this week');
     await expect(page.locator('.kept-card .card-heading a')).toHaveText('All 4 words');
     const wretched = page.locator('.word-row').filter({hasText: 'wretched'}).first();
@@ -65,7 +65,7 @@ for (const width of [1360, 390]) {
     // A word saved from a book says which book and chapter; one saved elsewhere only says when.
     await expect(wretched.locator('.word-detail small')).toHaveText(/^Frankenstein · section 2, part 2 · \p{L}+day$/u);
     await expect(page.locator('.word-row').first().locator('.word-detail small')).toHaveText(/^Kept \p{L}+day$/u);
-    await expect(page.locator('.word-note')).toHaveText(['say it too', 'understand only', 'understand only', 'seen 6 times']);
+    await expect(page.locator('.word-note')).toHaveText(['seen 6 times']);
     await expect(page.locator('.review-card .section-label')).toHaveText('Due today');
     await expect(page.locator('.plan-card p').nth(1)).toHaveText('Free covers one language and 100 saved words. You have kept 4, all in English.');
     await expect(page.locator('.review-count strong')).toHaveText('23');

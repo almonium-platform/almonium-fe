@@ -162,7 +162,7 @@ These were designed in code on 27 December 2026 and are the source for a drawing
 | Home 2b | "Nothing here yet" as a plum uppercase eyebrow | plain section label | Page bodies use section labels, not eyebrows. |
 | Home 2b | regions as cards; "Each one has Ukrainian beside it, and a B1 edition" | one card; "Pick one and the words you keep start collecting."; Almo is named in the intro | Only the first block is a card, and Almo speaks in the empty state. |
 | Home 3a | chapter blurb, "about 18 minutes of reading left" | author, level, "section 5 of 24" | The continue card shows author, level and section. |
-| Home 3a | "mixed up with überlassen", "Six of them", "About nine minutes", "untouched since June" | short word notes ("say it too", "seen 6 times"), no estimates | Word notes are one short phrase and no time is estimated. |
+| Home 3a | "mixed up with überlassen", "Six of them", "About nine minutes", "untouched since June" | one short note once a word has come back ("seen 6 times"), no estimates | Word notes are one short phrase and no time is estimated. |
 | Review 2a | no eyebrow, minutes estimate, one "Meet them again", the crossed pair named | "Review · English", no minutes, one button per stuck word, pair not named | Each stuck word has its own "Meet it another way". |
 | Review 1c | history of the crossing | one line with a count; no example for the asked word | The confusion screen gives a count, not a history. |
 | Review 1d | "Dessert", a story written this minute | "A short re-encounter" from saved sentences | The closing card reuses the reader's saved sentences. |
