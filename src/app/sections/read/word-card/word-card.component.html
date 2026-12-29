@@ -32,9 +32,6 @@
       @if (otherAccents) { <span i18n>Hide other accents</span> } @else { <span i18n>Other accents</span> }
     </button>
   }
-  @if (otherAccents ? readings?.pending : readings?.primaryPending; as pending) {
-    <p i18n class="plate__note">{pending, plural, =1 {The greyed one has no recording yet.} other {The greyed ones have no recording yet.}}</p>
-  }
   @if (player.audioError()) { <p class="plate__error" role="alert">{{ player.audioError() }}</p> }
   <div class="plate__line">
     @if (!readings?.groups?.length) {

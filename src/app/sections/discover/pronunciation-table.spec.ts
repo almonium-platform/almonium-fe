@@ -16,7 +16,7 @@ describe('pronunciation table', () => {
     const table = pronunciationTable([head, {...head, form: 'as', matchesContext: true}], groupSenses([sense(1, 'VERB')]), label);
     const lines = table.rows[0].cells[0].lines;
     expect(lines.length).toBe(2);
-    expect(lines[1][0].playable).toBeTrue();
+    expect(lines[1][0].pronunciation.form).toBe('as');
     expect(lines[1][0].key).not.toBe(lines[0][0].key);
   });
 
@@ -25,7 +25,6 @@ describe('pronunciation table', () => {
       groupSenses([sense(1, 'NOUN'), sense(2, 'ADJ')]), label);
     expect(table.columns).toEqual([]);
     expect(ipas(table)).toEqual([[['niːʃ', 'nɪtʃ']], [['nɪtʃ']]]);
-    expect(table.pending).toBe(1);
   });
 
   it('makes a column of each group of senses taking the same readings, headed by their parts of speech and numbers (live)', () => {

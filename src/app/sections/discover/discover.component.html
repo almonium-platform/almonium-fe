@@ -354,9 +354,6 @@
               }
             </p>
           }
-          @if (table.pending) {
-            <p i18n class="pending">{table.pending, plural, =1 {The greyed one has no recording yet.} other {The greyed ones have no recording yet.}}</p>
-          }
         } @else if (selectedSense?.transcription) { <p class="transcription">{{ selectedSense?.transcription }}</p> }
         @if (lookup.provider === 'lexicon') {
           <app-affix-guide [language]="lookup.language" [word]="lookup.entry" />

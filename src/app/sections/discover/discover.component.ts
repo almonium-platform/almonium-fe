@@ -127,7 +127,7 @@ export class DiscoverComponent implements OnInit {
   protected sheetNumbers = new Map<number, number>();
   /** The sheet's senses in display order; `selectedRow` indexes it. */
   protected senseRows: SenseRow[] = [];
-  protected pronunciationTable: PronunciationTable = {columns: [], rows: [], pending: 0};
+  protected pronunciationTable: PronunciationTable = {columns: [], rows: []};
   /** The sense under the pointer, which lights its column as selecting it does (design 7a). */
   protected hoveredSense: number | null = null;
   /** The reading under the pointer or focus, which lights the senses that take it (design 7b). */
@@ -990,7 +990,7 @@ export class DiscoverComponent implements OnInit {
     const column = Math.max(this.litColumnOf(this.selectedSense?.index), 0);
     const cell = learner?.cells.find(each => column >= each.column && column < each.column + each.span);
     const contextual = learner?.cells.flatMap(c => c.lines.flat()).find(voice => voice.pronunciation.matchesContext);
-    if (contextual) return contextual.playable ? contextual.pronunciation : null;
+    if (contextual) return contextual.pronunciation;
     return cell?.lines[0]?.[0]?.pronunciation ?? null;
   }
 

@@ -16,7 +16,7 @@ import {senseCardKey} from '../../discover/word-sheet';
 import {partOfSpeechLabel, readingLabel} from '../../discover/entry-shape';
 import {PronunciationPlayer} from '../../discover/pronunciation-player';
 import {PronunciationSpeakerComponent} from '../../discover/pronunciation-speaker.component';
-import {pronunciationReadings} from '../../discover/pronunciation-table';
+import {pronunciationReading} from '../../discover/pronunciation-table';
 import {MeaningView} from '../../discover/meaning-view';
 import {MeaningViewComponent} from '../../discover/meaning-view.component';
 import {plainLettersChosen, pronunciationGroups, saidOnOneLine, sharedPronunciation, syllablesFor} from '../../discover/said';
@@ -27,10 +27,8 @@ import {SyllablesComponent} from '../../discover/syllables.component';
 import {EntryDraftComponent} from '../../discover/entry-draft.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
 
-/** Use the full entry to decide which readings can be synthesised before narrowing to the card's sense. */
 function cardReadings(lookup: DiscoverLookup, sense: DiscoverSense | undefined, preference?: string | null) {
   const all = lookup.pronunciations;
-  const voices = pronunciationReadings(all);
   const matched = all.find(p => p.matchesContext && (!sense || p.senses.includes(sense.index)));
   const selected = matched?.senses ?? [sense?.index];
   const readings = all.filter(p => !p.senses.length || p.senses.some(id => selected.includes(id)));
@@ -44,12 +42,11 @@ function cardReadings(lookup: DiscoverLookup, sense: DiscoverSense | undefined, 
     const transcription = conditioned || reading.form
       ? reading.ipa
       : saidOnOneLine({pronunciations: [reading], pronunciationGuide: lookup.pronunciationGuide}, reading.ipa, plain);
-    return {reading, transcription, secondary: reading.variety !== preferred && !reading.matchesContext, voices: accents.map(accent => voices.get(accent)!)};
+    return {reading, transcription, secondary: reading.variety !== preferred && !reading.matchesContext, voices: accents.map(pronunciationReading)};
   });
   const secondary = groups.filter(group => group.secondary);
   const primary = groups.filter(group => !group.secondary);
-  const pending = (visible: typeof groups) => visible.flatMap(group => group.voices).filter(voice => !voice.playable).length;
-  return {groups, primary, secondary, syllables: common?.syllables, pending: pending(groups), primaryPending: pending(primary)};
+  return {groups, primary, secondary, syllables: common?.syllables};
 }
 
 /** The articles that carry gender in the languages the dictionary returns them for. */

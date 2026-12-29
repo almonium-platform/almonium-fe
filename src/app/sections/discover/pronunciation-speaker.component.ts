@@ -10,8 +10,7 @@ import {PronunciationReading} from './pronunciation-table';
   template: `
     @let voice = this.voice();
     @let pronunciation = voice.pronunciation;
-    <button type="button" class="speaker" [class.on]="player.playing() === voice.key" [disabled]="!voice.playable"
-            [attr.title]="voice.playable ? null : noRecordingTitle"
+    <button type="button" class="speaker" [class.on]="player.playing() === voice.key"
             (click)="player.listen(pronunciation, word())" [attr.aria-label]="listenLabel()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
            stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
@@ -27,7 +26,6 @@ export class PronunciationSpeakerComponent {
   readonly label = input.required<string>();
   readonly word = input.required<string>();
   protected readonly player = inject(PronunciationPlayer);
-  protected readonly noRecordingTitle = $localize`No recording yet`;
   protected readonly unverifiedClipTitle = $localize`The machine check did not confirm that this clip says the word.`;
 
   protected readonly listenLabel = computed(() => {

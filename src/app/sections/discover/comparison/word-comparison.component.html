@@ -47,8 +47,8 @@
             <span i18n class="said-same">Said the same</span>
             <span class="transcription">{{ sound.pronunciation.ipa }}</span>
             @if (sound.pronunciation.context) { <small>{{ sound.pronunciation.context }}</small> }
-            <button type="button" class="speaker" [class.on]="playing() === sound.play.key" [disabled]="!sound.playable"
-                    [attr.title]="sound.playable ? null : noRecordingTitle" [attr.aria-label]="listenLabel(columns()[0])"
+            <button type="button" class="speaker" [class.on]="playing() === sound.play.key"
+                    [attr.aria-label]="listenLabel(columns()[0])"
                     (click)="listen.emit(sound.play)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                    stroke-linejoin="round" aria-hidden="true"><path [attr.d]="speakerIcon"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
@@ -60,8 +60,8 @@
               @if (column.sound; as sound) {
                 @if (sound.pronunciation.ipa) { <span class="transcription">{{ sound.pronunciation.ipa }}</span> }
                 @if (sound.pronunciation.context) { <small>{{ sound.pronunciation.context }}</small> }
-                <button type="button" class="speaker" [class.on]="playing() === sound.play.key" [disabled]="!sound.playable"
-                        [attr.title]="sound.playable ? null : noRecordingTitle" [attr.aria-label]="listenLabel(column)"
+                <button type="button" class="speaker" [class.on]="playing() === sound.play.key"
+                        [attr.aria-label]="listenLabel(column)"
                         (click)="listen.emit(sound.play)">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                        stroke-linejoin="round" aria-hidden="true"><path [attr.d]="speakerIcon"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>

@@ -202,6 +202,9 @@ describe('WordCardComponent', () => {
     const line = element.querySelector('[aria-current=true]')?.textContent;
     expect(line).toContain('British');
     expect(line).toContain('American');
+    const speak = spyOn(window.speechSynthesis, 'speak');
+    element.querySelector<HTMLButtonElement>('button.speaker')!.click();
+    expect(speak.calls.mostRecent().args[0].text).toBe('Bank');
   });
 
   it('shows strong and weak readings once each across regions', () => {
@@ -213,10 +216,9 @@ describe('WordCardComponent', () => {
       .toEqual(['Spain', 'Mexico', 'Spain', 'Mexico']);
     expect(element.querySelector('.plate__note')?.textContent).toBe('forma débil');
     const speakers = element.querySelectorAll<HTMLButtonElement>('button.speaker');
-    expect(Array.from(speakers, button => button.disabled)).toEqual([false, false, true, true]);
-    expect(element.querySelector('p.plate__note')?.textContent).toContain('no recording yet');
+    expect(Array.from(speakers, button => button.disabled)).toEqual([false, false, false, false]);
     const speak = spyOn(window.speechSynthesis, 'speak');
-    speakers[1].click();
+    speakers[3].click();
     expect(speak.calls.mostRecent().args[0].lang).toBe('es-MX');
   });
 
@@ -256,12 +258,13 @@ describe('WordCardComponent', () => {
     expect(speak).not.toHaveBeenCalled();
   });
 
-  it('never synthesises a secondary reading just because its sense was selected', () => {
+  it('speaks the selected secondary reading when it has no clip', () => {
     const main = {variety: 'de-DE', ipa: '/a/', clipUrl: null, clipStatus: null, segments: null, senses: [1]};
     const element = render(false, {...lookup, pronunciations: [main, {...main, ipa: '/b/', senses: [2]}]}, 'key-2');
     expect(element.querySelectorAll('button.speaker').length).toBe(1);
-    expect(element.querySelector<HTMLButtonElement>('button.speaker')?.disabled).toBeTrue();
-    expect(element.querySelector('p.plate__note')?.textContent).toContain('no recording yet');
+    const speak = spyOn(window.speechSynthesis, 'speak');
+    element.querySelector<HTMLButtonElement>('button.speaker')!.click();
+    expect(speak.calls.mostRecent().args[0].lang).toBe('de-DE');
   });
 
   it('opens the matched occurrence first and keeps ordinary order for a retired sense', () => {

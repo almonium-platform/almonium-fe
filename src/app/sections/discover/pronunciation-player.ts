@@ -20,7 +20,7 @@ export class PronunciationPlayer {
   }
 
   listen(pronunciation: DiscoverPronunciation, word: string, slow = false): void {
-    this.play(speakerKey(pronunciation), pronunciation.form ?? (pronunciation.matchesContext ? '' : word), pronunciation.variety, pronunciation.clipUrl, slow);
+    this.play(speakerKey(pronunciation), pronunciation.form ?? word, pronunciation.variety, pronunciation.clipUrl, slow);
   }
 
   /**

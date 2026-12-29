@@ -28,9 +28,6 @@ const SCOPES = {
   'landing-feedback': 'src/app/sections/landing/feedback/landing-feedback.component.less',
   'auth-settings': 'src/app/sections/settings/auth/auth-settings.component.less',
   'lang-settings': 'src/app/sections/settings/lang/lang-settings.component.less',
-  'word-card': 'src/app/sections/read/word-card/word-card.component.less',
-  'speaker': 'src/app/sections/discover/speaker.less',
-  'discover': 'src/app/sections/discover/discover.component.less',
   'ops': 'src/app/ops/ops.component.less',
   'ops-demand': 'src/app/ops/demand/ops-demand.component.less',
   'cardgame-room': 'src/app/games/cardgame/cardgame-room.component.less',
@@ -538,53 +535,6 @@ const CARDS = [
             </div>
           </div>
         </div>
-      </div>`,
-  },
-  {
-    id: 'reader-alternative-speaker',
-    title: 'Reader — a pronunciation without a recording',
-    source: 'word-card.component.html, pronunciation-speaker.component.ts',
-    rule: 'A weak form needs its own recording. The browser voice can only read the main form.',
-    control: {label: 'weak form has no clip', type: 'checkbox', checked: true},
-    body: `
-      <div class="scope-word-card scope-speaker harness-frame">
-        <div class="plate__line plate__pronunciation">
-          <span class="plate__ipa">/de/</span>
-          <span class="plate__accent"><small>Spain</small>
-            <button type="button" class="speaker" data-blocked aria-label="Play the Spain pronunciation"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-          </span>
-          <small class="plate__note">forma débil, habitual en el habla seguida</small>
-        </div>
-        <p class="plate__note" data-note>The greyed one has no recording yet.</p>
-      </div>`,
-  },
-  {
-    id: 'discover-alternative-speaker',
-    title: 'Discover — the speaker of an alternative with no recording',
-    source: 'discover.component.html, pronunciation-speaker.component.ts',
-    rule: 'Synthesis can only say the spelling, so past the first an alternative plays only from its own clip; until then it is greyed and the row says why.',
-    control: {label: 'second alternative has no clip', type: 'checkbox', checked: true},
-    body: `
-      <div class="scope-discover harness-frame">
-        <ul class="pronunciations" aria-label="Pronunciations">
-          <li>
-            <span class="variety">British</span>
-            <span class="voices">
-              <span class="voice-line">
-                <span class="voice">
-                  <span class="transcription"><span>/ˈn</span><span class="differs">iːʃ</span><span>/</span></span>
-                  <button type="button" class="speaker" aria-label="Play the British pronunciation"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-                </span>
-                <span class="or">or</span>
-                <span class="voice">
-                  <span class="transcription"><span>/ˈn</span><span class="differs">ɪtʃ</span><span>/</span></span>
-                  <button type="button" class="speaker" data-blocked aria-label="Play the British pronunciation"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
-                </span>
-              </span>
-            </span>
-          </li>
-        </ul>
-        <p class="pending" data-note>The greyed one has no recording yet.</p>
       </div>`,
   },
 ];

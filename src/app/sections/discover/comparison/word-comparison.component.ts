@@ -36,7 +36,6 @@ interface MeaningChoice {
 
 interface WordSound {
   pronunciation: DiscoverPronunciation;
-  playable: boolean;
   play: ComparedSound;
 }
 
@@ -99,7 +98,6 @@ export class WordComparisonComponent {
     opposite: $localize`Opposite`,
   };
   protected readonly bars = [1, 2, 3, 4, 5];
-  protected readonly noRecordingTitle = $localize`No recording yet`;
 
   private readonly lookups = computed(() => [this.first(), this.second()]);
   /** Each word's senses in the order its own sheet lists them. */
@@ -171,8 +169,6 @@ export class WordComparisonComponent {
         } : null,
         sound: pronunciation ? {
           pronunciation,
-          // Synthesis can only say the spelling, which is a variety's first reading; any other needs its clip.
-          playable: !!pronunciation.clipUrl || lookup.pronunciations.find(each => each.variety === pronunciation.variety) === pronunciation,
           play: {key: `compared:${at}:${speakerKey(pronunciation)}`, text: headword, variety: pronunciation.variety, clipUrl: pronunciation.clipUrl},
         } : null,
       };

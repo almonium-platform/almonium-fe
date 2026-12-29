@@ -2,11 +2,10 @@ import {DiscoverPronunciation} from './discover.service';
 import {pronunciationGroups, sharedPronunciation} from './said';
 import {SenseRow} from './word-sheet';
 
-/** A transcription with its own speaker; `playable` is false when it has no clip and synthesis would say another. */
+/** A transcription with its own speaker. */
 export interface PronunciationReading {
   pronunciation: DiscoverPronunciation;
   key: string;
-  playable: boolean;
 }
 
 /**
@@ -46,8 +45,6 @@ export interface PronunciationTable {
   /** When only some readings coincide, show one line per sound with all its speakers. */
   groups?: PronunciationReading[][];
   shared?: ReturnType<typeof sharedPronunciation>;
-  /** Speakers greyed for want of a clip, which the one line under the table accounts for. */
-  pending: number;
 }
 
 /** Variants a cell holds side by side before the rest move to a line under them. */
@@ -58,8 +55,7 @@ const VARIANTS_PER_LINE = 2;
  * readings they take across all accents, and the groups become columns in the order of their first sense in the list.
  * Within a column readings follow the learner's accent's ranking, applied to every accent so the columns stay
  * comparable down the table: a reading ranks with the learner's reading nearest it, and the accent's own order breaks
- * ties. A one-column word keeps each accent's own order, which says what is most common there (American niche). A row whose cells all hold the same readings collapses into one cell spanning them. Synthesis can only say
- * the spelling, which comes out as an accent's first reading, so past the first a reading plays only from its clip.
+ * ties. A one-column word keeps each accent's own order, which says what is most common there (American niche). A row whose cells all hold the same readings collapses into one cell spanning them.
  */
 export function pronunciationTable(pronunciations: DiscoverPronunciation[], senseRows: SenseRow[],
                                    partOfSpeechLabel: (partOfSpeech: string | null) => string, plainLetters = false): PronunciationTable {
@@ -67,7 +63,6 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   for (const pronunciation of pronunciations) {
     byVariety.set(pronunciation.variety, [...byVariety.get(pronunciation.variety) ?? [], pronunciation]);
   }
-  const readings = pronunciationReadings(pronunciations);
   const columns = senseColumns(pronunciations.filter(p => !p.form), senseRows, partOfSpeechLabel);
   const learner = byVariety.values().next().value ?? [];
   const rows: PronunciationRow[] = Array.from(byVariety, ([variety, said]) => {
@@ -80,9 +75,8 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
     });
     const same = cells.every(cell => sameReadings(cell.taken, cells[0].taken));
     const kept = same ? [{...cells[0], span: cells.length}] : cells;
-    return {variety, cells: kept.map(({column, span, taken}) => ({column, span, lines: lines(taken.map(pronunciation => readings.get(pronunciation)!))}))};
+    return {variety, cells: kept.map(({column, span, taken}) => ({column, span, lines: lines(taken.map(pronunciationReading))}))};
   });
-  const shown = new Set(rows.flatMap(row => row.cells.flatMap(cell => cell.lines.flat())).filter(reading => !reading.playable).map(reading => reading.key));
   // A column can share its guide only when every accent has one unambiguous cell for that meaning.
   if (columns.length && rows.every(row => row.cells.length === columns.length)) {
     columns.forEach((_, index) => {
@@ -94,21 +88,12 @@ export function pronunciationTable(pronunciations: DiscoverPronunciation[], sens
   const shared = columns.length ? null : sharedPronunciation(pronunciations, plainLetters);
   const accents = pronunciationGroups(pronunciations, plainLetters);
   const groups = !shared?.sound && accents.length < pronunciations.length
-    ? accents.map(group => group.map(p => readings.get(p)!)) : undefined;
-  return {columns, rows, pending: shown.size, shared, groups};
+    ? accents.map(group => group.map(pronunciationReading)) : undefined;
+  return {columns, rows, shared, groups};
 }
 
-/** Determine synthesis eligibility before filtering by sense: only the first reading of an accent is safe. */
-export function pronunciationReadings(pronunciations: DiscoverPronunciation[]): Map<DiscoverPronunciation, PronunciationReading> {
-  const first = new Set<string>();
-  return new Map(pronunciations.map(pronunciation => {
-    const primary = !first.has(pronunciation.variety);
-    first.add(pronunciation.variety);
-    return [pronunciation, {
-      pronunciation, key: speakerKey(pronunciation),
-      playable: !!pronunciation.form || !!pronunciation.clipUrl || (!pronunciation.matchesContext && primary),
-    }];
-  }));
+export function pronunciationReading(pronunciation: DiscoverPronunciation): PronunciationReading {
+  return {pronunciation, key: speakerKey(pronunciation)};
 }
 
 export function speakerKey(pronunciation: DiscoverPronunciation): string {

@@ -579,7 +579,7 @@ describe('DiscoverComponent', () => {
     const niche = (variety: string, ipa: string, clipUrl: string | null = null, senses = [1, 2]): DiscoverPronunciation =>
       ({variety, ipa, clipUrl, clipStatus: clipUrl ? 'verified' : null, segments: [{text: ipa, differs: true}], senses});
 
-    it('groups identical alternatives in the preferred order and keeps each accent’s own playback eligibility', async () => {
+    it('groups identical alternatives in the preferred order and enables every speaker', async () => {
       const element = await render(lookupOf([niche('en-GB', '/ˈniːʃ/'), niche('en-GB', '/ˈnɪtʃ/'),
         niche('en-US', '/ˈnɪtʃ/'), niche('en-US', '/ˈniːʃ/')]), 'en-US');
       const voices = Array.from(element.querySelectorAll('.pronunciations .voice'));
@@ -588,7 +588,7 @@ describe('DiscoverComponent', () => {
         ['American', 'British'], ['American', 'British'],
       ]);
       expect(voices.map(row => Array.from(row.querySelectorAll<HTMLButtonElement>('button.speaker'), button => button.disabled)))
-        .toEqual([[false, true], [true, false]]);
+        .toEqual([[false, false], [false, false]]);
     });
 
     it('shows a shared conditional reading once with its own meaning range and keeps a third accent distinct', async () => {
@@ -602,11 +602,13 @@ describe('DiscoverComponent', () => {
       expect(element.querySelectorAll('.pronunciations .speaker').length).toBe(5);
     });
 
-    it('greys the speaker of an alternative with no clip past the first, and says why under the row', async () => {
+    it('speaks a second reading with the device voice when its clip is missing', async () => {
       const element = await render(lookupOf([niche('en-GB', '/ˈniːʃ/'), niche('en-GB', '/ˈnɪtʃ/')]), null);
       const speakers = Array.from(element.querySelectorAll<HTMLButtonElement>('.pronunciations button.speaker'));
-      expect(speakers.map(speaker => speaker.disabled)).toEqual([false, true]);
-      expect(element.querySelector('.entry-header .pending')?.textContent).toContain('The greyed one has no recording yet.');
+      expect(speakers.map(speaker => speaker.disabled)).toEqual([false, false]);
+      const speak = spyOn(window.speechSynthesis, 'speak');
+      speakers[1].click();
+      expect(speak.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({text: 'colour', lang: 'en-GB'}));
     });
 
     it('plays each alternative from its own clip', async () => {
@@ -615,7 +617,6 @@ describe('DiscoverComponent', () => {
         niche('en-GB', '/ˈnɪtʃ/', '/public/lexicon/clips/nitch')]), null);
       const speakers = Array.from(element.querySelectorAll<HTMLButtonElement>('.pronunciations button.speaker'));
       expect(speakers.map(speaker => speaker.disabled)).toEqual([false, false]);
-      expect(element.querySelector('.entry-header .pending')).toBeNull();
       speakers[1].click();
       fixture.detectChanges();
       expect((play.calls.mostRecent().object as HTMLAudioElement).src).toBe(`${AppConstants.API_URL}/public/lexicon/clips/nitch`);
