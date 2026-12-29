@@ -32,7 +32,7 @@ function cardReadings(lookup: DiscoverLookup, sense: DiscoverSense | undefined, 
   const all = lookup.pronunciations;
   const matched = all.find(p => p.matchesContext && (!sense || p.senses.includes(sense.index)));
   const selected = matched?.senses ?? [sense?.index];
-  const readings = all.filter(p => !p.senses.length || p.senses.some(id => selected.includes(id)));
+  const readings = all.filter(p => (!sense && !matched) || !p.senses.length || p.senses.some(id => selected.includes(id)));
   const preferred = readings.find(p => p.variety.toLowerCase() === preference?.toLowerCase())?.variety ?? readings[0]?.variety;
   readings.sort((a, b) => Number(b.variety === preferred) - Number(a.variety === preferred));
   const conditioned = readings.some(p => Boolean(p.context) || p.matchesContext);
@@ -242,9 +242,9 @@ export class WordCardComponent implements OnChanges {
     ].filter(part => part.text.length > 0);
   }
 
-  /** Nothing to look up yet, nothing found, or nothing came back: the card has no sense to save. */
+  /** An ambiguous entry still has meanings to show before the reader picks one. */
   protected get hasSense(): boolean {
-    return !!this.selected;
+    return !!this.contextual || this.senses.length > 0;
   }
 
   /** The dictionary is writing this word's entry now; the card says so, and Discover is where it arrives by itself. */
@@ -324,7 +324,8 @@ export class WordCardComponent implements OnChanges {
           this.contextual = lookup.resolutionStatus === 'matched' ? available.find(sense => sense === lookup.senses[0]) : linked;
           this.senses = available.filter(sense => sense !== this.contextual);
           const returning = this.autoSave && !resolve && this.saveSense ? available.find(sense => this.key(sense) === this.saveSense) : undefined;
-          this.selected = returning ?? this.contextual ?? this.senses[0];
+          const unambiguous = !this.hasWordContext || (lookup.senses.length === 1 && lookup.resolutionStatus !== 'unmatched');
+          this.selected = returning ?? this.contextual ?? (unambiguous ? this.senses[0] : undefined);
           this.otherMeanings = !!returning && returning !== this.contextual;
           this.updateReadings(lookup);
           this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senses);
@@ -343,7 +344,7 @@ export class WordCardComponent implements OnChanges {
           }
           if (this.autoSave && !resolve && this.signedIn && this.hasSense) {
             if (this.saveSense && !returning) this.saveError = $localize`That meaning has changed. Choose a meaning to save.`;
-            else this.save();
+            else if (this.selected) this.save();
           }
         },
         error: error => {
@@ -370,6 +371,7 @@ export class WordCardComponent implements OnChanges {
   }
 
   protected save(): void {
+    if (!this.selected) return;
     if (!this.signedIn) {
       this.askForAccount();
       return;
@@ -455,7 +457,7 @@ export class WordCardComponent implements OnChanges {
       queryParams: {
         text: this.highlight.trim() || this.entry, context: this.context || undefined, wordStart: this.wordStart,
         senseId: this.contextual?.key ?? undefined,
-        selectedSense: this.selected !== (this.contextual ?? this.lookup?.senses[0]) ? this.selected?.key : undefined,
+        selectedSense: this.selected !== this.contextual ? this.selected?.key : undefined,
         book: this.bookSlug ?? undefined, bookTitle: this.source || undefined,
       },
     });

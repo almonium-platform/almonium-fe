@@ -146,7 +146,9 @@
     <footer class="plate__actions">
       @if (saved) {
         <span i18n class="plate__save plate__save--done">Saved to review</span>
-      } @else if (hasSense) {
+      } @else if (hasSense && !selected) {
+        <span i18n class="plate__pick">Choose a meaning to save.</span>
+      } @else if (selected) {
         <button type="button" class="plate__save" [class.plate__save--busy]="saving" (click)="save()">{{ saveLabel }}</button>
       } @else {
         <button type="button" class="plate__save" (click)="writeMeaning()">{{ writeLabel }}</button>

@@ -922,9 +922,15 @@ export class DiscoverComponent implements OnInit {
     this.selectedRow = index;
   }
 
+  /** A dictionary ranking alone says nothing about the meaning in this sentence. */
+  private defaultRow(): number {
+    if (!this.wordTarget || this.contextMatch) return 0;
+    return this.senseRows.length === 1 && this.lookup?.resolutionStatus !== 'unmatched' && !this.wordTarget.resolved ? 0 : -1;
+  }
+
   protected toggleMore(): void {
     this.expanded = !this.expanded;
-    if (!this.expanded && this.selectedRow >= SENSES_SHOWN) this.selectedRow = 0;
+    if (!this.expanded && this.selectedRow >= SENSES_SHOWN) this.selectedRow = this.defaultRow();
     this.senseGroups = this.visibleGroups();
   }
 
@@ -1078,8 +1084,9 @@ export class DiscoverComponent implements OnInit {
     this.lexemeFacts = new Map(lookup.lexemes.map(lexeme => [lexeme.index, lexemeFacts(lexeme, lookup.language, varietyName, lookup.senses, this.locale)]));
     this.setPronunciationRows();
     this.focusedGroup = targetLexemeId ? lookup.lexemes.find(word => word.id === targetLexemeId)?.index ?? null : null;
-    this.selectedRow = Math.max(0, this.senseRows.findIndex(row =>
-      senseId ? row.sense.key === senseId : this.focusedGroup !== null && row.sense.lexeme === this.focusedGroup));
+    const chosen = this.senseRows.findIndex(row =>
+      senseId ? row.sense.key === senseId : this.focusedGroup !== null && row.sense.lexeme === this.focusedGroup);
+    this.selectedRow = chosen >= 0 ? chosen : this.defaultRow();
     this.expanded = this.focusedGroup !== null || this.selectedRow >= SENSES_SHOWN;
     if (this.focusedGroup !== null) {
       afterNextRender(() => this.host.nativeElement.querySelector('.linked-group')?.scrollIntoView({block: 'start'}), {injector: this.injector});

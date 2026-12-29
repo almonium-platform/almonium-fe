@@ -144,6 +144,19 @@ describe('DiscoverComponent', () => {
       fixture.detectChanges();
     }
 
+    it('does not select a ranked sense until a reader chooses one', async () => {
+      const view = await render(lookupOf([]), 'en-GB', word);
+      expect(view.querySelector('.sense.selected, .sense[aria-current], .sense .keep')).toBeNull();
+      view.querySelector<HTMLElement>('.sense')!.click();
+      fixture.detectChanges();
+      expect(view.querySelector('.sense.selected .number')?.textContent?.trim()).toBe('1');
+    });
+
+    it('keeps unmatched results neutral', async () => {
+      const view = await render({...lookupOf([]), resolutionStatus: 'unmatched'}, 'en-GB', word);
+      expect(view.querySelector('.sense.selected')).toBeNull();
+    });
+
     it('hides the sign-in prompt for a single sense and gates the optional check', async () => {
       const single = lookupOf([]);
       single.senses = single.senses.slice(0, 1);

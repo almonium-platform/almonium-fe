@@ -54,10 +54,30 @@ describe('WordCardComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('waits for a choice on an ambiguous word and preserves an explicit first choice', () => {
+    const view = render(true);
+    expect(view.querySelectorAll('.plate__choice').length).toBe(2);
+    expect(view.querySelector('.plate__choice[aria-pressed=true], .plate__tick, .plate__target, .plate__save')).toBeNull();
+    expect(view.querySelector('.plate__pick')?.textContent).toContain('Choose a meaning');
+    view.querySelector<HTMLButtonElement>('.plate__choice')!.click();
+    fixture.detectChanges();
+    expect(view.querySelector('.plate__save')?.textContent).toContain('Save meaning 1');
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    view.querySelector<HTMLButtonElement>('.plate__fold')!.click();
+    expect(navigate.calls.mostRecent().args[1]?.queryParams?.['selectedSense']).toBe('key-1');
+  });
+
+  it('leaves even a single meaning unselected after an explicit no-match result', () => {
+    const view = render(true, {...lookup, senses: [lookup.senses[0]], resolutionStatus: 'unmatched'});
+    expect(view.querySelector('.plate__tick, .plate__save')).toBeNull();
+    expect(view.querySelector('.plate__choice')).not.toBeNull();
+  });
+
   it('uses the menu alone for a single sense and confirms before spending a trial', () => {
     const view = render(true, {...lookup, senses: [lookup.senses[0]]});
     expect(view.querySelector('.plate__resolve')).toBeNull();
     expect(view.querySelector('.plate__meaning')?.textContent).toBe('bench');
+    expect(view.querySelector('.plate__tick')).not.toBeNull();
     view.querySelector<HTMLButtonElement>('app-word-context-menu .trigger')!.click();
     fixture.detectChanges();
     expect(allowance).not.toHaveBeenCalled();
@@ -355,6 +375,7 @@ describe('WordCardComponent', () => {
     expect(Array.from(element.querySelectorAll('.translation'), node => node.textContent)).toEqual(['bench', 'seat']);
     expect(element.querySelector('summary small')?.textContent).toContain('2 senses');
     const choices = element.querySelectorAll<HTMLButtonElement>('details .detail');
+    expect(element.querySelector('.detail[aria-pressed=true], .plate__target, .plate__save')).toBeNull();
     choices[1].click();
     fixture.detectChanges();
     expect(choices[1].getAttribute('aria-pressed')).toBe('true');
