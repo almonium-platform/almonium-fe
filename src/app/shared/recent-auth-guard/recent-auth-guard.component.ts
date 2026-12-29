@@ -1,3 +1,4 @@
+import {PasswordResetRequestService} from '../../authentication/auth/password-reset-request.service';
 import {getErrorMessage} from '../http-error';
 import {ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
 import {RecentAuthGuardStateService} from "./recent-auth-guard-state.service";
@@ -25,6 +26,7 @@ export class RecentAuthGuardComponent implements OnInit, OnDestroy {
   private recentAuthService = inject(RecentAuthGuardService);
   private popupTemplateStateService = inject(PopupTemplateStateService);
   private authSettingsService = inject(AuthSettingsService);
+  protected readonly resets = inject(PasswordResetRequestService);
   private authService = inject(AuthService);
   private userInfoService = inject(UserInfoService);
   private cdr = inject(ChangeDetectorRef);
@@ -104,7 +106,7 @@ export class RecentAuthGuardComponent implements OnInit, OnDestroy {
   protected sendPasswordReset(): void {
     if (!this.email || this.loading) return;
     this.loading = true;
-    this.authService.forgotPassword(this.email)
+    this.resets.send(this.email)
       .pipe(finalize(() => {
         this.loading = false;
         this.cdr.markForCheck();

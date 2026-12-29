@@ -20,7 +20,7 @@ import {RecentAuthGuardService} from "../../../authentication/auth/recent-auth-g
 import {SettingsTabsComponent} from "../tabs/settings-tabs.component";
 import {LocalStorageService} from "../../../services/local-storage.service";
 import {RecentAuthGuardComponent} from "../../../shared/recent-auth-guard/recent-auth-guard.component";
-import {BehaviorSubject, filter, finalize, Subject, takeUntil} from "rxjs";
+import {BehaviorSubject, EMPTY, filter, finalize, Subject, switchMap, takeUntil} from "rxjs";
 import {PopupTemplateStateService} from "../../../shared/modals/popup-template/popup-template-state.service";
 import {LOGOUT_REASON_ACCOUNT_DELETED} from "../../../authentication/logout/logout-reason";
 
@@ -532,6 +532,7 @@ export class AuthSettingsComponent implements OnInit, OnDestroy {
   }
 
   protected onEmailEditClick() {
+    if (this.loadingSubjectEmail$.value) return;
     this.restorePasswordField();
     this.focusEmailInput();
     if (this.hasPendingEmailVerificationRequest()) {
@@ -589,28 +590,19 @@ export class AuthSettingsComponent implements OnInit, OnDestroy {
   }
 
   private checkAndChangeEmail() {
+    if (this.loadingSubjectEmail$.value) return;
+    const email = this.getEmailFieldValue();
     this.loadingSubjectEmail$.next(true);
-
-    this.settingService.isEmailAvailable(this.getEmailFieldValue())
-      .pipe(finalize(() => this.loadingSubjectEmail$.next(false)))
-      .subscribe({
-        next: (isAvailable) => {
-          if (!isAvailable) {
-            this.alertService.open($localize`Email is already in use`, {appearance: 'negative'}).subscribe();
-            return;
-          }
-
-          this.sendEmailChangeRequest();
-        },
-        error: (error) => {
-          this.alertService.open(getErrorMessage(error, $localize`Failed to check email availability`), {appearance: 'negative'}).subscribe();
-          logger.error('Error checking email availability:', error);
-        },
-      });
-  }
-
-  private sendEmailChangeRequest() {
-    this.settingService.requestEmailChange(this.getEmailFieldValue()).subscribe({
+    this.settingService.isEmailAvailable(email).pipe(
+      switchMap(isAvailable => {
+        if (!isAvailable) {
+          this.alertService.open($localize`Email is already in use`, {appearance: 'negative'}).subscribe();
+          return EMPTY;
+        }
+        return this.settingService.requestEmailChange(email);
+      }),
+      finalize(() => this.loadingSubjectEmail$.next(false)),
+    ).subscribe({
       next: () => {
         this.alertService.open($localize`Email change request sent!`, {appearance: 'positive'}).subscribe();
         this.restoreEmailField();

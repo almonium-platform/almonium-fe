@@ -47,7 +47,11 @@
                 <div class="password-label">
                   <label i18n for="auth-password">Password</label>
                   @if (accountExists) {
-                    <a i18n tuiLink (keydown.enter)="onForgotPassword()" tabindex="0" (click)="onForgotPassword()">Forgot?</a>
+                    @if (resets.status(authForm.controls.emailValue.value); as status) {
+                      <span role="timer">{{ status }}</span>
+                    } @else {
+                      <button type="button" i18n tuiLink (click)="onForgotPassword()">Forgot?</button>
+                    }
                   }
                 </div>
                 <tui-textfield [tuiTextfieldSize]="'l'" [attr.data-size]="'l'">

@@ -38,9 +38,13 @@
             >{{ actionLabel }}</button>
           </div>
 
-          <button i18n type="button" class="reset-link" [disabled]="loading" (click)="sendPasswordReset()">
-            Forgotten it? Send a reset link
-          </button>
+          @if (resets.status(email); as status) {
+            <p class="status" role="timer">{{ status }}</p>
+          } @else {
+            <button i18n type="button" class="reset-link" [disabled]="loading" (click)="sendPasswordReset()">
+              Forgotten it? Send a reset link
+            </button>
+          }
         </form>
       }
 

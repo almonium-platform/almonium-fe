@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {catchError, from, map, Observable, of, switchMap, tap} from 'rxjs';
+import {catchError, firstValueFrom, from, map, Observable, of, switchMap, tap} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {UserInfoService} from '../../services/user-info.service';
 import {LocalStorageService} from '../../services/local-storage.service';
@@ -104,9 +104,14 @@ export class AuthService {
   register(email: string, password: string): Observable<{message: string}> {
     return from(this.ready).pipe(
       switchMap(() => from(createUserWithEmailAndPassword(this.firebaseAuth, email, password))),
-      switchMap(credential => this.requestEmailVerification(credential.user)),
-      tap(() => this.analytics.track('signup', {method: 'password'})),
-      switchMap(() => from(signOut(this.firebaseAuth))),
+      switchMap(async credential => {
+        try {
+          await firstValueFrom(this.requestEmailVerification(credential.user));
+          this.analytics.track('signup', {method: 'password'});
+        } finally {
+          await signOut(this.firebaseAuth);
+        }
+      }),
       switchMap(() => of({message: $localize`Next step, verify your email!`})),
     );
   }

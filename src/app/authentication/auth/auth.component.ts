@@ -1,3 +1,4 @@
+import {PasswordResetRequestService} from './password-reset-request.service';
 import {logger} from "../../shared/logger";
 import {getErrorMessage} from '../../shared/http-error';
 import {HttpClient} from '@angular/common/http';
@@ -59,6 +60,7 @@ const GREETING_FADE_MS = 180; // matches the .greeting opacity transition
   ]
 })
 export class AuthComponent implements OnInit, OnDestroy {
+  protected readonly resets = inject(PasswordResetRequestService);
   private authService = inject(AuthService);
   private returnPath = inject(ReturnPathService);
   private authSettingsService = inject(AuthSettingsService);
@@ -221,6 +223,7 @@ export class AuthComponent implements OnInit, OnDestroy {
   }
 
   protected onSubmit() {
+    if (this.loadingSubject$.value) return;
     if (this.mode === 'default' && !this.emailIdentified) {
       if (this.authForm.controls.emailValue.invalid) {
         this.authForm.controls.emailValue.markAsTouched();
@@ -379,7 +382,7 @@ export class AuthComponent implements OnInit, OnDestroy {
       this.alertService.open($localize`Please enter your email address`, {appearance: 'negative'}).subscribe();
       return;
     }
-    this.authService.forgotPassword(emailValue).subscribe({
+    this.resets.send(emailValue).subscribe({
       next: (response) => {
         this.alertService.open(response.message || $localize`Password reset link sent!`, {appearance: 'positive'}).subscribe();
       },
@@ -393,6 +396,7 @@ export class AuthComponent implements OnInit, OnDestroy {
 
   // should be defined as an arrow function to access 'this'
   protected onSocialLogin = (provider: string) => {
+    if (this.loadingSubject$.value) return;
     if (provider === 'local') {
       this.showSeparatorAndForm = !this.showSeparatorAndForm;
       this.cdr.markForCheck();
