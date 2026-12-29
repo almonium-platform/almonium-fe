@@ -204,6 +204,7 @@ export class DiscoverComponent implements OnInit {
   protected chipY = 0;
   protected recents: string[] = [];
   protected breakdown: DiscoverBreakdown | null = null;
+  protected showBreakdown = false;
   private resolving?: Subscription;
   private wordLookup?: Subscription;
   protected breakingDown = false;
@@ -649,6 +650,7 @@ export class DiscoverComponent implements OnInit {
   }
 
   protected openPart(part: SentencePart, sentence: string): void {
+    this.showBreakdown = false;
     if (part.unit) this.lookupWord(part.unit.parts.length === 1 ? part.text : part.unit.headword || part.text, sentence, this.breakdown?.language ?? this.fieldLanguage,
       {senseId: part.unit.senseId, resolved: true, unit: part.unit,
         wordStart: part.unit.parts.length === 1 ? part.unit.parts[0][0] : undefined});
@@ -1255,6 +1257,7 @@ export class DiscoverComponent implements OnInit {
       .subscribe({
         next: breakdown => {
           this.breakdown = breakdown;
+          this.showBreakdown = generate;
           if (breakdown.language !== asked) {
             this.correctedFrom = asked;
             if (this.commandLanguage) {

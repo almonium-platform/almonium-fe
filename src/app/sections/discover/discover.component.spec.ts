@@ -12,6 +12,7 @@ import {CardService} from '../../services/card.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
 import {DiscoverComponent, ENTRY_FAILED_PAUSE_MS, ENTRY_HOLD_SECONDS, ENTRY_UNHELD_PAUSE_MS, ENTRY_WAIT_MS} from './discover.component';
+import {DiscoverBreakdownService, SentencePart} from './discover-breakdown.service';
 import {readRecents} from './discover-field';
 import {DiscoverLookup, DiscoverPronunciation, DiscoverService, DiscoverSuggestion, DiscoverWantedNews, DiscoverWantedState, NO_ENTRY} from './discover.service';
 import {environment} from '../../../environments/environment';
@@ -108,6 +109,33 @@ describe('DiscoverComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('shows a cached full breakdown to guests and opens the chosen occurrence without reanalysis', async () => {
+    const text = 'A river bank opposite the bank.';
+    const rows = [
+      {text: 'river bank', unit: {headword: 'riverbank', status: 'matched', parts: [[2,7],[8,12]], senseId: 'shore', definition: 'Land by water'}},
+      {text: 'bank', unit: {headword: 'bank', status: 'matched', parts: [[26,30]], senseId: 'finance', definition: 'A financial institution'}},
+    ] satisfies SentencePart[];
+    const breakdown = spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of({
+      language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null}],
+    }));
+    const view = await render(lookupOf([]), null, {text});
+    const toggle = view.querySelector<HTMLButtonElement>('.breakdown-toggle')!;
+    expect(toggle.textContent).toContain('Show full breakdown');
+    expect(view.querySelector('.resolve-context')).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const buttons = view.querySelectorAll<HTMLButtonElement>('.breakdown-rows button');
+    expect(buttons.length).toBe(2);
+    expect(buttons[0].textContent).toContain('Land by water');
+    expect(buttons[1].textContent).toContain('A financial institution');
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(lookupSpy.calls.mostRecent().args.slice(4)).toEqual([false, 'finance', true, 26]);
+    expect(breakdown).toHaveBeenCalledTimes(1);
+    expect(resolveWord).not.toHaveBeenCalled();
+  });
 
   it('opens an affix without asking the word writer and links its examples', async () => {
     const view = await render(lookupOf([]), 'en-GB', {text: '-ness'});

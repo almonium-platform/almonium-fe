@@ -98,6 +98,7 @@ describe('DiscoverBreakdownService', () => {
     http.expectOne(url).flush({status: 'completed', sentences: [{text: '🙂 Turn it down.', units: [phrase]}]});
     const parts = result?.sentences[0].parts ?? [];
     expect(parts.map(p => p.text).join('')).toBe('🙂 Turn it down.');
+    expect(result?.sentences[0].rows).toEqual([{text: 'Turn … down', unit: parts.find(p => p.unit)!.unit!}]);
     expect(parts.filter(p => p.unit).map(p => p.unit?.senseId)).toEqual(['chosen','chosen']);
     http.verify();
   }));

@@ -18,6 +18,7 @@ export interface BreakdownNote {
 export interface BreakdownSentence {
   text: string;
   parts?: SentencePart[];
+  rows?: {text: string; unit: ResolvedUnit}[];
   translation: string | null;
   notes: BreakdownNote[];
 }
@@ -39,6 +40,8 @@ interface ResolvedUnit {
   status: 'matched' | 'missing_entry' | 'missing_sense' | 'skip' | 'uncertain';
   parts: [number, number][];
   senseId?: string;
+  definition?: string;
+  meaning?: string;
 }
 
 /** Query parameters can come from a guest return path or a shared Reader link. */
@@ -72,6 +75,18 @@ export function sentenceParts(text: string, units: ResolvedUnit[]): SentencePart
   }
   if (cursor < points.length) result.push({text: points.slice(cursor).join('')});
   return result;
+}
+
+/** Keep one row per occurrence, including one row for separated parts of a phrase. */
+function breakdownRows(text: string, units: ResolvedUnit[]) {
+  const points = Array.from(text);
+  return units.map(unit => ({
+    unit,
+    text: unit.parts.map(([a, b], i) => {
+      const gap = i ? points.slice(unit.parts[i - 1][1], a).join('') : '';
+      return (gap.trim() ? ' … ' : gap) + points.slice(a, b).join('');
+    }).join(''),
+  }));
 }
 
 export function resolveContext(http: HttpClient, language: LanguageCode, text: string, entry?: string, wordStart?: number): Observable<Resolution> {
@@ -129,7 +144,7 @@ export class DiscoverBreakdownService {
         if (result.status !== 'completed' || !result.sentences) throw new Error($localize`This text could not be broken down. Please try again.`);
         return {language: read, sentences: result.sentences.map(({text, units}) => ({
           ...(FIXTURES[normalise(text)] ?? {translation: null, notes: []}),
-          text, parts: sentenceParts(text, units),
+          text, parts: sentenceParts(text, units), rows: breakdownRows(text, units),
         }))};
       }),
     );

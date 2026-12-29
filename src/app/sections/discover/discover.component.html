@@ -112,7 +112,15 @@
   @if (breakdown && !breakingDown) {
     <section class="sentence-card" aria-labelledby="sentence-title">
       <header class="card-head">
-        <p i18n class="section-label" id="sentence-title">{breakdown.sentences.length, plural, =1 {Your sentence} other {Your text, sentence by sentence}}</p>
+        @if (breakdown.sentences[0]?.rows) {
+          <p i18n class="section-label" id="sentence-title">Meanings in context</p>
+          <button type="button" class="breakdown-toggle" [attr.aria-expanded]="showBreakdown" (click)="showBreakdown = !showBreakdown">
+            @if (showBreakdown) { <span i18n>Hide breakdown</span> } @else { <span i18n>Show full breakdown</span> }
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg>
+          </button>
+        } @else {
+          <p i18n class="section-label" id="sentence-title">{breakdown.sentences.length, plural, =1 {Your sentence} other {Your text, sentence by sentence}}</p>
+        }
       </header>
       @for (sentence of breakdown.sentences; track $index) {
         <div class="sentence">
@@ -133,6 +141,25 @@
               }
             }
           </p>
+          @if (showBreakdown && sentence.rows) {
+            <ul class="breakdown-rows">
+              @for (row of sentence.rows; track $index) {
+                <li>
+                  <button type="button" [class.active]="wordTarget?.unit === row.unit" (click)="openPart(row, sentence.text)">
+                    <span class="surface" dir="auto">{{ row.text }}</span>
+                    <span class="meaning" dir="auto">
+                      @if (row.unit.definition) { {{ row.unit.definition }} }
+                      @else if (row.unit.meaning) { {{ row.unit.meaning }} <small i18n>No dictionary match</small> }
+                      @else if (row.unit.status === 'matched') { <span i18n>Open dictionary entry</span> }
+                      @else if (row.unit.status === 'skip') { <span i18n>Not analyzed</span> }
+                      @else { <span i18n>No exact meaning found in this context.</span> }
+                    </span>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
           @if (sentence.translation) {
             <p class="translation">{{ sentence.translation }}</p>
           }
@@ -164,7 +191,14 @@
           <button type="button" class="resolve-context" i18n (click)="breakDown(context, true)">Find meanings for the whole text</button>
         }
       }
-      <small i18n>Tap a word to open its sheet. Its sentence is kept with it as context.</small>
+      @if (breakdown.sentences[0]?.rows) {
+        <small i18n>Tap a word or phrase to open its dictionary entry.</small>
+      } @else {
+        @if (breakdown.unresolvedText && !canResolvePassage) {
+          <a class="breakdown-offer" routerLink="/pricing" i18n>Find meanings for the whole text with Premium</a>
+        }
+        <small i18n>Tap a word to open its sheet. Its sentence is kept with it as context.</small>
+      }
     </section>
   }
 
