@@ -95,6 +95,7 @@ interface GlossNote {
 }
 
 interface WordCardRequest {
+  saveSense?: string;
   senseId?: string;
   language?: LanguageCode;
   entry: string;
@@ -430,7 +431,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       senseId: senseId && isUuid(senseId) ? senseId : undefined,
       language: Object.values(LanguageCode).find(language => language === query.get('wordLanguage')),
       context: (query.get('context') ?? '').slice(0, 500),
-      highlight: '',
+      highlight: (query.get('wordForm') ?? '').slice(0, 500),
+      saveSense: query.get('saveSense') ?? undefined,
       autoSave: query.get('save') === '1' && this.signedIn,
     };
   }
@@ -595,7 +597,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.showWordCard(pending, false);
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {word: null, context: null, save: null},
+      queryParams: {word: null, wordForm: null, context: null, save: null, saveSense: null, senseId: null, wordLanguage: null},
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

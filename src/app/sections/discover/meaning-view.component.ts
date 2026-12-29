@@ -14,6 +14,7 @@ import {MeaningView} from './meaning-view';
 export class MeaningViewComponent {
   readonly view = input.required<MeaningView>();
   readonly interactive = input(false);
+  readonly selection = input<DiscoverSense>();
   readonly numbers = input<Map<number, number>>();
   readonly changeMode = output<boolean>();
   readonly openSense = output<DiscoverSense>();

@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject} from '@angular/core';
-import {Router} from '@angular/router';
+import {NgTemplateOutlet} from '@angular/common';
+import {Router, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subscription, finalize} from 'rxjs';
 import {LanguageCode} from '../../../models/language.enum';
@@ -8,9 +9,10 @@ import {LanguageNameService} from '../../../services/language-name.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {varietyLabel} from '../../../shared/language-varieties';
-import {getErrorMessage} from '../../../shared/http-error';
+import {getErrorMessage, httpStatus} from '../../../shared/http-error';
 import {EmblemComponent} from '../../../shared/emblem/emblem.component';
-import {readingLabel} from '../../discover/entry-shape';
+import {senseCardKey} from '../../discover/word-sheet';
+import {partOfSpeechLabel, readingLabel} from '../../discover/entry-shape';
 import {PronunciationPlayer} from '../../discover/pronunciation-player';
 import {PronunciationSpeakerComponent} from '../../discover/pronunciation-speaker.component';
 import {pronunciationReadings} from '../../discover/pronunciation-table';
@@ -25,12 +27,14 @@ import {EntryDraftComponent} from '../../discover/entry-draft.component';
 import {EntryReport} from '../../discover/report/entry-report.service';
 
 /** Use the full entry to decide which readings can be synthesised before narrowing to the card's sense. */
-function cardReadings(lookup: DiscoverLookup) {
+function cardReadings(lookup: DiscoverLookup, sense: DiscoverSense | undefined, preference?: string | null) {
   const all = lookup.pronunciations;
   const voices = pronunciationReadings(all);
-  const matched = all.find(p => p.matchesContext);
-  const selected = matched?.senses ?? [lookup.senses[0]?.index];
+  const matched = all.find(p => p.matchesContext && (!sense || p.senses.includes(sense.index)));
+  const selected = matched?.senses ?? [sense?.index];
   const readings = all.filter(p => !p.senses.length || p.senses.some(id => selected.includes(id)));
+  const preferred = readings.find(p => p.variety.toLowerCase() === preference?.toLowerCase())?.variety ?? readings[0]?.variety;
+  readings.sort((a, b) => Number(b.variety === preferred) - Number(a.variety === preferred));
   const conditioned = readings.some(p => Boolean(p.context) || p.matchesContext);
   const plain = plainLettersChosen();
   const common = sharedPronunciation(readings, plain);
@@ -39,9 +43,12 @@ function cardReadings(lookup: DiscoverLookup) {
     const transcription = conditioned || reading.form
       ? reading.ipa
       : saidOnOneLine({pronunciations: [reading], pronunciationGuide: lookup.pronunciationGuide}, reading.ipa, plain);
-    return {reading, transcription, voices: accents.map(accent => voices.get(accent)!)};
+    return {reading, transcription, secondary: reading.variety !== preferred && !reading.matchesContext, voices: accents.map(accent => voices.get(accent)!)};
   });
-  return {groups, syllables: common?.syllables, pending: readings.filter(p => !voices.get(p)!.playable).length};
+  const secondary = groups.filter(group => group.secondary);
+  const primary = groups.filter(group => !group.secondary);
+  const pending = (visible: typeof groups) => visible.flatMap(group => group.voices).filter(voice => !voice.playable).length;
+  return {groups, primary, secondary, syllables: common?.syllables, pending: pending(groups), primaryPending: pending(primary)};
 }
 
 /** The articles that carry gender in the languages the dictionary returns them for. */
@@ -65,7 +72,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [NgTemplateOutlet, RouterLink, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,6 +104,7 @@ export class WordCardComponent implements OnChanges {
   @Input() highlight = '';
   /** The word was kept the moment the account existed: save once the lookup lands, no second tap. */
   @Input() autoSave = false;
+  @Input() saveSense?: string;
   @Output() closed = new EventEmitter<void>();
   /** The entry that was just kept, so the list behind the card can mark it. */
   @Output() savedEntry = new EventEmitter<string>();
@@ -113,8 +121,28 @@ export class WordCardComponent implements OnChanges {
   protected lookup: DiscoverLookup | null = null;
   protected loading = false;
   protected error = '';
-  protected saving = false;
-  protected saved = false;
+  protected selected?: DiscoverSense;
+  protected contextual?: DiscoverSense;
+  protected otherAccents = false;
+  protected otherMeanings = false;
+  protected remaining?: number;
+  protected checking = false;
+  protected contextError = '';
+  private allowance?: Subscription;
+  private savedKeys = new Set<string>();
+  private savingKeys = new Set<string>();
+
+  private key(sense: DiscoverSense): string {
+    return sense.key ?? senseCardKey(sense);
+  }
+
+  protected get saving(): boolean {
+    return !!this.selected && this.savingKeys.has(this.key(this.selected));
+  }
+
+  protected get saved(): boolean {
+    return !!this.selected && this.savedKeys.has(this.key(this.selected));
+  }
   protected saveError = '';
   /** The report panel that is open: for the word, or for the sense with this index. */
   protected reporting: 'word' | number | null = null;
@@ -123,7 +151,7 @@ export class WordCardComponent implements OnChanges {
   protected readonly reportLabel = $localize`Report a problem`;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['entry'] || changes['senseId'] || changes['language'] || changes['translationLanguage'] || changes['context']) {
+    if (changes['entry'] || changes['saveSense'] || changes['senseId'] || changes['language'] || changes['translationLanguage'] || changes['context']) {
       this.load();
     }
   }
@@ -137,19 +165,19 @@ export class WordCardComponent implements OnChanges {
     return this.level ? `${name} · ${this.level}` : name;
   }
 
-  protected get firstSense(): DiscoverSense | null {
-    return this.lookup?.senses[0] ?? null;
+  protected get activeSense(): DiscoverSense | null {
+    return this.selected ?? this.lookup?.senses[0] ?? null;
   }
 
   /** The headword without its article, so the article can be set apart in plum. */
   protected get headword(): string {
-    const raw = this.nonBlank(this.firstSense?.headword) ?? this.nonBlank(this.lookup?.entry) ?? this.entry;
+    const raw = this.nonBlank(this.activeSense?.headword) ?? this.nonBlank(this.lookup?.entry) ?? this.entry;
     const article = this.article;
     return article ? raw.slice(article.length).trim() : raw;
   }
 
   protected get article(): string | null {
-    const raw = this.firstSense?.headword ?? '';
+    const raw = this.activeSense?.headword ?? '';
     const [first, ...rest] = raw.split(/\s+/);
     if (rest.length === 0) return null;
     return first.toLowerCase() in ARTICLE_GENDERS ? first : null;
@@ -160,12 +188,12 @@ export class WordCardComponent implements OnChanges {
    * word, nothing for a Spanish one), else the transcription, in plain letters when the reader chose them in Discover.
    */
   protected get transcription(): string | null {
-    return saidOnOneLine(this.lookup, this.firstSense?.transcription, plainLettersChosen());
+    return saidOnOneLine(this.lookup, this.activeSense?.transcription, plainLettersChosen());
   }
 
   /** "noun, fem." when the article tells us; the part of speech alone otherwise. */
   protected get partOfSpeech(): string | null {
-    const pos = this.firstSense?.partOfSpeech;
+    const pos = partOfSpeechLabel(this.activeSense?.partOfSpeech ?? null);
     const gender = this.article ? ARTICLE_GENDERS[this.article.toLowerCase()] : null;
     if (!pos) return gender;
     return gender ? `${pos}, ${gender}` : pos;
@@ -177,6 +205,20 @@ export class WordCardComponent implements OnChanges {
 
   protected senses: DiscoverSense[] = [];
   protected meanings?: MeaningView;
+
+  protected select(sense: DiscoverSense): void {
+    if (this.selected === sense || !this.lookup) return;
+    this.player.stop();
+    this.saveError = '';
+    this.selected = sense;
+    this.updateReadings(this.lookup);
+  }
+
+  private updateReadings(lookup: DiscoverLookup): void {
+    const preference = this.userInfoService.currentUserInfo?.learners?.find(l => l.language === lookup.language)?.variety;
+    this.readings = cardReadings(lookup, this.selected, preference);
+    this.otherAccents = false;
+  }
 
   protected showDefinitions(definitions: boolean): void {
     if (!this.meanings || this.meanings.definitions === definitions) return;
@@ -202,7 +244,7 @@ export class WordCardComponent implements OnChanges {
 
   /** Nothing to look up yet, nothing found, or nothing came back: the card has no sense to save. */
   protected get hasSense(): boolean {
-    return this.senses.length > 0;
+    return !!this.selected;
   }
 
   /** The dictionary is writing this word's entry now; the card says so, and Discover is where it arrives by itself. */
@@ -211,8 +253,13 @@ export class WordCardComponent implements OnChanges {
   }
 
   protected get saveLabel(): string {
+    if (this.saving) return $localize`Saving…`;
+    if (this.selected && this.senses.length + Number(!!this.contextual) > 1) {
+      return this.signedIn ? $localize`Save meaning ${this.selected.index}:number:`
+        : $localize`Save meaning ${this.selected.index}:number: — free account`;
+    }
     if (!this.signedIn) return $localize`Save to review — free account`;
-    return this.saving ? $localize`Saving…` : $localize`Save to review`;
+    return $localize`Save to review`;
   }
 
   protected get writeLabel(): string {
@@ -228,24 +275,48 @@ export class WordCardComponent implements OnChanges {
   private following?: Subscription;
 
   protected get canResolve(): boolean {
-    return !!this.userInfoService.currentUserInfo?.premium && !this.senseId && !this.lookup?.resolutionStatus
+    return !!this.lookup && !this.contextual && !this.lookup.resolutionStatus && !this.beingWritten
       && !!this.context.trim() && this.context.trim().toLowerCase() !== this.entry.trim().toLowerCase();
   }
 
   protected resolveMeaning(): void {
-    this.load(false, true);
+    if (!this.signedIn) {
+      this.askForAccount('sign-in', false);
+      return;
+    }
+    if (this.userInfoService.currentUserInfo?.premium || this.remaining) {
+      this.load(false, true);
+      return;
+    }
+    this.checking = true;
+    this.contextError = '';
+    this.allowance = this.discoverService.contextAllowance().pipe(takeUntilDestroyed(this.destroyRef), finalize(() => {
+      this.checking = false;
+      this.cdr.markForCheck();
+    })).subscribe({
+      next: allowance => {
+        if (allowance.premium) this.load(false, true);
+        else this.remaining = allowance.remaining;
+      },
+      error: () => this.contextError = $localize`Could not check your free attempts. Try again.`,
+    });
   }
 
   private load(refresh = false, resolve = false): void {
     this.player.stop();
+    this.allowance?.unsubscribe();
     this.reading?.unsubscribe();
     this.following?.unsubscribe();
     const entry = this.entry.trim();
     if (!entry) return;
     this.loading = !refresh;
     this.error = '';
+    this.contextError = '';
+    this.remaining = undefined;
     if (!refresh && !resolve) {
-      this.saved = false;
+      this.savedKeys = new Set();
+      this.savingKeys = new Set();
+      this.selected = this.contextual = undefined;
       this.saveError = '';
       this.lookup = null;
       this.readings = undefined;
@@ -255,7 +326,7 @@ export class WordCardComponent implements OnChanges {
     this.closeReport();
     this.cdr.markForCheck();
     const request = resolve
-      ? this.discoverService.resolveWord(entry, this.language, this.translationLanguage, this.context)
+      ? this.discoverService.resolveWord(this.highlight.trim() || entry, this.language, this.translationLanguage, this.context)
       : this.discoverService.lookup(entry, this.language, this.translationLanguage, this.context || undefined, true, this.senseId);
     this.reading = request
       .pipe(finalize(() => {
@@ -264,12 +335,14 @@ export class WordCardComponent implements OnChanges {
       }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
-          const matched = this.senseId && lookup.senses.find(sense => sense.key === this.senseId);
-          if (matched && matched !== lookup.senses[0]) {
-            lookup = {...lookup, senses: [matched, ...lookup.senses.filter(sense => sense !== matched)]};
-          }
-          this.readings = cardReadings(lookup);
-          this.senses = lookup.senses.filter(sense => sense.translations.length > 0 || !!sense.definition);
+          const available = lookup.senses.filter(sense => sense.translations.length > 0 || !!sense.definition);
+          const linked = this.senseId ? available.find(sense => sense.key === this.senseId) : undefined;
+          this.contextual = lookup.resolutionStatus === 'matched' ? available.find(sense => sense === lookup.senses[0]) : linked;
+          this.senses = available.filter(sense => sense !== this.contextual);
+          const returning = this.autoSave && !resolve && this.saveSense ? available.find(sense => this.key(sense) === this.saveSense) : undefined;
+          this.selected = returning ?? this.contextual ?? this.senses[0];
+          this.otherMeanings = !!returning && returning !== this.contextual;
+          this.updateReadings(lookup);
           this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senses);
           this.lookup = refresh && entryBeingWritten(lookup) ? {...lookup, wanted: {...lookup.wanted!, state: 'LATER'}} : lookup;
           if (!refresh && entryBeingWritten(lookup)) {
@@ -284,20 +357,28 @@ export class WordCardComponent implements OnChanges {
               }
             });
           }
-          if (this.autoSave && !this.saved && !this.saving && this.signedIn && this.hasSense) this.save();
+          if (this.autoSave && !resolve && this.signedIn && this.hasSense) {
+            if (this.saveSense && !returning) this.saveError = $localize`That meaning has changed. Choose a meaning to save.`;
+            else this.save();
+          }
         },
-        error: error => this.error = getErrorMessage(error, $localize`This word could not be looked up. Try again.`),
+        error: error => {
+          if (!resolve) this.error = getErrorMessage(error, $localize`This word could not be looked up. Try again.`);
+          else if (httpStatus(error) === 403) this.remaining = 0;
+          else this.contextError = $localize`Could not find the meaning in context. Try again.`;
+        },
       });
   }
 
   /** The auth sheet returns to this exact word, and the save happens without a second tap. */
-  protected askForAccount(fragment: 'sign-up' | 'sign-in' = 'sign-up'): void {
+  protected askForAccount(fragment: 'sign-up' | 'sign-in' = 'sign-up', save = true): void {
     const tree = this.router.createUrlTree([], {
       queryParamsHandling: 'merge',
       preserveFragment: true,
       queryParams: {
-        word: this.entry, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 300) || undefined,
-        save: 1,
+        word: this.entry, senseId: this.senseId, wordLanguage: this.language, context: this.context.slice(0, 500) || undefined,
+        wordForm: this.highlight && this.highlight !== this.entry ? this.highlight : undefined,
+        save: save ? 1 : undefined, saveSense: save && this.selected ? this.key(this.selected) : undefined,
       },
     });
     this.returnPath.remember(this.router.serializeUrl(tree));
@@ -310,20 +391,23 @@ export class WordCardComponent implements OnChanges {
       return;
     }
     const lookup = this.lookup;
-    const sense = this.senses[0];
-    const meaning = sense?.translations.join(', ') || sense?.definition;
-    if (!lookup || !meaning || this.saving || this.saved) return;
+    const sense = this.selected;
+    const meaning = sense?.translations.length ? sense.translations.join(', ') : sense?.definition;
+    if (!lookup || !sense || !meaning || this.saving || this.saved) return;
     const context = this.nonBlank(lookup.sourceContext) ?? this.nonBlank(this.context);
-    this.saving = true;
+    const key = this.key(sense);
+    const saved = this.savedKeys;
+    const saving = this.savingKeys;
+    saving.add(key);
     this.saveError = '';
     this.cdr.markForCheck();
     this.cardService.createCard({
       entry: lookup.entry,
       language: lookup.language,
       // A definition is one meaning, commas and all; only the translations are a list.
-      translations: (sense?.translations.length ? sense.translations : [meaning]).map(translation => ({translation})),
+      translations: (sense.translations.length ? sense.translations : [meaning]).map(translation => ({translation})),
       partOfSpeech: sense?.partOfSpeech ?? undefined,
-      selectedSense: sense ? `${sense.index}: ${meaning}` : meaning,
+      selectedSense: senseCardKey(sense),
       senseKey: sense?.key ?? undefined,
       sourceContext: context ?? undefined,
       sourceBookId: this.sourceBookId ?? undefined,
@@ -337,14 +421,16 @@ export class WordCardComponent implements OnChanges {
       learnt: false,
       priority: 0,
     }).pipe(finalize(() => {
-      this.saving = false;
+      saving.delete(key);
       this.cdr.markForCheck();
     }), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.saved = true;
+        saved.add(key);
         this.savedEntry.emit(lookup.entry);
       },
-      error: error => this.saveError = getErrorMessage(error, $localize`The word could not be saved. Please try again.`),
+      error: error => {
+        if (this.selected === sense) this.saveError = getErrorMessage(error, $localize`The word could not be saved. Please try again.`);
+      },
     });
   }
 
@@ -361,7 +447,7 @@ export class WordCardComponent implements OnChanges {
       this.closeReport();
       return;
     }
-    const headword = sense?.headword ?? this.firstSense?.headword ?? lookup.entry;
+    const headword = sense?.headword ?? this.activeSense?.headword ?? lookup.entry;
     this.reporting = at;
     this.reportSubject = at === 'word' ? `“${headword}”` : $localize`sense ${sense!.index}:number: of “${headword}:headword:”`;
     const context = this.nonBlank(lookup.sourceContext) ?? this.nonBlank(this.context);
@@ -382,7 +468,7 @@ export class WordCardComponent implements OnChanges {
   /** The fold: many becoming one. It opens the full sheet, where the reader chooses senses and intents. */
   protected openInDiscover(): void {
     void this.router.navigate(['/discover', this.language.toLowerCase()], {
-      queryParams: {text: this.entry, ...(this.senseId ? {senseId: this.senseId} : {}), context: this.context || undefined, book: this.bookSlug ?? undefined, bookTitle: this.source || undefined},
+      queryParams: {text: this.entry, senseId: this.selected?.key ?? undefined, context: this.context || undefined, book: this.bookSlug ?? undefined, bookTitle: this.source || undefined},
     });
   }
 

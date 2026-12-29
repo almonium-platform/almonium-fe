@@ -22,7 +22,10 @@
             <span>{{ number }}</span> {{ meaning }} <span class="arrow" aria-label="Open sense" i18n-aria-label>→</span>
           </button>
         } @else {
-          <div class="detail"><span>{{ number }}</span> {{ meaning }}</div>
+          <button type="button" class="detail" [attr.aria-pressed]="selection() === sense" (click)="openSense.emit(sense)">
+            <span>{{ number }}</span> {{ meaning }}
+            @if (selection() === sense) { <span class="arrow" aria-hidden="true">✓</span> }
+          </button>
         }
       }
     </ng-template>

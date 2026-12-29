@@ -18,7 +18,7 @@ p.plate__note { margin-top: .5rem; }
 .plate__pos { color: var(--subhead-color); font-family: var(--font-family-reading); font-size: .875rem; font-style: italic; }
 .plate__article { color: var(--link-color); font-family: var(--font-family-reading); font-size: .875rem; }
 .plate__loading { color: var(--metadata-color); font-size: .78rem; }
-.plate__senses { display: flex; flex-direction: column; gap: .75rem; margin: 0; padding: 1rem 0; list-style: none; }
+.plate__senses { display: flex; flex-direction: column; gap: .15rem; margin: 0; padding: .5rem 0; list-style: none; }
 .plate__senses li { display: flex; gap: .75rem; }
 .plate__index { padding-top: .15rem; color: var(--metadata-color); font-family: var(--font-family-reading); font-variant-numeric: lining-nums tabular-nums; font-size: .8125rem; }
 .plate__sense { display: flex; flex-direction: column; gap: .125rem; }
@@ -62,3 +62,16 @@ p.plate__note { margin-top: .5rem; }
   .plate { padding: .625rem 1.375rem calc(1.5rem + env(safe-area-inset-bottom)); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
   .plate::before { width: 2.375rem; height: 4px; flex: 0 0 auto; align-self: center; margin-bottom: .875rem; border-radius: 999px; background: var(--control-border-color); content: ''; }
 }
+
+.plate__choice { display: flex; flex: 1; align-items: baseline; gap: .7rem; min-width: 0; padding: .55rem .6rem; border: 0; border-radius: .65rem; background: transparent; cursor: pointer; font: inherit; text-align: left; overflow-wrap: anywhere; }
+.plate__choice:hover { background: var(--state-hover); }
+.plate__choice[aria-pressed=true] { background: var(--chat-selected-color); }
+.plate__tick { color: var(--link-color); font-weight: 600; }
+.plate__matched { margin-top: 1rem; }
+.plate__others { margin-bottom: 1rem; }
+.plate__others summary, .plate__more { color: var(--link-color); font-size: .84rem; cursor: pointer; padding: .5rem 0; }
+.plate__more { align-self: flex-start; }
+.plate__resolve { display: grid; justify-items: start; gap: .35rem; margin-top: .75rem; }
+.plate__resolve .plate__link { text-align: left; font-weight: 600; }
+.plate__target { display: flex; gap: .7rem; align-items: baseline; color: var(--subhead-color); font-size: .85rem; line-height: 1.45; }
+.plate__target + .plate__actions { margin-top: .65rem; }

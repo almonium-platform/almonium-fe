@@ -25,18 +25,22 @@ describe('WordCardComponent', () => {
 
   let fixture: ComponentFixture<WordCardComponent>;
   let reportSpy: jasmine.Spy;
+  let allowance: jasmine.Spy;
+  let resolveWord: jasmine.Spy;
 
-  function render(signedIn: boolean, shown: DiscoverLookup = lookup, senseId?: string, premium = false): HTMLElement {
+  function render(signedIn: boolean, shown: DiscoverLookup = lookup, senseId?: string, premium = false, remaining = 3, variety?: string): HTMLElement {
+    allowance = jasmine.createSpy('allowance').and.returnValue(of({premium, remaining}));
+    resolveWord = jasmine.createSpy('resolveWord').and.returnValue(of({...shown, resolutionStatus: 'matched'}));
     reportSpy = jasmine.createSpy('report').and.returnValue(of({id: 'report-1'}));
     TestBed.configureTestingModule({
       imports: [WordCardComponent],
       providers: [
         provideRouter([]),
-        {provide: DiscoverService, useValue: {lookup: () => of(shown), resolveWord: () => of({...shown, resolutionStatus: 'matched'}), wanted: () => NEVER}},
+        {provide: DiscoverService, useValue: {lookup: () => of(shown), contextAllowance: allowance, resolveWord, wanted: () => NEVER}},
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: () => of({})}},
         {provide: LanguageNameService, useValue: {getLanguageName: () => 'German'}},
-        {provide: UserInfoService, useValue: {currentUserInfo: signedIn ? {premium} as UserInfo : null}},
+        {provide: UserInfoService, useValue: {currentUserInfo: signedIn ? {premium, learners: [{language: shown.language, variety}]} as UserInfo : null}},
       ],
     });
     fixture = TestBed.createComponent(WordCardComponent);
@@ -50,20 +54,109 @@ describe('WordCardComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('offers fresh resolution only on an unresolved Premium word card', () => {
+  it('resolves immediately on a Premium member’s explicit request', () => {
     const view = render(true, lookup, undefined, true);
-    const action = view.querySelector<HTMLButtonElement>('.plate__context button')!;
+    const action = view.querySelector<HTMLButtonElement>('.plate__resolve button')!;
     expect(action.textContent).toContain('Find meaning in context');
     action.click();
     fixture.detectChanges();
-    expect(view.textContent).toContain('Contextual meaning shown first');
-    expect(view.querySelector('.plate__context button')).toBeNull();
+    expect(view.textContent).toContain('In this sentence');
+    expect(view.querySelector('.plate__resolve button')).toBeNull();
   });
 
   it('shows shared matches to guests without a generation action', () => {
-    const view = render(false, {...lookup, resolutionStatus: 'matched'});
-    expect(view.textContent).toContain('Contextual meaning shown first');
-    expect(view.querySelector('.plate__context button')).toBeNull();
+    const view = render(false, {...lookup, resolutionStatus: 'matched', senses: [
+      ...lookup.senses, {...lookup.senses[1], index: 3, key: 'key-3'},
+    ]});
+    expect(view.querySelector('.plate__target')).toBeNull();
+    expect(view.textContent).toContain('In this sentence');
+    expect(view.querySelector('.plate__resolve button')).toBeNull();
+  });
+
+  it('asks a guest to sign in without saving a card or resolving automatically', () => {
+    const element = render(false);
+    fixture.componentRef.setInput('highlight', 'Bänke');
+    fixture.componentRef.setInput('context', 'Die Bänke sind leer.');
+    fixture.detectChanges();
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
+    element.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/auth'], {fragment: 'sign-in'});
+    const path = TestBed.inject(Router).parseUrl(remember.calls.mostRecent().args[0]);
+    expect(path.queryParamMap.get('wordForm')).toBe('Bänke');
+    expect(path.queryParamMap.has('save')).toBeFalse();
+    expect(resolveWord).not.toHaveBeenCalled();
+  });
+
+  it('confirms a free attempt before submitting and shows Premium when exhausted', () => {
+    const element = render(true);
+    expect(allowance).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
+    fixture.detectChanges();
+    expect(element.textContent).toContain('3 left');
+    expect(resolveWord).not.toHaveBeenCalled();
+    element.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
+    fixture.detectChanges();
+    expect(resolveWord).toHaveBeenCalledTimes(1);
+    expect(element.querySelector('.plate__matched')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const exhausted = render(true, lookup, undefined, false, 0);
+    exhausted.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
+    fixture.detectChanges();
+    expect(exhausted.querySelector('.plate__resolve a')?.getAttribute('href')).toBe('/pricing');
+    expect(resolveWord).not.toHaveBeenCalled();
+    expect(exhausted.querySelectorAll('.plate__meaning').length).toBe(2);
+  });
+
+  it('pins a linked sense with both lines and saves another sense without losing book context', () => {
+    const element = render(true, {...lookup, senses: [lookup.senses[0], {...lookup.senses[1], definition: 'Geldinstitut'}]}, 'key-2');
+    const create = spyOn(TestBed.inject(CardService), 'createCard').and.returnValue(of({entry: 'Bank', language: LanguageCode.DE, translations: []}));
+    expect(element.querySelector('.plate__gloss')?.textContent).toBe('Geldinstitut');
+    const others = element.querySelector<HTMLDetailsElement>('.plate__others')!;
+    expect(others.open).toBeFalse();
+    others.open = true;
+    others.querySelector<HTMLButtonElement>('.plate__choice')!.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.plate__save')!.click();
+    fixture.detectChanges();
+    expect(create).toHaveBeenCalledWith(jasmine.objectContaining({senseKey: 'key-1', sourceContext: 'Er sitzt auf der Bank.', selectedSense: '1: bench'}));
+    expect(element.querySelector('.plate__save--done')).not.toBeNull();
+    element.querySelector<HTMLButtonElement>('.plate__choice')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.plate__save--done')).toBeNull();
+  });
+
+  it('remembers a guest’s selected meaning separately from the contextual match', () => {
+    const element = render(false);
+    const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
+    spyOn(TestBed.inject(Router), 'navigate');
+    element.querySelectorAll<HTMLButtonElement>('.plate__choice')[1].click();
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.plate__save')!.click();
+    expect(remember.calls.mostRecent().args[0]).toContain('saveSense=key-2');
+    TestBed.resetTestingModule();
+    const returned = render(true);
+    const create = spyOn(TestBed.inject(CardService), 'createCard').and.returnValue(of({entry: 'Bank', language: LanguageCode.DE, translations: []}));
+    fixture.componentRef.setInput('autoSave', true);
+    fixture.componentRef.setInput('saveSense', 'key-2');
+    fixture.detectChanges();
+    expect(returned.querySelector('.plate__matched')).toBeNull();
+    expect(create).toHaveBeenCalledWith(jasmine.objectContaining({senseKey: 'key-2'}));
+  });
+
+  it('uses readable grammar and folds only different secondary pronunciations', () => {
+    const german = {variety: 'de-DE', ipa: '/a/', clipUrl: null, clipStatus: null, segments: null, senses: [1]};
+    const element = render(true, {...lookup, senses: [{...lookup.senses[0], partOfSpeech: 'ADP'}], pronunciations: [
+      german, {...german, variety: 'de-AT', ipa: '/b/'}, {...german, variety: 'de-CH', ipa: '/b/'},
+    ]}, undefined, false, 3, 'de-AT');
+    expect(element.querySelector('.plate__pos')?.textContent).toBe('preposition');
+    expect(element.querySelectorAll('.plate__ipa').length).toBe(1);
+    expect(element.querySelector('.plate__accent')?.textContent).toContain('Austria');
+    expect(element.textContent).toContain('Switzerland');
+    element.querySelector<HTMLButtonElement>('.plate__more')!.click();
+    fixture.detectChanges();
+    expect(element.querySelectorAll('.plate__ipa').length).toBe(2);
+    expect(element.textContent).toContain('Germany');
   });
 
   it('keeps the reading position and save request but drops missing word details on sign-up', async () => {
@@ -182,15 +275,18 @@ describe('WordCardComponent', () => {
       {...lookup.senses[0], definition: 'a seat', translations: ['bench', 'seat']},
       {...lookup.senses[1], definition: 'a long seat', translations: ['bench']},
       {...lookup.senses[1], index: 3, key: 'key-3', definition: 'a lender', translations: []},
-    ]}, 'key-2');
+    ]});
     const save = spyOn(TestBed.inject(CardService), 'createCard').and.returnValue(NEVER);
     expect(Array.from(element.querySelectorAll('.translation'), node => node.textContent)).toEqual(['bench', 'seat']);
     expect(element.querySelector('summary small')?.textContent).toContain('2 senses');
-    expect(element.querySelector('details .detail')?.textContent).toContain('a long seat');
+    const choices = element.querySelectorAll<HTMLButtonElement>('details .detail');
+    choices[1].click();
+    fixture.detectChanges();
+    expect(choices[1].getAttribute('aria-pressed')).toBe('true');
     expect(element.querySelector('app-meaning-view')?.textContent).toContain('a lender');
     element.querySelectorAll<HTMLButtonElement>('.modes button')[1].click();
     fixture.detectChanges();
-    expect(Array.from(element.querySelectorAll('.plate__meaning'), node => node.textContent)).toEqual(['a long seat', 'a seat', 'a lender']);
+    expect(Array.from(element.querySelectorAll('.plate__meaning'), node => node.textContent)).toEqual(['a seat', 'a long seat', 'a lender']);
     element.querySelector<HTMLButtonElement>('.plate__save')!.click();
     expect(save).toHaveBeenCalledWith(jasmine.objectContaining({senseKey: 'key-2', translations: [{translation: 'bench'}]}));
   });

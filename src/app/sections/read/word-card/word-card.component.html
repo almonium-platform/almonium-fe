@@ -10,7 +10,7 @@
   <h2 class="plate__word">{{ headword }}</h2>
 
   @if (readings?.syllables; as parts) { <app-syllables [parts]="parts" /> }
-  @for (group of readings?.groups; track group.reading) {
+  @for (group of otherAccents ? readings?.groups : readings?.primary; track group.reading) {
     @let reading = group.reading;
     <div class="plate__line plate__pronunciation" [class.context-match]="reading.matchesContext" [attr.aria-current]="reading.matchesContext || null">
       @if (reading.form) { <strong>{{ readingLabel(reading, lookup?.lexemes) }}</strong> }
@@ -20,20 +20,25 @@
         @let label = varietyLabel(lookup?.language ?? language, voice.pronunciation.variety);
         <span class="plate__accent">
           <small>{{ label }}</small>
-          <app-pronunciation-speaker [voice]="voice" [word]="firstSense?.headword || lookup?.entry || entry" [label]="label" />
+          <app-pronunciation-speaker [voice]="voice" [word]="activeSense?.headword || lookup?.entry || entry" [label]="label" />
         </span>
       }
       @if (reading.qualifier) { <small class="plate__note">{{ reading.qualifier }}</small> }
       @if (reading.context) { <small class="plate__note">{{ reading.context }}</small> }
     </div>
   }
-  @if (readings?.pending; as pending) {
+  @if (readings?.secondary?.length) {
+    <button class="plate__link plate__more" type="button" [attr.aria-expanded]="otherAccents" (click)="otherAccents = !otherAccents">
+      @if (otherAccents) { <span i18n>Hide other accents</span> } @else { <span i18n>Other accents</span> }
+    </button>
+  }
+  @if (otherAccents ? readings?.pending : readings?.primaryPending; as pending) {
     <p i18n class="plate__note">{pending, plural, =1 {The greyed one has no recording yet.} other {The greyed ones have no recording yet.}}</p>
   }
   @if (player.audioError()) { <p class="plate__error" role="alert">{{ player.audioError() }}</p> }
   <div class="plate__line">
     @if (!readings?.groups?.length) {
-      @if (syllablesFor(lookup?.pronunciations, firstSense?.transcription); as parts) { <app-syllables [parts]="parts" /> }
+      @if (syllablesFor(lookup?.pronunciations, activeSense?.transcription); as parts) { <app-syllables [parts]="parts" /> }
     }
     @if (!readings?.groups?.length && transcription) { <span class="plate__ipa">{{ transcription }}</span> }
     @if (partOfSpeech) { <span class="plate__pos">{{ partOfSpeech }}</span> }
@@ -43,25 +48,74 @@
 
   @if (error) { <p class="plate__error" role="alert">{{ error }}</p> }
 
-  @if (hasSense) {
-    @if (meanings; as view) {
-      <app-meaning-view [view]="view" (changeMode)="showDefinitions($event)" />
-    }
-    @if (!meanings?.grouped) {
-      <ol class="plate__senses">
-        @for (sense of senses; track sense.index) {
-          <li [class.plate__reporting]="reporting === sense.index">
-            <span class="plate__index">{{ sense.index }}</span><span class="plate__sense"><span class="plate__meaning">{{ meanings?.lead(sense) }}</span>@if (sense.headword && sense.headword !== firstSense?.headword) { <span class="plate__gloss">{{ sense.headword }}</span> }</span>
-            @if (canReport && sense.key) {
-              <button type="button" class="plate__flag" [class.on]="reporting === sense.index" [attr.aria-expanded]="reporting === sense.index"
-                      [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(sense)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
-            }
-            @if (reporting === sense.index && reportTarget) {
-              <app-entry-report class="plate__report" [target]="reportTarget" [subject]="reportSubject" (closed)="closeReport()"></app-entry-report>
-            }
-          </li>
+  @if (canResolve || lookup?.resolutionStatus === 'unmatched') {
+    <div class="plate__resolve">
+      @if (lookup?.resolutionStatus === 'unmatched') {
+        <span class="plate__source" i18n>No exact meaning found in this context.</span>
+      } @else if (!loading && canResolve) {
+        @if (remaining === 0) {
+          <span class="plate__note" i18n>You’ve used your free attempts. Find more meanings in context with Premium.</span>
+          <a class="plate__link" routerLink="/pricing" i18n>See Premium</a>
+        } @else if (checking) {
+          <span class="plate__note" role="status" i18n>Checking free attempts…</span>
+        } @else {
+          <button type="button" class="plate__link" (click)="resolveMeaning()">
+            @if (!signedIn) { <span i18n>Sign in to find the meaning in context</span> }
+            @else if (remaining) { <span i18n>Use one free attempt ({{ remaining }} left)</span> }
+            @else { <span i18n>Find meaning in context</span> }
+          </button>
         }
+      }
+      @if (contextError) { <span class="plate__error" role="alert">{{ contextError }}</span> }
+    </div>
+  }
+
+  @if (hasSense) {
+    <ng-template #row let-sense>
+      <li [class.plate__reporting]="reporting === sense.index">
+        <button class="plate__choice" type="button" [attr.aria-pressed]="selected === sense" (click)="select(sense)">
+          <span class="plate__index">{{ sense.index }}</span>
+          <span class="plate__sense">
+            <span class="plate__meaning">{{ meanings?.lead(sense) }}</span>
+            @if (sense === contextual && meanings?.sub(sense); as sub) { <span class="plate__gloss">{{ sub }}</span> }
+            @if (sense.headword && sense.headword !== activeSense?.headword) { <span class="plate__gloss">{{ sense.headword }}</span> }
+          </span>
+          @if (selected === sense) { <span class="plate__tick" aria-hidden="true">✓</span> }
+        </button>
+        @if (canReport && sense.key) {
+          <button type="button" class="plate__flag" [class.on]="reporting === sense.index" [attr.aria-expanded]="reporting === sense.index"
+                  [attr.aria-label]="reportLabel" [title]="reportLabel" (click)="openReport(sense)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></button>
+        }
+        @if (reporting === sense.index && reportTarget) {
+          <app-entry-report class="plate__report" [target]="reportTarget" [subject]="reportSubject" (closed)="closeReport()"></app-entry-report>
+        }
+      </li>
+    </ng-template>
+    <ng-template #list>
+      @if (meanings; as view) {
+        <app-meaning-view [view]="view" [selection]="selected" (openSense)="select($event)" (changeMode)="showDefinitions($event)" />
+      }
+      @if (!meanings?.grouped) {
+        <ol class="plate__senses">
+          @for (sense of senses; track sense.index) {
+            <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{$implicit: sense}" />
+          }
+        </ol>
+      }
+    </ng-template>
+    @if (contextual) {
+      <span class="plate__context-kicker plate__matched" i18n>In this sentence</span>
+      <ol class="plate__senses">
+        <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{$implicit: contextual}" />
       </ol>
+      @if (senses.length) {
+        <details [open]="otherMeanings" class="plate__others">
+          <summary i18n>Other meanings ({{ senses.length }})</summary>
+          <ng-container [ngTemplateOutlet]="list" />
+        </details>
+      }
+    } @else {
+      <ng-container [ngTemplateOutlet]="list" />
     }
   } @else if (!loading && !error) {
     @if (beingWritten) {
@@ -85,18 +139,17 @@
     <section class="plate__context">
       <span i18n class="plate__context-kicker">Where you met it</span>
       <blockquote [attr.lang]="language.toLowerCase()"><q>@for (part of contextParts; track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</q></blockquote>
-      @if (lookup?.resolutionStatus === 'matched') {
-        <span class="plate__source" i18n>Contextual meaning shown first</span>
-      } @else if (lookup?.resolutionStatus === 'unmatched') {
-        <span class="plate__source" i18n>No exact meaning found in this context.</span>
-      } @else if (!loading && canResolve) {
-        <button type="button" class="plate__link" i18n (click)="resolveMeaning()">Find meaning in context</button>
-      }
       @if (source) { <span class="plate__source">{{ source }}</span> }
     </section>
   }
 
   @if (!loading && !error) {
+    @if (selected && selected !== contextual && (meanings?.grouped || contextual)) {
+      <div class="plate__target">
+        <span class="plate__index">{{ selected.index }}</span>
+        <span>{{ selected.definition || selected.translations.join(', ') }}</span>
+      </div>
+    }
     <footer class="plate__actions">
       @if (saved) {
         <span i18n class="plate__save plate__save--done">Saved to review</span>

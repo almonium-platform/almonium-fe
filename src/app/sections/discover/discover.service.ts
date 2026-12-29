@@ -326,6 +326,10 @@ export class DiscoverService {
     );
   }
 
+  contextAllowance(): Observable<{premium: boolean; remaining: number}> {
+    return this.http.get<{premium: boolean; remaining: number}>(`${AppConstants.API_URL}/discover/context-allowance`, {withCredentials: true});
+  }
+
   resolveWord(entry: string, language: LanguageCode, translation: LanguageCode, context: string): Observable<DiscoverLookup> {
     return resolveContext(this.http, language, context, entry).pipe(
       switchMap(() => this.lookup(entry, language, translation, context, false)),
