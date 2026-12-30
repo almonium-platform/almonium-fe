@@ -146,11 +146,16 @@
 .panel-body {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start; /* Override the default center alignment */
-  height: 100%;
-  align-self: stretch; /* Ensure it stretches fully */
-  gap: 1rem;
+  flex: 1;
+  min-height: 0;
+  gap: .75rem;
+  padding: 0 1rem 1rem;
+
+  .people-list {
+    min-height: 0;
+    flex: 1;
+    margin-inline: -.5rem;
+  }
 
   /* 05: a list-level empty state is one quiet centred line - no illustration, no headline size. */
   .no-results {
@@ -158,21 +163,13 @@
     color: var(--subhead-color);
     font-size: .8125rem;
     line-height: 1.55;
-    margin-top: 1rem;
-    max-width: 32ch;
+    margin: 1.25rem 1rem;
     text-align: center;
   }
 
-  /* The strip is a row of the panel body, so it takes the body's width - a fixed one overflowed
-     the panel and pushed the last tab under its right edge. */
   .people-toggle {
-    width: 100%;
-    /* The same stadium the field under it is cut to - size m reads --tui-radius-m for both the
-       strip and the pill riding inside it. */
-    --tui-radius-l: 3rem;
     --tui-radius-m: 3rem;
-    /* Three labels have to share a 300px panel, so the tabs keep less padding of their own. */
-    --t-padding: .5rem;
+    --t-padding: .25rem;
 
     button {
       font-size: .8rem;
@@ -267,10 +264,6 @@
   .super-container {
     padding-top: 0;
     height: 100vh;
-  }
-
-  .people-panel {
-    width: 100%;
   }
 }
 @media (min-width: 640px) {
@@ -399,7 +392,7 @@
   color: var(--metadata-color);
   font: 600 .7rem/1 var(--font-family-ui);
   letter-spacing: .06rem;
-  margin: .35rem 0 -.35rem;
+  margin: .5rem .5rem .125rem;
   text-transform: uppercase;
 }
 /* ---- 2b: a channel offers no composer; it says so instead. ---- */

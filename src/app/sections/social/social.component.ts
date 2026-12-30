@@ -11,7 +11,7 @@ import {PublicUserProfile, RelatedUserProfile, RelationshipAction, RelationshipS
 import {LanguageNameService} from "../../services/language-name.service";
 import {AvatarComponent} from "../../shared/avatar/avatar.component";
 import {PremiumStarComponent} from '../../shared/premium-star/premium-star.component';
-import {TuiDataList, TuiIcon, TuiNotificationService, TuiScrollbar, TuiTextfieldComponent, TuiTextfieldOptionsDirective} from "@taiga-ui/core/components";
+import {TuiDataList, TuiNotificationService, TuiScrollbar, TuiTextfieldComponent, TuiTextfieldOptionsDirective} from "@taiga-ui/core/components";
 import {TuiDropdownDirective, TuiDropdownManual, TuiDropdownOptionsDirective, TuiHintDirective} from "@taiga-ui/core/portals";
 import {DatePipe, NgClass, NgStyle, NgTemplateOutlet} from "@angular/common";
 import {
@@ -60,7 +60,6 @@ import {AppConstants} from "../../app.constants";
 import {CustomChatAvatarComponent} from "./custom-chat-avatar/custom-chat-avatar.component";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
 import {ConfirmModalComponent} from "../../shared/modals/confirm-modal/confirm-modal.component";
-import {ButtonComponent} from "../../shared/button/button.component";
 import {OverlayscrollbarsModule} from "overlayscrollbars-ngx";
 import {UserPreviewCardComponent} from "../../shared/user-preview-card/user-preview-card.component";
 import {CHANNEL_SORT, SocialChannelFacade} from './social-channel.facade';
@@ -106,8 +105,6 @@ interface MessageHit {
     NgStyle,
     TuiHintDirective,
     ConfirmModalComponent,
-    ButtonComponent,
-    TuiIcon,
     OverlayscrollbarsModule,
     TuiBadgeNotification,
     TuiBadgedContentComponent,
@@ -502,14 +499,9 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
     return this.matchedUsers.filter(candidate => this.candidateState(candidate) !== 'friend');
   }
 
-  /** 05: the empty-friends button is a pointer at that field, not a route to a second screen. */
-  protected focusPeopleSearch(): void {
-    this.peopleSearchInput?.nativeElement.focus();
-  }
-
   protected clearPeopleSearch(): void {
     this.usernameFormControl.setValue('');
-    this.focusPeopleSearch();
+    this.peopleSearchInput?.nativeElement.focus();
   }
 
   private sanitizeUsername(username: string | null): string {
@@ -1026,7 +1018,7 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     if (this.peopleMode === 'friends') {
       this.getFriends();
-      this.noResultMessage = $localize`You have not added anyone yet.`;
+      this.noResultMessage = $localize`Search by username to add a friend.`;
     }
     if (this.peopleMode === 'blocked') {
       this.noResultMessage = $localize`No one is blocked.`;

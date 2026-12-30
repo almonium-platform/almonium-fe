@@ -643,7 +643,7 @@
         relationship rather than the section it sits under.
       -->
       <ng-template #candidateRow let-candidate>
-        <div class="user-tile card">
+        <div class="user-tile">
           <app-avatar [avatarUrl]="candidate.avatarUrl"
                       [username]="candidate.username"
                       [premium]="candidate.premium"
@@ -673,14 +673,10 @@
                         (click)="messageCandidate(candidate)">Message</button>
               }
               @case ('requested') {
-                <button i18n type="button"
-                        class="friend-action action-button request-sent"
-                        disabled>Requested</button>
+                <span i18n class="relationship-status">Requested</span>
               }
               @case ('blocked') {
-                <button i18n type="button"
-                        class="friend-action action-button"
-                        disabled>Blocked</button>
+                <span i18n class="relationship-status">Blocked</span>
               }
               @default {
                 <!-- Add is the row's commitment, so it is filled the way Accept is. -->
@@ -702,7 +698,7 @@
       <div class="panel-body">
         <!-- 04: the tabs stay views over your own relationships; the field under them cuts across all three. -->
         <tui-segmented
-          size="m"
+          size="s"
           class="people-toggle"
           [activeItemIndex]="peopleIndex"
           (activeItemIndexChange)="onPeopleIndexChange($event)"
@@ -747,7 +743,7 @@
           }
         </div>
 
-        <tui-scrollbar class="w-full p-1">
+        <tui-scrollbar class="people-list">
           <div class="tiles">
             @if (isSearchingPeople) {
               @if (peopleSearchPending) {
@@ -758,19 +754,21 @@
                   No account with that handle.
                 </p>
               } @else {
-                @if (friendMatches.length > 0) {
+                @let friendsFound = friendMatches;
+                @let othersFound = otherMatches;
+                @if (friendsFound.length && othersFound.length) {
                   <p i18n class="section-heading">Your friends</p>
-                  @for (candidate of friendMatches; track candidate.id) {
-                    <ng-container [ngTemplateOutlet]="candidateRow"
-                                  [ngTemplateOutletContext]="{ $implicit: candidate }"></ng-container>
-                  }
                 }
-                @if (otherMatches.length > 0) {
+                @for (candidate of friendsFound; track candidate.id) {
+                  <ng-container [ngTemplateOutlet]="candidateRow"
+                                [ngTemplateOutletContext]="{ $implicit: candidate }"></ng-container>
+                }
+                @if (friendsFound.length && othersFound.length) {
                   <p i18n class="section-heading">Everyone else</p>
-                  @for (candidate of otherMatches; track candidate.id) {
-                    <ng-container [ngTemplateOutlet]="candidateRow"
-                                  [ngTemplateOutletContext]="{ $implicit: candidate }"></ng-container>
-                  }
+                }
+                @for (candidate of othersFound; track candidate.id) {
+                  <ng-container [ngTemplateOutlet]="candidateRow"
+                                [ngTemplateOutletContext]="{ $implicit: candidate }"></ng-container>
                 }
               }
             } @else if (isPeopleDataLoading()) {
@@ -785,27 +783,11 @@
                   {{ noResultMessage }}
                 </p>
               }
-              @if (peopleMode === 'friends' && friends.length === 0) {
-                <!-- 05: this does not navigate anywhere - it points at the field above it. -->
-                <app-button
-                  appearance="bw"
-                  label="Search people" i18n-label
-                  gap="1rem"
-                  width="fit"
-                  [fontSize]=18
-                  (click)="focusPeopleSearch()"
-                >
-                  <tui-icon
-                    [style.width.px]="18"
-                    [style.height.px]="18"
-                    icon="@tui.search"/>
-                </app-button>
-              }
               @if (peopleMode === 'requests') {
                 @if (incomingRequests.length > 0) {
                   <p i18n class="section-heading">Received</p>
                   @for (friend of incomingRequests; track friend.relationshipId) {
-                    <div class="user-tile card">
+                    <div class="user-tile">
                       <app-avatar [avatarUrl]="friend.avatarUrl"
                                   [username]="friend.username"
                                   [premium]="friend.premium"
@@ -842,7 +824,7 @@
                 @if (outgoingRequests.length > 0) {
                   <p i18n class="section-heading">Sent</p>
                   @for (friend of outgoingRequests; track friend.relationshipId) {
-                    <div class="user-tile card">
+                    <div class="user-tile">
                       <app-avatar [avatarUrl]="friend.avatarUrl"
                                   [username]="friend.username"
                                   [premium]="friend.premium"
@@ -870,7 +852,7 @@
               }
 
               @for (friend of peopleUserTiles; track friend.relationshipId) {
-                <div class="user-tile card">
+                <div class="user-tile">
                   <app-avatar [avatarUrl]="friend.avatarUrl"
                               [username]="friend.username"
                               [premium]="friend.premium"
