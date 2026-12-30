@@ -39,7 +39,14 @@ export interface PrivateText {
   characters: number;
 }
 
+export interface ContextGrammar {
+  label: string;
+  explanation: string;
+  verbForm?: string;
+}
+
 interface ResolvedUnit {
+  grammar?: ContextGrammar;
   headword: string;
   status: 'matched' | 'missing_entry' | 'missing_sense' | 'skip' | 'uncertain';
   parts: [number, number][];
@@ -148,7 +155,7 @@ export class DiscoverBreakdownService {
         }
         if (result.status !== 'completed' || !result.sentences) throw new Error($localize`This text could not be broken down. Please try again.`);
         return {language: read, sentences: result.sentences.map(({text, units}) => ({
-          notes: FIXTURES[normalise(text)]?.notes ?? [], translation: null,
+          notes: units.some(unit => unit.grammar) ? [] : FIXTURES[normalise(text)]?.notes ?? [], translation: null,
           text, parts: sentenceParts(text, units), rows: breakdownRows(text, units),
         }))};
       }),

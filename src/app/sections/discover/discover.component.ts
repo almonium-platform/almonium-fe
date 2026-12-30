@@ -650,7 +650,9 @@ export class DiscoverComponent implements OnInit {
     }
     const tier = tierOf(input, this.cap);
     const language = this.fieldLanguage;
-    if (input.length <= 200 && (tier === 'sentence' || tier === 'compare' || alternativesOf(input))) {
+    // A complete sentence may also match a dictionary usage. Keep its words tappable.
+    const sentence = tier === 'sentence' && /\s/u.test(input) && /[.!?…。！？]$/u.test(input);
+    if (!sentence && input.length <= 200 && (tier === 'sentence' || tier === 'compare' || alternativesOf(input))) {
       this.resolving = this.discoverService.recognizes(input, language).pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: recognized => {
@@ -806,7 +808,7 @@ export class DiscoverComponent implements OnInit {
     this.stopWaiting();
     const translation = this.translationLanguage(language);
     const ask = () => resolved || wordStart !== undefined
-      ? this.discoverService.lookup(entry, language, translation, context || undefined, !resolved, senseId, !!resolved, wordStart)
+      ? this.discoverService.lookup(entry, language, translation, context || undefined, !resolved, senseId, !!resolved, wordStart, unit?.grammar?.verbForm)
       : this.discoverService.lookup(entry, language, translation, context || undefined);
     this.wordLookup = ask()
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))

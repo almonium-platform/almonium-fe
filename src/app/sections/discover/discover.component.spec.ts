@@ -271,6 +271,7 @@ describe('DiscoverComponent', () => {
     const translations = spyOn(DiscoverBreakdownService.prototype, 'translations')
       .and.returnValues(throwError(() => new Error('offline')), of(new Map([['shore', 'берег']])));
     const view = await render(lookupOf([]), null, {text});
+    expect(recognizesSpy).not.toHaveBeenCalled();
     const toggle = view.querySelector<HTMLButtonElement>('.breakdown-toggle')!;
     expect(toggle.textContent).toContain('Show full breakdown');
     expect(view.querySelector('.resolve-context')).toBeNull();
@@ -302,12 +303,33 @@ describe('DiscoverComponent', () => {
     expect(translations.calls.mostRecent().args[1]).toBe(LanguageCode.UK);
     buttons[1].click();
     fixture.detectChanges();
-    expect(lookupSpy.calls.mostRecent().args.slice(4)).toEqual([false, 'finance', true, 26]);
+    expect(lookupSpy.calls.mostRecent().args.slice(4)).toEqual([false, 'finance', true, 26, undefined]);
     expect(breakdown).toHaveBeenCalledTimes(1);
     expect(sentenceTranslation).toHaveBeenCalledTimes(1);
     expect(sentenceTranslation.calls.first().args[2]).toBeFalse();
     expect(view.querySelector('.translation')?.textContent).toContain('Берег річки навпроти банку.');
     expect(resolveWord).not.toHaveBeenCalled();
+  });
+
+  it('keeps the grammar of two identical spellings apart when opening a saved breakdown', async () => {
+    const text = 'I read yesterday what I usually read on Sundays.';
+    const rows = [2, text.lastIndexOf('read')].map((start, i) => ({
+      text: 'read', unit: {headword: 'read', status: 'matched' as const, parts: [[start, start + 4]] as [number, number][],
+        senseId: 'same', grammar: i ? {label: 'Present simple', explanation: 'Usually marks a habit.', verbForm: 'present'}
+          : {label: 'Past simple', explanation: 'Yesterday places it in the past.', verbForm: 'past'}},
+    }));
+    spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of({
+      language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null}],
+    }));
+    spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
+    const view = await render(lookupOf([]), null, {text});
+    const words = view.querySelectorAll<HTMLButtonElement>('.sentence-copy button');
+    for (const [i, form] of ['past', 'present'].entries()) {
+      words[i].click();
+      fixture.detectChanges();
+      expect(lookupSpy.calls.mostRecent().args.at(-1)).toBe(form);
+      expect(view.querySelector('.grammar-note')?.textContent).toContain(rows[i].unit.grammar.label);
+    }
   });
 
   it('opens an affix without asking the word writer and links its examples', async () => {
@@ -371,12 +393,14 @@ describe('DiscoverComponent', () => {
     it('shows the meaning and marks both parts of a separated verb in the sentence and quote', async () => {
       const context = '🙂 She turned the job down';
       const sheet = {...lookupOf([]), entry: 'turn down', sourceContext: context,
+        contextGrammar: {label: 'Past simple', explanation: 'Turned describes a completed action.', verbForm: 'past'},
         resolutionStatus: 'matched' as const, contextParts: [[6, 12], [21, 25]] as [number, number][]};
       sheet.senses[0] = {...sheet.senses[0], headword: 'turn down', translations: ['відхилити'], definition: 'to refuse an offer'};
       const view = await render(sheet, 'en-GB', {...word, text: 'down', context, wordStart: '21'}, sheet, true);
       for (const selector of ['.sentence-copy .active', 'blockquote mark']) {
         expect(Array.from(view.querySelectorAll(selector), el => el.textContent)).toEqual(['turned', 'down']);
       }
+      expect(view.querySelector('.grammar-note')?.textContent).toContain('Past simple');
       expect(view.querySelector('.context-answer')?.textContent).toMatch(/turn down.*відхилити.*refuse an offer/);
       expect(view.querySelector('.resolve-context')?.textContent).toContain('Explain all words and phrases');
     });
@@ -548,7 +572,7 @@ describe('DiscoverComponent', () => {
 
   it('forwards the confirmed reader sense when opening the full sheet', async () => {
     await render(lookupOf([]), null, {language: 'FR', text: 'six', context: 'six heures', senseId: 'saved'});
-    expect(lookupSpy.calls.mostRecent().args.slice(3)).toEqual(['six heures', false, 'saved', true, undefined]);
+    expect(lookupSpy.calls.mostRecent().args.slice(3)).toEqual(['six heures', false, 'saved', true, undefined, undefined]);
   });
 
   for (const target of ['second', 'retired']) {

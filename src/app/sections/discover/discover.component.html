@@ -193,6 +193,9 @@
                       @else if (row.unit.status === 'matched') { <span i18n>Open dictionary entry</span> }
                       @else if (row.unit.status === 'skip') { <span i18n>Not analyzed</span> }
                       @else { <span i18n>No exact meaning found in this context.</span> }
+                      @if (row.unit.grammar; as grammar) {
+                        <span class="grammar-note" lang="en"><strong>{{ grammar.label }}</strong> {{ grammar.explanation }}</span>
+                      }
                     </span>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
                   </button>
@@ -238,6 +241,9 @@
         } @else if (lookup.senses.length !== 1 || wordTarget.exhausted) {
           <app-word-context-action [senseCount]="lookup.senses.length" [target]="wordTarget" [exhausted]="!!wordTarget.exhausted"
                                    (signIn)="signInForWord(wordTarget)" (resolve)="resolveSelectedWord(wordTarget)" />
+        }
+        @if (!wordTarget.phrase && !findingMeaning && (wordTarget.unit?.grammar ?? lookup.contextGrammar); as grammar) {
+          <p class="grammar-note" lang="en"><strong>{{ grammar.label }}</strong> {{ grammar.explanation }}</p>
         }
       } @else if (!loading && !showBreakdown) {
         <small i18n>Tap a word to open its dictionary entry.</small>

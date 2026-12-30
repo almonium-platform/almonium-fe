@@ -7,7 +7,7 @@ import {map, tap} from 'rxjs/operators';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {expectArray, expectBoolean, expectEnum, expectNullableString, expectNumber, expectRecord, expectString} from '../../shared/runtime-validation';
-import {resolveContext} from './discover-breakdown.service';
+import {type ContextGrammar, resolveContext} from './discover-breakdown.service';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
 import {BookExample, parseBookExamples} from './book-examples';
 
@@ -185,6 +185,7 @@ export interface DiscoverHomophone {
 export interface DiscoverLookup {
   matchedText?: string | null;
   additionalEntries?: DiscoverLookup[];
+  contextGrammar?: ContextGrammar;
   contextParts?: [number, number][];
   resolutionStatus?: 'matched' | 'unmatched';
   entry: string;
@@ -315,10 +316,11 @@ export class DiscoverService {
       .pipe(map(data => parseAffixes(data, language)));
   }
 
-  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false, wordStart?: number): Observable<DiscoverLookup> {
+  lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false, wordStart?: number, verbForm?: string): Observable<DiscoverLookup> {
     let params = new HttpParams().set('entry', entry);
     if (context) params = params.set('context', context);
     if (wordStart !== undefined) params = params.set('wordStart', wordStart);
+    if (verbForm && contextResolved && senseId) params = params.set('verbForm', verbForm);
     if (contextResolved) params = params.set('contextResolved', 'true');
     if (senseId) params = params.set('senseId', senseId);
     if (!requestEntry) params = params.set('requestEntry', 'false');
@@ -415,6 +417,7 @@ export function parseDiscoverSuggestions(value: unknown): DiscoverSuggestion[] {
 
 export function parseDiscoverLookup(value: unknown): DiscoverLookup {
   const data = expectRecord(value, 'discoverLookup');
+  const grammar = data['contextGrammar'] == null ? null : expectRecord(data['contextGrammar'], 'discoverLookup.contextGrammar');
   const frequencyData = data['frequency'] == null ? null : expectRecord(data['frequency'], 'discoverLookup.frequency');
   return {
     entry: expectString(data['entry'], 'discoverLookup.entry'),
@@ -422,6 +425,11 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     ...(data['additionalEntries'] != null && {
       additionalEntries: expectArray(data['additionalEntries'], 'discoverLookup.additionalEntries').map(parseDiscoverLookup),
     }),
+    ...(grammar && {contextGrammar: {
+      label: expectString(grammar['label'], 'grammar.label'),
+      explanation: expectString(grammar['explanation'], 'grammar.explanation'),
+      verbForm: expectString(grammar['verbForm'], 'grammar.verbForm'),
+    }}),
     contextParts: parseOptionalArray(data['contextParts'], 'discoverLookup.contextParts').map(part => {
       const [start, end] = expectArray(part, 'context part');
       return [expectNumber(start, 'start'), expectNumber(end, 'end')];
