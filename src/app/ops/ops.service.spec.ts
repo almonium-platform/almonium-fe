@@ -16,6 +16,15 @@ describe('OpsService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads Google usage with the selected spend window and credentials', () => {
+    const googleTranslations = {requests: 2, inputCharacters: 20, outputCharacters: 25, listUsd: 0.00045,
+      lines: [{product: 'reader' as const, model: 'translation-llm', requests: 2, inputCharacters: 20, outputCharacters: 25, listUsd: 0.00045}]};
+    service.spendReport(7).subscribe(report => expect(report.googleTranslations).toEqual(googleTranslations));
+    const request = http.expectOne(`${AppConstants.OPS_URL}/spend?days=7`);
+    expect(request.request.withCredentials).toBeTrue();
+    request.flush({googleTranslations});
+  });
+
   it('deletes a user account with the session cookie', () => {
     service.deleteUser('u1').subscribe();
     const request = http.expectOne(`${AppConstants.OPS_URL}/users/u1`);

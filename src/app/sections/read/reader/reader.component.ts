@@ -11,7 +11,7 @@ import {ReadService} from '../read.service';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {EMPTY, finalize, Subject, Subscription} from 'rxjs';
-import {getErrorMessage, isUnavailableInCountry} from '../../../shared/http-error';
+import {getErrorMessage, httpStatus, isUnavailableInCountry} from '../../../shared/http-error';
 import {catchError, debounceTime, distinctUntilChanged, takeUntil, throttleTime} from 'rxjs/operators';
 import {SharedLucideIconsModule} from "../../../shared/shared-lucide-icons.module";
 import {ButtonComponent} from "../../../shared/button/button.component";
@@ -35,6 +35,7 @@ import {LearningActivityService} from '../../../services/learning-activity.servi
 import {LanguageCode} from '../../../models/language.enum';
 import {ReaderPosition} from './reader-position.model';
 import {isUuid} from '../../../shared/runtime-validation';
+import {PassageTranslationService} from '../../../services/passage-translation.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {ProfileSettingsService} from '../../settings/profile/profile-settings.service';
 import {LanguageNameService} from '../../../services/language-name.service';
@@ -153,6 +154,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private readService = inject(ReadService);
   private cardService = inject(CardService);
   private discover = inject(DiscoverService);
+  private passageTranslation = inject(PassageTranslationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ngZone = inject(NgZone);
@@ -348,6 +350,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected parallelSettingsOpen = false;
   /** The Aa panel (G25): a popover above its button, a sheet on a phone. It never dims the page it restyles. */
   protected appearanceOpen = false;
+  protected selectionResult = '';
+  protected selectionError = '';
+  protected translatingSelection = false;
+  private translationRequest?: Subscription;
   protected selectedLookupText = '';
   private selectedLookupContext = '';
   private selectedLookupLanguage?: LanguageCode;
@@ -485,6 +491,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.missingOwnLanguage = null;
     this.primaryEdition = undefined;
     this.includeOtherEditionTranslations = true;
+    this.resetTranslation();
     this.selectedLookupText = '';
     this.selectedLookupContext = '';
     this.wordCard = null;
@@ -1195,7 +1202,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       return;
     }
     const text = selection.toString().trim().replace(/\s+/g, ' ');
-    if (!text || text.length > 80) return;
+    this.resetTranslation();
+    this.selectedLookupText = '';
+    if (!text || !selection.focusNode || !content.contains(selection.focusNode)) return;
     const range = selection.getRangeAt(0);
     const mark = range.startContainer.parentElement?.closest<HTMLElement>('[data-sense-id]');
     if (mark && mark.contains(range.endContainer) && mark.textContent?.trim() === text) {
@@ -1204,16 +1213,17 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     }
     const {paragraph, language, index} = this.lookupPassage(range.startContainer instanceof Element
       ? range.startContainer : range.startContainer.parentElement, text, range);
-    const {context, wordStart} = wordContext(paragraph, text, index);
-    // A word or a short phrase opens the card in place; a longer stretch goes to Discover as a sentence.
-    if (text.split(' ').length <= 3) {
+    // Keep taps and short expressions in the dictionary. Sentence punctuation also works for unspaced scripts.
+    if (text.length <= 80 && text.split(' ').length <= 3 && !/[.!?…。！？]["»”’)]?$/u.test(text)) {
+      const {context, wordStart} = wordContext(paragraph, text, index);
       this.selectedLookupText = '';
       this.selectedLookupContext = '';
       this.showWordCard({entry: text, language, context, wordStart, highlight: '', autoSave: false}, false);
     } else {
       this.selectedLookupText = text;
-      this.selectedLookupContext = context;
+      this.selectedLookupContext = wordContext(paragraph, text, index).context;
       this.selectedLookupLanguage = language;
+      if (Array.from(text).length > 2000) this.selectionError = $localize`Select up to 2,000 characters to translate.`;
       this.selectedLookupRange = range.cloneRange();
       this.cdRef.detectChanges();
       this.placeSelectionPill();
@@ -1236,9 +1246,11 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const start = Math.min(...lines.filter(line => bottom - line.bottom < line.height / 2).map(line => line.left));
     const origin = (pill.offsetParent ?? wrapper).getBoundingClientRect();
     const gap = 6;
-    const below = bottom + gap + pill.offsetHeight <= wrapper.getBoundingClientRect().bottom;
+    const viewport = wrapper.getBoundingClientRect();
+    const below = bottom + gap + pill.offsetHeight <= viewport.bottom;
     const left = Math.max(column.left, Math.min(start, column.right - pill.offsetWidth));
-    pill.style.top = `${(below ? bottom + gap : top - gap - pill.offsetHeight) - origin.top}px`;
+    const y = below ? bottom + gap : top - gap - pill.offsetHeight;
+    pill.style.top = `${Math.max(viewport.top + gap, Math.min(y, viewport.bottom - pill.offsetHeight - gap)) - origin.top}px`;
     pill.style.left = `${left - origin.left}px`;
   }
 
@@ -1254,6 +1266,49 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     return (this.targetLangCode as LanguageCode | null) ?? LanguageCode.EN;
   }
 
+  private resetTranslation(): void {
+    this.translationRequest?.unsubscribe();
+    this.selectionResult = this.selectionError = '';
+    this.translatingSelection = false;
+  }
+
+  protected get selectionTooLong(): boolean {
+    return Array.from(this.selectedLookupText).length > 2000;
+  }
+
+  protected get selectionTarget(): LanguageCode {
+    return this.selectedLookupLanguage && this.selectedLookupLanguage !== this.cardLanguage
+      ? this.cardLanguage : this.cardTranslationLanguage;
+  }
+
+  protected translateSelection(): void {
+    if (!this.selectedLookupText || this.selectionTooLong || this.translatingSelection) return;
+    if (!this.signedIn) {
+      this.returnPath.remember(this.router.url);
+      void this.router.navigate(['/auth'], {fragment: 'sign-in'});
+      return;
+    }
+    this.translatingSelection = true;
+    this.selectionError = '';
+    const finish = () => {
+      this.translatingSelection = false;
+      this.cdRef.detectChanges();
+      this.placeSelectionPill();
+    };
+    this.translationRequest = this.passageTranslation.translate(this.selectedLookupLanguage ?? this.cardLanguage,
+      this.selectionTarget, [this.selectedLookupText], 'reader').pipe(takeUntil(this.destroy$)).subscribe({
+      next: ([line]) => {
+        this.selectionResult = line;
+        finish();
+      },
+      error: error => {
+        this.selectionError = httpStatus(error) === 429 ? $localize`Translation limit reached. Try again later.`
+          : $localize`Translation unavailable. Try again.`;
+        finish();
+      },
+    });
+  }
+
   protected openSelectionInDiscover(): void {
     if (!this.selectedLookupText) return;
     void this.router.navigate(['/discover'], {
@@ -1262,6 +1317,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   protected dismissLookupSelection(): void {
+    this.resetTranslation();
     this.selectedLookupText = '';
     this.selectedLookupContext = '';
     this.selectedLookupRange = null;
@@ -1769,8 +1825,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.closeGloss(false);
     }
     // The pill belongs to its selection: it goes with it, or with a click anywhere but the text.
-    if (this.selectedLookupText && !this.selectionPillRef?.nativeElement.contains(target)
+    const pill = this.selectionPillRef?.nativeElement;
+    if (this.selectedLookupText && !(pill && event.composedPath().includes(pill))
       && (window.getSelection()?.isCollapsed || !this.readerContentRef?.nativeElement.contains(target))) {
+      this.resetTranslation();
       this.selectedLookupText = '';
       this.selectedLookupContext = '';
       this.selectedLookupRange = null;

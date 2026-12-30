@@ -1,3 +1,4 @@
+import {PassageTranslationService} from '../../services/passage-translation.service';
 import {Injectable, inject} from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {AppConstants} from '../../app.constants';
@@ -131,6 +132,7 @@ export function resolveContext(http: HttpClient, language: LanguageCode, text: s
 @Injectable({providedIn: 'root'})
 export class DiscoverBreakdownService {
   private readonly http = inject(HttpClient);
+  private readonly passageTranslation = inject(PassageTranslationService);
 
   breakdown(text: string, language: LanguageCode, generate = false): Observable<DiscoverBreakdown> {
     const read = detectLanguage(text) ?? language;
@@ -154,13 +156,8 @@ export class DiscoverBreakdownService {
   }
 
   translatePassage(breakdown: DiscoverBreakdown, fluent: LanguageCode, generate: boolean): Observable<string[]> {
-    const base = generate ? AppConstants.API_URL : AppConstants.PUBLIC_URL;
-    const sentences = breakdown.sentences.map(sentence => sentence.text);
-    return this.http.post<{lines: string[]}>(`${base}/discover/translate/${breakdown.language}/${fluent}`, sentences,
-      {withCredentials: generate}).pipe(map(({lines}) => {
-      if ((generate || lines.length) && lines.length !== sentences.length) throw new Error('Incomplete translation');
-      return lines;
-    }));
+    return this.passageTranslation.translate(breakdown.language, fluent, breakdown.sentences.map(sentence => sentence.text),
+      generate ? 'discover' : 'cache');
   }
 
   translations(breakdown: DiscoverBreakdown, fluent: LanguageCode): Observable<Map<string, string>> {

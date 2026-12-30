@@ -202,9 +202,27 @@
 
           <!-- A longer selection (N7): the pill sits under it, or above it when there is no room below. -->
           @if (selectedLookupText) {
-            <aside #selectionPill class="selection-lookup" aria-live="polite">
-              <button i18n type="button" (click)="openSelectionInDiscover()">Look up</button>
-              <button type="button" class="dismiss" aria-label="Dismiss word lookup" i18n-aria-label (click)="dismissLookupSelection()">×</button>
+            <aside #selectionPill class="selection-lookup" [class.has-result]="selectionResult || selectionError" aria-live="polite">
+              <div class="selection-actions">
+                @if (!selectionResult && !selectionTooLong) {
+                  <button type="button" [disabled]="translatingSelection" (click)="translateSelection()">
+                    @if (translatingSelection) { <span i18n>Translating…</span> }
+                    @else if (!signedIn) { <span i18n>Sign in to translate with Google</span> }
+                    @else { <span i18n>Translate with Google</span> }
+                  </button>
+                }
+                <button class="lookup-action" i18n type="button" (click)="openSelectionInDiscover()">Look up</button>
+                <button type="button" class="dismiss" aria-label="Dismiss word lookup" i18n-aria-label (click)="dismissLookupSelection()">×</button>
+              </div>
+              @if (selectionResult) {
+                <p dir="auto" [attr.lang]="selectionTarget">{{ selectionResult }}</p>
+                <a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google Translate" i18n-aria-label>
+                  <img class="wordmark-light" src="assets/google-translate/color.png" alt="" width="176" height="16">
+                  <img class="wordmark-dark" src="assets/google-translate/white.png" alt="" width="176" height="16">
+                </a>
+              } @else if (selectionError) {
+                <p>{{ selectionError }}</p>
+              }
             </aside>
           }
 

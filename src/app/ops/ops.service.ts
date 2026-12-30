@@ -111,7 +111,17 @@ export interface StatsReport {
   foundingMembers: {confirmed: number; reserved: number; available: number};
 }
 
+export interface TranslationTotals {
+  requests: number;
+  inputCharacters: number;
+  outputCharacters: number;
+  listUsd: number;
+}
+
 export interface SpendReport {
+  googleTranslations: TranslationTotals & {
+    lines: (TranslationTotals & {product: 'discover' | 'reader' | 'extension'; model: string})[];
+  };
   since: string;
   until: string;
   estimated: SpendEstimatedLine[];

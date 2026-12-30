@@ -174,7 +174,7 @@ describe('DiscoverComponent', () => {
     const view = await render(lookupOf([]), 'GB', {text});
     view.querySelector<HTMLButtonElement>('.passage-translation button')!.click();
     fixture.detectChanges();
-    expect(view.querySelector('.passage-translation')?.textContent).toContain('Daily translation limit');
+    expect(view.querySelector('.passage-translation')?.textContent).toContain('Translation limit');
     expect(view.querySelector('.passage-translation a')).toBeNull();
   });
 

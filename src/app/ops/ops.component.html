@@ -545,9 +545,7 @@
       <div>
         <h2 id="spend-title">Model spend</h2>
         <p>
-          Two views of the same money. The estimate is our own token ledger priced by the table in the backend
-          config, so it knows which feature spent what. The bill is what OpenAI charged, which knows only project and
-          line item. A wide gap means the price table is stale or OpenAI discounted the usage; the warnings say which.
+          Google Translate usage and OpenAI spend for the selected period. Google charges by character and OpenAI by token.
         </p>
       </div>
       <div class="ops-spend__windows" role="group" aria-label="Window">
@@ -574,6 +572,56 @@
     } @else if (!spend) {
       <p class="ops-maintenance__more">Loading…</p>
     } @else {
+      @if (spend.googleTranslations; as google) {
+        <h3 class="ops-spend__subtitle">Google Translate</h3>
+        <div class="ops-spend__totals" aria-live="polite">
+          <div class="ops-spend__total">
+            <span class="ops-summary__label">New translations</span>
+            <strong>{{ google.requests | number }}</strong>
+          </div>
+          <div class="ops-spend__total">
+            <span class="ops-summary__label">Characters sent</span>
+            <strong>{{ google.inputCharacters | number }}</strong>
+            <small>{{ google.outputCharacters | number }} returned</small>
+          </div>
+          <div class="ops-spend__total">
+            <span class="ops-summary__label">Estimated at list price</span>
+            <strong>{{ google.listUsd | currency:'USD':'symbol':'1.2-5' }}</strong>
+          </div>
+        </div>
+        @if (google.lines.length) {
+          <div class="ops-table-scroll">
+            <table class="ops-table" aria-label="Google Translate usage by product">
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Model</th>
+                  <th scope="col" class="ops-table__number">Requests</th>
+                  <th scope="col" class="ops-table__number">Characters in</th>
+                  <th scope="col" class="ops-table__number">Characters out</th>
+                  <th scope="col" class="ops-table__number">List price (USD)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of google.lines; track line.product + line.model) {
+                  <tr>
+                    <td>{{ line.product === 'extension' ? 'Chrome extension' : line.product === 'reader' ? 'Reader' : 'Discover' }}</td>
+                    <td><code>{{ line.model }}</code></td>
+                    <td class="ops-table__number">{{ line.requests | number }}</td>
+                    <td class="ops-table__number">{{ line.inputCharacters | number }}</td>
+                    <td class="ops-table__number">{{ line.outputCharacters | number }}</td>
+                    <td class="ops-table__number">{{ line.listUsd | number:'1.2-5' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <p class="ops-maintenance__more">Each completed request counts once, even for multiple sentences. Saved results cost nothing.
+          Estimates use <a href="https://cloud.google.com/products/translate/pricing" target="_blank" rel="noopener noreferrer">Google list prices</a>
+          before credits or discounts.</p>
+      }
+      <h3 class="ops-spend__subtitle">OpenAI</h3>
       <div class="ops-spend__totals" aria-live="polite">
         <div class="ops-spend__total">
           <span class="ops-summary__label">Estimated</span>

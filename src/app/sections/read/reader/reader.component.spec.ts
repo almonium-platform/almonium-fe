@@ -6,6 +6,8 @@ import {BehaviorSubject, Subject, of} from 'rxjs';
 
 import {AppHttpError} from '../../../shared/app-http-error';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
+import {PassageTranslationService} from '../../../services/passage-translation.service';
+import {LanguageCode} from '../../../models/language.enum';
 import {UserInfoService} from '../../../services/user-info.service';
 import {ProfileSettingsService} from '../../settings/profile/profile-settings.service';
 import {DEFAULT_UI_PREFERENCES} from '../../../models/userinfo.model';
@@ -19,6 +21,7 @@ import {ReaderProgressTracker} from './reader-progress-tracker.service';
 
 describe('ReaderComponent', () => {
   let fixture: ComponentFixture<ReaderComponent>;
+  let translate: jasmine.Spy;
   let baseResponse$: Subject<HttpResponse<ArrayBuffer>>;
   let vocabulary$: Subject<never>;
   /** The address the reader opens with; a test names its query before the book loads. */
@@ -38,6 +41,7 @@ describe('ReaderComponent', () => {
     + '<section class="chapter"><h2 class="chapter-title" id="chapter-12">CHAPTER VI.</h2><p>Clerval placed the letter in my hands.</p></section>';
 
   beforeEach(async () => {
+    translate = jasmine.createSpy('translate').and.returnValue(of(['На березі річки.']));
     baseResponse$ = new Subject<HttpResponse<ArrayBuffer>>();
     vocabulary$ = new Subject<never>();
     address = {queryParamMap: convertToParamMap({})};
@@ -56,6 +60,7 @@ describe('ReaderComponent', () => {
       imports: [ReaderComponent],
       providers: [
         provideRouter([]),
+        {provide: PassageTranslationService, useValue: {translate}},
         {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {
           provide: ActivatedRoute,
@@ -105,6 +110,54 @@ describe('ReaderComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  function selectPassage(host: HTMLElement, text: string): void {
+    const paragraph = host.querySelector('.reader-content p')!;
+    paragraph.textContent = text;
+    const range = document.createRange();
+    range.selectNodeContents(paragraph);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    paragraph.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+    fixture.detectChanges();
+  }
+
+  it('translates longer selections only on request and drops stale responses', () => {
+    const host = loadBook();
+    Object.assign(fixture.componentInstance, {signedIn: true});
+    const pending = new Subject<string[]>();
+    translate.and.returnValues(pending, of(['На березі річки.']));
+    const text = 'I sat on the river bank opposite the bank where I keep my money. Then I walked home.';
+    selectPassage(host, text);
+    expect(translate).not.toHaveBeenCalled();
+    const action = () => host.querySelector<HTMLButtonElement>('.selection-actions button')!.click();
+    action();
+    expect(translate).toHaveBeenCalledOnceWith(LanguageCode.EN, LanguageCode.UK, [text], 'reader');
+    selectPassage(host, 'By the river bank.');
+    pending.next(['stale']);
+    fixture.detectChanges();
+    expect(host.textContent).not.toContain('stale');
+    action();
+    fixture.detectChanges();
+    expect(host.querySelector('.selection-lookup p')?.textContent).toBe('На березі річки.');
+    expect(host.querySelector('.selection-lookup .lookup-action')).toBeTruthy();
+    host.querySelector<HTMLButtonElement>('.selection-lookup .dismiss')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.selection-lookup')).toBeNull();
+  });
+
+  it('offers sign-in and handles oversized selections without sending text', () => {
+    const host = loadBook();
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    selectPassage(host, 'Are you there?');
+    host.querySelector<HTMLButtonElement>('.selection-actions button')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/auth'], {fragment: 'sign-in'});
+    selectPassage(host, 'a'.repeat(2001));
+    expect(host.querySelector('.selection-lookup')?.textContent).toContain('2,000');
+    expect(translate).not.toHaveBeenCalled();
+    window.getSelection()?.removeAllRanges();
+  });
 
   it('reads the reader’s own upload as a library book is read: chapters, words, author and a place kept on the account', () => {
     paramMap.next(convertToParamMap({id: uploadId, sequence: '11'}));

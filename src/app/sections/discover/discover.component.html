@@ -165,7 +165,7 @@
               @if (breakdown.translationState === 'translating') {
                 <small i18n>Translating…</small>
               } @else if (breakdown.translationState === 'limited') {
-                <small i18n>Daily translation limit reached. Saved translations are still available.</small>
+                <small i18n>Translation limit reached. Try again later. Saved translations are still available.</small>
               } @else if (signedIn) {
                 @if (breakdown.translationState === 'failed') {
                   <small i18n>Translation unavailable. Try again.</small>

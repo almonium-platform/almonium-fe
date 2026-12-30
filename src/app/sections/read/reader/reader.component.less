@@ -95,14 +95,23 @@
 
 // What a longer selection offers (Library Meta and Genres N7): a pill just under its last line, placed by the
 // component against the selection and scrolling with the text. It wears the page's theme, and never repeats the text.
+.wordmark-dark { display: none; }
+
 .selection-lookup {
   position: absolute;
   z-index: 40;
   top: 0;
   left: 0;
-  display: flex;
-  align-items: center;
-  gap: .125rem;
+  max-width: min(28rem, 100%, calc(100vw - 2rem));
+  max-height: 50dvh;
+  overflow: auto;
+  .selection-actions { display: flex; align-items: center; gap: .125rem; }
+  &.has-result { width: 26rem; border-radius: var(--radius-block); }
+  p { user-select: text; overflow-wrap: anywhere; margin: .25rem .75rem .65rem; color: var(--text-color); font: 1rem/1.55 var(--font-family-ui); }
+  a { display: block; margin: 0 .75rem .6rem; line-height: 0; }
+  button.lookup-action { color: var(--brand-primary); background: transparent; padding-inline: .6rem; }
+  button.lookup-action:hover { background: var(--state-hover); }
+  button.dismiss { margin-left: auto; }
   padding: .25rem;
   border: 1px solid var(--hairline-color);
   border-radius: 999px;
@@ -112,6 +121,7 @@
   user-select: none;
 
   button { min-height: 2.25rem; padding: 0 1rem; border: 0; border-radius: 999px; background: var(--action-color); color: var(--on-brand-color); cursor: pointer; font: 600 .8125rem/1 var(--font-family-ui); white-space: nowrap; }
+  button:first-child { white-space: normal; line-height: 1.2; }
   button:hover { background: var(--action-hover); }
   button:focus-visible { outline: 2px solid var(--brand-margin); outline-offset: 2px; }
   button.dismiss { min-width: 2.25rem; padding: 0; background: transparent; color: var(--subhead-color); font-size: 1.1rem; font-weight: 400; }
