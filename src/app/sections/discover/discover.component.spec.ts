@@ -117,6 +117,7 @@ describe('DiscoverComponent', () => {
 
   it('records an intentional lookup once and leaves history closed', async () => {
     const view = await render(lookupOf([british]), 'en-GB', {text: 'colour'});
+    expect(view.querySelector('.entry-jumps, .entry-grid')).toBeNull();
     const http = TestBed.inject(HttpTestingController);
     const request = http.expectOne(req => req.url.endsWith('/encounters'));
     expect(request.request.body).toEqual(jasmine.objectContaining({
@@ -136,14 +137,26 @@ describe('DiscoverComponent', () => {
       return lookup;
     };
     const lookup = parent('marry into', '/mæɹi/', 'join a family');
+    lookup.senses[0].partOfSpeech = 'VERB';
     lookup.additionalEntries = [parent('money', '/mʌni/', 'wealth')];
     const view = await render(lookup, null, {text: phrase, language: 'en'});
     expect(view.querySelectorAll('#discover-search').length).toBe(1);
     expect(lookupSpy).toHaveBeenCalledTimes(1);
-    expect(view.querySelector('.usage-heading')?.textContent).toBe(phrase);
+    expect(view.querySelector('.usage-heading')).toBeNull();
     expect(view.querySelector('button.run')?.textContent).toContain('Look up');
     const cards = Array.from(view.querySelectorAll('.word-sheet'));
     expect(cards.map(card => card.querySelector('h2')?.textContent)).toEqual(['marry into', 'money']);
+    const jumps = Array.from(view.querySelectorAll<HTMLButtonElement>('.entry-jumps button'));
+    expect(jumps.map(button => button.textContent?.trim())).toEqual(['marry into · verb', 'money · noun']);
+    for (const index of [1, 0]) {
+      const title = cards[index].querySelector('h2')!;
+      const scroll = spyOn(cards[index], 'scrollIntoView');
+      expect(jumps[index].getAttribute('aria-controls')).toBe(title.id);
+      jumps[index].click();
+      expect(document.activeElement).toBe(title);
+      expect(scroll).toHaveBeenCalledWith({block: 'start'});
+    }
+    expect(lookupSpy).toHaveBeenCalledTimes(1);
     expect(cards.map(card => card.querySelector('.usage-match')?.textContent)).toEqual([phrase, phrase]);
     expect(cards[0].textContent).toContain('mæɹi');
     expect(cards[0].textContent).not.toContain('mʌni');

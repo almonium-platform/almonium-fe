@@ -997,6 +997,16 @@ export class DiscoverComponent implements OnInit {
   protected readonly citedParts = citedParts;
   protected readonly frameParts = frameParts;
 
+  protected entryTitleId(index: number): string {
+    return index === 0 ? this.titleId : `${this.titleId}-${index + 1}`;
+  }
+
+  protected jumpToEntry(index: number): void {
+    const title = this.host.nativeElement.querySelector<HTMLElement>(`#${this.entryTitleId(index)}`);
+    title?.focus({preventScroll: true});
+    title?.closest('article')?.scrollIntoView({block: 'start'});
+  }
+
   protected matchesUsage(phrase: string): boolean {
     const searched = this.lookup?.matchedText ?? this.lookup?.entry;
     return phrase.trim().normalize().toLowerCase() === searched?.trim().normalize().toLowerCase();

@@ -1,7 +1,7 @@
 @if (additionalEntry) {
   <ng-container [ngTemplateOutlet]="sheet" />
 } @else {
-<main class="discover-page" [class.at-rest]="atRest">
+<main class="discover-page" [class.at-rest]="atRest" [class.multiple]="!loading && lookup?.additionalEntries?.length">
   @if (sourceBook) {
     <aside class="sentence-card" aria-label="Book source" i18n-aria-label>
       <p i18n>From {{ sourceBookTitle }} · {{ sourceChapterTitle }}</p>
@@ -277,11 +277,24 @@
 
   @if (lookup && !loading) {
     @if (lookup.additionalEntries?.length) {
-      <h1 class="usage-heading" dir="auto">{{ lookup.entry }}</h1>
-    }
-    <ng-container [ngTemplateOutlet]="sheet" />
-    @for (other of lookup.additionalEntries; track other; let i = $index) {
-      <app-discover class="additional-entry" [additionalEntry]="other" [titleId]="'entry-title-' + (i + 2)" />
+      @let entries = [lookup].concat(lookup.additionalEntries ?? []);
+      <nav class="entry-jumps" [class.pair]="entries.length === 2" [attr.aria-label]="lookup.entry">
+        @for (entry of entries; track entry; let i = $index) {
+          @let first = entry.senses[0];
+          <button type="button" [attr.aria-controls]="entryTitleId(i)" (click)="jumpToEntry(i)">
+            <bdi>{{ first?.headword || entry.entry }}</bdi>
+            @if (first?.partOfSpeech) { <span> · {{ partOfSpeechLabel(first.partOfSpeech) }}</span> }
+          </button>
+        }
+      </nav>
+      <div class="entry-grid">
+        <ng-container [ngTemplateOutlet]="sheet" />
+        @for (other of lookup.additionalEntries; track other; let i = $index) {
+          <app-discover class="additional-entry" [additionalEntry]="other" [titleId]="entryTitleId(i + 1)" />
+        }
+      </div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="sheet" />
     }
   }
 </main>
@@ -292,7 +305,7 @@
     <article class="word-sheet" [attr.aria-labelledby]="titleId">
       <header class="entry-header">
         <div class="headline">
-          <h2 [id]="titleId">{{ selectedSense?.headword || lookup.entry }}</h2>
+          <h2 [id]="titleId" tabindex="-1">{{ selectedSense?.headword || lookup.entry }}</h2>
           @if (lookup.frequency) {
             <span class="frequency" [title]="frequencyTitle">
               <span class="bars" aria-hidden="true">

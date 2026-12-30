@@ -1,7 +1,26 @@
 :host { display: block; min-height: calc(100vh - var(--header-height)); background: var(--page-ground); color: var(--text-color); }
 :host(.additional-entry) { min-height: 0; }
-.usage-heading { margin: 32px 0 0; font: 600 24px/1.3 var(--font-family-reading); overflow-wrap: anywhere; }
 .discover-page { width: min(calc(100% - 2rem), 800px); margin: 0 auto; padding: 3.6rem 0 6rem; }
+.discover-page.multiple {
+  width: min(calc(100% - 2rem), 1624px);
+  container: results / inline-size;
+  > :not(.entry-grid) { max-width: 800px; margin-inline: auto; }
+}
+.entry-grid { display: grid; grid-template-columns: minmax(0, 800px); justify-content: center; align-items: start; gap: 24px; }
+.entry-grid > .word-sheet, :host(.additional-entry) .word-sheet { margin-top: 0; scroll-margin-top: calc(var(--header-height) + 16px); }
+.entry-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-block: -12px 20px; }
+.entry-jumps button {
+  min-height: 44px; max-width: 100%; padding: 6px 16px; border: 1px solid var(--hairline-color); border-radius: 24px;
+  background: var(--card-color); color: var(--brand-primary); font: 600 15px/1.4 var(--font-family-ui); overflow-wrap: anywhere;
+  cursor: pointer;
+  span { font-weight: 400; }
+  &:hover, &:focus-visible { border-color: var(--brand-primary); background: var(--chat-selected-color); }
+}
+// Two 720px sheets plus the gap. Keep the jump row for results beyond the first pair.
+@container results (min-width: 1464px) {
+  .entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .entry-jumps.pair { display: none; }
+}
 h1, h2, h3, p { margin-top: 0; }
 
 // The line (design 4a, 4b): no card, no label, one underline that turns plum while it listens.
