@@ -36,13 +36,10 @@ export const KNOWN_PERCENT = 95;
  */
 const LARGEST_FIGURE = 30_000;
 
-/** The languages people learn here. A text in any other one is read as a translation, and nobody needs its words. */
-const LEARNED_LANGUAGES: ReadonlySet<string> = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
-
 /** The counted editions of one language side by side, the one that asks for the most words first. Null when none is. */
 export function compareVocabulary<T extends {language: string; vocabulary?: VocabularyProfile}>(editions: readonly T[]): VocabularyRow<T>[] | null {
   const counted = editions
-    .filter(edition => edition.vocabulary && LEARNED_LANGUAGES.has(edition.language))
+    .filter(edition => edition.vocabulary)
     // no figure at all means too many of its words are on no list, which is more than any figure
     .map(edition => ({edition, figure: edition.vocabulary!.wordsFor95 ?? Number.MAX_SAFE_INTEGER}))
     .sort((a, b) => b.figure - a.figure);
