@@ -584,6 +584,9 @@
           <app-chat-header [channel]="channel"></app-chat-header>
         </ng-template>
         <ng-template #customChannelActions>
+          @if (almo.activeChat(); as chat) {
+            <app-almo-personality [language]="chat.language" [chatName]="chat.name" />
+          }
           <lucide-icon name="arrow-left"
                        [size]="28"
                        (click)="backToChannels()"

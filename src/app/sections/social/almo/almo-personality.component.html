@@ -1,0 +1,79 @@
+<button type="button" class="launch" aria-label="Customize Almo" i18n-aria-label title="Customize Almo" i18n-title
+        aria-haspopup="dialog" (click)="open()">
+  <lucide-icon name="settings" [size]="19" [strokeWidth]="1.7" />
+  <span i18n>Customize</span>
+</button>
+<dialog #sheet aria-labelledby="almo-title" [attr.closedby]="state() === 'saving' ? 'none' : 'any'"
+        (cancel)="state() === 'saving' ? $event.preventDefault() : undefined">
+  <header>
+    <div>
+      <p class="language">{{ chatName() }}</p>
+      <h2 id="almo-title" i18n>Customize Almo</h2>
+    </div>
+    @if (state() !== 'saving') {
+      <button class="close" type="button" aria-label="Close" i18n-aria-label (click)="sheet.close()">
+        <lucide-icon name="x" [size]="20" />
+      </button>
+    }
+  </header>
+  @if (state() === 'loading') {
+    <p role="status" i18n>Loading preferences…</p>
+  } @else if (state() === 'failed') {
+    <p role="alert" i18n>Couldn’t load Almo’s preferences.</p>
+    <button type="button" class="primary" (click)="open()" i18n>Try again</button>
+  } @else {
+    @let prefs = draft();
+    <fieldset [disabled]="state() === 'saving'">
+      <legend i18n>Personality</legend>
+      <div class="choices tones">
+        @for (tone of personalities; track tone) {
+          <label>
+            <input type="radio" name="personality" [checked]="tone === prefs.personality" (change)="change({personality: tone})">
+            {{ labels[tone] }}
+          </label>
+        }
+      </div>
+      <div class="example">
+        <p i18n>I missed my train this morning.</p>
+        <div aria-live="polite">
+          <img src="/assets/img/almo/canon-256.webp" alt="" width="36" height="36">
+          <p>{{ (prefs.replyLength === 'BRIEF' ? briefExamples : examples)[prefs.personality] }}</p>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset [disabled]="state() === 'saving'">
+      <legend i18n>Corrections</legend>
+      <div class="choices">
+        @for (frequency of frequencies; track frequency) {
+          <label>
+            <input type="radio" name="corrections" [checked]="frequency === prefs.corrections" (change)="change({corrections: frequency})">
+            {{ labels[frequency] }}
+          </label>
+        }
+      </div>
+      <p class="hint" aria-live="polite">{{ hints[prefs.corrections] }}</p>
+    </fieldset>
+    <fieldset [disabled]="state() === 'saving'">
+      <legend i18n>Reply length</legend>
+      <div class="choices">
+        @for (length of lengths; track length) {
+          <label>
+            <input type="radio" name="replyLength" [checked]="length === prefs.replyLength" (change)="change({replyLength: length})">
+            {{ labels[length] }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    @if (state() === 'saveFailed') {
+      <p role="alert" i18n>Couldn’t save your changes. Please try again.</p>
+    }
+    <footer>
+      @if (state() === 'saving') {
+        <p role="status" i18n>Saving preferences…</p>
+      } @else {
+        <button type="button" (click)="reset()" i18n>Reset to defaults</button>
+        <button type="button" class="primary" (click)="save()" i18n>Save changes</button>
+      }
+    </footer>
+  }
+</dialog>

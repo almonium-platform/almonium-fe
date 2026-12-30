@@ -3,7 +3,7 @@ import {Injectable, inject} from '@angular/core';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {AppConstants} from '../../../app.constants';
-import {AlmoAllowance, AlmoChat, AlmoReply, parseAllowance, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
+import {AlmoAllowance, AlmoChat, AlmoPreferences, AlmoReply, parseAllowance, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
 /**
  * The part of Almo's channel that Stream cannot do. The messages travel through Stream like any
@@ -18,6 +18,20 @@ export class AlmoChatService {
     return this.http
       .post<unknown>(AppConstants.ALMO_CHATS_URL, {}, {withCredentials: true})
       .pipe(map(value => parseAlmoChats(value)));
+  }
+
+  preferences(language: string): Observable<AlmoPreferences> {
+    return this.http.get<unknown>(this.preferencesUrl(language), {withCredentials: true})
+      .pipe(map(parseAlmoPreferences));
+  }
+
+  savePreferences(language: string, preferences: AlmoPreferences): Observable<AlmoPreferences> {
+    return this.http.put<unknown>(this.preferencesUrl(language), preferences, {withCredentials: true})
+      .pipe(map(parseAlmoPreferences));
+  }
+
+  private preferencesUrl(language: string): string {
+    return `${AppConstants.ALMO_CHATS_URL}/${encodeURIComponent(language)}/preferences`;
   }
 
   allowance(): Observable<AlmoAllowance> {

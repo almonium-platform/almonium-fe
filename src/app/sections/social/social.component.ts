@@ -63,6 +63,7 @@ import {ConfirmModalComponent} from "../../shared/modals/confirm-modal/confirm-m
 import {OverlayscrollbarsModule} from "overlayscrollbars-ngx";
 import {UserPreviewCardComponent} from "../../shared/user-preview-card/user-preview-card.component";
 import {CHANNEL_SORT, SocialChannelFacade} from './social-channel.facade';
+import {AlmoPersonalityComponent} from './almo/almo-personality.component';
 import {AlmoChatComponent} from './almo/almo-chat.component';
 import {AlmoChatCoordinator} from './almo/almo-chat.coordinator';
 import {AlmoComposerDirective} from './almo/almo-composer.directive';
@@ -117,6 +118,7 @@ interface MessageHit {
     SocialSidebarResizeDirective,
     DatePipe,
     AlmoChatComponent,
+    AlmoPersonalityComponent,
     AlmoComposerDirective,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,

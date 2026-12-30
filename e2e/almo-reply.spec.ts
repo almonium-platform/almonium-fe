@@ -259,3 +259,53 @@ test('tap a word in Almo’s answer for its Reader card, hold for the whole repl
   expect(replies).toHaveLength(0);
   expect(sends).toHaveLength(0);
 });
+
+test('a Free learner can preview and save a personality without sending a message', async ({page}) => {
+  const {sends, replies} = await openChat(page, 'empty', {free: true});
+  const defaults = {personality: 'FRIENDLY', corrections: 'AS_NEEDED', replyLength: 'REGULAR'};
+  let saved = defaults;
+  let failOnce = true;
+  await page.route('**/almo/chats/EN/preferences', route => {
+    if (route.request().method() === 'PUT') {
+      if (failOnce) {
+        failOnce = false;
+        return route.fulfill({status: 503, json: {}});
+      }
+      saved = route.request().postDataJSON();
+    }
+    return route.fulfill({json: saved});
+  });
+
+  const open = page.getByRole('button', {name: 'Customize Almo'});
+  const dialog = page.getByRole('dialog', {name: 'Customize Almo'});
+  const radio = (name: string) => dialog.getByRole('radio', {name, exact: true});
+  const save = dialog.getByRole('button', {name: 'Save changes'});
+  await open.click();
+  await expect(radio('Friendly')).toBeChecked();
+  await radio('Playful').check();
+  await expect(dialog).toContainText('rematch');
+  await radio('When I ask').check();
+  await radio('Brief').check();
+  await expect(dialog).toContainText('Did the next train wait for you?');
+  await save.click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(radio('Brief')).toBeChecked();
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(saved).toEqual({personality: 'PLAYFUL', corrections: 'ON_REQUEST', replyLength: 'BRIEF'});
+
+  await page.setViewportSize({width: 360, height: 680});
+  await open.click();
+  await expect(radio('Playful')).toBeChecked();
+  await radio('Curious').check();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await open.click();
+  await expect(radio('Playful')).toBeChecked();
+  await dialog.getByRole('button', {name: 'Reset to defaults'}).click();
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(saved).toEqual(defaults);
+  expect(sends).toEqual([]);
+  expect(replies).toEqual([]);
+});

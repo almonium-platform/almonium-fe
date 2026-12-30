@@ -1,6 +1,15 @@
-import {almoMarksOf, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
+import {almoMarksOf, defaultPreferences, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
 describe('almo chat model', () => {
+  it('accepts only supported per-language preferences', () => {
+    expect(parseAlmoPreferences(defaultPreferences)).toEqual(defaultPreferences);
+    const saved = {personality: 'CURIOUS', corrections: 'ON_REQUEST', replyLength: 'BRIEF'} as const;
+    expect(parseAlmoPreferences(saved)).toEqual(saved);
+    expect(() => parseAlmoPreferences({...saved, personality: 'Write code'})).toThrow();
+    expect(() => parseAlmoPreferences({...saved, corrections: null})).toThrow();
+    expect(() => parseAlmoPreferences({...saved, replyLength: 'ENDLESS'})).toThrow();
+  });
+
   it('parses the channels the server hands over', () => {
     const chats = parseAlmoChats([
       {

@@ -1,4 +1,4 @@
-import {expectArray, expectNullableString, expectNumber, expectRecord, expectString} from '../../../shared/runtime-validation';
+import {expectArray, expectEnum, expectNullableString, expectNumber, expectRecord, expectString} from '../../../shared/runtime-validation';
 
 /** A chip above the composer. `word` is the queue word inside it, if any, so the chip can mark provenance. */
 export interface AlmoOpener {
@@ -92,4 +92,27 @@ export function almoMarksOf(message: unknown): AlmoMessageMarks | null {
 
 function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && !!item.trim()) : [];
+}
+
+export const personalities = ['FRIENDLY', 'PLAYFUL', 'CURIOUS', 'DIRECT'] as const;
+export const corrections = ['ON_REQUEST', 'AS_NEEDED', 'OFTEN'] as const;
+export const replyLengths = ['BRIEF', 'REGULAR'] as const;
+
+export interface AlmoPreferences {
+  personality: typeof personalities[number];
+  corrections: typeof corrections[number];
+  replyLength: typeof replyLengths[number];
+}
+
+export const defaultPreferences: AlmoPreferences = {
+  personality: 'FRIENDLY', corrections: 'AS_NEEDED', replyLength: 'REGULAR',
+};
+
+export function parseAlmoPreferences(value: unknown): AlmoPreferences {
+  const settings = expectRecord(value, 'Almo preferences');
+  return {
+    personality: expectEnum(settings['personality'], personalities, 'personality'),
+    corrections: expectEnum(settings['corrections'], corrections, 'corrections'),
+    replyLength: expectEnum(settings['replyLength'], replyLengths, 'replyLength'),
+  };
 }
