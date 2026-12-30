@@ -3,7 +3,7 @@ import {afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Element
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {distinctUntilChanged, Observable, Subscription} from 'rxjs';
+import {distinctUntilChanged, Observable, of, Subscription} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {LanguageNameService} from '../../services/language-name.service';
@@ -35,6 +35,8 @@ export class FluencyComponent {
   private readonly injector = inject(Injector);
   private readonly comparison = viewChild<ElementRef<HTMLElement>>('comparison');
   private request?: Subscription;
+  private lastCheck?: {key: string; result: Feedback};
+
   protected readonly names = inject(LanguageNameService);
   protected language = LanguageCode.EN;
   protected mode: Mode = 'write';
@@ -44,7 +46,10 @@ export class FluencyComponent {
   protected feedback?: Feedback;
   protected original: {text: string; marked: boolean}[] = [];
   protected hidden = false;
-  protected busy = '';
+  protected busy: 'check' | 'prepare' | '' = '';
+  protected get status() {
+    return this.busy === 'check' ? $localize`Checking your phrasing…` : $localize`Preparing three sentences…`;
+  }
   protected error = '';
 
   constructor() {
@@ -52,6 +57,7 @@ export class FluencyComponent {
     inject(TargetLanguageDropdownService).currentLanguage$.pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(language => {
         this.cancel();
+        this.lastCheck = undefined;
         this.language = language;
         this.mode = 'write';
         this.drafts = {write: '', translate: '', imitate: ''};
@@ -81,6 +87,10 @@ export class FluencyComponent {
 
   protected choose(mode: Mode) {
     if (mode === this.mode) return;
+    if (this.busy === 'prepare' && !this.exercise && mode !== 'write') {
+      this.mode = mode;
+      return;
+    }
     this.cancel();
     this.mode = mode;
     if (mode !== 'write' && !this.exercise) this.more();
@@ -93,7 +103,7 @@ export class FluencyComponent {
       return;
     }
     this.send(this.http.post<{exercises: Exercise[]}>(AppConstants.API_URL + '/fluency/' + this.language + '/prompts',
-      null, {withCredentials: true, params: {bridge: this.bridge}}), $localize`Preparing three sentences…`, result => {
+      null, {withCredentials: true, params: {bridge: this.bridge}}), 'prepare', result => {
       this.exercises = result.exercises;
       this.advance(0);
     });
@@ -116,8 +126,11 @@ export class FluencyComponent {
     }
     const body = {text, bridge: this.bridge, source: this.exercise?.source,
       example: this.mode === 'imitate' ? this.exercise?.example : undefined};
-    this.send(this.http.post<Feedback>(AppConstants.API_URL + '/fluency/' + this.language + '/feedback',
-      body, {withCredentials: true}), $localize`Checking your phrasing…`, result => {
+    const key = JSON.stringify([this.level, body]);
+    const response = this.lastCheck?.key === key ? of(this.lastCheck.result) :
+      this.http.post<Feedback>(AppConstants.API_URL + '/fluency/' + this.language + '/feedback', body, {withCredentials: true});
+    this.send(response, 'check', result => {
+      this.lastCheck = {key, result};
       this.feedback = result;
       let cursor = 0;
       this.original = [];
@@ -131,9 +144,9 @@ export class FluencyComponent {
     });
   }
 
-  private send<T>(call: Observable<T>, message: string, done: (result: T) => void) {
+  private send<T>(call: Observable<T>, operation: 'check' | 'prepare', done: (result: T) => void) {
     this.error = '';
-    this.busy = message;
+    this.busy = operation;
     this.request = call.subscribe({
       next: result => { this.busy = ''; done(result); },
       error: (e: HttpErrorResponse) => {

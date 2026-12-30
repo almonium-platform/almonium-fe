@@ -24,10 +24,14 @@
         <p class="phrase" dir="auto" [attr.lang]="bridge">{{ task.source }}</p>
       }
       @if (mode === 'imitate') {
-        @if (!hidden || feedback) { <p class="phrase" dir="auto" [attr.lang]="language">{{ task.example }}</p> }
-        @if (!feedback) {
+        @if (!hidden || feedback || busy === 'check') { <p class="phrase" dir="auto" [attr.lang]="language">{{ task.example }}</p> }
+        @if (!feedback && !busy) {
           <button (click)="hidden = !hidden">@if (hidden) { <span i18n>Show example</span> } @else { <span i18n>Hide example</span> }</button>
         }
+      }
+      @if (mode === 'translate' && busy === 'check' && task.source.trim() !== task.example.trim()) {
+        <strong i18n>Model translation</strong>
+        <p class="phrase" dir="auto" [attr.lang]="language">{{ task.example }}</p>
       }
     </aside>
   }
@@ -83,7 +87,7 @@
   } @else if (!busy) {
     <button (click)="more()" i18n>Try again</button>
   }
-  @if (busy) { <p role="status">{{ busy }}</p> }
+  @if (busy) { <p role="status">{{ status }}</p> }
   @if (error) { <p role="alert">{{ error }}</p> }
   <footer i18n>AI feedback in {{ names.getLanguageName(bridge) }} can contain mistakes. Leave out private details.</footer>
 </main>

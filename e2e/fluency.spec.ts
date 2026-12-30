@@ -22,16 +22,24 @@ for (const width of [390, 1360]) {
     await page.setViewportSize({width, height: 850});
     await page.addInitScript(() => localStorage.setItem('current_language', JSON.stringify('EN')));
     const attempts: unknown[] = [];
+    let promptCount = 0;
+    let finishPrompts!: () => void;
+    const prompts = new Promise<void>(resolve => finishPrompts = resolve);
+    let finishCheck!: () => void;
+    const translation = new Promise<void>(resolve => finishCheck = resolve);
     await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
       const {pathname, searchParams} = new URL(route.request().url());
       if (pathname.endsWith('/users/me')) return route.fulfill({json: user});
       if (pathname.endsWith('/public/csrf/token')) return route.fulfill({body: 'token'});
       if (pathname.endsWith('/fluency/EN/prompts') && searchParams.get('bridge') === 'UK') {
+        promptCount++;
+        await prompts;
         return route.fulfill({json: {exercises: [exercise, {...exercise, source: 'Ще одне.'}, {...exercise, source: exercise.example}]}});
       }
       if (pathname.endsWith('/fluency/EN/feedback')) {
         attempts.push(route.request().postDataJSON());
         if (attempts.length === 1) return route.fulfill({status: 502, json: {}});
+        if (attempts.length === 3) await translation;
         return route.fulfill({json: feedback});
       }
       return route.fulfill({json: {}});
@@ -51,12 +59,24 @@ for (const width of [390, 1360]) {
     await expect(page.getByText('I got a shot.')).toBeVisible();
     await expect(page.getByText('I took a photograph.')).toBeVisible();
     await page.screenshot({path: info.outputPath('feedback.png'), fullPage: true, animations: 'disabled'});
+    await click('Edit and retry');
+    await click('Check phrasing');
+    await expect(page.locator('.natural')).toHaveText(feedback.natural);
+    expect(attempts).toHaveLength(2);
     await click('Translate');
+    await expect.poll(() => promptCount).toBe(1);
+    await click('Imitate');
+    await click('Translate');
+    finishPrompts();
     await expect(page.getByText(exercise.source)).toBeVisible();
+    expect(promptCount).toBe(1);
     await expect(page.getByText(exercise.example, {exact: true})).toHaveCount(0);
     await input.fill(text);
     await click('Check phrasing');
     await expect(page.getByText(exercise.example, {exact: true})).toBeVisible();
+    await expect(page.getByText('Checking your phrasing…')).toBeVisible();
+    finishCheck();
+    await expect(page.locator('.natural')).toHaveText(feedback.natural);
     expect(attempts[2]).toEqual({text, bridge: 'UK', source: exercise.source});
     await click('Imitate');
     await click('Hide example');
