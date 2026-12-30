@@ -11,6 +11,7 @@ import {CardgameApiService} from './cardgame-api.service';
 import {AutopilotChange, CardgameTableComponent} from './cardgame-table.component';
 import {CardIndex, GameAction, Room, RoomPlayer} from './cardgame.models';
 import {describeResult} from './cardgame-rules';
+import {RematchComponent} from './rematch.component';
 import {CardgameSocketService} from './cardgame-socket.service';
 
 interface LobbySeat {
@@ -28,7 +29,7 @@ type Busy = 'join' | 'bot' | 'start' | 'leave' | 'seat' | 'autopilot' | null;
  */
 @Component({
   selector: 'app-cardgame-room',
-  imports: [EmblemComponent, LoadingIndicatorComponent, RouterLink, AvatarComponent, CardgameTableComponent],
+  imports: [EmblemComponent, LoadingIndicatorComponent, RouterLink, AvatarComponent, CardgameTableComponent, RematchComponent],
   providers: [CardgameSocketService],
   templateUrl: './cardgame-room.component.html',
   styleUrl: './cardgame-room.component.less',

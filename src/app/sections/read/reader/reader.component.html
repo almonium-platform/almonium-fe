@@ -222,6 +222,9 @@
                   </button>
                 }
                 <button class="lookup-action" i18n type="button" (click)="openSelectionInDiscover()">Look up</button>
+                @if (selectedPassagePath) {
+                  <button class="lookup-action share-passage" i18n type="button" (click)="sharePassage()">Share to chat</button>
+                }
                 <button type="button" class="dismiss" aria-label="Dismiss word lookup" i18n-aria-label (click)="dismissLookupSelection()">×</button>
               </div>
               @if (selectionResult) {

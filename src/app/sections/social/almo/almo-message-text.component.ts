@@ -48,7 +48,7 @@ import {ReplyPart, replyParts, segmentAlmoText} from './almo-text-segments';
       </p>
     } @else if (embed; as link) {
       @if (caption) { <stream-message-text [message]="caption" /> }
-      <app-chat-embed [embed]="link" />
+      <app-chat-embed [embed]="link" [allowRematch]="true" />
     } @else {
       <stream-message-text [message]="message" [isQuoted]="isQuoted" [shouldTranslate]="shouldTranslate"></stream-message-text>
     }

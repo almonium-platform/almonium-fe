@@ -1,3 +1,5 @@
+import {passagePath} from '../../social/chat-embed';
+import {ChatShareService} from '../../social/share/chat-share.service';
 import {readerStory, Story} from '../../../games/book-games/book-games';
 import {BookGamesComponent} from '../../../games/book-games/book-games.component';
 import {ReadingExposures} from './visible-words';
@@ -157,6 +159,7 @@ interface WordCardRequest {
   providers: [ReaderDomService, ReaderProgressTracker],
 })
 export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterViewChecked {
+  private readonly chatShare = inject(ChatShareService);
   private cdRef = inject(ChangeDetectorRef);
   private readService = inject(ReadService);
   private readonly encounters = inject(EncountersService);
@@ -382,6 +385,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private translationRequest?: Subscription;
   protected selectedLookupText = '';
   private selectedLookupContext = '';
+  protected selectedPassagePath: string | null = null;
   private selectedLookupLanguage?: LanguageCode;
   /** The stretch of text the pill (N7) is placed against. */
   private selectedLookupRange: Range | null = null;
@@ -1257,6 +1261,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.selectedLookupText = text;
       this.selectedLookupContext = wordContext(paragraph, text, index).context;
       this.selectedLookupLanguage = language;
+      const slug = language && language !== this.cardLanguage ? this.companionSlug : this.bookSlug;
+      this.selectedPassagePath = this.signedIn && this.bookSlug && slug && this.currentChapter
+        ? passagePath(slug, this.currentChapter.key, text) : null;
       if (Array.from(text).length > 2000) this.selectionError = $localize`Select up to 2,000 characters to translate.`;
       this.selectedLookupRange = range.cloneRange();
       this.cdRef.detectChanges();
@@ -1344,6 +1351,13 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         finish();
       },
     });
+  }
+
+  protected sharePassage(): void {
+    const path = this.selectedPassagePath;
+    if (!path) return;
+    this.dismissLookupSelection();
+    void this.chatShare.open(path);
   }
 
   protected openSelectionInDiscover(): void {

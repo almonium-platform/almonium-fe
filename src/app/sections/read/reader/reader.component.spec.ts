@@ -1,3 +1,4 @@
+import {ChatShareService} from '../../social/share/chat-share.service';
 import {provideHttpClient} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {DirectoryService} from '../directory/directory.service';
@@ -125,6 +126,21 @@ describe('ReaderComponent', () => {
     paragraph.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
     fixture.detectChanges();
   }
+
+  it('offers a chapter link for a signed-in reader selecting a published passage', () => {
+    const host = loadBook();
+    const open = spyOn(TestBed.inject(ChatShareService), 'open').and.resolveTo();
+    const text = 'It was on a dreary night of November.';
+    selectPassage(host, text);
+    expect(host.querySelector('.share-passage')).toBeNull();
+    Object.assign(fixture.componentInstance, {signedIn: true});
+    selectPassage(host, text);
+    host.querySelector<HTMLButtonElement>('.share-passage')!.click();
+    expect(open).toHaveBeenCalledOnceWith('/books/modern-flirtations/11?passage=' + encodeURIComponent(text));
+    Object.assign(fixture.componentInstance, {bookSlug: null});
+    selectPassage(host, text);
+    expect(host.querySelector('.share-passage')).toBeNull();
+  });
 
   it('translates longer selections only on request and drops stale responses', () => {
     const host = loadBook();

@@ -16,9 +16,9 @@ describe('Stream message previews', () => {
       previewCard: jasmine.createSpy().and.returnValue(of({language: 'FR', word: {entry: 'mer', translations: ['sea'], examples: []}})),
       previewDeck: jasmine.createSpy().and.returnValue(of({status: 'REVOKED', title: 'Old title'})),
     };
-    const books = {getPublicBook: jasmine.createSpy().and.returnValue(throwError(() => new Error('offline')))};
+    const books = {getPublicPassage: jasmine.createSpy(), getPublicBook: jasmine.createSpy().and.returnValue(throwError(() => new Error('offline')))};
     const art = {for: jasmine.createSpy().and.returnValue(null)};
-    const games = {room: jasmine.createSpy().and.returnValue(of({status: 'LOBBY', players: [{}], seats: 4}))};
+    const games = {createRoom: jasmine.createSpy(), room: jasmine.createSpy().and.returnValue(of({status: 'LOBBY', players: [{}], seats: 4}))};
     TestBed.configureTestingModule({
       imports: [AlmoMessageTextComponent],
       providers: [
@@ -136,6 +136,41 @@ describe('Stream message previews', () => {
     await send(url);
     expect(root.textContent).toContain('Preview unavailable');
     expect(root.querySelector('a')?.getAttribute('href')).toBe(url);
+  });
+
+  it('attributes only a verified quotation and links to the highlighted passage', async () => {
+    const {root, send, books} = bubble();
+    const book = {title: 'Emma', author: 'Jane Austen', language: 'EN', hook: 'Not the quote', workSlug: 'emma'};
+    books.getPublicPassage.and.returnValue(of({book, chapter: 'Chapter I', text: 'The real quote.'}));
+    const url = environment.feUrl + '/books/emma-en/4?passage=The%20real%20quote.';
+    await send(url);
+    expect(books.getPublicPassage).toHaveBeenCalledOnceWith('emma-en', 4, 'The real quote.');
+    expect(root.querySelector('.quotation')?.textContent).toBe('The real quote.');
+    expect(root.querySelector('.chapter')?.textContent).toBe('Chapter I');
+    expect(root.textContent).toContain('Jane Austen');
+    expect(root.textContent).not.toContain(book.hook);
+    expect(root.querySelector('a')?.href).toBe(url);
+    books.getPublicPassage.and.returnValue(throwError(() => new Error('not found')));
+    await send(url + 'invented');
+    expect(root.querySelector('.quotation')).toBeNull();
+    expect(root.textContent).not.toContain('invented');
+  });
+
+  it('respects a shared win and creates a fresh table only on an explicit rematch', async () => {
+    const {root, send, games} = bubble();
+    games.room.and.returnValue(of({
+      status: 'FINISHED', seats: 3, result: {winners: [1, 2], levels: [9, 7, 8]},
+      players: ['Olena', 'Marta', 'Ivan'].map((username, seat) => ({seat, username})),
+    }));
+    games.createRoom.and.returnValue(throwError(() => new Error('offline')));
+    await send(environment.feUrl + '/play/cardgame/' + id + '?result=1');
+    expect(root.querySelector('.label')?.textContent).toContain('Game results');
+    expect(root.querySelectorAll('.winner').length).toBe(2);
+    expect(root.querySelector('.winner')?.textContent).toContain('Ivan');
+    expect(root.querySelector('.winner')?.textContent).toContain('Level 8');
+    expect(games.createRoom).not.toHaveBeenCalled();
+    root.querySelector<HTMLButtonElement>('app-rematch button')!.click();
+    expect(games.createRoom).toHaveBeenCalledOnceWith(3);
   });
 
   it('leaves quotes and Almo messages with their existing renderers', async () => {

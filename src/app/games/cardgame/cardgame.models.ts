@@ -16,6 +16,8 @@ export interface RoomPlayer {
 
 export interface GameResult {
   winners: number[];
+  /** Finished rooms include the final level of each seat. */
+  levels?: number[];
   /** `level_10`, `clock`, `duel`, `shared`, `gold` or `stopped`. */
   reason: string;
 }

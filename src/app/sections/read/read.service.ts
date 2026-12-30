@@ -29,7 +29,7 @@ import {
   parseTranslationRequestQuota,
 } from './translation-order.model';
 import {concat, EMPTY, Observable, of} from "rxjs";
-import {expectBoolean, expectRecord} from '../../shared/runtime-validation';
+import {expectBoolean, expectRecord, expectString} from '../../shared/runtime-validation';
 import {parseSessionUrlResponse} from '../../models/plan.model';
 import {BookChapter, parseBookChapters} from './book-chapter.model';
 import {BookSource, bookSourceUrl, ProgressTarget, progressUrl} from './book-source';
@@ -77,6 +77,17 @@ export class ReadService {
   getPublicBook(editionSlug: string): Observable<Book> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_BOOKS_URL}/${editionSlug}`)
       .pipe(map(value => parseBook(value)));
+  }
+
+  getPublicPassage(slug: string, chapter: number, text: string): Observable<{book: Book; chapter: string; text: string}> {
+    const url = `${AppConstants.PUBLIC_BOOKS_URL}/${slug}/chapters/${chapter}/passage`;
+    return this.http.get<unknown>(url, {params: {text}}).pipe(map(value => {
+      const passage = expectRecord(value, 'passage');
+      return {
+        book: parseBook(passage['book']), chapter: expectString(passage['chapter'], 'passage.chapter'),
+        text: expectString(passage['text'], 'passage.text'),
+      };
+    }));
   }
 
   getChapters(source: BookSource): Observable<BookChapter[]> {

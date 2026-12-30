@@ -106,6 +106,15 @@
   max-height: 50dvh;
   overflow: auto;
   .selection-actions { display: flex; align-items: center; gap: .125rem; }
+  @media (max-width: 30rem) {
+    &:has(.share-passage) { border-radius: var(--radius-block); }
+    .selection-actions:has(.share-passage) {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      button:first-child:not(.lookup-action) { grid-column: span 2; }
+      button.dismiss { grid-column: 3; grid-row: 1; }
+    }
+  }
   &.has-result { width: 26rem; border-radius: var(--radius-block); }
   p { user-select: text; overflow-wrap: anywhere; margin: .25rem .75rem .65rem; color: var(--text-color); font: 1rem/1.55 var(--font-family-ui); }
   a { display: block; margin: 0 .75rem .6rem; line-height: 0; }

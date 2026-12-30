@@ -11,7 +11,11 @@
       <section class="panel result" aria-labelledby="cardgame-result-title">
         <p i18n class="eyebrow">The game is over</p>
         <h1 id="cardgame-result-title">{{ resultText() }}</h1>
-        <a i18n class="primary-action" routerLink="/play/cardgame">Back to the tables</a>
+        <div class="lobby-actions">
+          <app-rematch [seats]="room.seats" />
+          <button type="button" class="secondary-action" (click)="chatShare.open(invitePath() + '?result=1')" i18n>Share result</button>
+          <a i18n class="text-action" routerLink="/play/cardgame">Back to the tables</a>
+        </div>
       </section>
     }
 

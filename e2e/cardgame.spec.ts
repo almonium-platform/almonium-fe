@@ -398,6 +398,29 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
+test('shares a finished scorecard and creates a same-size rematch only on request', async ({page}) => {
+  const result = {winners: [1], reason: 'level_10', levels: [7, 10, 6, 4]};
+  await mockGame(page, {room: room('FINISHED', {result}), update: read('over')});
+  const rematchId = '01989f47-4c2a-7a10-9e5b-751983624a44';
+  const created: unknown[] = [];
+  await page.route(/\/v1\/cardgame\/rooms$/, route => {
+    created.push(route.request().postDataJSON());
+    return route.fulfill({json: room('LOBBY', {id: rematchId, players: players.slice(0, 1)})});
+  });
+  await page.goto(`/play/cardgame/${GAME}`);
+  await page.getByRole('button', {name: 'Share result'}).click();
+  const preview = page.locator('dialog app-chat-embed');
+  await expect(preview.locator('a')).toHaveAttribute('href', new RegExp(GAME + '\\?result=1$'));
+  await expect(preview.locator('.winner')).toContainText('marta');
+  await expect(preview.locator('.winner')).toContainText('Level 10');
+  await expect(preview.getByRole('button')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  expect(created).toEqual([]);
+  await page.getByRole('button', {name: 'Rematch'}).click();
+  await expect(page).toHaveURL(new RegExp(rematchId + '$'));
+  expect(created).toEqual([{seats: 4}]);
+});
+
 test('invite friends sends separate captioned Stream messages without leaving the lobby', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await mockGame(page, {room: room('LOBBY', {players: players.slice(0, 2)})});
