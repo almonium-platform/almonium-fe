@@ -18,7 +18,6 @@ a {
 }
 
 .picture { display: block; width: 100%; aspect-ratio: 1200 / 630; }
-.cover { width: 3rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }
 .body { display: flex; gap: .625rem; padding: .75rem; align-items: center; }
 .copy { min-width: 0; display: grid; gap: .2rem; overflow-wrap: anywhere; }
 .label, .arrow { color: var(--link-color); font: 500 .75rem/1.35 var(--font-family-ui); }
@@ -32,3 +31,35 @@ strong, .detail {
 }
 strong { font: 600 1.125rem/1.35 var(--font-family-reading); }
 .detail { font: 400 .8125rem/1.45 var(--font-family-ui); }
+
+:host(.book) {
+  width: min(20rem, 60vw);
+  .body { padding: .9rem; gap: .9rem; }
+  .copy { flex: 1; gap: .3rem; }
+  .label { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; margin-bottom: .125rem; }
+  strong { font-size: clamp(1rem, 4.6vw, 1.25rem); line-height: 1.2; text-wrap: balance; -webkit-line-clamp: 3; }
+  .detail { color: var(--subhead-color); font-size: .875rem; }
+}
+
+.cover {
+  flex: 0 0 30%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-paper);
+  box-shadow: var(--shadow-book-short);
+}
+.level {
+  border-radius: 999px;
+  padding: .1rem .45rem;
+  background: var(--link-tint);
+  font-size: .6875rem;
+}
+.hook {
+  display: block;
+  border-top: 1px solid var(--hairline-color);
+  padding: .7rem .9rem .8rem;
+  background: var(--nested-color);
+  color: var(--text-color);
+  font: italic 400 .875rem/1.5 var(--font-family-reading);
+  overflow-wrap: anywhere;
+}
