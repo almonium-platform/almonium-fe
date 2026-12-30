@@ -155,7 +155,7 @@
           </p>
           @if (sentence.translation) {
             <p class="translation" dir="auto" [attr.lang]="breakdown.translationTarget" aria-live="polite">{{ sentence.translation }}</p>
-            <a class="translation-credit" href="https://translate.google.com/" rel="noopener noreferrer" target="_blank" aria-label="Google Translate">
+            <a class="translation-credit" href="https://translate.google.com/" rel="noopener noreferrer" target="_blank" i18n-aria-label aria-label="Google Translate">
               <img class="wordmark-light" src="assets/google-translate/color.png" alt="" width="176" height="16">
               <img class="wordmark-dark" src="assets/google-translate/white.png" alt="" width="176" height="16">
             </a>
