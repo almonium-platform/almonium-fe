@@ -110,6 +110,17 @@ describe('DiscoverComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  for (const phrase of ['bright colour', 'colour of sth']) {
+    it(`highlights the searched usage ${phrase} under its parent`, async () => {
+      const lookup = lookupOf([]);
+      lookup.entry = phrase.toUpperCase();
+      lookup.senses = [{...lookup.senses[0], frames: ['colour of sth'], collocations: ['bright colour', 'colour of the sky']}];
+      const view = await render(lookup, null, {text: lookup.entry, language: 'en'});
+      expect(view.querySelector('#entry-title')?.textContent).toContain('colour');
+      expect(Array.from(view.querySelectorAll('.usage-match'), el => el.textContent)).toEqual([phrase]);
+    });
+  }
+
   it('shows a cached full breakdown to guests and opens the chosen occurrence without reanalysis', async () => {
     const text = 'A river bank opposite the bank.';
     const rows = [

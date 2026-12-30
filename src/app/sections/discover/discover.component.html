@@ -589,7 +589,7 @@
                         <span i18n class="label">Patterns</span>
                         <span class="values">
                           @for (frame of row.sense.frames; track $index) {
-                            <span class="pattern"><span class="frame">@for (part of frameParts(frame, row.sense.headword); track $index) {<span [class]="part.kind">{{ part.text }}</span>}</span>
+                            <span class="pattern"><span class="frame" [class.usage-match]="matchesUsage(frame)">@for (part of frameParts(frame, row.sense.headword); track $index) {<span [class]="part.kind">{{ part.text }}</span>}</span>
                               @if (row.sense.patterns?.[frame]; as pattern) { <span class="expanded">{{ pattern }}</span> }
                             </span>
                           }
@@ -601,7 +601,7 @@
                       <p class="said-with">
                         <span i18n class="label">Goes with</span>
                         <span class="values">
-                          @for (collocation of shown; track $index) { <span class="collocation">{{ collocation }}</span> }
+                          @for (collocation of shown; track $index) { <span class="collocation" [class.usage-match]="matchesUsage(collocation)">{{ collocation }}</span> }
                           @if (shown.length < row.sense.collocations.length) { <span i18n class="rest">{{ row.sense.collocations.length - shown.length }} more</span> }
                         </span>
                       </p>
