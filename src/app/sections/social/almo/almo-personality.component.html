@@ -25,6 +25,16 @@
     @let prefs = draft();
     <fieldset [disabled]="state() === 'saving'">
       <legend i18n>Personality</legend>
+      <label class="sharing">
+        <input #shared type="checkbox" role="switch" [checked]="prefs.useSharedPersonality"
+               (change)="share(shared.checked)">
+        <span i18n>Use shared personality</span>
+      </label>
+      @if (prefs.useSharedPersonality) {
+        <p class="scope" i18n>Changes apply to every language using this personality.</p>
+      } @else {
+        <p class="scope" i18n>Only for {{ languageName() }}. The shared personality stays {{ labels[prefs.sharedPersonality] }}.</p>
+      }
       <div class="choices tones">
         @for (tone of personalities; track tone) {
           <label>
@@ -41,6 +51,7 @@
         </div>
       </div>
     </fieldset>
+    <p class="local" i18n>Corrections and reply length apply only to {{ languageName() }}.</p>
     <fieldset [disabled]="state() === 'saving'">
       <legend i18n>Corrections</legend>
       <div class="choices">
@@ -64,12 +75,17 @@
         }
       </div>
     </fieldset>
-    @if (state() === 'saveFailed') {
+    @if (state() === 'conflict') {
+      <p role="alert" i18n>The shared personality changed. Reload to see the latest settings.</p>
+    } @else if (state() === 'saveFailed') {
       <p role="alert" i18n>Couldn’t save your changes. Please try again.</p>
     }
     <footer>
       @if (state() === 'saving') {
         <p role="status" i18n>Saving preferences…</p>
+      } @else if (state() === 'conflict') {
+        <button type="button" (click)="sheet.close()" i18n>Cancel</button>
+        <button type="button" class="primary" (click)="open()" i18n>Reload</button>
       } @else {
         <button type="button" (click)="reset()" i18n>Reset to defaults</button>
         <button type="button" class="primary" (click)="save()" i18n>Save changes</button>

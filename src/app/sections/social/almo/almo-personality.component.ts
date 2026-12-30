@@ -1,4 +1,6 @@
-import {Component, DestroyRef, ElementRef, OnChanges, SimpleChanges, inject, input, signal, viewChild} from '@angular/core';
+import {Component, DestroyRef, ElementRef, OnChanges, SimpleChanges, computed, inject, input, signal, viewChild} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
+import {LanguageNameService} from '../../../services/language-name.service';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subscription} from 'rxjs';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
@@ -16,10 +18,12 @@ export class AlmoPersonalityComponent implements OnChanges {
   readonly chatName = input.required<string>();
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
   private readonly api = inject(AlmoChatService);
+  private readonly languages = inject(LanguageNameService);
+  protected readonly languageName = computed(() => this.languages.getLanguageName(this.language()));
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
   protected readonly draft = signal<AlmoPreferences>(defaultPreferences);
-  protected readonly state = signal<'loading' | 'ready' | 'failed' | 'saving' | 'saveFailed'>('loading');
+  protected readonly state = signal<'loading' | 'ready' | 'failed' | 'saving' | 'saveFailed' | 'conflict'>('loading');
   protected readonly personalities = personalities;
   protected readonly frequencies = corrections;
   protected readonly lengths = replyLengths;
@@ -71,8 +75,15 @@ export class AlmoPersonalityComponent implements OnChanges {
     this.draft.update(current => ({...current, ...patch}));
   }
 
+  protected share(enabled: boolean): void {
+    const {personality, sharedPersonality} = this.draft();
+    this.change({useSharedPersonality: enabled, personality: enabled ? sharedPersonality : personality});
+  }
+
   protected reset(): void {
-    this.draft.set(defaultPreferences);
+    const {sharedPersonality, useSharedPersonality} = this.draft();
+    this.draft.set({...defaultPreferences, sharedPersonality,
+      personality: useSharedPersonality ? defaultPreferences.personality : sharedPersonality});
   }
 
   protected save(): void {
@@ -80,7 +91,7 @@ export class AlmoPersonalityComponent implements OnChanges {
     this.state.set('saving');
     this.request = this.api.savePreferences(this.language(), this.draft()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.sheet().nativeElement.close(),
-      error: () => this.state.set('saveFailed'),
+      error: (error: HttpErrorResponse) => this.state.set(error.status === 409 ? 'conflict' : 'saveFailed'),
     });
   }
 }

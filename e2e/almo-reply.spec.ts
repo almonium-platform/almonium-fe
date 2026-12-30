@@ -317,7 +317,7 @@ test('tap a word in Almo’s answer for its Reader card, hold for the whole repl
 
 test('a Free learner can preview and save a personality without sending a message', async ({page}) => {
   const {sends, replies} = await openChat(page, 'empty', {free: true});
-  const defaults = {personality: 'FRIENDLY', corrections: 'AS_NEEDED', replyLength: 'REGULAR'};
+  const defaults = {personality: 'FRIENDLY', sharedPersonality: 'FRIENDLY', useSharedPersonality: true, corrections: 'AS_NEEDED', replyLength: 'REGULAR'};
   let saved = defaults;
   let failOnce = true;
   await page.route('**/almo/chats/EN/preferences', route => {
@@ -326,7 +326,11 @@ test('a Free learner can preview and save a personality without sending a messag
         failOnce = false;
         return route.fulfill({status: 503, json: {}});
       }
-      saved = route.request().postDataJSON();
+      const next = route.request().postDataJSON();
+      if (next.useSharedPersonality && next.sharedPersonality !== saved.sharedPersonality) {
+        return route.fulfill({status: 409, json: {}});
+      }
+      saved = {...next, sharedPersonality: next.useSharedPersonality ? next.personality : saved.sharedPersonality};
     }
     return route.fulfill({json: saved});
   });
@@ -336,6 +340,8 @@ test('a Free learner can preview and save a personality without sending a messag
   const radio = (name: string) => dialog.getByRole('radio', {name, exact: true});
   const save = dialog.getByRole('button', {name: 'Save changes'});
   await open.click();
+  const shared = dialog.getByRole('switch', {name: 'Use shared personality'});
+  await expect(shared).toBeChecked();
   await expect(radio('Friendly')).toBeChecked();
   await radio('Playful').check();
   await expect(dialog).toContainText('rematch');
@@ -347,7 +353,7 @@ test('a Free learner can preview and save a personality without sending a messag
   await expect(radio('Brief')).toBeChecked();
   await save.click();
   await expect(dialog).toBeHidden();
-  expect(saved).toEqual({personality: 'PLAYFUL', corrections: 'ON_REQUEST', replyLength: 'BRIEF'});
+  expect(saved).toEqual({...defaults, personality: 'PLAYFUL', sharedPersonality: 'PLAYFUL', corrections: 'ON_REQUEST', replyLength: 'BRIEF'});
 
   await page.setViewportSize({width: 360, height: 680});
   await open.click();
@@ -357,6 +363,30 @@ test('a Free learner can preview and save a personality without sending a messag
   await expect(dialog).toBeHidden();
   await open.click();
   await expect(radio('Playful')).toBeChecked();
+  await shared.uncheck();
+  await expect(dialog).toContainText('Only for English');
+  await radio('Direct').check();
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(saved).toMatchObject({personality: 'DIRECT', sharedPersonality: 'PLAYFUL', useSharedPersonality: false});
+  await open.click();
+  await expect(shared).not.toBeChecked();
+  await expect(radio('Direct')).toBeChecked();
+  await shared.check();
+  await expect(radio('Playful')).toBeChecked();
+  await expect(radio('Brief')).toBeChecked();
+  await expect(radio('When I ask')).toBeChecked();
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(saved.useSharedPersonality).toBe(true);
+
+  await open.click();
+  await expect(radio('Playful')).toBeChecked();
+  saved = {...saved, personality: 'CURIOUS', sharedPersonality: 'CURIOUS'};
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('shared personality changed');
+  await dialog.getByRole('button', {name: 'Reload'}).click();
+  await expect(radio('Curious')).toBeChecked();
   await dialog.getByRole('button', {name: 'Reset to defaults'}).click();
   await save.click();
   await expect(dialog).toBeHidden();

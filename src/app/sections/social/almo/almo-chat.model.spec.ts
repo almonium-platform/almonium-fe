@@ -1,11 +1,14 @@
 import {almoMarksOf, defaultPreferences, parseAlmoMemory, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
 describe('almo chat model', () => {
-  it('accepts only supported per-language preferences', () => {
+  it('validates the shared personality and language override', () => {
     expect(parseAlmoPreferences(defaultPreferences)).toEqual(defaultPreferences);
-    const saved = {personality: 'CURIOUS', corrections: 'ON_REQUEST', replyLength: 'BRIEF'} as const;
+    const saved = {personality: 'CURIOUS', sharedPersonality: 'PLAYFUL', useSharedPersonality: false,
+      corrections: 'ON_REQUEST', replyLength: 'BRIEF'} as const;
     expect(parseAlmoPreferences(saved)).toEqual(saved);
     expect(() => parseAlmoPreferences({...saved, personality: 'Write code'})).toThrow();
+    expect(() => parseAlmoPreferences({...saved, sharedPersonality: 'Write code'})).toThrow();
+    expect(() => parseAlmoPreferences({...saved, useSharedPersonality: 'no'})).toThrow();
     expect(() => parseAlmoPreferences({...saved, corrections: null})).toThrow();
     expect(() => parseAlmoPreferences({...saved, replyLength: 'ENDLESS'})).toThrow();
   });

@@ -103,18 +103,23 @@ export const replyLengths = ['BRIEF', 'REGULAR'] as const;
 
 export interface AlmoPreferences {
   personality: typeof personalities[number];
+  sharedPersonality: typeof personalities[number];
+  useSharedPersonality: boolean;
   corrections: typeof corrections[number];
   replyLength: typeof replyLengths[number];
 }
 
 export const defaultPreferences: AlmoPreferences = {
-  personality: 'FRIENDLY', corrections: 'AS_NEEDED', replyLength: 'REGULAR',
+  personality: 'FRIENDLY', sharedPersonality: 'FRIENDLY', useSharedPersonality: true,
+  corrections: 'AS_NEEDED', replyLength: 'REGULAR',
 };
 
 export function parseAlmoPreferences(value: unknown): AlmoPreferences {
   const settings = expectRecord(value, 'Almo preferences');
   return {
     personality: expectEnum(settings['personality'], personalities, 'personality'),
+    sharedPersonality: expectEnum(settings['sharedPersonality'], personalities, 'sharedPersonality'),
+    useSharedPersonality: expectBoolean(settings['useSharedPersonality'], 'useSharedPersonality'),
     corrections: expectEnum(settings['corrections'], corrections, 'corrections'),
     replyLength: expectEnum(settings['replyLength'], replyLengths, 'replyLength'),
   };
