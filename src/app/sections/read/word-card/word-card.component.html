@@ -128,10 +128,12 @@
 
   <app-entry-draft [wanted]="lookup?.wanted" />
 
-  @if (contextParts.length > 0) {
+  @if (quotedContext; as quote) {
     <section class="plate__context">
       <span i18n class="plate__context-kicker">Where you met it</span>
-      <blockquote [attr.lang]="language.toLowerCase()"><q>@for (part of contextParts; track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</q></blockquote>
+      <blockquote [attr.lang]="language.toLowerCase()">
+        <app-context-preview [text]="quote" [entry]="highlight || entry" [wordStart]="wordStart" [marks]="quote === context ? marks : undefined" />
+      </blockquote>
       @if (source) { <span class="plate__source">{{ source }}</span> }
     </section>
   }

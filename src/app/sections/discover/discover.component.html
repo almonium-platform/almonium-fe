@@ -804,7 +804,10 @@
       }
 
       @if (lookup.sourceContext) {
-        <blockquote><span i18n class="section-label">Where you met it</span>{{ lookup.sourceContext }}</blockquote>
+        <blockquote>
+          <span i18n class="section-label">Where you met it</span>
+          <app-context-preview [text]="lookup.sourceContext" [entry]="wordTarget?.entry || lookup.entry" [wordStart]="wordTarget?.wordStart" />
+        </blockquote>
       }
       @if (canRequestEntry) {
         <button type="button" class="correction-action" (click)="requestEntry()" i18n>Generate dictionary entry</button>

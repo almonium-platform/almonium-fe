@@ -1,3 +1,4 @@
+import {ContextPreviewComponent} from '../../shared/context-preview.component';
 import {EncountersService} from '../../shared/word-history/encounters.service';
 import {WordHistoryComponent} from '../../shared/word-history/word-history.component';
 import {NgTemplateOutlet} from '@angular/common';
@@ -80,7 +81,7 @@ interface WordTarget {
 @Component({
   selector: 'app-discover',
   providers: [PronunciationPlayer],
-  imports: [WordHistoryComponent, MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [ContextPreviewComponent, WordHistoryComponent, MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],

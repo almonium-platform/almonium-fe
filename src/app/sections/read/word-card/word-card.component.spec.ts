@@ -12,7 +12,8 @@ import {ReturnPathService} from '../../../services/return-path.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {DiscoverLookup, DiscoverService, NO_ENTRY} from '../../discover/discover.service';
 import {EntryReportService} from '../../discover/report/entry-report.service';
-import {WordCardComponent, markedParts} from './word-card.component';
+import {markedParts} from '../../../shared/context-preview';
+import {WordCardComponent} from './word-card.component';
 
 describe('WordCardComponent', () => {
   const lookup: DiscoverLookup = {
@@ -166,6 +167,27 @@ describe('WordCardComponent', () => {
     const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
     element.querySelector<HTMLButtonElement>('.plate__resolve button')!.click();
     expect(router.parseUrl(remember.calls.mostRecent().args[0]).queryParamMap.get('wordStart')).toBe('11');
+  });
+
+  it('previews the tapped clause and expands without changing the selected occurrence', () => {
+    const view = render(false);
+    const prefix = '🙂 Bank ' + 'very '.repeat(30) + 'far away, ';
+    const clause = 'he sat beside the old Bank under the spreading trees;';
+    const context = prefix + clause + ' very'.repeat(30);
+    fixture.componentRef.setInput('context', context);
+    fixture.componentRef.setInput('wordStart', Array.from(prefix).length + clause.indexOf('Bank'));
+    fixture.detectChanges();
+    const quote = view.querySelector('blockquote q')!;
+    const toggle = view.querySelector<HTMLButtonElement>('blockquote button')!;
+    expect(quote.textContent).toBe('… ' + clause + ' …');
+    toggle.click();
+    fixture.detectChanges();
+    expect(quote.textContent).toBe(context);
+    expect(quote.querySelector('mark')?.textContent).toBe('Bank');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    toggle.click();
+    fixture.detectChanges();
+    expect(quote.textContent).toBe('… ' + clause + ' …');
   });
 
   it('marks every piece of a separated expression in the quoted sentence', () => {

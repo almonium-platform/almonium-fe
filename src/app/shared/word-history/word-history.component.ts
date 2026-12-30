@@ -1,3 +1,4 @@
+import {ContextPreviewComponent} from '../context-preview.component';
 import {DatePipe} from '@angular/common';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnChanges, OnDestroy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -6,7 +7,7 @@ import {EncountersService, WordEvent} from './encounters.service';
 
 @Component({
   selector: 'app-word-history',
-  imports: [DatePipe],
+  imports: [ContextPreviewComponent, DatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" [attr.aria-expanded]="open" (click)="toggle()">
@@ -25,7 +26,7 @@ import {EncountersService, WordEvent} from './encounters.service';
             @if (row.bookTitle) {
               <div dir="auto">{{row.bookTitle}} @if (row.chapter !== null && row.chapter !== undefined) {<span i18n> · Chapter {{row.chapter}}</span>}</div>
             }
-            @if (row.context) {<q dir="auto">{{row.context}}</q>}
+            @if (row.context) {<app-context-preview [text]="row.context" [entry]="row.entry" />}
           </li>
         }
       </ol>
@@ -43,9 +44,9 @@ import {EncountersService, WordEvent} from './encounters.service';
     ol { margin:0; padding:0; list-style:none; max-height:20rem; overflow:auto }
     li { position:relative; padding:.65rem .35rem .65rem 1.2rem; border-top:1px solid var(--hairline-color) }
     li::before { content:""; position:absolute; left:.2rem; top:1rem; width:.42rem; height:.42rem; border-radius:50%; background:var(--link-color) }
-    time, q { display:block; color:var(--subhead-color) }
+    time, app-context-preview { display:block; color:var(--subhead-color) }
     time { font-size:.74rem }
-    q { margin-top:.25rem; font-style:italic }
+    app-context-preview { margin-top:.25rem; font-style:italic }
   `,
 })
 export class WordHistoryComponent implements OnChanges, OnDestroy {

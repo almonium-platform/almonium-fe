@@ -1,3 +1,5 @@
+import {ContextMark} from '../../../shared/context-preview';
+import {ContextPreviewComponent} from '../../../shared/context-preview.component';
 import {EncountersService} from '../../../shared/word-history/encounters.service';
 import {WordHistoryComponent} from '../../../shared/word-history/word-history.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject} from '@angular/core';
@@ -71,29 +73,10 @@ const ARTICLE_GENDERS: Record<string, string> = {
  * shape. When no sense exists the primary action becomes the thing that can be done: write one.
  * No primary button on the card is ever disabled.
  */
-/** A stretch of the quoted sentence to mark, counted in the string's own units. */
-export interface ContextMark {
-  start: number;
-  length: number;
-}
-
-/** The sentence cut at every mark, in order; marks that overlap an earlier one are left out. */
-export function markedParts(context: string, marks: ContextMark[]): {text: string; hit: boolean}[] {
-  const parts: {text: string; hit: boolean}[] = [];
-  let cursor = 0;
-  for (const mark of [...marks].sort((a, b) => a.start - b.start)) {
-    if (mark.start < cursor || mark.length <= 0 || mark.start + mark.length > context.length) continue;
-    parts.push({text: context.slice(cursor, mark.start), hit: false}, {text: context.slice(mark.start, mark.start + mark.length), hit: true});
-    cursor = mark.start + mark.length;
-  }
-  parts.push({text: context.slice(cursor), hit: false});
-  return parts.filter(part => part.text.length > 0);
-}
-
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [ContextPreviewComponent, WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -258,23 +241,8 @@ export class WordCardComponent implements OnChanges {
     if (typeof this.reporting === 'number') this.closeReport();
   }
 
-  /** The sentence with the looked-up word marked, split so the template needs no innerHTML. */
-  protected get contextParts(): {text: string; hit: boolean}[] {
-    const context = this.wordStart === undefined ? this.nonBlank(this.lookup?.sourceContext) ?? this.context : this.context;
-    if (!context) return [];
-    if (this.marks && context === this.context) return markedParts(context, this.marks);
-    const needle = (this.highlight || this.entry).trim();
-    if (!needle) return [{text: context, hit: false}];
-    let index = this.wordStart === undefined
-      ? context.toLowerCase().indexOf(needle.toLowerCase())
-      : Array.from(context).slice(0, this.wordStart).join('').length;
-    if (index < 0 && this.highlight) index = context.toLowerCase().indexOf(this.entry.trim().toLowerCase());
-    if (index < 0) return [{text: context, hit: false}];
-    return [
-      {text: context.slice(0, index), hit: false},
-      {text: context.slice(index, index + needle.length), hit: true},
-      {text: context.slice(index + needle.length), hit: false},
-    ].filter(part => part.text.length > 0);
+  protected get quotedContext(): string {
+    return this.wordStart === undefined ? this.nonBlank(this.lookup?.sourceContext) ?? this.context : this.context;
   }
 
   /** An ambiguous entry still has meanings to show before the reader picks one. */
