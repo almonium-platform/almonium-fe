@@ -143,6 +143,9 @@
         <span dir="auto">{{ selected.definition || line(selected.translations) }}</span>
       </div>
     }
+    @if (signedIn && lookup) {
+      <app-word-history [language]="lookup.language" [entry]="lookup.entry" [revision]="saved ? 1 : 0" />
+    }
     <footer class="plate__actions">
       @if (saved) {
         <span i18n class="plate__save plate__save--done">Saved to review</span>

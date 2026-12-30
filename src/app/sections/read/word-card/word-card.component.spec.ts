@@ -1,3 +1,5 @@
+import {provideHttpClient} from '@angular/common/http';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Router, provideRouter} from '@angular/router';
 import {NEVER, of} from 'rxjs';
@@ -35,7 +37,7 @@ describe('WordCardComponent', () => {
     TestBed.configureTestingModule({
       imports: [WordCardComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         {provide: DiscoverService, useValue: {lookup: () => of(shown), contextAllowance: allowance, resolveWord, wanted: () => NEVER}},
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: () => of({})}},
@@ -53,6 +55,22 @@ describe('WordCardComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('records the displayed lookup with context before any decision to save', () => {
+    const view = render(true);
+    const request = TestBed.inject(HttpTestingController).expectOne(AppConstants.API_URL + '/encounters');
+    expect(request.request.body).toEqual(jasmine.objectContaining({
+      source: 'READER', kind: 'INSPECTED', language: 'DE', entries: ['Bank'], context: 'Er sitzt auf der Bank.',
+    }));
+    request.flush(null);
+    expect(view.querySelector('app-word-history')).not.toBeNull();
+  });
+
+  it('does not write or fetch private encounters for a guest', () => {
+    const view = render(false);
+    TestBed.inject(HttpTestingController).expectNone(() => true);
+    expect(view.querySelector('app-word-history')).toBeNull();
+  });
 
   it('waits for a choice on an ambiguous word and preserves an explicit first choice', () => {
     const view = render(true);

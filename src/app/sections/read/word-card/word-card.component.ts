@@ -1,3 +1,5 @@
+import {EncountersService} from '../../../shared/word-history/encounters.service';
+import {WordHistoryComponent} from '../../../shared/word-history/word-history.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
 import {Router} from '@angular/router';
@@ -91,7 +93,7 @@ export function markedParts(context: string, marks: ContextMark[]): {text: strin
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,6 +118,7 @@ export class WordCardComponent implements OnChanges {
   /** The reader's own upload the page is of, when it is not a library book. */
   @Input() sourceImportId: string | null = null;
   /** The chapter being read, as the reader numbers it, so a saved word remembers that too. */
+  @Input() displayChapter: number | null = null;
   @Input() sourceChapter: number | null = null;
   /** The edition's slug, which a report on the word names the book by. */
   @Input() bookSlug: string | null = null;
@@ -132,6 +135,7 @@ export class WordCardComponent implements OnChanges {
   /** The entry that was just kept, so the list behind the card can mark it. */
   @Output() savedEntry = new EventEmitter<string>();
 
+  private readonly encounters = inject(EncountersService);
   private readonly discoverService = inject(DiscoverService);
   private readonly cardService = inject(CardService);
   private readonly userInfoService = inject(UserInfoService);
@@ -241,8 +245,15 @@ export class WordCardComponent implements OnChanges {
     this.otherAccents = false;
   }
 
+  private observe(lookup: DiscoverLookup, kind: 'INSPECTED' | 'TRANSLATED'): void {
+    if (this.signedIn) this.encounters.record({language: lookup.language, entries: [lookup.entry],
+      source: 'READER', kind, bookTitle: this.source || undefined, chapter: this.displayChapter ?? undefined,
+      context: lookup.sourceContext ?? (this.context || undefined)});
+  }
+
   protected showDefinitions(definitions: boolean): void {
     if (!this.meanings || this.meanings.definitions === definitions) return;
+    if (!definitions && this.lookup) this.observe(this.lookup, 'TRANSLATED');
     this.meanings.definitions = definitions;
     if (typeof this.reporting === 'number') this.closeReport();
   }
@@ -343,6 +354,7 @@ export class WordCardComponent implements OnChanges {
       }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
+          if (!resolve && !refresh) this.observe(lookup, 'INSPECTED');
           const available = lookup.senses.filter(sense => sense.translations.length > 0 || !!sense.definition);
           const linked = this.senseId ? available.find(sense => sense.key === this.senseId) : undefined;
           this.contextual = lookup.resolutionStatus === 'matched' ? available.find(sense => sense === lookup.senses[0]) : linked;

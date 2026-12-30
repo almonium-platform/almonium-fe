@@ -23,6 +23,8 @@
         <a i18n class="explore-decks" routerLink="/decks">Explore decks</a>
       </header>
 
+      <app-word-history [language]="selectedLanguage" />
+
       @if (summary.leechCount > 0) {
         <section class="leeches" aria-labelledby="leeches-title">
           <p class="section-label" id="leeches-title">{{ leechHeading(summary.leechCount) }}</p>
@@ -51,7 +53,7 @@
       <div class="session-body">
       @if (!feedback) {
         <article class="paper-card prompt-card">
-          <div class="prompt-meta"><span class="intent-badge">{{ intentLabel(currentItem.intent) }}</span><span i18n>{{ savedAgo(currentItem.savedAt) }} · {currentItem.seenCount, plural, =1 {seen 1 time} other {seen {{currentItem.seenCount}} times}}</span></div>
+          <div class="prompt-meta"><span class="intent-badge">{{ intentLabel(currentItem.intent) }}</span><span i18n>{{ savedAgo(currentItem.savedAt) }} · {currentItem.seenCount, plural, =1 {reviewed once} other {reviewed {{currentItem.seenCount}} times}}</span></div>
           <h1>{{ currentItem.prompt }}</h1>
           @if (currentItem.sourceContext && currentItem.promptType === 'MEANING_RECALL') { <blockquote>{{ currentItem.sourceContext }}</blockquote> }
           <form (ngSubmit)="submitAnswer()">
@@ -94,6 +96,8 @@
             <p i18n class="result-mark">Not yet</p>@if (feedback.answer) { <p i18n>You wrote <strong>{{ feedback.answer }}</strong>.</p> } @else { <p i18n>You wrote <strong>nothing</strong>.</p> }<h1>{{ feedback.expectedAnswer }}</h1>
             @if (feedback.leech) { <p i18n class="leech-note">This prompt has now failed four times. The item is leaving the queue so it can return in a different form.</p> }
           }
+          <app-word-history [language]="currentItem.language" [revision]="mistypeRecorded ? 1 : 0"
+            [entry]="currentItem.promptType === 'MEANING_RECALL' ? currentItem.prompt : feedback.expectedAnswer" />
           <div class="answer-actions">
             <button i18n class="primary-button next-button" type="button" (click)="nextItem()" [disabled]="submitting">{isLastItem, select, true {See the record} other {Next word}}</button>
             @if (feedback.confusedWith) {

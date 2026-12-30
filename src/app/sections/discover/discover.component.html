@@ -450,6 +450,9 @@
             </p>
           }
         } @else if (selectedSense?.transcription) { <p class="transcription">{{ selectedSense?.transcription }}</p> }
+        @if (signedIn) {
+          <app-word-history [language]="lookup.language" [entry]="lookup.entry" [revision]="keptCards.size" />
+        }
         @if (lookup.provider === 'lexicon') {
           <app-affix-guide [language]="lookup.language" [word]="lookup.entry" />
         }

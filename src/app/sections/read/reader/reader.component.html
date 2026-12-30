@@ -289,6 +289,7 @@
                          [source]="other ? '' : bookTitle"
                          [sourceBookId]="other ? companionEdition?.id ?? null : bookSlug ? bookId : null"
                          [sourceImportId]="other || bookSlug ? null : bookId"
+                         [displayChapter]="other && !sharedChapters ? null : currentPlace?.group?.number ?? null"
                          [sourceChapter]="other && !sharedChapters ? null : currentChapter?.key ?? null"
                          [bookSlug]="other ? companionSlug : bookSlug" [level]="other ? companionEdition?.cefrLevel ?? null : bookLevel"
                          (closed)="closeRail()" (savedEntry)="onWordSaved($event)">

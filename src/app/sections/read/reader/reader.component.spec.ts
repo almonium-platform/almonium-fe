@@ -1,3 +1,5 @@
+import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {DirectoryService} from '../directory/directory.service';
 import {HttpErrorResponse, HttpResponse} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -59,7 +61,7 @@ describe('ReaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReaderComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         {provide: PassageTranslationService, useValue: {translate}},
         {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {

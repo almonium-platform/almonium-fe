@@ -40,8 +40,10 @@ honestly instead of filling the sheet with mock lexical content.
 5. **Contextual sense disambiguation.** Pasting a sentence stores context and lets the
    user choose a word, but it does not automatically select the correct sense. Doing so
    needs a deterministic disambiguator and canonical sense inventory.
-6. **Encounter history.** Discover/Reader do not record lookup events, repeated unkept
-   lookups, shelf occurrence counts, or the “looked up, not kept” list.
+6. **Encounter history.** Signed-in readers can open Word history from Discover, a reader word
+   card or review feedback. Review also lists all encounters in the active language, including
+   unsaved lookups. Filtering to a word there creates no new lookup. Shelf occurrence counts and
+   a dedicated filter for unsaved words remain open.
 7. **Reader inline sheet.** Reader now hands selected text and context to Discover; it
    does not yet open the full sheet as an inline drawer over the paragraph. Mobile word
    selection depends on the browser/WebView selection gesture rather than tap-level token
@@ -62,8 +64,7 @@ honestly instead of filling the sheet with mock lexical content.
     does not expose them on the sheet or offer a specific opposing word when the learner
     chooses Disambiguate.
 14. **Discover recommendations.** “From the chapter you are in,” above-level candidates,
-    and saved/lookup history panels require token-level book indexing, learner-level
-    estimates, and encounter storage.
+    and personalized suggestions require token-level book indexing and learner-level estimates.
 15. **Final emblem motion.** The loading state respects reduced motion and the Keep label
     changes in place, but the exact multi-blade unfold/fold emblem animation needs a
     reusable emblem-motion component and approved vector asset behavior.

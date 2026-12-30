@@ -1,3 +1,5 @@
+import {provideHttpClient} from '@angular/common/http';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick} from '@angular/core/testing';
 import {ActivatedRoute, Router, convertToParamMap, provideRouter} from '@angular/router';
 import {BehaviorSubject, Observable, Subject, of, throwError} from 'rxjs';
@@ -97,7 +99,7 @@ describe('DiscoverComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DiscoverComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
         {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({})), queryParamMap: of(convertToParamMap(query))}},
         {provide: DiscoverService, useValue: discoverService},
         {provide: EntryReportService, useValue: {report: reportSpy}},
@@ -112,6 +114,18 @@ describe('DiscoverComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('records an intentional lookup once and leaves history closed', async () => {
+    const view = await render(lookupOf([british]), 'en-GB', {text: 'colour'});
+    const http = TestBed.inject(HttpTestingController);
+    const request = http.expectOne(req => req.url.endsWith('/encounters'));
+    expect(request.request.body).toEqual(jasmine.objectContaining({
+      source: 'DISCOVER', kind: 'INSPECTED', language: 'EN', entries: ['colour'],
+    }));
+    request.flush(null);
+    expect(view.querySelector('app-word-history button')?.getAttribute('aria-expanded')).toBe('false');
+    http.verify();
+  });
 
   it('keeps the sounds and meanings of each parent on an independent sheet', async () => {
     const phrase = 'marry into money';
@@ -1524,7 +1538,7 @@ describe('DiscoverComponent', () => {
       TestBed.configureTestingModule({
         imports: [DiscoverComponent],
         providers: [
-          provideRouter([]),
+          provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({})), queryParamMap: of(convertToParamMap({text: 'word'}))}},
           {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
@@ -1878,7 +1892,7 @@ describe('DiscoverComponent', () => {
       await TestBed.configureTestingModule({
         imports: [DiscoverComponent],
         providers: [
-          provideRouter([]),
+          provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'Vogel'}))}},
           {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: localLookupSpy, suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
@@ -1929,7 +1943,7 @@ describe('DiscoverComponent', () => {
       await TestBed.configureTestingModule({
         imports: [DiscoverComponent],
         providers: [
-          provideRouter([]),
+          provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'Vogel'}))}},
           {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: localLookupSpy, suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
@@ -1970,7 +1984,7 @@ describe('DiscoverComponent', () => {
       await TestBed.configureTestingModule({
         imports: [DiscoverComponent],
         providers: [
-          provideRouter([]),
+          provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'bird'}))}},
           {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},

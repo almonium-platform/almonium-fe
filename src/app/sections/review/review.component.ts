@@ -1,3 +1,4 @@
+import {WordHistoryComponent} from '../../shared/word-history/word-history.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
@@ -19,7 +20,7 @@ type ReviewStage = 'overview' | 'session' | 'complete';
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, RouterLink],
+  imports: [WordHistoryComponent, FormsModule, RouterLink],
 })
 export class ReviewComponent implements OnInit, OnDestroy {
   private readonly reviewService = inject(ReviewService);

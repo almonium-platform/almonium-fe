@@ -1,3 +1,5 @@
+import {EncountersService} from '../../shared/word-history/encounters.service';
+import {WordHistoryComponent} from '../../shared/word-history/word-history.component';
 import {NgTemplateOutlet} from '@angular/common';
 import {AffixGuideComponent} from './affix-guide.component';
 import {affixQuery} from './affixes';
@@ -77,7 +79,7 @@ interface WordTarget {
 @Component({
   selector: 'app-discover',
   providers: [PronunciationPlayer],
-  imports: [MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [WordHistoryComponent, MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
@@ -89,6 +91,7 @@ export class DiscoverComponent implements OnInit {
 
   protected readonly readingLabel = readingLabel;
   protected readonly chromeStoreUrl = CHROME_STORE_URL;
+  private readonly encounters = inject(EncountersService);
   private readonly discoverService = inject(DiscoverService);
   private readonly breakdownService = inject(DiscoverBreakdownService);
   private readonly cardService = inject(CardService);
@@ -314,6 +317,7 @@ export class DiscoverComponent implements OnInit {
 
   protected showDefinitions(definitions: boolean): void {
     if (!this.meanings || this.meanings.definitions === definitions) return;
+    if (!definitions && this.lookup) this.observe(this.lookup, 'TRANSLATED');
     this.meanings.definitions = definitions;
     if (typeof this.reporting === 'number') this.closeReport();
   }
@@ -756,6 +760,7 @@ export class DiscoverComponent implements OnInit {
       .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: lookup => {
+          this.observe(lookup);
           this.showLookup(lookup, selectedSense ?? senseId, targetLexemeId);
           this.waitForEntry(lookup, entry, language, ask);
           addRecent(lookup.language, lookup.entry);
@@ -787,6 +792,7 @@ export class DiscoverComponent implements OnInit {
       next: whole => {
         const show = () => {
           this.loading = false;
+          this.observe(whole);
           this.showLookup(whole);
           this.waitForEntry(whole, text, language, ask);
         };
@@ -832,6 +838,7 @@ export class DiscoverComponent implements OnInit {
     this.privateText = null;
     this.closeReport();
     this.comparison = pair;
+    pair.forEach(word => this.observe(word));
     if (pair.every(lookup => lookup.senses.length)) {
       addRecent(pair[0].language, `${pair[0].entry} vs ${pair[1].entry}`);
       this.recents = readRecents(this.defaultFieldLanguage);
@@ -1111,6 +1118,11 @@ export class DiscoverComponent implements OnInit {
     return varietyLabel(this.lookup?.language ?? this.fieldLanguage, tag, this.locale);
   }
 
+  private observe(lookup: DiscoverLookup, kind: 'INSPECTED' | 'TRANSLATED' = 'INSPECTED'): void {
+    if (this.signedIn) this.encounters.record({language: lookup.language, entries: [lookup.entry],
+      source: 'DISCOVER', kind, context: lookup.sourceContext ?? undefined});
+  }
+
   private showLookup(lookup: DiscoverLookup, senseId?: string, targetLexemeId?: string): void {
     this.player.stop();
     this.comparison = null;
@@ -1291,6 +1303,8 @@ export class DiscoverComponent implements OnInit {
     passage.translationState = generate ? 'translating' : 'checking';
     this.breakdownService.translatePassage(passage, target, generate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: lines => {
+        if (generate && this.signedIn && lines.length) this.encounters.record({language: passage.language,
+          source: 'DISCOVER', kind: 'TRANSLATED', entries: [passage.sentences.map(sentence => sentence.text).join(' ')]});
         lines.forEach((line, i) => passage.sentences[i].translation = line);
         passage.translationState = lines.length ? 'available' : 'missing';
       },

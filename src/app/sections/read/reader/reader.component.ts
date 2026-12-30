@@ -1,3 +1,5 @@
+import {ReadingExposures} from './visible-words';
+import {EncountersService} from '../../../shared/word-history/encounters.service';
 import {readWordStart} from '../../discover/discover-breakdown.service';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {PopupTemplateStateService} from '../../../shared/modals/popup-template/popup-template-state.service';
@@ -152,6 +154,7 @@ interface WordCardRequest {
 export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterViewChecked {
   private cdRef = inject(ChangeDetectorRef);
   private readService = inject(ReadService);
+  private readonly encounters = inject(EncountersService);
   private cardService = inject(CardService);
   private discover = inject(DiscoverService);
   private passageTranslation = inject(PassageTranslationService);
@@ -341,6 +344,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   /** The card was opened from the word list, so the rail offers a way back to it. */
   protected railFromWords = false;
   protected wordCard: WordCardRequest | null = null;
+  private exposures?: ReadingExposures;
   /** Entries this reader already keeps, lower-cased: the "Saved" marks in the word lists. */
   protected savedEntries = new Set<string>();
   /** The current chapter's vocabulary status; `unavailable` removes the Words toggle from the bar. */
@@ -461,6 +465,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       this.updateScrollState();
       this.saveProgressOnExit(false);
     }
+    this.exposures?.stop();
+    this.exposures = undefined;
     this.endPassageLook();
     this.clearScrollHoldTimers();
     this.clearScheduledWork();
@@ -607,6 +613,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       next: cards => {
         if (language !== this.targetLangCode) return;
         this.savedEntries = new Set(cards.map(card => card.entry.trim().toLowerCase()));
+        this.observeVisibleWords();
         this.cdRef.markForCheck();
       },
       error: () => logger.warn('Saved words are unavailable; the lists show none as saved.'),
@@ -771,6 +778,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     ].filter(group => group.people.length);
     if (!cast.length) this.showingCast = false;
     this.closeGloss(false);
+    this.exposures?.stop();
     this.initialScrollApplied = false;
     this.watchVocabularyStatus();
     this.describePage();
@@ -800,6 +808,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     // Nothing read yet: the front door has already opened the story.
     if (this.serverPercentage <= 0) {
       this.pendingWithin = 0;
+      this.exposures?.stop();
       this.initialScrollApplied = false;
       return;
     }
@@ -807,6 +816,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const target = this.chapters[place.index];
     this.pendingWithin = place.withinChapter;
     if (target.key === this.currentKey) {
+      this.exposures?.stop();
       this.initialScrollApplied = false;
       return;
     }
@@ -1298,6 +1308,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.translationRequest = this.passageTranslation.translate(this.selectedLookupLanguage ?? this.cardLanguage,
       this.selectionTarget, [this.selectedLookupText], 'reader').pipe(takeUntil(this.destroy$)).subscribe({
       next: ([line]) => {
+        if (line) this.encounters.record({language: this.selectedLookupLanguage ?? this.cardLanguage,
+          entries: [this.selectedLookupText], kind: 'TRANSLATED', source: 'READER',
+          context: this.selectedLookupContext || undefined, bookTitle: this.bookTitle, chapter: this.currentPlace?.group.number});
         this.selectionResult = line;
         finish();
       },
@@ -1350,6 +1363,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   ngOnDestroy(): void {
     this.isDestroyed = true;
+    this.exposures?.stop();
     this.clearScrollHoldTimers();
     this.clearScheduledWork();
     this.baseLoadSubscription?.unsubscribe();
@@ -1573,6 +1587,18 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.ngZone.runOutsideAngular(() => this.scrollEvent$.next(event));
   }
 
+  private observeVisibleWords(): void {
+    const content = this.readerContentRef?.nativeElement;
+    const wrapper = this.readerContentWrapperRef?.nativeElement;
+    if (this.isDestroyed || !this.signedIn || !this.initialScrollApplied || !content || !wrapper
+      || !this.savedEntries.size || !this.targetLangCode || this.passageLook !== null) return;
+    this.exposures ??= new ReadingExposures();
+    this.exposures.schedule(content, wrapper, this.savedEntries, this.targetLangCode, (entries, visit) => {
+      this.encounters.record({language: this.cardLanguage, source: 'READER', kind: 'DISPLAYED', entries, visit,
+        bookTitle: this.bookTitle, chapter: this.currentPlace?.group.number});
+    });
+  }
+
   private updateScrollState(): void {
     if (!this.readerContentWrapperRef) return;
     const state = this.readerDom.getScrollState(this.readerContentWrapperRef.nativeElement);
@@ -1592,6 +1618,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     }
 
     if (this.initialScrollApplied && this.currentIndex >= 0 && this.readerContentRef?.nativeElement) {
+      this.observeVisibleWords();
       const captured = this.readerDom.capturePosition(
         this.readerContentWrapperRef.nativeElement,
         this.readerContentRef.nativeElement,
