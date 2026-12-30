@@ -9,21 +9,21 @@
           <p class="rule">{{ lesson.article.rule }}</p>
         </header>
         <section>
-          <h2>How to spot it</h2>
+          <h2 i18n>How to spot it</h2>
           <p>{{ lesson.article.clue }}</p>
         </section>
         <section>
-          <h2>Compare the examples</h2>
+          <h2 i18n>Compare the examples</h2>
           @for (example of lesson.examples; track example.text) {
             <div class="example">
               <p class="sample" [attr.lang]="lesson.lang" dir="auto">{{ example.before }}<mark>{{ example.focus }}</mark>{{ example.after }}</p>
               <p>{{ example.why }}</p>
-              <a [routerLink]="['/discover', lesson.lang]" [queryParams]="{text: example.text}">Open in Discover →</a>
+              <a [routerLink]="['/discover', lesson.lang]" [queryParams]="{text: example.text}" i18n>Open in Discover →</a>
             </div>
           }
         </section>
         <section class="pitfall">
-          <h2>Watch for this</h2>
+          <h2 i18n>Watch for this</h2>
           <p>{{ lesson.article.pitfall }}</p>
         </section>
       </div>
