@@ -1,4 +1,4 @@
-import {ContextMark} from '../../../shared/context-preview';
+import {ContextMark, contextMarks} from '../../../shared/context-preview';
 import {ContextPreviewComponent} from '../../../shared/context-preview.component';
 import {EncountersService} from '../../../shared/word-history/encounters.service';
 import {WordHistoryComponent} from '../../../shared/word-history/word-history.component';
@@ -108,6 +108,7 @@ export class WordCardComponent implements OnChanges {
   @Input() highlight = '';
   /** The pieces of an expression other words come between, when the sentence has to mark more than one place. */
   @Input() marks?: ContextMark[];
+  protected resolvedMarks?: ContextMark[];
   /** The word was kept the moment the account existed: save once the lookup lands, no second tap. */
   @Input() autoSave = false;
   @Input() saveSense?: string;
@@ -297,6 +298,7 @@ export class WordCardComponent implements OnChanges {
       this.selected = this.contextual = undefined;
       this.saveError = '';
       this.lookup = null;
+      this.resolvedMarks = undefined;
       this.readings = undefined;
       this.senses = [];
       this.meanings = undefined;
@@ -314,6 +316,7 @@ export class WordCardComponent implements OnChanges {
       .subscribe({
         next: lookup => {
           if (!resolve && !refresh) this.observe(lookup, 'INSPECTED');
+          this.resolvedMarks = contextMarks(this.context, lookup.contextParts);
           const available = lookup.senses.filter(sense => sense.translations.length > 0 || !!sense.definition);
           const linked = this.senseId ? available.find(sense => sense.key === this.senseId) : undefined;
           this.contextual = lookup.resolutionStatus === 'matched' ? available.find(sense => sense === lookup.senses[0]) : linked;
@@ -451,7 +454,8 @@ export class WordCardComponent implements OnChanges {
     void this.router.navigate(['/discover', this.language.toLowerCase()], {
       queryParams: {
         text: this.highlight.trim() || this.entry, context: this.context || undefined, wordStart: this.wordStart,
-        senseId: this.contextual?.key ?? undefined,
+        // Reopen a live match by occurrence so it keeps its form, grammar and marked parts.
+        senseId: this.lookup?.resolutionStatus === 'matched' ? undefined : this.contextual?.key ?? undefined,
         selectedSense: this.selected !== this.contextual ? this.selected?.key : undefined,
         book: this.bookSlug ?? undefined, bookTitle: this.source || undefined,
       },

@@ -4,6 +4,14 @@ export interface ContextMark {
   length: number;
 }
 
+export function contextMarks(text: string, parts?: [number, number][]): ContextMark[] | undefined {
+  if (!parts?.length) return;
+  const points = Array.from(text);
+  return parts.map(([a, b]) => ({
+    start: points.slice(0, a).join('').length, length: points.slice(a, b).join('').length,
+  }));
+}
+
 function occurrence(text: string, word: string, wordStart?: number): ContextMark | undefined {
   if (!word) return;
   const pattern = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');

@@ -158,6 +158,16 @@ describe('WordCardComponent', () => {
     expect(view.querySelector('.plate__resolve button')).toBeNull();
   });
 
+  it('shows the grammar note and every resolved component in the Reader', () => {
+    const view = render(false, {...lookup, resolutionStatus: 'matched', contextParts: [[2,8], [17,21]],
+      contextGrammar: {label: 'Past simple', explanation: 'Turned is a past form.', verbForm: 'past'}});
+    fixture.componentRef.setInput('context', '🙂 turned the job down.');
+    fixture.componentRef.setInput('wordStart', 17);
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Turned is a past form.');
+    expect(Array.from(view.querySelectorAll('blockquote mark'), el => el.textContent)).toEqual(['turned', 'down']);
+  });
+
   it('marks and remembers the second occurrence for sign-in', () => {
     const element = render(false);
     fixture.componentRef.setInput('context', '🙂 Bank und Bank.');

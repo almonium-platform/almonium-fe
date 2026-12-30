@@ -97,6 +97,9 @@
       <ol class="plate__senses">
         <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{$implicit: contextual}" />
       </ol>
+      @if (lookup?.contextGrammar; as grammar) {
+        <p class="plate__note" lang="en"><strong>{{ grammar.label }}</strong> {{ grammar.explanation }}</p>
+      }
       @if (senses.length) {
         <details [open]="otherMeanings" class="plate__others">
           <summary i18n>Other meanings ({{ senses.length }})</summary>
@@ -128,7 +131,7 @@
     <section class="plate__context">
       <span i18n class="plate__context-kicker">Where you met it</span>
       <blockquote [attr.lang]="language.toLowerCase()">
-        <app-context-preview [text]="quote" [entry]="highlight || entry" [wordStart]="wordStart" [marks]="quote === context ? marks : undefined" />
+        <app-context-preview [text]="quote" [entry]="highlight || entry" [wordStart]="wordStart" [marks]="quote === context ? resolvedMarks ?? marks : undefined" />
       </blockquote>
       @if (source) { <span class="plate__source">{{ source }}</span> }
     </section>

@@ -18,7 +18,7 @@ import {PronunciationPlayer} from './pronunciation-player';
 import {PronunciationSpeakerComponent} from './pronunciation-speaker.component';
 import {LanguageCode} from '../../models/language.enum';
 import {translationLine} from './translation-line';
-import {ContextMark} from '../../shared/context-preview';
+import {ContextMark, contextMarks} from '../../shared/context-preview';
 import {MeaningModeComponent} from './meaning-mode.component';
 import {MeaningView} from './meaning-view';
 import {MeaningViewComponent} from './meaning-view.component';
@@ -1194,10 +1194,7 @@ export class DiscoverComponent implements OnInit {
     this.comparison = null;
     this.lookup = lookup;
     const parts = this.wordTarget?.unit?.parts ?? lookup.contextParts;
-    const points = Array.from(this.context);
-    this.contextMarks = parts?.map(([a, b]) => ({
-      start: points.slice(0, a).join('').length, length: points.slice(a, b).join('').length,
-    }));
+    this.contextMarks = contextMarks(this.context, parts);
     this.senseRows = groupSenses(lookup.senses);
     this.sheetNumbers = new Map(this.senseRows.map(row => [row.sense.index, row.number]));
     this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senseRows.map(row => row.sense));
