@@ -68,7 +68,7 @@ import {LiveCountdown, ReaderFreeNote, countryName, liveCountdown, readerFreeNot
     .want-button:disabled { cursor: wait; opacity: .6; }
     @container (max-width: 20rem) { .unlock__when { padding: 1rem; } .unlock__number { font-size: 1.75rem; } }
     .catalog-link { padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
-    .catalog-link:hover { text-decoration: underline; }
+    .catalog-link:hover { color: var(--brand-hover); }
   `,
 })
 export class UnlockCountdownComponent implements OnInit, OnDestroy {

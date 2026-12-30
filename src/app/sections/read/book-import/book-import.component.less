@@ -11,7 +11,7 @@
   margin: 0 auto;
 }
 .back-link { display: inline-block; margin-bottom: 1.25rem; color: var(--link-color); font-size: .8125rem; font-weight: 500; text-decoration: none; }
-.back-link:hover { text-decoration: underline; }
+.back-link:hover { color: var(--brand-hover); }
 
 // The upload (G22): one narrow card with the file, its language, the one sentence about what happens to it, and the
 // count of the shelf at the foot.
@@ -32,7 +32,7 @@
 .import-submit:hover:not(:disabled) { background: var(--action-hover); }
 .import-submit:disabled { background: var(--disabled-fill-color); color: var(--disabled-label-color); cursor: not-allowed; }
 .import-cancel { padding: .375rem .25rem; color: var(--subhead-color); font-size: .8125rem; text-decoration: none; }
-.import-cancel:hover { text-decoration: underline; }
+.import-cancel:hover { color: var(--brand-hover); }
 .import-premium { padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-weight: 600; }
 .import-quota { margin: 0; color: var(--metadata-color); font-size: .75rem; text-align: center; }
 
@@ -61,7 +61,7 @@
 
 .owner-row { display: flex; align-items: center; gap: 1.1rem; }
 .owner-action { padding: .2rem 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 500; }
-.owner-action:hover:not(:disabled) { text-decoration: underline; }
+.owner-action:hover:not(:disabled) { color: var(--brand-hover); }
 .owner-action:disabled { color: var(--disabled-label-color); cursor: not-allowed; }
 .owner-action--quiet { color: var(--subhead-color); }
 .owner-row .owner-action--quiet { margin-left: auto; }

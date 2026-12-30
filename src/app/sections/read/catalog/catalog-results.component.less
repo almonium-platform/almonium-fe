@@ -33,7 +33,7 @@
 .catalog-row__copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: .1rem; }
 .catalog-row__note { color: var(--metadata-color); font-size: .74rem; }
 .catalog-row__note a { color: var(--link-color); font-weight: 600; text-decoration: none; }
-.catalog-row__note a:hover { text-decoration: underline; }
+.catalog-row__note a:hover { color: var(--brand-hover); }
 .catalog-row__action { display: flex; flex: 0 0 auto; align-items: center; gap: .6rem; }
 .catalog-readers { color: var(--metadata-color); font-size: .75rem; white-space: nowrap; }
 
@@ -48,7 +48,7 @@
 .catalog-muted { color: var(--metadata-color); font-size: .76rem; }
 
 .catalog-link { padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
-.catalog-link:hover { text-decoration: underline; }
+.catalog-link:hover { color: var(--brand-hover); }
 .catalog-more { margin-top: .6rem; }
 
 .wanted-toast__link { color: inherit; font-weight: 600; text-decoration: underline; }
@@ -63,13 +63,13 @@
 // Where the text would come from (W1): a quiet line under the title, and the other libraries folded away.
 .catalog-row__source { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; color: var(--metadata-color); font-size: .74rem; }
 .catalog-row__source a { color: var(--link-color); font-weight: 600; text-decoration: none; }
-.catalog-row__source a:hover { text-decoration: underline; }
+.catalog-row__source a:hover { color: var(--brand-hover); }
 .catalog-row__checked { color: var(--success-color); }
 .catalog-row__editions { font-size: .74rem; }
 .catalog-editions { display: flex; flex-direction: column; gap: .25rem; margin: .2rem 0 0; padding: 0; list-style: none; }
 .catalog-editions__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; font-size: .76rem; }
 .catalog-editions__row a { color: var(--text-color); text-decoration: none; }
-.catalog-editions__row a:hover { text-decoration: underline; }
+.catalog-editions__row a:hover { color: var(--brand-hover); }
 
 a.catalog-title { text-decoration: none; }
 a.catalog-title:hover { color: var(--link-color); }
@@ -86,11 +86,10 @@ a.catalog-title:hover { color: var(--link-color); }
 .catalog-row__place { flex: 0 0 auto; min-width: 1.1rem; color: var(--metadata-color); font-size: .74rem; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 .want-button--read { display: inline-flex; align-items: center; }
 
-// A catalogue row is a link (W1): spine, title and meta lead to the work's page. Hover turns the title plum and
-// underlines it; the pointer says so over the whole link area.
+// A catalogue row is a link (W1): spine, title and meta lead to the work's page. Hover turns the title plum.
 .catalog-row__spine { display: block; cursor: pointer; }
 .catalog-row__link { display: flex; min-width: 0; flex-direction: column; gap: .1rem; color: inherit; text-decoration: none; cursor: pointer; }
-.catalog-row__link:hover .catalog-title, .catalog-row__link:focus-visible .catalog-title { color: var(--link-color); text-decoration: underline; text-underline-offset: 3px; }
+.catalog-row__link:hover .catalog-title, .catalog-row__link:focus-visible .catalog-title { color: var(--link-color); }
 .catalog-row__spine:hover { border-color: var(--link-color); }
 
 .want-button--adding, .want-button--adding:hover { display: inline-flex; align-items: center; padding-inline: .25rem; border-color: transparent; background: transparent; color: var(--metadata-color); cursor: wait; font-weight: 400; }

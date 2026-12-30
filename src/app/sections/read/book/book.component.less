@@ -59,7 +59,7 @@
 .edition__words { color: var(--text-color); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
 
 .translation__title { grid-column: 3 / -1; overflow-wrap: anywhere; color: var(--link-color); font-family: var(--font-family-reading); }
-.translation:hover .translation__title { text-decoration: underline; text-underline-offset: .18em; }
+.translation:hover .translation__title { color: var(--brand-hover); }
 
 .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .chip-row__empty { margin: 0; color: var(--metadata-color); font-size: .82rem; }
@@ -101,12 +101,12 @@
 .contents__part-name { min-width: 2.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .contents__part-description { overflow: hidden; color: var(--subhead-color); text-overflow: ellipsis; white-space: nowrap; }
 .contents__all { align-self: flex-start; padding: .35rem 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-size: .84rem; font-weight: 600; }
-.contents__all:hover { text-decoration: underline; }
+.contents__all:hover { color: var(--brand-hover); }
 
 // The report button: a quiet line at the foot of the card, never a flag or a warning.
 .rights-line { margin: 0; }
 .rights-line__link { padding: 0; border: 0; background: transparent; color: var(--subhead-color); cursor: pointer; font: inherit; font-size: .8125rem; }
-.rights-line__link:hover { color: var(--text-color); text-decoration: underline; }
+.rights-line__link:hover { color: var(--text-color); }
 
 .skeleton-block { border-radius: var(--radius-small); }
 .skeleton-title { width: 60%; height: 1.75rem; margin-bottom: .5rem; }
@@ -156,12 +156,12 @@
 .not-made__button--on, .not-made__button--on:hover { border-color: var(--action-color); background: var(--action-color); color: var(--on-brand-color); }
 .not-made__button--buy { border-color: var(--action-color); }
 .not-made__premium { color: var(--link-color); font-weight: 600; text-decoration: none; }
-.not-made__premium:hover { text-decoration: underline; }
+.not-made__premium:hover { color: var(--brand-hover); }
 .summary-link { color: var(--link-color); font-size: .88rem; font-weight: 600; align-self: flex-start; }
 
 .subjects { display: flex; flex-wrap: wrap; gap: .45rem; }
 .subjects a { display: inline-flex; align-items: center; min-height: 2rem; background: var(--link-tint); color: var(--link-color); text-decoration: none; }
-.subjects a:hover { text-decoration: underline; }
+.subjects a:hover { color: var(--brand-hover); }
 .similar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem; }
 .similar a { display: flex; align-items: center; gap: .9rem; padding: .6rem; border-radius: var(--radius-small); color: var(--subhead-color); font-size: .825rem; text-decoration: none; overflow-wrap: anywhere; }
 .similar a:hover { background: var(--state-hover); }

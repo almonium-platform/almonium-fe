@@ -22,7 +22,7 @@ import {RouterLink} from '@angular/router';
     .unavailable__title { margin: 0; color: var(--text-color); font-family: var(--font-family-reading); font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
     .unavailable__copy { margin: 0; color: var(--subhead-color); font-size: .9rem; line-height: 1.6; }
     .unavailable__back { margin-top: .5rem; color: var(--link-color); font-size: .88rem; font-weight: 600; text-decoration: none; }
-    .unavailable__back:hover { text-decoration: underline; }
+    .unavailable__back:hover { color: var(--brand-hover); }
   `],
 })
 export class UnavailableInCountryComponent {}

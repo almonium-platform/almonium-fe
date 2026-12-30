@@ -7,7 +7,7 @@ button, a { min-height: 0; }
   box-shadow: var(--shadow-sheet); }
 .comparison.missing { gap: 6px; padding: 22px 26px; border-radius: var(--radius-block); }
 .comparison.missing a { align-self: flex-start; color: var(--brand-primary); font-weight: 600; text-decoration: none; }
-.comparison.missing a:hover, .comparison.missing a:focus-visible { text-decoration: underline; }
+.comparison.missing a:hover, .comparison.missing a:focus-visible { color: var(--brand-hover); }
 
 // The two words: headline, sound and meaning are rows of one grid, so the columns line up row by row.
 .words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 32px; padding: 0 16px; }
@@ -68,7 +68,7 @@ button:disabled { cursor: not-allowed; }
 .summary .word { color: var(--brand-primary); font-weight: 600; }
 .ask { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 16px; }
 .ask a { color: var(--brand-primary); font-size: 14px; font-weight: 600; text-decoration: none; }
-.ask a:hover, .ask a:focus-visible { text-decoration: underline; }
+.ask a:hover, .ask a:focus-visible { color: var(--brand-hover); }
 .quiet { color: var(--metadata-color); font-size: 12.5px; line-height: 1.5; }
 .explain { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border: 1px solid var(--control-border-color); border-radius: 999px;
   background: var(--card-color); color: var(--brand-primary); cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -110,7 +110,7 @@ button:disabled { cursor: not-allowed; }
 .apart-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--hairline-color); text-decoration: none; }
 .apart-row .headword { flex: 0 0 150px; border: 0; color: var(--brand-primary); font-size: 20px; }
 .apart-row .lead { color: var(--text-color); font: 16px/1.4 var(--font-family-reading); }
-.apart-row:hover .headword, .apart-row:focus-visible .headword { text-decoration: underline; }
+.apart-row:hover .headword, .apart-row:focus-visible .headword { color: var(--brand-hover); }
 
 @media (max-width: 720px) {
   .comparison { padding: 22px 8px 16px; border-radius: var(--radius-block); }

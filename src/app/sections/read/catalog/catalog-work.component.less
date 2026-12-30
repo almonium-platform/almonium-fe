@@ -40,7 +40,7 @@
 .work-note, .work-block .work-note { color: var(--subhead-color); font-size: .8125rem; }
 .work-link, .work-quiet a, .work-note a, .work-source a, .work-editions a { padding: 0; border: 0; background: none; color: var(--link-color); font: 500 .8125rem var(--font-family-ui); text-decoration: none; cursor: pointer; }
 .work-source a, .work-source .work-link { font-weight: 600; }
-.work-link:hover, .work-quiet a:hover, .work-note a:hover, .work-source a:hover, .work-editions a:hover { text-decoration: underline; }
+.work-link:hover, .work-quiet a:hover, .work-note a:hover, .work-source a:hover, .work-editions a:hover { color: var(--brand-hover); }
 
 // The wait (W19): a done row is ticked, the one under way spins, the ones to come are a quiet dot.
 .live-rows { display: flex; flex-direction: column; gap: .25rem; margin: 0; padding: 0; list-style: none; }
@@ -75,11 +75,11 @@
 .work-shelf__book { display: flex; flex-direction: column; gap: .3125rem; color: var(--text-color); text-decoration: none; }
 .work-shelf__cover { display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); }
 .work-shelf__title { font: 600 .8125rem/1.25 var(--font-family-reading); }
-.work-shelf__book:hover .work-shelf__title { color: var(--link-color); text-decoration: underline; }
+.work-shelf__book:hover .work-shelf__title { color: var(--link-color); }
 .work-shelf__meta { color: var(--metadata-color); font-size: .71875rem; }
 
 .work-back { align-self: flex-start; color: var(--link-color); font-size: .8125rem; font-weight: 600; text-decoration: none; }
-.work-back:hover { text-decoration: underline; }
+.work-back:hover { color: var(--brand-hover); }
 .work-missing { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding-top: 3rem; text-align: center; }
 
 // Contents during the wait (W19): grey rows until the book is on the shelf, then its chapters.

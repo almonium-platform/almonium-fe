@@ -18,7 +18,7 @@
 .coming-free__readers { color: var(--metadata-color); font-size: .75rem; white-space: nowrap; }
 
 .coming-free__more { margin-top: .5rem; padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 500; }
-.coming-free__more:hover { text-decoration: underline; }
+.coming-free__more:hover { color: var(--brand-hover); }
 
 @media (max-width: 600px) {
   // A title is read whole on a phone: it takes a second line beside the button instead of being cut.
@@ -38,7 +38,7 @@
 
 .coming-free__spine { display: block; cursor: pointer; }
 .coming-free__link { display: flex; min-width: 0; flex-direction: column; color: inherit; text-decoration: none; cursor: pointer; }
-.coming-free__link:hover .coming-free__title, .coming-free__link:focus-visible .coming-free__title { color: var(--link-color); text-decoration: underline; }
+.coming-free__link:hover .coming-free__title, .coming-free__link:focus-visible .coming-free__title { color: var(--link-color); }
 
 // The Wanted page's form (W3): rows as its other sections draw them.
 .coming-free--queue .kicker-row { margin-bottom: 0; }
@@ -55,10 +55,10 @@
 .batch__works { margin: 0; padding: 0; list-style: none; }
 .batch__work { display: flex; align-items: center; gap: .875rem; padding: .5rem 0 .5rem 1.125rem; }
 .batch__link { display: flex; min-width: 0; flex: 1; align-items: baseline; gap: .5rem; color: inherit; text-decoration: none; }
-.batch__title { overflow: hidden; color: var(--text-color); font: 400 .84375rem/1.3 var(--font-family-reading); text-overflow: ellipsis; text-underline-offset: 3px; white-space: nowrap; }
-.batch__link:hover .batch__title, .batch__link:focus-visible .batch__title { color: var(--link-color); text-decoration: underline; }
+.batch__title { overflow: hidden; color: var(--text-color); font: 400 .84375rem/1.3 var(--font-family-reading); text-overflow: ellipsis; white-space: nowrap; }
+.batch__link:hover .batch__title, .batch__link:focus-visible .batch__title { color: var(--link-color); }
 .batch__tell, .batch__more { padding: 0; border: 0; background: none; color: var(--link-color); cursor: pointer; font: 500 .78125rem var(--font-family-ui); white-space: nowrap; }
-.batch__tell:hover, .batch__more:hover { text-decoration: underline; }
+.batch__tell:hover, .batch__more:hover { color: var(--brand-hover); }
 .batch__tell:disabled { cursor: wait; opacity: .6; }
 .batch__more { align-self: flex-start; padding: .375rem 0 .25rem 1.125rem; font-size: .8125rem; }
 

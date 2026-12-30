@@ -40,7 +40,7 @@ import {EncountersService, WordEvent} from './encounters.service';
     :host { display:block; text-align:start; font: .82rem/1.5 var(--font-family-ui); color:var(--text-color); overflow-wrap:anywhere }
     button { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; cursor:pointer; border:0; background:none; font:inherit; font-weight:600; color:var(--link-color); padding:.6rem 0 }
     li button { padding:0; min-height:0; text-decoration:underline; text-underline-offset:.2em }
-    button:hover { text-decoration:underline; text-underline-offset:.2em }
+    button:hover { color: var(--brand-hover); }
     ol { margin:0; padding:0; list-style:none; max-height:20rem; overflow:auto }
     li { position:relative; padding:.65rem .35rem .65rem 1.2rem; border-top:1px solid var(--hairline-color) }
     li::before { content:""; position:absolute; left:.2rem; top:1rem; width:.42rem; height:.42rem; border-radius:50%; background:var(--link-color) }

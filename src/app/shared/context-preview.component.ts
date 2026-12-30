@@ -17,7 +17,7 @@ import {ContextMark, contextPreview} from './context-preview';
     q { quotes:auto }
     mark { padding:0 3px; border-radius:3px; background:var(--parallel-tint); color:var(--dark-raspberry) }
     button { display:block; border:0; background:none; color:var(--link-color); padding:.4rem 0; cursor:pointer; font:600 .8125rem/1.4 var(--font-family-ui) }
-    button:hover { text-decoration:underline; text-underline-offset:.2em }
+    button:hover { color: var(--brand-hover); }
   `,
 })
 export class ContextPreviewComponent {

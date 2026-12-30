@@ -104,7 +104,7 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
 // What comes back (mocked until the backend serves breakdowns and private texts).
 .correction { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .85rem; margin: 0 0 1rem; color: var(--subhead-color); font-size: 15px; }
 .correction-action { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer; font: 600 15px/1.4 var(--font-family-ui); }
-.correction-action:hover, .correction-action:focus-visible { text-decoration: underline; }
+.correction-action:hover, .correction-action:focus-visible { color: var(--brand-hover); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .preview-tag { padding: 2px 8px; border: 1px dashed var(--control-border-color); border-radius: var(--radius-small); color: var(--metadata-color);
   font: 500 12px/1.5 var(--font-family-ui); cursor: help; }
@@ -206,12 +206,12 @@ app-word-context-action { margin: .65rem 0; }
 .other-accents { display: none; }
 .said-as { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -2px 0 0; }
 .said-as__choice { min-height: 0; padding: 2px 0; border: 0; background: none; color: var(--brand-primary); font: 600 12.5px inherit; cursor: pointer; }
-.said-as__choice:hover, .said-as__choice:focus-visible { text-decoration: underline; }
+.said-as__choice:hover, .said-as__choice:focus-visible { color: var(--brand-hover); }
 .pronunciations .transcription.respelling { font-family: inherit; letter-spacing: 0.01em; }
 .homophones { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 2px 0 0; font-size: 13px; }
 .homophones .label, .homophones .note { color: var(--metadata-color); font-size: 12.5px; }
 .homophones a { min-height: 0; color: var(--brand-primary); text-decoration: none; }
-.homophones a:hover, .homophones a:focus-visible { text-decoration: underline; }
+.homophones a:hover, .homophones a:focus-visible { color: var(--brand-hover); }
 // "Compare" (design Compare 1e) after a word the sheet's word is mixed up with or said like: it sets the two side by side.
 .word-facts a.compare, .homophones a.compare, .said-with a.compare { border-bottom-color: transparent; color: var(--brand-primary); font: 600 13px/1.5 var(--font-family); }
 .pronunciations .variety { color: var(--metadata-color); font-size: 12.5px; line-height: 30px; }
@@ -288,7 +288,7 @@ app-word-context-action { margin: .65rem 0; }
 .from-books .label { grid-column: 1; color: var(--metadata-color); font-size: 12.5px; }
 .book-example { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin: 0; }
 .book-example .source { min-height: 0; color: var(--metadata-color); font-size: 12.5px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
-.book-example .source:hover, .book-example .source:focus-visible { color: var(--brand-primary); text-decoration: underline; }
+.book-example .source:hover, .book-example .source:focus-visible { color: var(--brand-primary); }
 .from-books .more-books { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--brand-primary); cursor: pointer; font-size: 12.5px; font-weight: 600; }
 .keep-slot { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px; min-width: 84px; padding-top: 1px; }
 .flag, .share-button { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-height: 0; padding: 0;
@@ -385,7 +385,7 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-radius: var(--radiu
 
 .dictionary-credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 0 16px 6px 60px; }
 .dictionary-credit a { min-height: 0; color: var(--metadata-color); font-size: 12.5px; line-height: 1.5; text-decoration: none; }
-.dictionary-credit a:hover, .dictionary-credit a:focus-visible { color: var(--brand-primary); text-decoration: underline; text-underline-offset: 3px; }
+.dictionary-credit a:hover, .dictionary-credit a:focus-visible { color: var(--brand-primary); }
 .more .dictionary-credit { margin-left: auto; padding: 0; }
 @media (max-width: 720px) {
   .dictionary-credit { padding: 0 10px 6px 40px; }
