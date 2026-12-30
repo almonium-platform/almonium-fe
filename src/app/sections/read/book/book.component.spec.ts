@@ -74,6 +74,30 @@ describe('BookComponent', () => {
     expect(pills).not.toContain('AI');
   });
 
+  const original = {id: 'original', editionSlug: 'dracula-de', language: LanguageCode.DE, editionType: 'original'};
+  const translation = {...book, isTranslation: true, editionType: 'machine_translation', originalTitle: 'Drakula'};
+
+  it('links the original title to the book page even when an adaptation comes first', () => {
+    const adapted = {...original, id: 'adapted', editionSlug: 'dracula-de-b1', editionType: 'adaptation'};
+    const {host} = setup(() => of({...translation, languageVariants: [adapted, original]}));
+    const link = host.querySelector('.book-original-title a')!;
+    expect(link.textContent?.trim()).toBe('Drakula');
+    expect(link.getAttribute('href')).toBe('/books/dracula-de');
+  });
+
+  it('links a same-title human translation by language and edition', () => {
+    const {host} = setup(() => of({...book, isTranslation: true, editionType: 'human_translation', languageVariants: [original]}));
+    const link = host.querySelector('.book-original-title a')!;
+    expect(link.textContent).toContain('Original');
+    expect(link.getAttribute('href')).toBe('/books/dracula-de');
+  });
+
+  it('keeps the original title as text when the original is unavailable', () => {
+    const {host} = setup(() => of(translation));
+    expect(host.querySelector('.book-original-title')?.textContent).toContain('Drakula');
+    expect(host.querySelector('.book-original-title a')).toBeNull();
+  });
+
   it('credits a human translator by name', () => {
     const {host} = setup(() => of({...book, isTranslation: true, editionType: 'human_translation', translator: 'Jane Doe'}));
     expect(host.querySelector('.book-pills')!.textContent).toContain('Translated by Jane Doe');

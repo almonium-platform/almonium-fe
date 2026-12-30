@@ -49,7 +49,16 @@
         </a>
         <div class="book-head__copy">
           <h1 class="book-title">{{ book.title }}</h1>
-          @if (book.originalTitle) { <p class="book-original-title">{{ book.originalTitle }}</p> }
+          @if (book.isTranslation && originalEdition; as original) {
+            <p class="book-original-title">
+              <a [routerLink]="['/books', original.editionSlug]">
+                @if (book.originalTitle) { {{ book.originalTitle }} }
+                @else { {{ languageName(original.language) }} · <ng-container i18n>Original</ng-container> }
+              </a>
+            </p>
+          } @else if (book.originalTitle) {
+            <p class="book-original-title">{{ book.originalTitle }}</p>
+          }
           <p class="book-meta">{{ bookLanguage }}<br><app-connections mode="byline" [book]="book" /></p>
           <div class="book-pills">
             @if (book.levelProvisional) { <span i18n class="pill">Level not rated yet</span> } @else { <span class="pill pill--level">{{ book.cefrLevel }}</span> }

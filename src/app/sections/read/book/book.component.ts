@@ -408,8 +408,12 @@ export class BookComponent implements OnInit, OnDestroy {
     return ['/books', this.bookSlug ?? '', String(chapter.sequence)];
   }
 
+  protected get originalEdition(): BookLanguageVariant | undefined {
+    return this.book?.languageVariants.find(variant => variant.editionType === 'original');
+  }
+
   private get originalBookId(): string | null {
-    return this.book?.languageVariants.find(variant => variant.editionType === 'original')?.id
+    return this.originalEdition?.id
       ?? this.book?.originalId ?? this.bookId;
   }
 
