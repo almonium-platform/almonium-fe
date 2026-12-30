@@ -30,7 +30,7 @@ describe('ChapterVocabularyComponent', () => {
   it('follows the chapter being read and makes each row the word, its form and its sentence', () => {
     const {fixture, host, response, getChapterVocabulary} = setup();
     expect(getChapterVocabulary).toHaveBeenCalledOnceWith({slug: 'original-en'}, 11);
-    expect(host.textContent).toContain('Loading the words');
+    expect(host.querySelector('[role="status"][aria-label="Loading the words"] app-emblem')).not.toBeNull();
     response.next(data);
     fixture.detectChanges();
     expect(host.querySelector('.vocab__lemma')?.textContent).toBe('lantern');

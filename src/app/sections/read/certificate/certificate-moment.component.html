@@ -4,7 +4,7 @@
   }
 
   @if (loading) {
-    <p i18n class="moment__note" role="status">Preparing your certificate…</p>
+    <app-loading-indicator embedded baseText="Preparing your certificate" i18n-baseText />
   } @else if (loadError) {
     <p class="moment__note" role="alert">{{ loadError }}</p>
     <button i18n type="button" class="moment__retry" (click)="load()">Try again</button>

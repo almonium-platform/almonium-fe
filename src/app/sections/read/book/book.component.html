@@ -41,7 +41,7 @@
   <app-unavailable-in-country />
 } @else {
 <div class="base-container book-page">
-  <article class="book-card" [class.book-card--loading]="bookLoading">
+  <article class="book-card">
     @if (book) {
       <header class="book-head">
         <a class="book-thumb" [routerLink]="['/reader', bookSlug]" [attr.aria-label]="actionBtnLabel">
@@ -224,14 +224,10 @@
           }
         </section>
       }
+    } @else if (bookLoading) {
+      <app-loading-indicator embedded baseText="Loading book" i18n-baseText />
     } @else {
-      <header class="book-head">
-        <div class="book-thumb skeleton-block" [tuiSkeleton]="true"></div>
-        <div class="book-head__copy">
-          <div class="skeleton-block skeleton-title" [tuiSkeleton]="true"></div>
-          <div class="skeleton-block skeleton-meta" [tuiSkeleton]="true"></div>
-        </div>
-      </header>
+      <a routerLink="/read" i18n>Back to the shelf</a>
     }
   </article>
 

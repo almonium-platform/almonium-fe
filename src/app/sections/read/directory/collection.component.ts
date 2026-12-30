@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, RouterLink} from '@angular/router';
@@ -16,7 +17,7 @@ import {Volume, lifeOf, openingLanguage, shelfLanguages, shelfRows, startingPoin
 import {DirectoryService} from './directory.service';
 
 @Component({
-  imports: [RouterLink, AuthorFollowComponent, BookCoverComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, AuthorFollowComponent, BookCoverComponent],
   templateUrl: './collection.component.html',
   styleUrl: './collection.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

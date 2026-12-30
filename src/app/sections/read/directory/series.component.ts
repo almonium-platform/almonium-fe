@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {LibraryLanguageService} from '../library-language.service';
 import {LibraryLanguagesComponent} from '../library-languages.component';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy} from '@angular/core';
@@ -14,7 +15,7 @@ import {DirectoryService} from './directory.service';
 /** Every series by its covers. Too few to search or sort, so it does neither. */
 @Component({
   selector: 'app-series',
-  imports: [LibraryLanguagesComponent, BookCoverComponent, LibraryNavComponent, RouterLink],
+  imports: [LoadingIndicatorComponent, LibraryLanguagesComponent, BookCoverComponent, LibraryNavComponent, RouterLink],
   templateUrl: './series.component.html',
   styleUrl: './series.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

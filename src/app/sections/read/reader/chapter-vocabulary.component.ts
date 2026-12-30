@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject} from '@angular/core';
 import {Subscription} from 'rxjs';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
@@ -18,7 +19,7 @@ const END_PREVIEW_ROWS = 5;
  */
 @Component({
   selector: 'app-chapter-vocabulary',
-  imports: [SharedLucideIconsModule],
+  imports: [LoadingIndicatorComponent, SharedLucideIconsModule],
   templateUrl: './chapter-vocabulary.component.html',
   styleUrl: './chapter-vocabulary.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

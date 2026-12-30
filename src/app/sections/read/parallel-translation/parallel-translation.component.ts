@@ -1,5 +1,5 @@
 import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {TuiSkeleton} from "@taiga-ui/kit/directives";
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {ParallelMode} from '../parallel-mode.type';
 
 /**
@@ -9,7 +9,7 @@ import {ParallelMode} from '../parallel-mode.type';
 @Component({
   selector: 'app-parallel-translation',
   templateUrl: './parallel-translation.component.html',
-  imports: [TuiSkeleton],
+  imports: [EmblemComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./parallel-translation.component.less']
 })

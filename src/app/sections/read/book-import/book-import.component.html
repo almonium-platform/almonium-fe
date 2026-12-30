@@ -61,7 +61,7 @@
           <p class="status-line status-line--error" role="alert">{{ book.error || importFailedFallback }}</p>
         } @else if (book.status !== status.READY) {
           <div class="status-line" role="status">
-            <span class="spinner" aria-hidden="true"></span>
+            <app-emblem size="1.25rem" [looped]="true" />
             <span><strong i18n>{book.status, select, QUEUED {Queued} other {Processing}}</strong> <ng-container i18n>· you can close this page; we will tell you when it is ready.</ng-container></span>
           </div>
         }

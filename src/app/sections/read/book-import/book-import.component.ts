@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {CommonModule} from '@angular/common';
 import {Component, OnDestroy, OnInit, TemplateRef, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -28,7 +29,7 @@ const PUBLIC_DOMAIN_YEARS = 95;
 
 @Component({
   selector: 'app-book-import',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaywallComponent, BookCoverComponent, ConfirmModalComponent, WordsNeededComponent],
+  imports: [EmblemComponent, CommonModule, ReactiveFormsModule, RouterLink, PaywallComponent, BookCoverComponent, ConfirmModalComponent, WordsNeededComponent],
   templateUrl: './book-import.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './book-import.component.less',

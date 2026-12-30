@@ -1,6 +1,6 @@
 @if (page(); as state) {
   @switch (state.kind) {
-    @case ('loading') { <p class="message" role="status" i18n>Loading…</p> }
+    @case ('loading') { <app-loading-indicator embedded baseText="Loading summaries" i18n-baseText /> }
     @case ('error') {
       @if (state.blocked) { <app-unavailable-in-country /> }
       @else {

@@ -42,7 +42,7 @@
     @if (partOfSpeech) { <span class="plate__pos">{{ partOfSpeech }}</span> }
     @if (article) { <span class="plate__article">{{ article }}</span> }
     @if (frequencyBand) { <span class="plate__band">{{ frequencyBand }}</span> }
-    @if (loading) { <span i18n class="plate__loading">Looking it up…</span> }
+    @if (loading) { <app-emblem size="1.25rem" [looped]="true" label="Looking it up" i18n-label /> }
   </div>
 
   @if (error) { <p class="plate__error" role="alert">{{ error }}</p> }

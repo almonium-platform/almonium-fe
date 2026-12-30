@@ -14,7 +14,7 @@ import {EditionPrice, EditionPriceService} from "../edition-price.service";
 import {Book, BookLanguageVariant, ratedLevel, sampleLabel} from "../book.model";
 import {LanguageCode} from "../../../models/language.enum";
 import {TranslationOrder, TranslationOrderStatus, TranslationRequestQuota} from "../translation-order.model";
-import {TuiSkeleton} from "@taiga-ui/kit/directives";
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {LanguageNameService} from "../../../services/language-name.service";
 import {SharedLucideIconsModule} from "../../../shared/shared-lucide-icons.module";
 import {catchError, distinctUntilChanged, map, switchMap} from "rxjs/operators";
@@ -108,7 +108,7 @@ interface EditionRow {
     BookCoverComponent,
     TuiHintDirective,
     SharedLucideIconsModule,
-    TuiSkeleton,
+    LoadingIndicatorComponent,
     RouterLink,
     UnavailableInCountryComponent,
     RightsReportComponent,
@@ -238,7 +238,7 @@ export class BookComponent implements OnInit, OnDestroy {
               }
               logger.error(`Failed to fetch book data for slug ${slug}:`, error);
               this.alertService.open($localize`Failed to load book details.`, {appearance: 'negative'}).subscribe();
-              this.book = null;
+              this.bookLoading = false;
               this.cdr.detectChanges();
               return of(null);
             })

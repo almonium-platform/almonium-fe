@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 
 import {interval, Subscription} from 'rxjs';
 import {EmblemComponent} from '../emblem/emblem.component';
@@ -17,12 +17,14 @@ export class LoadingIndicatorComponent implements OnInit, OnDestroy {
 
   @Input() baseText = $localize`Loading`;
 
+  @Input({transform: booleanAttribute}) embedded = false;
+
   animatedText = '';
   private intervalSubscription: Subscription | null = null;
   private readonly animationInterval = 350; // Animation speed
 
   ngOnInit(): void {
-    this.startAnimation();
+    if (!this.embedded) this.startAnimation();
   }
 
   ngOnDestroy(): void {

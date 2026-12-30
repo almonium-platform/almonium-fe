@@ -1,8 +1,9 @@
-<button type="button" class="companion" [class.is-on]="expanded" [tuiSkeleton]="loading"
+<button type="button" class="companion" [class.is-on]="expanded" [attr.aria-busy]="loading"
         [attr.aria-label]="label || closedLabel" [attr.title]="label || closedLabel" [attr.aria-expanded]="expanded">
   <!-- The current mode's diagram from the picker (L5), or two grey columns while no companion is open. -->
   <span class="glyph" [attr.data-mode]="code ? mode : 'none'" aria-hidden="true">
-    @switch (code ? mode : 'none') {
+    @switch (loading ? 'loading' : code ? mode : 'none') {
+      @case ('loading') { <app-emblem size="1.25rem" [looped]="true" /> }
       @case ('demand') {
         <span class="column"><i></i><i class="lit"></i><i class="indent"></i><i></i></span>
       }

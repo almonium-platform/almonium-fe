@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {Location, NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewChild, inject} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -45,7 +47,7 @@ export const SLOW_AFTER_MS = 45_000;
 @Component({
   selector: 'app-catalog-work',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, BookCoverComponent, UnlockCountdownComponent, UnlockMapComponent],
+  imports: [EmblemComponent, LoadingIndicatorComponent, RouterLink, NgTemplateOutlet, PaywallComponent, BookCoverComponent, UnlockCountdownComponent, UnlockMapComponent],
   templateUrl: './catalog-work.component.html',
   styleUrl: './catalog-work.component.less',
 })
@@ -86,11 +88,10 @@ export class CatalogWorkComponent implements OnInit, OnDestroy {
 
   /** The book arriving live, once "Read the original" was tapped or a standing wait was found (W19). */
   protected live: LiveBook | null = null;
-  /** The arrived book's chapters, once it is on the shelf; grey rows stand in for them during the wait (W19). */
+  /** The arrived book's chapters, once it is on the shelf (W19). */
   protected chapters: BookChapter[] = [];
   protected readonly groupChapters = groupBookChapters;
   protected readonly groupTitle = groupTitle;
-  protected readonly skeletonRows = [72, 54, 63, 48, 68];
   /** "Read the original" refused before any wait (W23). */
   protected refusal: LiveRefusal | null = null;
   protected opening = false;

@@ -30,6 +30,6 @@
         </li>
       } @empty { <li class="none" i18n>No series are available here yet.</li> }
     </ul>
-  } @else if (shelf() === undefined) { <p class="lead" role="status" i18n>Loading…</p> }
+  } @else if (shelf() === undefined) { <app-loading-indicator embedded baseText="Loading series" i18n-baseText /> }
   @else { <p class="none" role="alert"><ng-container i18n>We couldn’t load the series.</ng-container>&ngsp;<button type="button" (click)="retry.next()" i18n>Try again</button></p> }
 </main>

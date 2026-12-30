@@ -108,12 +108,7 @@
 // The line that sells the book comes last, so a tile's title, author and facts stay where they are with or without it.
 .cover-book__hook { display: -webkit-box; overflow: hidden; margin-top: 4px; color: var(--subhead-color); font: italic 400 12.5px/1.45 var(--font-family-reading); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .cover-book:hover strong { color: var(--brand-margin); }
-// Waiting for the first shelf: plates and two lines where the covers and their titles will stand.
-.cover-book--waiting .cover-book__plate { background: var(--nested-color); box-shadow: var(--shadow-book-short); animation: shelf-waiting 1.4s ease-in-out infinite; }
-.cover-book__line { display: block; width: 85%; height: 11px; border-radius: 4px; background: var(--nested-color); animation: shelf-waiting 1.4s ease-in-out infinite; }
-.cover-book__line--short { width: 55%; }
-@keyframes shelf-waiting { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
-@media (prefers-reduced-motion: reduce) { .cover-book--waiting .cover-book__plate, .cover-book__line { animation: none; } .cover-book__plate { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cover-book__plate { transition: none; } }
 
 // The list (G24): one card, a row a book, the whole row the link. The headers are labels, not sort controls.
 .book-list { overflow: hidden; border-radius: var(--card-radius); background: var(--card-color); box-shadow: var(--box-shadow); }

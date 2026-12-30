@@ -43,7 +43,7 @@
                   <ol class="live-rows">
                     @for (row of liveRows; track $index) {
                       <li [class]="'live-row live-row--' + row.state">
-                        <span class="live-row__mark" aria-hidden="true">@if (row.state === 'done') { ✓ }</span>
+                        <span class="live-row__mark" aria-hidden="true">@if (row.state === 'done') { ✓ } @else if (row.state === 'current') { <app-emblem size="1rem" [looped]="true" /> }</span>
                         <span>{{ row.label }}</span>
                       </li>
                     }
@@ -116,23 +116,14 @@
             </section>
           }
 
-          @if (live?.state === 'ARRIVING' || (live?.state === 'READY' && chapters.length > 0)) {
-            <!-- Contents (W19): grey rows from the tap, the chapters' own titles once the book is on the shelf. -->
+          @if (live?.state === 'READY' && chapters.length > 0) {
             <section class="work-contents" aria-labelledby="work-contents-title">
               <div class="work-divider"><h2 i18n id="work-contents-title" class="section-label">Contents</h2><span class="work-divider__rule" aria-hidden="true"></span></div>
-              @if (live?.state === 'READY') {
-                <ol class="work-contents__list">
-                  @for (group of groupChapters(chapters); track group.number) {
-                    <li><a class="work-contents__row" [routerLink]="['/books', live?.editionSlug, group.parts[0].sequence]"><span class="work-contents__number">{{ group.number }}</span><span>{{ groupTitle(group) }}</span></a></li>
-                  }
-                </ol>
-              } @else {
-                <ol class="work-contents__list" aria-hidden="true">
-                  @for (width of skeletonRows; track $index) {
-                    <li class="work-contents__row"><span class="work-contents__number">{{ $index + 1 }}</span><span class="work-contents__bone" [style.width.%]="width"></span></li>
-                  }
-                </ol>
-              }
+              <ol class="work-contents__list">
+                @for (group of groupChapters(chapters); track group.number) {
+                  <li><a class="work-contents__row" [routerLink]="['/books', live?.editionSlug, group.parts[0].sequence]"><span class="work-contents__number">{{ group.number }}</span><span>{{ groupTitle(group) }}</span></a></li>
+                }
+              </ol>
             </section>
           }
 
@@ -195,6 +186,8 @@
       <h1 i18n class="work-title">We couldn’t find this book</h1>
       <a i18n class="work-back" routerLink="/read">Back to the shelf</a>
     </section>
+  } @else {
+    <app-loading-indicator embedded baseText="Loading book" i18n-baseText />
   }
 </div>
 

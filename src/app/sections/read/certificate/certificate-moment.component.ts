@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -15,7 +16,7 @@ import {BookCertificate, certificatePath} from './certificate.model';
  */
 @Component({
   selector: 'app-certificate-moment',
-  imports: [RouterLink, CertificateCardComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, CertificateCardComponent],
   templateUrl: './certificate-moment.component.html',
   styleUrl: './certificate-moment.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

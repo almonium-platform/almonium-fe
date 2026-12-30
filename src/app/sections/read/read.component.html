@@ -213,10 +213,7 @@
       <div class="view-toggle" role="group" aria-label="Library view" i18n-aria-label><button i18n type="button" [class.active]="libraryView === 'covers'" [attr.aria-pressed]="libraryView === 'covers'" (click)="setLibraryView('covers')">Covers</button><button i18n type="button" [class.active]="libraryView === 'list'" [attr.aria-pressed]="libraryView === 'list'" (click)="setLibraryView('list')">List</button></div>
     </div>
     @if (loading$ | async) {
-      <!-- The first shelf of a visit is waited for under covers the size of the ones that will stand there. -->
-      <div class="cover-grid cover-grid--waiting" role="status" aria-label="Loading library" i18n-aria-label>
-        @for (tile of skeletonTiles; track tile) { <span class="cover-book cover-book--waiting"><span class="cover-book__plate"></span><span class="cover-book__line"></span><span class="cover-book__line cover-book__line--short"></span></span> }
-      </div>
+      <app-loading-indicator embedded baseText="Loading library" i18n-baseText />
     }
     @else if (tiles.length > 0) {
       <!-- One tile per work (G14): the title, level and progress are the edition the tile opens. -->

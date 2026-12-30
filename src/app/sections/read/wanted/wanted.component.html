@@ -15,7 +15,7 @@
     @if (loadError) {
       <p class="wanted-empty" role="alert"><ng-container i18n>Couldn’t load the queue.</ng-container>&ngsp;<button i18n type="button" class="wanted-link" (click)="reload()">Try again</button></p>
     } @else if (!wanted) {
-      <p i18n class="wanted-empty" aria-busy="true">Loading the queue…</p>
+      <app-loading-indicator embedded baseText="Loading the queue" i18n-baseText />
     } @else {
       @for (row of wanted.beingPrepared; track key(row)) {
         <!-- Being prepared: a grey block on the white page, never a card of its own. -->

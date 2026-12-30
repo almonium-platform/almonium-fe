@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {LibraryLanguageService} from '../library-language.service';
 import {LibraryLanguagesComponent} from '../library-languages.component';
 import {NgTemplateOutlet} from '@angular/common';
@@ -15,7 +16,7 @@ import {DirectoryService} from './directory.service';
 /** Everyone on the shelf by face and name: the way into the library for a reader who knows whom, not what, to read. */
 @Component({
   selector: 'app-authors',
-  imports: [LibraryLanguagesComponent, LibraryNavComponent, NgTemplateOutlet, RouterLink, SharedLucideIconsModule],
+  imports: [LoadingIndicatorComponent, LibraryLanguagesComponent, LibraryNavComponent, NgTemplateOutlet, RouterLink, SharedLucideIconsModule],
   templateUrl: './authors.component.html',
   styleUrl: './authors.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

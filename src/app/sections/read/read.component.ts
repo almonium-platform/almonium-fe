@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {Collection, collectionsOn} from './discovery';
 import {LibraryLanguageService} from './library-language.service';
 import {LibraryNavComponent} from './library-nav.component';
@@ -54,8 +55,6 @@ const LANGUAGE_CHIPS = 7;
 const GENRE_CHIPS = 6;
 /** How many other languages a tile names; more are counted, so the line under a cover is always one line. */
 const ALSO_IN_NAMED = 2;
-/** Placeholder covers while the first shelf is on its way: two rows of a desktop grid. */
-const SKELETON_TILES = 12;
 
 /** A tile with what it says under the cover worked out once, when the shelf changes, and not on every repaint. */
 interface ShelfTile extends WorkTile {
@@ -74,6 +73,7 @@ interface ShelfTile extends WorkTile {
 @Component({
   selector: 'app-read',
   imports: [
+    LoadingIndicatorComponent,
     LibraryNavComponent,
     PersonalShelfComponent,
     RouterLink,
@@ -156,7 +156,6 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** The library's tiles, worked out when the shelf or a filter changes. */
   protected tiles: ShelfTile[] = [];
   protected personalShelf: BookshelfView | null = null;
-  protected readonly skeletonTiles = Array.from({length: SKELETON_TILES}, (_, index) => index);
   protected isAuthenticated = false;
   protected isPremium = false;
   protected privateBooks: BookImport[] = [];

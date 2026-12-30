@@ -27,7 +27,7 @@
       <p i18n class="vocab__lede">{words.length, plural, =1 {1 of the book’s useful words occurs here.} other {{{words.length}} of the book’s useful words occur here.}} Each example is from the text.</p>
     }
 
-    @if (loading) { <p i18n class="vocab__note" role="status">Loading the words…</p> }
+    @if (loading) { <app-loading-indicator embedded baseText="Loading the words" i18n-baseText /> }
     @if (failed) {
       <p i18n class="vocab__note" role="alert">The words could not be loaded.</p>
       <button i18n type="button" class="vocab__more" (click)="load()">Try again</button>

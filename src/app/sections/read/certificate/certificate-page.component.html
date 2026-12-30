@@ -1,7 +1,7 @@
 <div class="certificate-page">
   <main class="certificate-page__main">
     @if (loading) {
-      <p i18n class="certificate-page__note" role="status">Loading the certificate…</p>
+      <app-loading-indicator embedded baseText="Loading the certificate" i18n-baseText />
     } @else if (loadError) {
       <p class="certificate-page__note" role="alert">{{ loadError }}</p>
     } @else if (certificate; as certificate) {

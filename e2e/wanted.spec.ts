@@ -218,15 +218,15 @@ test('a member reads the original now: the wait fills in on the page and ends in
   await page.getByRole('button', {name: 'Read the original'}).click();
   await expect(page.locator('.work-block h2')).toHaveText('Getting the book');
   await expect(page.locator('.live-row').first()).toContainText('Project Gutenberg');
-  // Contents shows grey rows from the tap, and the chapters' own titles once the book is on the shelf.
-  await expect(page.locator('.work-contents__bone')).toHaveCount(5);
+  await expect(page.locator('.live-row--current app-emblem')).toBeVisible();
+  await expect(page.locator('.work-contents')).toHaveCount(0);
   await page.screenshot({path: testInfo.outputPath('w19-wait.png'), animations: 'disabled'});
   // Nothing opens by itself: the block becomes Start reading, and the address becomes the book's own.
   await expect(page.getByRole('link', {name: 'Start reading'})).toHaveAttribute('href', '/books/the-hound-en', {timeout: 10_000});
   await expect(page).toHaveURL(/\/books\/the-hound-en$/);
   await expect(page.locator('.work-chips')).toContainText('Level not rated yet');
   await expect(page.locator('a.work-contents__row')).toHaveText(['1Mr. Sherlock Holmes', '2The Curse of the Baskervilles']);
-  await expect(page.locator('.work-contents__bone')).toHaveCount(0);
+  await expect(page.locator('.live-row--current app-emblem')).toHaveCount(0);
   await page.screenshot({path: testInfo.outputPath('w19-ready.png'), animations: 'disabled', fullPage: true});
 });
 

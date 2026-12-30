@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnDestroy, OnInit, inject} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {Meta, Title} from '@angular/platform-browser';
@@ -18,7 +19,7 @@ import {BookCertificate, certificatePath} from './certificate.model';
  */
 @Component({
   selector: 'app-certificate-page',
-  imports: [RouterLink, CertificateCardComponent, PublicFooterComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, CertificateCardComponent, PublicFooterComponent],
   templateUrl: './certificate-page.component.html',
   styleUrl: './certificate-page.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

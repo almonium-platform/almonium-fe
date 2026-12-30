@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {geoNaturalEarth1, geoPath} from 'd3-geo';
 import type {FeatureCollection} from 'geojson';
@@ -30,6 +31,7 @@ interface DrawnCountry {
  * which the slider carries. Under 600px the same data stands as a list grouped by year.
  */
 @Component({
+  imports: [LoadingIndicatorComponent],
   selector: 'app-unlock-map',
   templateUrl: './unlock-map.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

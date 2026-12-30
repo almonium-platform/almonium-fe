@@ -86,6 +86,6 @@
         }
       }
     </ol>
-  } @else if (page() === undefined) { <p class="lead" role="status" i18n>Loading books…</p> }
+  } @else if (page() === undefined) { <app-loading-indicator embedded baseText="Loading books" i18n-baseText /> }
   @else { <p class="lead" i18n>This collection is unavailable.</p> }
 </main>

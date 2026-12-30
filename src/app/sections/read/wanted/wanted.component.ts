@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {TuiNotificationService} from '@taiga-ui/core/components';
@@ -20,7 +21,7 @@ export type WantedView = 'everyone' | 'mine';
  */
 @Component({
   selector: 'app-wanted',
-  imports: [RouterLink, ComingFreeComponent, BookCoverComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, ComingFreeComponent, BookCoverComponent],
   templateUrl: './wanted.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './wanted.component.less',
