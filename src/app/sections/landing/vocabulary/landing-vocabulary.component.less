@@ -19,7 +19,17 @@ p { margin: 4px 0 0; color: var(--copy); font-size: 15px; line-height: 1.45; }
 b { display: block; margin-top: 9px; color: var(--plum); font-weight: 600; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--copy); font-size: 14px; font-variant-numeric: tabular-nums; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 36px; min-height: 36px; border: 0; border-radius: 20px; background: var(--ground); color: var(--plum); cursor: pointer; font: inherit; }
-.toggle { margin-left: 4px; padding-inline: 10px; background: transparent; }
+.toggle { position: relative; margin-left: 4px; padding-inline: 10px; background: transparent; }
+.toggle.running::after {
+  content: '';
+  position: absolute;
+  inset: auto 10px 2px;
+  height: 2px;
+  background: var(--plum);
+  transform-origin: left;
+  animation: countdown var(--interval) linear infinite;
+}
+@keyframes countdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 button:hover { background: #f2e8f5; }
 lucide-icon { display: flex; }
 .comparison p { margin: 0 12px 8px; }

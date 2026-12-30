@@ -52,7 +52,10 @@ test('the chart rotates in view and respects hover, pause and manual navigation'
   await expect(title).toHaveText('Frankenstein');
   await chart.scrollIntoViewIfNeeded();
   await expect(chart.locator('strong').first()).toHaveText('3,700');
-  await chart.hover();
+  const timer = chart.locator('.toggle.running');
+  await expect(timer).toBeVisible();
+  await chart.locator('.comparison').hover();
+  await expect(timer).toHaveCount(0);
   await page.clock.runFor(50);
   await page.clock.fastForward(8000);
   await expect(title).toHaveText('Frankenstein');
@@ -62,17 +65,23 @@ test('the chart rotates in view and respects hover, pause and manual navigation'
   await expect(title).toHaveText('The Legend of Sleepy Hollow');
   await expect(chart.locator('strong').last()).toHaveText('20,700');
   await chart.getByRole('button', {name: 'Pause'}).click();
+  await expect(timer).toHaveCount(0);
   await page.mouse.move(0, 0);
   await page.clock.runFor(50);
   await page.clock.fastForward(8000);
   await expect(title).toHaveText('The Legend of Sleepy Hollow');
   await chart.getByRole('button', {name: 'Play'}).click();
   await expect(chart.getByRole('button', {name: 'Pause'})).toBeVisible();
+  await expect(title).toHaveText('White Fang', {timeout: 1500});
+  await expect(timer).toBeVisible();
+  // Leave the pointer on Play. The next book still arrives on schedule.
   await page.clock.fastForward(8000);
-  await expect(title).toHaveText('White Fang');
+  await expect(title).toHaveText('The Prince and the Pauper');
+  await chart.getByRole('button', {name: 'Pause'}).click();
+  await expect(chart.locator('strong').last()).toHaveText('15,100');
   await chart.getByRole('button', {name: 'Next book'}).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(50);
   await page.clock.fastForward(8000);
-  await expect(title).toHaveText('The Prince and the Pauper');
+  await expect(title).toHaveText('The Island of Doctor Moreau');
 });

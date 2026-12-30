@@ -42,10 +42,13 @@ export class LandingVocabularyComponent {
   protected readonly total = books.length;
   protected readonly index = signal(0);
   protected readonly book = computed(() => books[this.index()]);
-  protected readonly paused = signal(false);
+  protected readonly playback = signal<'auto' | 'paused' | 'manual'>('auto');
+  protected readonly paused = computed(() => this.playback() !== 'auto');
   protected readonly hovered = signal(false);
   protected readonly reduced = signal(false);
   private readonly visible = signal(false);
+  protected readonly rotating = computed(() => this.visible() && !this.reduced() && !this.paused() && !this.hovered());
+  protected readonly intervalMs = 7000;
   private readonly counts = signal([0, 0, 0]);
   protected readonly rows = computed(() => this.book().editions.map((edition, i) => ({
     ...edition, width: this.counts()[i] / scale * 100, count: numbers.format(this.counts()[i]),
@@ -72,15 +75,15 @@ export class LandingVocabularyComponent {
     });
 
     effect(cleanup => {
-      if (!this.visible() || this.reduced() || this.paused() || this.hovered()) return;
-      const timer = setInterval(() => this.advance(1), 7000);
+      if (!this.rotating()) return;
+      const timer = setInterval(() => this.advance(1), this.intervalMs);
       cleanup(() => clearInterval(timer));
     });
 
     // Keep bars and counters in step, including when someone skips ahead mid-transition.
     effect(cleanup => {
       const target = this.book().editions.map(row => row.words);
-      if (this.reduced()) {
+      if (this.reduced() || this.playback() === 'paused') {
         this.counts.set(target);
         return;
       }
@@ -100,13 +103,17 @@ export class LandingVocabularyComponent {
   }
 
   protected toggle(): void {
-    // Explicit play resumes even while the pointer is still over the button.
-    this.hovered.set(false);
-    this.paused.update(value => !value);
+    if (this.paused()) {
+      this.hovered.set(false);
+      this.advance(1);
+      this.playback.set('auto');
+    } else {
+      this.playback.set('paused');
+    }
   }
 
   protected move(direction: number): void {
-    this.paused.set(true);
+    this.playback.set('manual');
     this.advance(direction);
   }
 
