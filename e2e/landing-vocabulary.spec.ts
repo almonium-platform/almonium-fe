@@ -53,6 +53,7 @@ test('the chart rotates in view and respects hover, pause and manual navigation'
   await chart.scrollIntoViewIfNeeded();
   await expect(chart.locator('strong').first()).toHaveText('3,700');
   const timer = chart.locator('.toggle.running');
+  await expect(timer).toHaveCSS('--interval', '5000ms');
   await expect(timer).toBeVisible();
   await chart.locator('.comparison').hover();
   await expect(timer).toHaveCount(0);
@@ -75,7 +76,7 @@ test('the chart rotates in view and respects hover, pause and manual navigation'
   await expect(title).toHaveText('White Fang', {timeout: 1500});
   await expect(timer).toBeVisible();
   // Leave the pointer on Play. The next book still arrives on schedule.
-  await page.clock.fastForward(8000);
+  await page.clock.fastForward(5200);
   await expect(title).toHaveText('The Prince and the Pauper');
   await chart.getByRole('button', {name: 'Pause'}).click();
   await expect(chart.locator('strong').last()).toHaveText('15,100');

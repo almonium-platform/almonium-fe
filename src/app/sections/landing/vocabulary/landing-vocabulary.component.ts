@@ -48,7 +48,7 @@ export class LandingVocabularyComponent {
   protected readonly reduced = signal(false);
   private readonly visible = signal(false);
   protected readonly rotating = computed(() => this.visible() && !this.reduced() && !this.paused() && !this.hovered());
-  protected readonly intervalMs = 7000;
+  protected readonly intervalMs = 5000;
   private readonly counts = signal([0, 0, 0]);
   protected readonly rows = computed(() => this.book().editions.map((edition, i) => ({
     ...edition, width: this.counts()[i] / scale * 100, count: numbers.format(this.counts()[i]),
