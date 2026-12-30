@@ -87,6 +87,7 @@ export class ParallelFormatPipe implements PipeTransform {
       companionCell.classList.add('sbs-cell', 'sbs-cell--companion');
       // The primary cell owns the chapter anchor; duplicate ids break navigation.
       companionCell.removeAttribute('id');
+      companionCell.removeAttribute('data-group');
 
       block.childNodes.forEach(node => {
         if (node instanceof Element && node.classList.contains('seg-pair')) {

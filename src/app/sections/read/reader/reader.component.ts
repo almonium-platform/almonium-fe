@@ -57,6 +57,7 @@ import {BookChapter} from '../book-chapter.model';
 import {ChapterGroup, ChapterPlace, chapterPlace, groupChapters, groupTitle, partLabel, placeTitle} from '../chapter-outline';
 import {BookSource} from '../book-source';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
+import {LevelPlace, levelPlace, levelScrollTop, readingLevels} from './reading-level';
 import {BookWordsComponent} from '../../review/book-words.component';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
@@ -343,6 +344,10 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   private readonly SCROLL_INTERVAL_DELAY = 50;
 
   // --- Parallel Text ---
+  protected levels: BookLanguageVariant[] = [];
+  protected levelMessage = '';
+  private levelRequest?: Subscription;
+  private levelTarget?: {slug: string; key: number; place: LevelPlace};
   protected parallelVersions: BookLanguageVariant[] = [];
   /** The reader's own language, when this book has no edition in it: the bar then leads to where one is made. */
   protected missingOwnLanguage: LanguageCode | null = null;
@@ -450,6 +455,8 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       const key = /^\d{1,4}$/.test(sequence) ? Number(sequence) : NaN;
       const sameBook = privateId ? this.privateBookId === privateId : this.bookSlug === slug && this.bookSlug !== null;
       if (sameBook) {
+        this.levelRequest?.unsubscribe();
+        this.levelMessage = '';
         // Only the chapter changed: the book stays loaded and the page turns.
         this.endPassageLook();
         this.currentKey = key;
@@ -522,6 +529,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.errorMessage = null;
     this.unavailable = false;
     this.parallelError = null;
+    this.levelRequest?.unsubscribe();
+    this.levelMessage = '';
+    this.levels = [];
     this.parallelVersions = [];
     this.missingOwnLanguage = null;
     this.primaryEdition = undefined;
@@ -568,7 +578,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         this.askForRest = this.signedIn && this.route.snapshot.queryParamMap.get('rest') === '1';
         this.unchecked = book.levelProvisional ? {from: book.arrivedFrom ?? null, at: book.arrivedAt ?? null} : null;
         this.primaryEdition = book.languageVariants.find(variant => variant.id === book.id);
-        // Companions are other-language editions only; switching within the language is the book page's Edition row.
+        this.levels = readingLevels(book.languageVariants, book.id);
         this.parallelVersions = book.languageVariants.filter(variant => variant.aligned && variant.id !== book.id && variant.language !== book.language);
         this.missingOwnLanguage = this.ownLanguageMissingFrom(book);
         this.trackProgress = this.signedIn;
@@ -1495,7 +1505,13 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
     const position = this.initialPosition;
     const passage = this.passageLook === null ? null : findPassage(content, this.passageLook);
-    if (passage) {
+    const target = this.levelTarget;
+    this.levelTarget = undefined;
+    if (target?.slug === this.bookSlug && target.key === this.currentKey) {
+      this.initialPosition = null;
+      this.pendingWithin = null;
+      this.setScrollTop(levelScrollTop(wrapper, content, target.place));
+    } else if (passage) {
       // A sentence to look at: it opens a third of the way down the page, tinted. The kept place is not applied,
       // and a chapter that does not hold the sentence opens as it would have without it.
       if (position?.chapter === this.currentKey) this.initialPosition = null;
@@ -1981,6 +1997,37 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     const user = this.userInfoService.currentUserInfo;
     if (user && !user.learners.some(learner => learner.active && learner.language === companion.language)) return '';
     return this.languageNames.getLanguageName(companion.language);
+  }
+
+  protected changeLevel(select: HTMLSelectElement): void {
+    const next = this.levels.find(item => item.editionSlug === select.value);
+    select.value = this.bookSlug ?? '';
+    if (!next || next.id === this.bookId) return;
+    const key = this.currentKey;
+    const wrapper = this.readerContentWrapperRef?.nativeElement;
+    const content = this.readerContentRef?.nativeElement;
+    if (!wrapper || !content) return;
+    const place = levelPlace(wrapper, content);
+    const slug = next.editionSlug;
+    this.levelRequest?.unsubscribe();
+    this.levelMessage = $localize`Checking this chapter…`;
+    this.levelRequest = this.readService.getChapters({slug}).pipe(takeUntil(this.destroy$)).subscribe({
+      next: chapters => {
+        this.levelMessage = '';
+        if (this.currentKey !== key) return;
+        if (!chapters.some(chapter => chapter.sequence === key)) {
+          this.levelMessage = $localize`This chapter isn’t available at that level yet.`;
+          this.cdRef.markForCheck();
+          return;
+        }
+        this.levelTarget = {slug, key, place};
+        void this.router.navigate(['/books', slug, String(key)], {queryParams: this.chapterQuery});
+      },
+      error: () => {
+        this.levelMessage = $localize`Could not open this level. Try again.`;
+        this.cdRef.markForCheck();
+      },
+    });
   }
 
   protected swapEditions(): void {

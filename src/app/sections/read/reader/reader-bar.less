@@ -173,3 +173,22 @@
   button { color: var(--text-color); }
   button:hover, button:focus-visible { background: var(--state-hover); }
 }
+
+.reading-level {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: var(--float-color);
+  color: var(--text-color);
+  font: 600 .875rem var(--font-family-ui);
+  &:focus-within { outline: 2px solid var(--brand-primary); }
+  select { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+}
+@media (max-width: 479px) {
+  .pagination-center-area:has(.reading-level) .bar-toggle span { display: none; }
+  .pagination-center-area:has(.reading-level) .bar-toggle { padding: 0 .625rem; }
+}

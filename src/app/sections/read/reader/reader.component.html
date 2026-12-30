@@ -87,6 +87,7 @@
   } @else if (errorMessage) {
     <div class="error-message">{{ errorMessage }}</div>
   }
+  @if (levelMessage) { <p class="parallel-error" role="status">{{ levelMessage }}</p> }
   @if (parallelError) {
     <p class="parallel-error" role="alert">{{ parallelError }}</p>
   }
@@ -400,6 +401,18 @@
           <span class="bar-step"><lucide-icon name="chevron-right" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon></span>
         </app-button>
         <span class="bar-rule" aria-hidden="true"></span>
+        @if (levels.length > 1 && !missingChapter) {
+          <label class="reading-level">
+            <span aria-hidden="true">{{ bookLevel || 'Aa' }} ▾</span>
+            <select #levelPicker aria-label="Reading level" i18n-aria-label (change)="changeLevel(levelPicker)">
+              @for (edition of levels; track edition.id) {
+                <option [value]="edition.editionSlug" [selected]="edition.id === bookId">
+                  {{ edition.cefrLevel }} · {{ editionKind(edition) }}@if (edition.sample) {<ng-container i18n> · sample</ng-container>}
+                </option>
+              }
+            </select>
+          </label>
+        }
         @if (parallelVersions.length > 0) {
           <div class="parallel">
             <app-parallel-translation
