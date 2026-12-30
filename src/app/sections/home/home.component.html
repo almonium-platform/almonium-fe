@@ -1,5 +1,5 @@
 <main class="home-shell">
-  <div class="date-line"><span>{{ today }}</span><a routerLink="/read/daily" i18n>Your daily read</a></div>
+  <div class="date-line"><span>{{ today }}</span><a routerLink="/fluency" i18n>Fluency trainer</a><a routerLink="/read/daily" i18n>Your daily read</a></div>
 
   @if (loading) {
     <app-loading-indicator embedded baseText="Loading home" i18n-baseText />

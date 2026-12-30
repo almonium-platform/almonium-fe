@@ -26,6 +26,7 @@ export const routes: Routes = [
       {path: 'onboarding', loadComponent: () => import('./onboarding/onboarding.component').then(m => m.OnboardingComponent)},
       {path: 'home', loadComponent: () => import('./sections/home/home.component').then(m => m.HomeComponent)},
       {path: 'review', loadComponent: () => import('./sections/review/review.component').then(m => m.ReviewComponent)},
+      {path: 'fluency', loadComponent: () => import('./sections/fluency/fluency.component').then(m => m.FluencyComponent)},
       {path: 'decks', loadComponent: () => import('./sections/decks/decks.component').then(m => m.DecksComponent)},
       // The Wanted page (W3): the public queue of books readers want, members only.
       {path: 'read/daily', loadComponent: () => import('./sections/daily-read/daily-read.component').then(m => m.DailyReadComponent)},

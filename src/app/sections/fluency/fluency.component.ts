@@ -1,0 +1,166 @@
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, Injector, viewChild} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
+import {distinctUntilChanged, Observable, Subscription} from 'rxjs';
+import {AppConstants} from '../../app.constants';
+import {LanguageCode} from '../../models/language.enum';
+import {LanguageNameService} from '../../services/language-name.service';
+import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
+import {UserInfoService} from '../../services/user-info.service';
+
+type Mode = 'write' | 'translate' | 'imitate';
+interface Exercise { source: string; example: string }
+interface Tone { text: string; why: string }
+interface Feedback {
+  natural: string;
+  note: string;
+  fixes: {before: string; after: string; kind: string; why: string}[];
+  variety?: {clue: string; why: string};
+  casual: Tone;
+  formal: Tone;
+}
+
+@Component({
+  selector: 'app-fluency',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [FormsModule, RouterLink],
+  templateUrl: './fluency.component.html',
+  styleUrl: './fluency.component.less',
+})
+export class FluencyComponent {
+  private readonly http = inject(HttpClient);
+  private readonly user = inject(UserInfoService);
+  private readonly injector = inject(Injector);
+  private readonly comparison = viewChild<ElementRef<HTMLElement>>('comparison');
+  private request?: Subscription;
+  protected readonly names = inject(LanguageNameService);
+  protected language = LanguageCode.EN;
+  protected mode: Mode = 'write';
+  protected exercises: Exercise[] = [];
+  protected index = 0;
+  protected drafts = {write: '', translate: '', imitate: ''};
+  protected feedback?: Feedback;
+  protected original: {text: string; marked: boolean}[] = [];
+  protected hidden = false;
+  protected busy = '';
+  protected error = '';
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.request?.unsubscribe());
+    inject(TargetLanguageDropdownService).currentLanguage$.pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(language => {
+        this.cancel();
+        this.language = language;
+        this.mode = 'write';
+        this.drafts = {write: '', translate: '', imitate: ''};
+        this.exercises = [];
+        this.index = 0;
+      });
+  }
+
+  protected get level() {
+    return this.user.currentUserInfo?.learners.find(l => l.language === this.language)?.selfReportedLevel ?? 'B1';
+  }
+
+  protected get bridge() {
+    return this.user.currentUserInfo?.fluentLangs.find(l => l !== this.language) ?? this.language;
+  }
+
+  protected get exercise() {
+    return this.mode === 'write' ? undefined : this.exercises[this.index];
+  }
+
+  private cancel() {
+    this.request?.unsubscribe();
+    this.feedback = undefined;
+    this.error = this.busy = '';
+    this.hidden = false;
+  }
+
+  protected choose(mode: Mode) {
+    if (mode === this.mode) return;
+    this.cancel();
+    this.mode = mode;
+    if (mode !== 'write' && !this.exercise) this.more();
+  }
+
+  protected more() {
+    if (this.busy) return;
+    if (this.index + 1 < this.exercises.length) {
+      this.advance(this.index + 1);
+      return;
+    }
+    this.send(this.http.post<{exercises: Exercise[]}>(AppConstants.API_URL + '/fluency/' + this.language + '/prompts',
+      null, {withCredentials: true, params: {bridge: this.bridge}}), $localize`Preparing three sentences…`, result => {
+      this.exercises = result.exercises;
+      this.advance(0);
+    });
+  }
+
+  private advance(index: number) {
+    this.index = index;
+    this.feedback = undefined;
+    this.error = '';
+    this.hidden = false;
+    this.drafts.translate = this.drafts.imitate = '';
+  }
+
+  protected check() {
+    if (this.busy) return;
+    const text = this.drafts[this.mode].trim();
+    if (!text) {
+      this.error = $localize`Write a phrase first.`;
+      return;
+    }
+    const body = {text, bridge: this.bridge, source: this.exercise?.source,
+      example: this.mode === 'imitate' ? this.exercise?.example : undefined};
+    this.send(this.http.post<Feedback>(AppConstants.API_URL + '/fluency/' + this.language + '/feedback',
+      body, {withCredentials: true}), $localize`Checking your phrasing…`, result => {
+      this.feedback = result;
+      let cursor = 0;
+      this.original = [];
+      for (const fix of result.fixes) {
+        const start = text.indexOf(fix.before, cursor);
+        this.original.push({text: text.slice(cursor, start), marked: false}, {text: fix.before, marked: true});
+        cursor = start + fix.before.length;
+      }
+      this.original.push({text: text.slice(cursor), marked: false});
+      afterNextRender(() => this.animate(), {injector: this.injector});
+    });
+  }
+
+  private send<T>(call: Observable<T>, message: string, done: (result: T) => void) {
+    this.error = '';
+    this.busy = message;
+    this.request = call.subscribe({
+      next: result => { this.busy = ''; done(result); },
+      error: (e: HttpErrorResponse) => {
+        this.busy = '';
+        this.error = e.status === 429 ? $localize`Take a minute, then try again.` : $localize`The trainer couldn’t answer. Please try again.`;
+      },
+    });
+  }
+
+  protected words(text: string) {
+    return text.match(/\S+|\s+/gu) ?? [];
+  }
+
+  // Match each word once, including when a phrase moves across a line break.
+  protected animate() {
+    const root = this.comparison()?.nativeElement;
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const old = Array.from(root.querySelectorAll('.original span'));
+    root.querySelectorAll('.natural span').forEach((word, i) => {
+      if (!word.textContent?.trim()) return;
+      const key = (node: Element) => node.textContent?.toLowerCase().replace(/\p{P}/gu, '');
+      const index = old.findIndex(candidate => key(word) && key(candidate) === key(word));
+      const from = index < 0 ? null : old.splice(index, 1)[0].getBoundingClientRect();
+      const to = word.getBoundingClientRect();
+      const transform = from ? 'translate(' + (from.x - to.x) + 'px,' + (from.y - to.y) + 'px)' : 'translateY(.6em)';
+      word.animate([{transform, opacity: from ? .55 : 0}, {transform: 'none', opacity: 1}],
+        {duration: 540, delay: Math.min(280, i * 22), easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards'});
+    });
+  }
+}
