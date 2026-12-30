@@ -125,10 +125,10 @@ test('the book page lists same-language editions in an Edition list and other la
 
   const edition = page.getByRole('region', {name: 'Edition'});
   const rows = edition.locator('.edition');
-  await expect(rows.locator('.edition__name')).toHaveText(['Original 40% read', 'Adapted']);
-  await expect(rows.locator('.edition__level')).toHaveText(['C1', 'B2']);
+  await expect(rows.locator('.edition__name')).toHaveText(['Adapted', 'Original 40% read']);
+  await expect(rows.locator('.edition__level')).toHaveText(['B2', 'C1']);
   await expect(edition.locator('.edition--current .edition__name')).toHaveText('Adapted');
-  await expect(rows.first()).toHaveAttribute('href', '/books/frankenstein-en-c1');
+  await expect(rows.last()).toHaveAttribute('href', '/books/frankenstein-en-c1');
 
   // The Parallel text row holds only other languages, named without level or kind, and says what a
   // companion translated from the original follows.

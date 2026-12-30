@@ -161,6 +161,7 @@
               <li>
                 <a class="edition translation" [routerLink]="['/books', translation.editionSlug]">
                   <span>{{ languageName(translation.language) }}</span>
+                  <span class="edition__level">{{ ratedLevel(translation) ?? '—' }}</span>
                   <span class="translation__title" [attr.lang]="translation.language.toLowerCase()">{{ translation.title }}</span>
                 </a>
               </li>

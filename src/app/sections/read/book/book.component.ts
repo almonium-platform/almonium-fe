@@ -11,7 +11,7 @@ import {ReadService} from "../read.service";
 import {EditionWants, readersLabel} from "../wanted/wanted.model";
 import {WantedService} from "../wanted/wanted.service";
 import {EditionPrice, EditionPriceService} from "../edition-price.service";
-import {Book, BookLanguageVariant, sampleLabel} from "../book.model";
+import {Book, BookLanguageVariant, ratedLevel, sampleLabel} from "../book.model";
 import {LanguageCode} from "../../../models/language.enum";
 import {TranslationOrder, TranslationOrderStatus, TranslationRequestQuota} from "../translation-order.model";
 import {TuiSkeleton} from "@taiga-ui/kit/directives";
@@ -33,6 +33,11 @@ import {CoverArtService} from '../book-cover/cover-art.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
 import {RightsReportComponent} from '../rights/rights-report.component';
+
+/** An unknown level has rank zero for matching, but belongs after C2 in these lists. */
+function levelOrder(level: string | null | undefined): number {
+  return levelRank(level) || Number.MAX_SAFE_INTEGER;
+}
 
 /** How many contents rows the book page shows before "All N chapters". */
 const CONTENTS_PREVIEW_ROWS = 8;
@@ -176,6 +181,7 @@ export class BookComponent implements OnInit, OnDestroy {
   protected links: Tag[] = [];
   protected similar: Match<Book>[] = [];
   protected translations: Book[] = [];
+  protected readonly ratedLevel = ratedLevel;
 
   protected subjectParams(tag: Tag) {
     return {[tag.kind]: tag.key, language: this.book?.language};
@@ -193,8 +199,9 @@ export class BookComponent implements OnInit, OnDestroy {
         return this.readService.getBooks().pipe(
           map(shelf => ({
             ...discover(book, shelf, level),
-            translations: shelf.filter(edition => edition.workSlug === book.workSlug
-              && edition.isTranslation && edition.language !== book.language),
+            translations: shelf
+              .filter(edition => edition.workSlug === book.workSlug && edition.isTranslation && edition.language !== book.language)
+              .sort((a, b) => levelOrder(ratedLevel(a)) - levelOrder(ratedLevel(b))),
           })),
           catchError(() => of({links: [], similar: [], translations: []})),
         );
@@ -482,7 +489,7 @@ export class BookComponent implements OnInit, OnDestroy {
   protected readonly knownPercent = KNOWN_PERCENT;
 
   /**
-   * The work's editions in the reading language, the original first and the rest by level, with the words each
+   * The work's editions in the reading language, from easiest to hardest, with the words each
    * asks of a reader: the choice and the reason for it in one list. An only edition is listed for its figure,
    * and not at all until it has one.
    */
@@ -516,13 +523,13 @@ export class BookComponent implements OnInit, OnDestroy {
     return textFacts(book?.vocabulary ?? book?.languageVariants.find(variant => variant.id === book.id)?.vocabulary);
   }
 
-  /** The work's editions in this book's language, the original first and then by level. */
+  /** The work's editions in this book's language, in CEFR order. */
   private get sameLanguageEditions(): BookLanguageVariant[] {
     const book = this.book;
     if (!book) return [];
     return book.languageVariants
       .filter(variant => variant.language === book.language)
-      .sort((a, b) => Number(editionKind(a.editionType) !== 'original') - Number(editionKind(b.editionType) !== 'original') || levelRank(a.cefrLevel) - levelRank(b.cefrLevel));
+      .sort((a, b) => levelOrder(a.cefrLevel) - levelOrder(b.cefrLevel));
   }
 
   private editionLabel(edition: BookLanguageVariant): string {

@@ -111,6 +111,16 @@ describe('BookComponent', () => {
     expect(host.querySelector('.lang-chip')).toBeNull();
   });
 
+  it('shows each translation’s own level in CEFR order and hides provisional ratings', () => {
+    const german = {...translation, language: LanguageCode.DE, editionSlug: 'dracula-de', cefrLevel: CEFRLevel.C2};
+    const french = {...translation, language: LanguageCode.FR, editionSlug: 'dracula-fr', cefrLevel: CEFRLevel.A2};
+    const unrated = {...translation, language: LanguageCode.ES, editionSlug: 'dracula-es', cefrLevel: CEFRLevel.A1, levelProvisional: true};
+    const {host} = setup(() => of(book), [], [unrated, german, french]);
+    expect(Array.from(host.querySelectorAll('.translation'), link => [
+      link.getAttribute('href'), link.querySelector('.edition__level')?.textContent,
+    ])).toEqual([['/books/dracula-fr', 'A2'], ['/books/dracula-de', 'C2'], ['/books/dracula-es', '—']]);
+  });
+
   it('omits the translations section without translations in other languages', () => {
     expect(setup(() => of(book), [], [book]).host.querySelector('#translations-heading')).toBeNull();
   });
@@ -327,7 +337,7 @@ describe('BookComponent', () => {
       ],
     }));
     const rows = Array.from(host.querySelectorAll('.edition'), row => Array.from(row.querySelectorAll('span'), cell => cell.textContent?.trim()).filter(Boolean));
-    expect(rows).toEqual([['Original', 'C1', '30,000+'], ['Adapted', 'B1', '3,100']]);
+    expect(rows).toEqual([['Adapted', 'B1', '3,100'], ['Original', 'C1', '30,000+']]);
     expect(host.querySelector('.edition--current')?.textContent).toContain('Original');
     expect(host.textContent).toContain('you know 95% of the text, not counting names');
     expect(host.textContent).toContain('161,100 words · 6,500 different ones · about 18 words a sentence');
