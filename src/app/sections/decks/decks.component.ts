@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {DecimalPipe, NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -13,7 +15,7 @@ import {DecksService} from './decks.service';
 
 @Component({
   selector: 'app-decks',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet, DecimalPipe],
+  imports: [EmblemComponent, LoadingIndicatorComponent, FormsModule, RouterLink, NgTemplateOutlet, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './decks.component.html',
   styleUrl: './decks.component.less',

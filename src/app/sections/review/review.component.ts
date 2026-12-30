@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {WordHistoryComponent} from '../../shared/word-history/word-history.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule} from '@angular/forms';
@@ -20,7 +22,7 @@ type ReviewStage = 'overview' | 'session' | 'complete';
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [WordHistoryComponent, FormsModule, RouterLink],
+  imports: [EmblemComponent, LoadingIndicatorComponent, WordHistoryComponent, FormsModule, RouterLink],
 })
 export class ReviewComponent implements OnInit, OnDestroy {
   private readonly reviewService = inject(ReviewService);

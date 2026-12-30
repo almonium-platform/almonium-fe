@@ -59,7 +59,7 @@
           <button type="button" class="settings-action" [class.committing]="emailEditable"
             [disabled]="!emailConfirmEnabled() || !!(loadingEmail$ | async)" (click)="onEmailEditClick()">
             @if (loadingEmail$ | async) {
-              <tui-loader class="action-loader" size="s"></tui-loader>
+              <app-emblem class="action-loader" size="1.25rem" [looped]="true" label="Loading" i18n-label />
             }
             <span i18n [style.visibility]="(loadingEmail$ | async) ? 'hidden' : 'visible'">
               {emailEditable, select, true {Save} other {Change}}
@@ -112,7 +112,7 @@
             <button type="button" class="settings-action" [class.committing]="passwordEditable"
               [disabled]="!passwordConfirmEnabled() || !!(loadingPassword$ | async)" (click)="onPasswordEditClick()">
               @if (loadingPassword$ | async) {
-                <tui-loader class="action-loader" size="s"></tui-loader>
+                <app-emblem class="action-loader" size="1.25rem" [looped]="true" label="Loading" i18n-label />
               }
               <span i18n [style.visibility]="(loadingPassword$ | async) ? 'hidden' : 'visible'">
                 {passwordEditable, select, true {Save} other {Change}}

@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {DatePipe} from '@angular/common';
 import {HttpErrorResponse} from '@angular/common/http';
 import {afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, Injector, viewChild} from '@angular/core';
@@ -17,7 +18,7 @@ import {Part, partsOf} from './reading-words';
 @Component({
   selector: 'app-daily-read',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, DatePipe, WordCardComponent],
+  imports: [EmblemComponent, RouterLink, DatePipe, WordCardComponent],
   templateUrl: './daily-read.component.html',
   styleUrl: './daily-read.component.less',
 })

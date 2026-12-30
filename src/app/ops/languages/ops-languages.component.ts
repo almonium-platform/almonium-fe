@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {DatePipe, DecimalPipe} from '@angular/common';
 import {finalize} from 'rxjs/operators';
@@ -13,7 +15,7 @@ export const LANGUAGE_WINDOWS = [1, 7, 30] as const;
  */
 @Component({
   selector: 'app-ops-languages',
-  imports: [DatePipe, DecimalPipe],
+  imports: [EmblemComponent, LoadingIndicatorComponent, DatePipe, DecimalPipe],
   templateUrl: './ops-languages.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ops-languages.component.less',

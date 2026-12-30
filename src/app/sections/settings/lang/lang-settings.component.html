@@ -45,7 +45,7 @@
       <button type="button" class="settings-action" [class.committing]="fluentEditable"
         [disabled]="(fluentEnabled$ | async) !== true || !!(loading$ | async)" (click)="onFluentEdit()">
         @if (loading$ | async) {
-          <tui-loader class="action-loader" size="s"></tui-loader>
+          <app-emblem class="action-loader" size="1.25rem" [looped]="true" label="Loading" i18n-label />
         }
         <span i18n [style.visibility]="(loading$ | async) ? 'hidden' : 'visible'">
           {fluentEditable, select, true {Save} other {Edit}}

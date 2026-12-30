@@ -128,7 +128,7 @@
       @if (showBreakdown && breakdown.sentences[0]?.rows) {
         <app-meaning-mode [definitions]="breakdownDefinitions" (changeMode)="setBreakdownMode($event)" />
         @if (!breakdownDefinitions && translationsPending) {
-          <small role="status" i18n>Loading translations…</small>
+          <app-emblem role="status" size="1.25rem" [looped]="true" label="Loading translations" i18n-label />
         } @else if (!breakdownDefinitions && translationsFailed) {
           <small role="status" i18n>Translations are unavailable. Showing definitions.</small>
           <button type="button" class="correction-action" (click)="setBreakdownMode(false)" i18n>Try again</button>
@@ -163,7 +163,7 @@
           @if ($first && breakdown.translationTarget && breakdown.translationState !== 'available' && breakdown.translationState !== 'checking') {
             <div class="passage-translation" role="status">
               @if (breakdown.translationState === 'translating') {
-                <small i18n>Translating…</small>
+                <app-emblem size="1.25rem" [looped]="true" label="Translating" i18n-label />
               } @else if (breakdown.translationState === 'limited') {
                 <small i18n>Translation limit reached. Try again later. Saved translations are still available.</small>
               } @else if (signedIn) {
@@ -211,7 +211,7 @@
       }
       @if (lookup && !loading && wordTarget && context) {
         @if (findingMeaning) {
-          <small role="status" i18n>Finding the meaning in this sentence…</small>
+          <small role="status"><app-emblem size="1.25rem" [looped]="true" /> <ng-container i18n>Finding the meaning in this sentence…</ng-container></small>
         } @else if (contextMatch) {
           <small i18n>Contextual meaning shown first</small>
         } @else if (lookup.resolutionStatus === 'unmatched' || wordTarget.resolved) {

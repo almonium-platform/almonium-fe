@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, input, linkedSignal, output, signal} from '@angular/core';
 import {takeUntilDestroyed, toObservable} from '@angular/core/rxjs-interop';
 import {NgTemplateOutlet} from '@angular/common';
@@ -68,7 +69,7 @@ interface WordColumn {
  */
 @Component({
   selector: 'app-word-comparison',
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [EmblemComponent, RouterLink, NgTemplateOutlet],
   templateUrl: './word-comparison.component.html',
   styleUrl: './word-comparison.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {chapterPlaceLabel} from '../../models/chapter-place.model';
 import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -34,7 +35,7 @@ const SAY_KEY = 'spell-the-sound.say-after';
  */
 @Component({
   selector: 'app-spell-the-sound',
-  imports: [RouterLink],
+  imports: [LoadingIndicatorComponent, RouterLink],
   templateUrl: './spell-the-sound.component.html',
   styleUrl: './spell-the-sound.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

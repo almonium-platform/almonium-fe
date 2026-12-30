@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../emblem/emblem.component';
 import {logger} from "../logger";
 import {getErrorMessage} from '../http-error';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
@@ -27,6 +28,7 @@ import {
 const CLAIMED_COUNT_VISIBLE = false;
 
 @Component({
+  imports: [EmblemComponent],
   selector: 'app-paywall',
   templateUrl: './paywall.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -61,6 +63,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
 
 
   private offer: PlanOffer | null = null;
+  protected priceLoading = true;
 
   protected readonly freeLoading$ = new BehaviorSubject(false);
   protected readonly paidLoading$ = new BehaviorSubject(false);
@@ -96,7 +99,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
         map(parseFoundingMemberStatus),
         catchError(() => of(null)),
       ),
-    }).pipe(takeUntil(this.destroy$)).subscribe({
+    }).pipe(takeUntil(this.destroy$), finalize(() => this.priceLoading = false)).subscribe({
       next: ({plans, founder}) => {
         this.offer = new PlanOffer(plans, founder);
         // Premium preselects annual; the founder card preselects monthly, because the barrier

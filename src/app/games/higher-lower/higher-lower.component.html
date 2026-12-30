@@ -12,7 +12,7 @@
 
     @switch (phase()) {
       @case ('loading') {
-        <div class="card quiet-card"><p i18n class="note" aria-live="polite">Finding words…</p></div>
+        <div class="card quiet-card"><app-loading-indicator embedded baseText="Finding words" i18n-baseText /></div>
       }
       @case ('unavailable') {
         <div class="card quiet-card">

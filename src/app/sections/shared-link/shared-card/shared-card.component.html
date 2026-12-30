@@ -1,7 +1,7 @@
 <div class="shared-page">
   <main class="shared-main">
     @if (loading) {
-      <div class="skeleton-block" aria-busy="true" aria-label="Opening the card" i18n-aria-label></div>
+      <app-loading-indicator embedded baseText="Opening the card" i18n-baseText />
     } @else if (deleted) {
       <app-dead-link [status]="'DELETED'" [object]="'card'" [signedIn]="signedIn"></app-dead-link>
     } @else if (loadError) {

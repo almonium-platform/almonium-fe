@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../../shared/loading-indicator/loading-indicator.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -34,7 +35,7 @@ const DEFAULT_CREST = '#7A6BB8';
   templateUrl: './language-record.component.html',
   styleUrls: ['./language-record.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, DecimalPipe, RhythmBandComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, DecimalPipe, RhythmBandComponent],
 })
 export class LanguageRecordComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
@@ -58,6 +59,8 @@ export class LanguageRecordComponent implements OnInit, OnDestroy {
   protected policy: ActiveLanguagePolicy | null = null;
   private langColors: Record<string, string> = {};
 
+  protected recordPending = true;
+
   ngOnInit(): void {
     this.languageService.langColors$.pipe(takeUntil(this.destroy$)).subscribe(colors => this.langColors = colors);
     this.rhythmService.rhythm$.pipe(takeUntil(this.destroy$)).subscribe(rhythm => {
@@ -79,7 +82,13 @@ export class LanguageRecordComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$),
     ).subscribe();
 
-    this.rhythmService.load().subscribe({error: error => logger.error('Could not load your record', error)});
+    this.rhythmService.load().subscribe({
+      next: () => this.recordPending = false,
+      error: error => {
+        this.recordPending = false;
+        logger.error('Could not load your record', error);
+      },
+    });
     this.languageApiService.getActiveLanguagePolicy()
       .pipe(catchError(() => of(null)), takeUntil(this.destroy$))
       .subscribe(policy => this.policy = policy);

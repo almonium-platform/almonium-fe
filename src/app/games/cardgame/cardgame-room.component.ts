@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -25,7 +27,7 @@ type Busy = 'join' | 'bot' | 'start' | 'leave' | 'seat' | 'autopilot' | null;
  */
 @Component({
   selector: 'app-cardgame-room',
-  imports: [RouterLink, AvatarComponent, CardgameTableComponent],
+  imports: [EmblemComponent, LoadingIndicatorComponent, RouterLink, AvatarComponent, CardgameTableComponent],
   providers: [CardgameSocketService],
   templateUrl: './cardgame-room.component.html',
   styleUrl: './cardgame-room.component.less',

@@ -246,7 +246,7 @@ describe('DiscoverComponent', () => {
     click();
     expect(view.textContent).toContain('Translation unavailable');
     click();
-    expect(view.textContent).toContain('Translating…');
+    expect(view.querySelector('.passage-translation app-emblem [aria-label="Translating"]')).not.toBeNull();
     expect(translate.calls.mostRecent().args[2]).toBeTrue();
     const lines = ['Я сидів на березі.', 'Банк був зачинений.'];
     pending.next(lines);

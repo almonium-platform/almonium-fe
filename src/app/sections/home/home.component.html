@@ -2,9 +2,7 @@
   <div class="date-line"><span>{{ today }}</span><a routerLink="/read/daily" i18n>Your daily read</a></div>
 
   @if (loading) {
-    <section class="home-card loading-card" aria-live="polite">
-      <span class="loading-line short"></span><span class="loading-line title"></span><span class="loading-line"></span>
-    </section>
+    <app-loading-indicator embedded baseText="Loading home" i18n-baseText />
   } @else if (!hasHomeActivity) {
     <section class="home-card empty-hero" aria-labelledby="empty-home-title">
       <div class="almo-greeting" aria-hidden="true"><img src="assets/img/almo/searching.webp" alt=""></div>
@@ -38,7 +36,7 @@
               <p i18n>Pick one and the words you keep start collecting.<a class="text-action" routerLink="/read">Import a book of your own</a></p>
             </div>
           } @else {
-            <p i18n class="card-empty">The library is loading. Anything you open will keep its place.</p>
+            <p i18n class="card-empty">No suggestions yet. Anything you open will keep its place.</p>
           }
         </section>
       </div>

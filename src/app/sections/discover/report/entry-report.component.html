@@ -21,7 +21,7 @@
     @if (error) { <p class="report__error" role="alert">{{ error }}</p> }
     <div class="report__actions">
       <button i18n type="button" class="report__cancel" (click)="closed.emit()">Cancel</button>
-      <button type="submit" class="report__send" [disabled]="!reason || sending">{{ sending ? sendingLabel : sendLabel }}</button>
+      <button type="submit" class="report__send" [disabled]="!reason || sending">@if (sending) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ sending ? sendingLabel : sendLabel }}</button>
     </div>
     @if (!reason) { <p i18n class="report__hint">Pick what is wrong to send it.</p> }
   }

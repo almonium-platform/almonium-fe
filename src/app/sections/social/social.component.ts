@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {logger} from "../../shared/logger";
 import {getErrorMessage} from '../../shared/http-error';
 import { AfterViewInit, DestroyRef, effect, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, signal, TemplateRef, ViewChild, inject, ChangeDetectionStrategy } from "@angular/core";
@@ -17,7 +19,7 @@ import {
   TuiBadgeNotification,
   TuiSegmented
 } from "@taiga-ui/kit/components";
-import {TuiDataListDropdownManager, TuiSkeleton} from "@taiga-ui/kit/directives";
+import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {SharedLucideIconsModule} from "../../shared/shared-lucide-icons.module";
 import {DismissButtonComponent} from "../../shared/modals/elements/dismiss-button/dismiss-button.component";
 import {ActivatedRoute, Params, Router} from "@angular/router";
@@ -82,6 +84,8 @@ interface MessageHit {
   templateUrl: './social.component.html',
   styleUrls: ['./social.component.less', './social-people.less', './social-stream-overrides.less'],
   imports: [
+    EmblemComponent,
+    LoadingIndicatorComponent,
     ReactiveFormsModule,
     AvatarComponent,
     PremiumStarComponent,
@@ -90,7 +94,6 @@ interface MessageHit {
     TuiSegmented,
     DismissButtonComponent,
     TuiScrollbar,
-    TuiSkeleton,
     NgTemplateOutlet,
     StreamChatModule,
     TranslatePipe,
@@ -142,6 +145,7 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
   protected channels = inject(SocialChannelFacade);
   protected confirmation = inject(SocialConfirmationService);
 
+  @ViewChild('chatLoading', {static: true}) chatLoading!: TemplateRef<void>;
   @ViewChild('channelPreview', {static: true}) channelPreview!: TemplateRef<ChannelPreviewInfoContext>;
   @ViewChild('customHeaderTemplate') headerTemplate!: TemplateRef<ChannelHeaderInfoContext>;
   @ViewChild('dropdownTemplate') dropdown!: TuiDropdownDirective;
@@ -272,6 +276,7 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy(): void {
+    this.customTemplatesService.loadingIndicatorTemplate$.next(undefined);
     this.scheduledTasks.forEach(task => clearTimeout(task));
     this.scheduledTasks.clear();
     this.destroy$.next();
@@ -280,6 +285,7 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.customTemplatesService.loadingIndicatorTemplate$.next(this.chatLoading);
     this.setupChatFormControl();
     this.setupPostTimestamps();
     this.setupBlockedUsers();
@@ -692,10 +698,6 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
       {limit: 1},
     );
     return saved ?? null;
-  }
-
-  range(n: number): number[] {
-    return Array.from({length: n}, (_, i) => i);
   }
 
   getOutgoingRequests() {

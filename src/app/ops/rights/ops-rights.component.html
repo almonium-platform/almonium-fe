@@ -14,7 +14,7 @@
     </div>
     <div class="ops-books__spend">
       <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loadingReports" (click)="loadReports()">
-        {{ loadingReports ? 'Refreshing…' : 'Refresh' }}
+        @if (loadingReports && reports) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loadingReports ? 'Refreshing…' : 'Refresh' }}
       </button>
     </div>
   </div>
@@ -25,7 +25,7 @@
       <span>{{ reportsError }}</span>
     </div>
   } @else if (!reports) {
-    <p class="ops-maintenance__more">Loading…</p>
+    <app-loading-indicator embedded />
   } @else if (reports.length) {
     <div class="ops-queue ops-queue--rights-reports">
       <div class="ops-queue__head"><span>Book</span><span>From</span><span>Country</span><span>Message</span><span></span></div>
@@ -70,7 +70,7 @@
             <div class="ops-queue__job-foot">
               <code>{{ report.workSlug }} · report {{ report.id }}</code>
               <button class="ops-button ops-button--danger ops-button--tiny" type="submit" [disabled]="savingOverride">
-                {{ savingOverride ? 'Saving…' : (takedownForm.controls.effect.value === 'BLOCK' ? 'Block ' : 'Allow ') + (takedownForm.controls.country.value === '*' ? 'everywhere' : 'in ' + takedownForm.controls.country.value.toUpperCase()) }}
+                @if (savingOverride) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ savingOverride ? 'Saving…' : (takedownForm.controls.effect.value === 'BLOCK' ? 'Block ' : 'Allow ') + (takedownForm.controls.country.value === '*' ? 'everywhere' : 'in ' + takedownForm.controls.country.value.toUpperCase()) }}
               </button>
             </div>
             @if (takedownForm.invalid) { <p class="ops-rights__missing">{{ takedownForm.controls.country.invalid ? 'Country is * or a two-letter code.' : 'Give a reason for the record.' }}</p> }
@@ -115,7 +115,7 @@
           {{ worksExpanded ? 'Collapse' : 'Show' }}
         </button>
         <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loadingWorks" (click)="loadWorks()">
-          {{ loadingWorks ? 'Refreshing…' : 'Refresh' }}
+          @if (loadingWorks && works) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loadingWorks ? 'Refreshing…' : 'Refresh' }}
         </button>
       </div>
     </div>
@@ -129,7 +129,7 @@
   } @else if (worksExpanded) {
     <div id="rights-works-list">
       @if (!works) {
-        <p class="ops-maintenance__more">Loading…</p>
+        <app-loading-indicator embedded />
       } @else if (works.length) {
         <div class="ops-queue ops-queue--rights-works">
       <div class="ops-queue__head"><span>Work</span><span>Production</span><span>Blocked</span><span>Overrides</span><span>Catalogue</span><span></span></div>
@@ -238,7 +238,7 @@
                 </div>
                 <div class="ops-queue__job-foot">
                   <code>{{ view.workSlug }}</code>
-                  <button class="ops-button ops-button--primary ops-button--tiny" type="submit" [disabled]="savingOverride">{{ savingOverride ? 'Saving…' : 'Add override' }}</button>
+                  <button class="ops-button ops-button--primary ops-button--tiny" type="submit" [disabled]="savingOverride">@if (savingOverride) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ savingOverride ? 'Saving…' : 'Add override' }}</button>
                 </div>
                 @if (workForm.invalid) { <p class="ops-rights__missing">{{ workForm.controls.country.invalid ? 'Country is * or a two-letter code.' : 'Give a reason for the record.' }}</p> }
               </form>
@@ -300,7 +300,7 @@
       <span>{{ importError }}</span>
     </div>
   } @else if (!importRun) {
-    <p class="ops-maintenance__more">Loading…</p>
+    <app-loading-indicator embedded />
   } @else {
     <div class="ops-books__chips">
       <span class="ops-books__chip ops-books__chip--ink">{{ importRun.state | lowercase }}</span>
@@ -315,8 +315,8 @@
   }
 
   <div class="ops-form__actions">
-    <button class="ops-button ops-button--primary" type="button" [disabled]="startingImport || importRun?.state === 'RUNNING'" (click)="onRunImport()">{{ startingImport ? 'Starting…' : 'Run import' }}</button>
-    <button class="ops-button ops-button--quiet" type="button" [disabled]="recomputing" (click)="onRecompute()">{{ recomputing ? 'Recomputing…' : 'Recompute' }}</button>
+    <button class="ops-button ops-button--primary" type="button" [disabled]="startingImport || importRun?.state === 'RUNNING'" (click)="onRunImport()">@if (startingImport) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ startingImport ? 'Starting…' : 'Run import' }}</button>
+    <button class="ops-button ops-button--quiet" type="button" [disabled]="recomputing" (click)="onRecompute()">@if (recomputing) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ recomputing ? 'Recomputing…' : 'Recompute' }}</button>
   </div>
   @if (importRun?.state === 'RUNNING') { <p class="ops-rights__missing">An import is running; Run import comes back when it finishes. Refresh to follow it.</p> }
 </section>

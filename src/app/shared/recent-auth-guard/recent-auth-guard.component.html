@@ -11,7 +11,7 @@
     </header>
 
     @if (methodsLoading) {
-      <p i18n class="status" aria-live="polite">Loading your sign-in methods…</p>
+      <app-loading-indicator embedded baseText="Loading your sign-in methods" i18n-baseText />
     } @else {
       @if (hasMethod('local')) {
         <form [formGroup]="form" (ngSubmit)="submitPassword()">

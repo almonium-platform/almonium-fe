@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, input, signal, viewChild} from '@angular/core';
 import {toObservable, toSignal} from '@angular/core/rxjs-interop';
@@ -9,7 +10,7 @@ import {affixIn, matchingGuides} from './affixes';
 
 @Component({
   selector: 'app-affix-guide',
-  imports: [NgTemplateOutlet, RouterLink],
+  imports: [LoadingIndicatorComponent, NgTemplateOutlet, RouterLink],
   templateUrl: './affix-guide.component.html',
   styleUrl: './affix-guide.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {LanguageCode} from '../../models/language.enum';
 import {HttpClient} from '@angular/common/http';
 import {toSignal} from '@angular/core/rxjs-interop';
@@ -36,7 +37,7 @@ interface LanguageRow extends LanguageCapability {
  */
 @Component({
   selector: 'app-languages',
-  imports: [RouterLink, DatePipe, DecimalPipe, PublicFooterComponent],
+  imports: [EmblemComponent, RouterLink, DatePipe, DecimalPipe, PublicFooterComponent],
   templateUrl: './languages.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './languages.component.less',

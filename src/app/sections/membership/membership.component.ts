@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpClient} from '@angular/common/http';
@@ -33,7 +35,7 @@ import {UrlService} from '../../services/url.service';
 
 @Component({
   selector: 'app-membership',
-  imports: [CadenceChangeModalComponent, ConfirmModalComponent, PremiumStarComponent],
+  imports: [EmblemComponent, LoadingIndicatorComponent, CadenceChangeModalComponent, ConfirmModalComponent, PremiumStarComponent],
   templateUrl: './membership.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './membership.component.less',
@@ -56,6 +58,7 @@ export class MembershipComponent implements OnInit {
   // The same offer the paywall and the landing page price, rather than a third reading of the
   // same two endpoints.
   private offer: PlanOffer | null = null;
+  protected priceLoading = true;
   protected readonly actionLoading$ = new BehaviorSubject(false);
 
   protected cadencePreview: CadenceChangePreview | null = null;
@@ -86,7 +89,7 @@ export class MembershipComponent implements OnInit {
         map(parseFoundingMemberStatus),
         catchError(() => of(null)),
       ),
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.priceLoading = false)).subscribe({
       next: ({plans, foundingStatus}) => {
         this.offer = new PlanOffer(plans, foundingStatus);
         // The founder offer preselects monthly, because the barrier matters more there than

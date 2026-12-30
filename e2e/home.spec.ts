@@ -107,3 +107,20 @@ test('chat styles load only on the social page', async ({page}) => {
   await expect(page.locator('app-social')).toBeVisible();
   await expect.poll(() => styles.evaluate((link: HTMLLinkElement) => Boolean(link.sheet?.cssRules.length))).toBe(true);
 });
+
+test('home shows one emblem while the shelf is pending and clears it for an empty shelf', async ({page}) => {
+  await routeHome(page, {continueReading: [], available: []}, []);
+  const shelf = Promise.withResolvers<void>();
+  await page.route('**/books/language/EN?*', async route => {
+    await shelf.promise;
+    await route.fallback();
+  });
+
+  await page.goto('/home');
+  const loading = page.getByRole('status', {name: 'Loading home'});
+  await expect(loading.locator('app-emblem svg')).toBeVisible();
+  await expect(loading).toHaveText('');
+  shelf.resolve();
+  await expect(page.locator('.suggestions')).toContainText('No suggestions yet.');
+  await expect(loading).toHaveCount(0);
+});

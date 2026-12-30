@@ -50,7 +50,7 @@
         <div class="tools">
           <button i18n (click)="edit(selected)">Edit filters</button>
           @if (data.active) {
-            @if (saving) { <span i18n>Saving…</span> }
+            @if (saving) { <app-emblem size="1.25rem" [looped]="true" label="Saving" i18n-label /> }
             @else if (!selected.id) { <button i18n (click)="save(selected)">Save deck</button> }
             @else {
               @if (data.saved.includes(selected)) { <span i18n>Saved</span> }
@@ -63,7 +63,7 @@
       @if (page; as result) {
         <ng-template #keepButton let-item>
           @if (result.kept.includes(item.key)) { <span class="kept" i18n>Kept</span> }
-          @else if (pending.has(item.key)) { <span i18n>Keeping…</span> }
+          @else if (pending.has(item.key)) { <app-emblem size="1.25rem" [looped]="true" label="Keeping" i18n-label /> }
           @else if (data.active) { <button class="keep" (click)="keep(item)" i18n>Keep for review</button> }
         </ng-template>
         @if (practice >= 0) {
@@ -109,9 +109,9 @@
           <p i18n>No meanings match yet. Try removing a filter or choosing another level.</p>
           @if (offset) { <button i18n (click)="open(selected)">First page</button> }
         }
-      } @else if (!error) { <p role="status" i18n>Finding meanings…</p> }
+      } @else if (!error) { <app-loading-indicator embedded baseText="Finding meanings" i18n-baseText /> }
     }
-  } @else if (!error) { <p role="status" i18n>Loading decks…</p> }
+  } @else if (!error) { <app-loading-indicator embedded baseText="Loading decks" i18n-baseText /> }
 </main>
 <dialog #sheet (close)="counting?.unsubscribe()" aria-labelledby="builder">
   <header><h2 id="builder" i18n>Deck filters</h2><button (click)="sheet.close()" i18n>Cancel</button></header>
@@ -138,7 +138,7 @@
           @if (count; as size) {
             <ng-container i18n>{size.words, plural, =1 {1 word} other {{{size.words | number}} words}} · {size.meanings, plural, =1 {1 meaning} other {{{size.meanings | number}} meanings}}</ng-container>
           } @else if (count === null) { <ng-container i18n>Count unavailable</ng-container> }
-          @else { <ng-container i18n>Counting…</ng-container> }
+          @else { <app-emblem size="1.25rem" [looped]="true" label="Counting" i18n-label /> }
         </strong>
         <small>{{ summary }}</small>
       </div>

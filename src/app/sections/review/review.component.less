@@ -1,6 +1,6 @@
 :host { display: block; min-height: calc(100vh - var(--header-height)); background: var(--page-ground); }
 .review-page { padding-bottom: 3rem; color: var(--text-color); }
-.error-banner, .loading-card, .overview-shell { width: min(calc(100% - 3.5rem), 1304px); margin: 0 auto; }
+.error-banner, .overview-shell { width: min(calc(100% - 3.5rem), 1304px); margin: 0 auto; }
 h1, h2 { margin: 0; font-family: var(--font-family-reading); font-weight: 600; }
 p { margin: 0; }
 .eyebrow { margin-bottom: .5rem; }
@@ -31,7 +31,6 @@ p { margin: 0; }
 
 .error-banner { margin-top: 1.25rem; padding: .875rem 1.125rem; border: 1px solid var(--danger-text-color); border-radius: var(--radius-block); background: var(--danger-bg-color); color: var(--danger-text-color); font-size: .9375rem; }
 .paper-card { border-radius: var(--radius-sheet); background: var(--card-color); box-shadow: var(--shadow-sheet); }
-.loading-card { margin-top: 2.5rem; padding: 2.5rem; color: var(--subhead-color); font-size: .9375rem; text-align: center; }
 
 // In session (1b): a bar with the way out, one pip per word, and the language.
 .session-header { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 5rem; align-items: center; gap: 1.375rem; min-height: 60px; padding: 0 1.75rem; border-bottom: 1px solid var(--hairline-color); background: var(--card-color); }
@@ -109,7 +108,7 @@ blockquote { margin: .5rem 0 0; color: var(--reader-text-color); font-family: va
 .dessert-card > p + p { margin-top: .5rem; }
 
 @media (max-width: 760px) {
-  .error-banner, .loading-card, .overview-shell, .session-body, .complete-shell { width: calc(100% - 2rem); }
+  .error-banner, .overview-shell, .session-body, .complete-shell { width: calc(100% - 2rem); }
   .paper-card { border-radius: var(--radius-block); }
   .overview-shell { padding-top: 1.5rem; }
   .overview-header { gap: 1.25rem; padding-bottom: 1.75rem; }

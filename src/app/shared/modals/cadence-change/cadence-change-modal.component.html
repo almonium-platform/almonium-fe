@@ -36,7 +36,7 @@
             [disabled]="pending"
             (click)="commit(CadenceChangeKind.REFUND_AND_SWITCH)"
           >
-            {{ pending ? workingLabel : refundButtonLabel }}
+            @if (pending) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ pending ? workingLabel : refundButtonLabel }}
           </button>
           @if (scheduledOption) {
             <button class="secondary" type="button" [disabled]="pending" (click)="commit(CadenceChangeKind.SCHEDULED)">
@@ -45,12 +45,12 @@
           }
         } @else if (scheduledOption) {
           <button class="commit" type="button" [disabled]="pending" (click)="commit(CadenceChangeKind.SCHEDULED)">
-            {{ pending ? workingLabel : scheduleButtonLabel }}
+            @if (pending) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ pending ? workingLabel : scheduleButtonLabel }}
           </button>
           <button i18n class="cancel" type="button" [disabled]="pending" (click)="onClose()">Cancel</button>
         } @else if (proratedOption) {
           <button class="commit" type="button" [disabled]="pending" (click)="commit(CadenceChangeKind.PRORATED_NOW)">
-            {{ pending ? workingLabel : confirmSwitchLabel }}
+            @if (pending) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ pending ? workingLabel : confirmSwitchLabel }}
           </button>
           <button i18n class="cancel" type="button" [disabled]="pending" (click)="onClose()">Cancel</button>
         }

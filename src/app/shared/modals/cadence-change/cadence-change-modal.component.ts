@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../emblem/emblem.component';
 import {Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy} from '@angular/core';
 import {DismissButtonComponent} from '../elements/dismiss-button/dismiss-button.component';
 import {
@@ -28,7 +29,7 @@ interface Figure {
  */
 @Component({
   selector: 'app-cadence-change-modal',
-  imports: [DismissButtonComponent],
+  imports: [EmblemComponent, DismissButtonComponent],
   styleUrls: ['./cadence-change-modal.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cadence-change-modal.component.html',

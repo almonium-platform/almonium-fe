@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, Component, DestroyRef, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Router, RouterLink} from '@angular/router';
@@ -9,7 +10,7 @@ const SEAT_CHOICES = [3, 4, 5, 6];
 /** /play/cardgame: open a new table, or go back to one that is still running. */
 @Component({
   selector: 'app-cardgame-lobby',
-  imports: [RouterLink],
+  imports: [LoadingIndicatorComponent, RouterLink],
   templateUrl: './cardgame-lobby.component.html',
   styleUrl: './cardgame-lobby.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, computed, inject, signal, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
@@ -30,7 +31,7 @@ const LIST_FOLD = 12;
  */
 @Component({
   selector: 'app-higher-lower',
-  imports: [RouterLink],
+  imports: [LoadingIndicatorComponent, RouterLink],
   templateUrl: './higher-lower.component.html',
   styleUrl: './higher-lower.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

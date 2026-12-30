@@ -1,7 +1,7 @@
+import {EmblemComponent} from '../emblem/emblem.component';
 import {logger} from "../logger";
 import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {finalize, Observable} from 'rxjs';
-import {TuiLoader} from "@taiga-ui/core/components";
 import {SharedLucideIconsModule} from "../shared-lucide-icons.module";
 
 @Component({
@@ -15,24 +15,19 @@ import {SharedLucideIconsModule} from "../shared-lucide-icons.module";
       (click)="onClick()"
     >
       @if (loadingState) {
-        <tui-loader
-          class="absolute loader"
-        ></tui-loader>
-      }
-
-      @if (!loadingState) {
+        <app-emblem [size]="size + 'px'" [looped]="true" label="Loading" i18n-label />
+      } @else {
         <lucide-icon
           [name]="icon"
           [size]="size"
           [strokeWidth]="strokeWidth"
-          [class.loading]="loadingState"
         ></lucide-icon>
       }
     </button>
   `,
   imports: [
+    EmblemComponent,
     SharedLucideIconsModule,
-    TuiLoader,
   ],
   styleUrls: ['./action-icon.component.less'],
 })
@@ -40,7 +35,6 @@ export class ActionIconComponent {
 
   @Input() icon = ''; // Icon name
   @Input() size = 24; // Icon size
-  @Input() loaderSize = 24; // Loader size for alignment
   @Input() strokeWidth = 1; // Icon stroke width
   @Input() disabled = false; // Whether the icon should be disabled
   @Input() action: () => Observable<unknown> = () => new Observable(); // Action to execute

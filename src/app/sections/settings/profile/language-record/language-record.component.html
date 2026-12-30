@@ -70,10 +70,10 @@
       @if (setAside) {
         <p class="swap-note">{{ swapNote }}</p>
       }
+    } @else if (recordPending) {
+      <app-loading-indicator embedded baseText="Loading your record" i18n-baseText />
     } @else {
-      <section class="record-card card" aria-busy="true">
-        <span class="loading-line"></span>
-      </section>
+      <p role="status" i18n>Your record is unavailable.</p>
     }
   </main>
 </div>

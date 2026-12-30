@@ -10,7 +10,7 @@
       </p>
     </div>
     <button class="ops-button ops-button--quiet" type="button" [disabled]="loading" (click)="load()">
-      {{ loading ? 'Refreshing…' : 'Refresh' }}
+      @if (loading && groups) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loading ? 'Refreshing…' : 'Refresh' }}
     </button>
   </div>
 
@@ -21,7 +21,7 @@
     </div>
   }
   @if (!groups) {
-    @if (!error) { <p class="ops-maintenance__more">Loading…</p> }
+    @if (!error) { <app-loading-indicator embedded /> }
   } @else if (!groups.length) {
     <p class="ops-maintenance__more">No open reports.</p>
   } @else {
@@ -69,7 +69,7 @@
               </td>
               <td>
                 <button class="ops-button ops-button--quiet" type="button" [disabled]="resolving !== null" (click)="resolve(group)">
-                  {{ resolving === groupKey ? 'Resolving…' : 'Resolve' }}
+                  @if (resolving === groupKey) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ resolving === groupKey ? 'Resolving…' : 'Resolve' }}
                 </button>
               </td>
             </tr>

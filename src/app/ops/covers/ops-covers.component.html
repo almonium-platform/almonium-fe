@@ -11,7 +11,7 @@
     </div>
     <div class="ops-covers__controls">
       <button class="ops-button ops-button--quiet" type="button" [disabled]="loading" (click)="load()">
-        {{ loading ? 'Refreshing…' : 'Refresh' }}
+        @if (loading && rows) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loading ? 'Refreshing…' : 'Refresh' }}
       </button>
     </div>
   </div>
@@ -30,7 +30,7 @@
     </div>
   }
   @if (!rows && !error) {
-    <p class="ops-maintenance__more">Loading…</p>
+    <app-loading-indicator embedded />
   } @else if (rows && !rows.length) {
     <p class="ops-maintenance__more">No work has been looked at yet.</p>
   } @else if (rows) {
@@ -68,7 +68,7 @@
                     <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="busy === row.workSlug" (click)="reject(row)">Take down</button>
                   }
                   <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="busy === row.workSlug" (click)="retry(row)">
-                    {{ busy === row.workSlug ? 'Working…' : 'Queue again' }}
+                    @if (busy === row.workSlug) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ busy === row.workSlug ? 'Working…' : 'Queue again' }}
                   </button>
                 </div>
               </td>

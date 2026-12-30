@@ -1,19 +1,19 @@
+import {LoadingIndicatorComponent} from '../loading-indicator/loading-indicator.component';
 import {logger} from "../logger";
 import { Component, EventEmitter, Input, OnInit, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import {TuiNotificationService} from '@taiga-ui/core/components';
 import {Interest} from './interest.model';
 
 import {TuiChip} from '@taiga-ui/kit/components';
-import {TuiSkeleton} from '@taiga-ui/kit/directives';
 import {FormsModule} from '@angular/forms';
 import {StaticInfoService} from '../../services/static-info.service';
 
 @Component({
   selector: 'app-interests',
   imports: [
+    LoadingIndicatorComponent,
     TuiChip,
     FormsModule,
-    TuiSkeleton,
   ],
   templateUrl: './interests.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -25,7 +25,6 @@ export class InterestsComponent implements OnInit {
 
   protected interests: Interest[] = [];
   protected loading = true;
-  protected readonly skeletonItems = Array.from({length: 12});
   @Input() currentInterests: Interest[] = [];
   @Output() selectedInterestsChange = new EventEmitter<Interest[]>(); // Emit selected interests
 
@@ -51,6 +50,7 @@ export class InterestsComponent implements OnInit {
         this.onInterestChange();
       },
       error: (error) => {
+        this.loading = false;
         logger.error('Failed to get interests', error);
         this.alertService.open($localize`Failed to get interests`, {appearance: 'negative'}).subscribe();
       },

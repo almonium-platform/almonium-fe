@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../loading-indicator/loading-indicator.component';
 import {passwordMessage, passwordWait} from '../../authentication/auth/password-wait';
 import {PasswordResetRequestService} from '../../authentication/auth/password-reset-request.service';
 import {getErrorMessage} from '../http-error';
@@ -20,7 +21,7 @@ import {AppConstants} from '../../app.constants';
   templateUrl: './recent-auth-guard.component.html',
   styleUrl: './recent-auth-guard.component.less',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, TuiIcon, TuiInput, TuiPassword, TuiTextfieldComponent],
+  imports: [LoadingIndicatorComponent, ReactiveFormsModule, TuiIcon, TuiInput, TuiPassword, TuiTextfieldComponent],
 })
 export class RecentAuthGuardComponent implements OnInit, OnDestroy {
   private recentGuardService = inject(RecentAuthGuardStateService);

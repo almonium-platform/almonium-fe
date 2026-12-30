@@ -36,6 +36,4 @@
 .save:disabled { cursor: default; opacity: .6; }
 .cancel { padding: 0; border: none; background: none; color: var(--metadata-color); font-size: .8125rem; cursor: pointer; }
 
-.loading-line { display: block; width: 70%; height: .8rem; border-radius: 999px; background: var(--nested-color); animation: record-pulse 1.5s ease-in-out infinite; }
-@keyframes record-pulse { 50% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { .loading-line { animation: none; } .weeks { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .weeks { transition: none; } }

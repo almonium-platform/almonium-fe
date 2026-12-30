@@ -1,7 +1,7 @@
+import {EmblemComponent} from '../emblem/emblem.component';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import {Observable, Subject} from 'rxjs';
 import {takeUntil} from 'rxjs/operators';
-import {TuiLoader} from '@taiga-ui/core/components';
 
 @Component({
   selector: 'app-interactive-cta-button',
@@ -10,16 +10,17 @@ import {TuiLoader} from '@taiga-ui/core/components';
       <button
         class="cta-btn"
         [disabled]="disabled || isLoading"
+        [attr.aria-busy]="isLoading"
         (click)="onClick()"
       >
         @if (isLoading) {
-          <tui-loader class="loader"></tui-loader>
+          <app-emblem class="loader" [mono]="true" size="1.35rem" [looped]="true" />
         }
 
         <!-- button text: hidden while loading -->
         <span
           class="btn-text"
-          [style.visibility]="isLoading ? 'hidden' : 'visible'"
+          [style.color]="isLoading ? 'transparent' : null"
         >
           {{ text }}
         </span>
@@ -27,7 +28,7 @@ import {TuiLoader} from '@taiga-ui/core/components';
     </div>
   `,
   styleUrls: ['./interactive-cta-button.component.less'],
-  imports: [TuiLoader],
+  imports: [EmblemComponent],
 })
 export class InteractiveCtaButtonComponent implements OnInit, OnDestroy {
   @Input() text = 'Click Me';

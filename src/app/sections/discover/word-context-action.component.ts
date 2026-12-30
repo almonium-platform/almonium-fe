@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {ChangeDetectionStrategy, Component, DestroyRef, OnChanges, inject, input, output, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subscription, finalize} from 'rxjs';
@@ -8,7 +9,7 @@ import {DiscoverService} from './discover.service';
 /** Reader and Discover share an allowance. A confirmation belongs to just the current lookup. */
 @Component({
   selector: 'app-word-context-action',
-  imports: [RouterLink],
+  imports: [EmblemComponent, RouterLink],
   host: {'[class.compact]': 'compact()'},
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -16,7 +17,7 @@ import {DiscoverService} from './discover.service';
       <span i18n>You’ve used your free attempts. Find more meanings in context with Premium.</span>
       <a routerLink="/pricing" i18n>See Premium</a>
     } @else if (checking()) {
-      <span role="status" i18n>Checking free attempts…</span>
+      <app-emblem role="status" size="1.25rem" [looped]="true" label="Checking free attempts" i18n-label />
     } @else {
       <button type="button" (click)="request()">
         @if (remaining()) { <span i18n>Use one free attempt ({{ remaining() }} left)</span> }

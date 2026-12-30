@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {DatePipe, LowerCasePipe} from '@angular/common';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -40,7 +42,7 @@ const COUNTRY_PATTERN = /^\*$|^[A-Za-z]{2}$/;
  */
 @Component({
   selector: 'app-ops-rights',
-  imports: [ReactiveFormsModule, DatePipe, LowerCasePipe],
+  imports: [EmblemComponent, LoadingIndicatorComponent, ReactiveFormsModule, DatePipe, LowerCasePipe],
   templateUrl: './ops-rights.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ops-rights.component.less',

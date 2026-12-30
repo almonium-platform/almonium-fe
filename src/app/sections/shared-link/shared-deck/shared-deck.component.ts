@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {logger} from '../../../shared/logger';
 import {getErrorMessage} from '../../../shared/http-error';
 import {
@@ -61,7 +62,7 @@ type DeckPanel =
   templateUrl: './shared-deck.component.html',
   styleUrls: ['./shared-deck.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, AsyncPipe, AvatarComponent, PremiumStarComponent, SharedWordComponent, SharedFooterComponent, DeadLinkComponent, DeckShareSheetComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, AsyncPipe, AvatarComponent, PremiumStarComponent, SharedWordComponent, SharedFooterComponent, DeadLinkComponent, DeckShareSheetComponent],
 })
 export class SharedDeckComponent implements OnInit, AfterViewInit, OnDestroy {
   private route = inject(ActivatedRoute);

@@ -112,11 +112,12 @@
             <p class="error" role="alert">{{ error() }}</p>
           }
         } @else {
-          <section class="panel quiet"><p i18n class="note" aria-live="polite">Fetching the cards…</p></section>
+          <section class="panel quiet"><app-loading-indicator embedded baseText="Fetching the cards" i18n-baseText /></section>
         }
       } @else if (!result()) {
         <section class="panel quiet">
           <p class="note" aria-live="polite">
+            <app-emblem size="1.25rem" [looped]="true" />
             @if (socket.connected()) {
               <ng-container i18n>Laying out the table…</ng-container>
             } @else {
@@ -127,6 +128,6 @@
       }
     }
   } @else {
-    <section class="panel quiet"><p i18n class="note" aria-live="polite">Finding the table…</p></section>
+    <section class="panel quiet"><app-loading-indicator embedded baseText="Finding the table" i18n-baseText /></section>
   }
 </main>

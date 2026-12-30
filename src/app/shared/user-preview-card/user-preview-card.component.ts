@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../loading-indicator/loading-indicator.component';
 import {logger} from "../logger";
 import {getErrorMessage} from '../http-error';
 import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, ChangeDetectionStrategy} from '@angular/core';
@@ -8,7 +10,7 @@ import {SharedLucideIconsModule} from "../shared-lucide-icons.module";
 import {ReactiveFormsModule} from "@angular/forms";
 import {TuiDataListComponent, TuiNotificationService, TuiOption} from "@taiga-ui/core/components";
 import {TuiDropdownDirective, TuiDropdownOptionsDirective} from "@taiga-ui/core/portals";
-import {TuiDataListDropdownManager, TuiSkeleton} from "@taiga-ui/kit/directives";
+import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
 import {SocialService} from "../../sections/social/social.service";
 import {ConfirmModalComponent} from "../modals/confirm-modal/confirm-modal.component";
@@ -28,6 +30,8 @@ import {AsyncPipe} from '@angular/common';
 @Component({
   selector: 'app-user-preview-card',
   imports: [
+    EmblemComponent,
+    LoadingIndicatorComponent,
     AvatarComponent,
     SharedLucideIconsModule,
     ReactiveFormsModule,
@@ -37,7 +41,6 @@ import {AsyncPipe} from '@angular/common';
     TuiActiveZone,
     TuiDropdownOptionsDirective,
     ConfirmModalComponent,
-    TuiSkeleton,
     TuiOption,
     AsyncPipe,
   ],

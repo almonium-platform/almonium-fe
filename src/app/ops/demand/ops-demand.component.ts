@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {AppConstants} from '../../app.constants';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {LowerCasePipe} from '@angular/common';
@@ -35,7 +37,7 @@ const SOURCE_STATUS_LABELS: Record<string, string> = {FREE: 'free', UNKNOWN: 'un
  */
 @Component({
   selector: 'app-ops-demand',
-  imports: [ReactiveFormsModule, LowerCasePipe],
+  imports: [EmblemComponent, LoadingIndicatorComponent, ReactiveFormsModule, LowerCasePipe],
   templateUrl: './ops-demand.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ops-demand.component.less',

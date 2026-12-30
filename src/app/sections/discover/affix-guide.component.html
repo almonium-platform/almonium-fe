@@ -79,7 +79,7 @@
     </article>
   } @empty {
     @if (catalogue() === undefined) {
-      <p class="notice" role="status" i18n>Loading word parts…</p>
+      <app-loading-indicator embedded baseText="Loading word parts" i18n-baseText />
     } @else if (catalogue() === null) {
       <p class="notice" role="alert"><ng-container i18n>Could not load word parts.</ng-container> <button type="button" (click)="attempt.set(attempt() + 1)" i18n>Try again</button></p>
     } @else {

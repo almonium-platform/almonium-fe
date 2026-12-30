@@ -1,7 +1,7 @@
 <div class="shared-page">
   <main class="shared-main" [class.with-sticky]="showStickyAsk">
     @if (loading) {
-      <div class="skeleton-block" aria-busy="true" aria-label="Opening the deck" i18n-aria-label></div>
+      <app-loading-indicator embedded baseText="Opening the deck" i18n-baseText />
     } @else if (loadError) {
       <section class="panel">
         <h2 i18n>The deck could not be opened</h2>

@@ -22,7 +22,7 @@
         }
       </div>
       <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loading" (click)="load()">
-        {{ loading ? 'Refreshing…' : 'Refresh' }}
+        @if (loading && demand) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loading ? 'Refreshing…' : 'Refresh' }}
       </button>
     </div>
   </div>
@@ -33,7 +33,7 @@
       <span>{{ error }}</span>
     </div>
   } @else if (!demand) {
-    <p class="ops-maintenance__more">Loading…</p>
+    <app-loading-indicator embedded />
   } @else {
     <div class="ops-books__chips" role="tablist" aria-label="Demand">
       <button type="button" role="tab" class="ops-books__chip ops-demand__choice" [class.ops-books__chip--ink]="tab === 'wanted'" [attr.aria-selected]="tab === 'wanted'" (click)="setTab('wanted')">Wanted {{ demand.wanted.length }}</button>
@@ -68,7 +68,7 @@
                 <!-- Start: the work's free texts, free first; a protected one cannot be chosen and says why. -->
                 <div class="ops-queue__job ops-demand__picker">
                   @if (sources === null) {
-                    <p class="ops-queue__stamp">Looking for texts…</p>
+                    <app-emblem size="1.25rem" [looped]="true" label="Looking for texts" i18n-label />
                   } @else {
                     @if (sourcesError) { <p class="ops-queue__error" role="alert">{{ sourcesError }}</p> }
                     @if (sources.length) {

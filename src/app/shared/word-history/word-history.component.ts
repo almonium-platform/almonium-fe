@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../emblem/emblem.component';
 import {ContextPreviewComponent} from '../context-preview.component';
 import {DatePipe} from '@angular/common';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnChanges, OnDestroy} from '@angular/core';
@@ -7,7 +8,7 @@ import {EncountersService, WordEvent} from './encounters.service';
 
 @Component({
   selector: 'app-word-history',
-  imports: [ContextPreviewComponent, DatePipe],
+  imports: [EmblemComponent, ContextPreviewComponent, DatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" [attr.aria-expanded]="open" (click)="toggle()">
@@ -30,7 +31,7 @@ import {EncountersService, WordEvent} from './encounters.service';
           </li>
         }
       </ol>
-      @if (loading) { <p role="status" i18n>Loading history…</p> }
+      @if (loading) { <app-emblem role="status" size="1.25rem" [looped]="true" label="Loading history" i18n-label /> }
       @else if (failed) { <button type="button" (click)="load()" i18n>History unavailable. Try again</button> }
       @else if (!rows.length) { <p i18n>No encounters yet.</p> }
       @else if (more) { <button type="button" (click)="load()" i18n>Show earlier encounters</button> }

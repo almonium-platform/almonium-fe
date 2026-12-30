@@ -2,7 +2,7 @@
   @if (loadError) { <div class="error-banner" role="alert">{{ loadError }}</div> }
 
   @if (loading) {
-    <section i18n class="paper-card loading-card" aria-live="polite">Building your review queue…</section>
+    <app-loading-indicator embedded baseText="Building your review queue" i18n-baseText />
   } @else if (stage === 'overview' && summary) {
     <section class="overview-shell">
       <header class="overview-header">
@@ -16,7 +16,7 @@
           }
         </div>
         @if (summary.dueCount > 0) {
-          <button i18n class="primary-button" type="button" (click)="startSession()" [disabled]="submitting">{submitting, select, true {Starting…} other {Start}}</button>
+          <button class="primary-button" type="button" (click)="startSession()" [disabled]="submitting">@if (submitting) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } <ng-container i18n>{submitting, select, true {Starting…} other {Start}}</ng-container></button>
         } @else {
           <a i18n class="primary-button link-button" routerLink="/discover">Find something worth keeping</a>
         }
@@ -60,7 +60,7 @@
             <label for="review-answer">{{ intentInstruction(currentItem.intent) }}</label>
             <input id="review-answer" name="answer" [(ngModel)]="answerText" autocomplete="off" [placeholder]="answerPlaceholder(currentItem.intent)" />
             <div class="answer-actions">
-              <button i18n class="primary-button" type="submit" [disabled]="!answerText.trim() || submitting">{submitting, select, true {Checking…} other {Check}}</button>
+              <button class="primary-button" type="submit" [disabled]="!answerText.trim() || submitting">@if (submitting) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } <ng-container i18n>{submitting, select, true {Checking…} other {Check}}</ng-container></button>
               <button i18n class="show-answer" type="button" (click)="submitAnswer(true)" [disabled]="submitting">Show me the answer</button>
             </div>
           </form>

@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, Component, OnInit, inject} from '@angular/core';
 import {DatePipe, DecimalPipe} from '@angular/common';
 import {RouterLink} from '@angular/router';
@@ -18,7 +20,7 @@ export function groupId(group: Pick<EntryReportGroup, 'language' | 'headword' | 
 @Component({
   selector: 'app-ops-entry-reports',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [EmblemComponent, LoadingIndicatorComponent, DatePipe, DecimalPipe, RouterLink],
   templateUrl: './ops-entry-reports.component.html',
   styleUrl: './ops-entry-reports.component.less',
 })

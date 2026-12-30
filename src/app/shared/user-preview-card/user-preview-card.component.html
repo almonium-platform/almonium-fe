@@ -160,18 +160,16 @@
           [disabled]="loading$ | async"
           (click)="buttonConfig.action()"
         >
-          <lucide-icon [name]="buttonConfig.icon" [size]="14"></lucide-icon>
+          @if (loading$ | async) {
+            <app-emblem [mono]="true" size="14px" [looped]="true" />
+          } @else {
+            <lucide-icon [name]="buttonConfig.icon" [size]="14"></lucide-icon>
+          }
           {{ buttonConfig.label }}
         </button>
       }
     </footer>
   } @else {
-    <header class="profile-header loading-profile">
-      <app-avatar [sizeInRem]="3.25" [loading]="true"></app-avatar>
-      <div class="identity">
-        <span i18n class="loading-line title" [tuiSkeleton]="true">Loading username</span>
-        <span i18n class="loading-line" [tuiSkeleton]="true">Loading profile</span>
-      </div>
-    </header>
+    <app-loading-indicator embedded baseText="Loading profile" i18n-baseText />
   }
 </article>

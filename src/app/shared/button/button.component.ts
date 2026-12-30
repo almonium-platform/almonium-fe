@@ -1,30 +1,29 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, inject, ChangeDetectionStrategy } from '@angular/core';
-import {Observable, Subject, takeUntil} from 'rxjs';
-import {AsyncPipe, NgStyle} from "@angular/common";
+import {EmblemComponent} from '../emblem/emblem.component';
+import { Component, EventEmitter, Input, Output, TemplateRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import {Observable} from 'rxjs';
+import {AsyncPipe} from "@angular/common";
 import {Router} from "@angular/router";
-import {TuiLoader} from "@taiga-ui/core/components";
 import {TuiHintDirection, TuiHintDirective} from "@taiga-ui/core/portals";
-import {TuiSkeleton} from "@taiga-ui/kit/directives";
 
 @Component({
   selector: 'app-button',
   template: `
+    @let loading = (loading$ | async) ?? false;
     <button
       (click)="onClick()"
-      [disabled]="isDisabled"
+      [disabled]="disabled || loading"
       [attr.aria-disabled]="!satisfiable || null"
       [type]="type"
-      [tuiSkeleton]="!!skeleton"
+      [attr.aria-busy]="loading"
       class="relative flex items-center justify-center w-full base"
       [class]="class + ' ' + customClass"
-      [style.--tui-background-accent-1]="appearance === 'bw' ? 'var(--text-color)' : 'white'"
       [style.flex-direction]="reverse ? 'row-reverse' : 'row'"
       [style.width]="width === 'fit' ? 'fit-content' : width === 'full' ? '100%' : null"
       [style.padding]="padding"
       [style.font-size.px]="fontSize"
       [style.font-weight]="fontWeight"
       [style.color]="color"
-      [style.opacity]="appearance === 'text' && ((loading$ | async) || disabled) ? 0.5 : 1"
+      [style.opacity]="appearance === 'text' && disabled ? 0.5 : 1"
       [style.gap]="gap"
       [tuiHint]="hint"
       [tuiHintAppearance]="hintAppearance"
@@ -35,18 +34,16 @@ import {TuiSkeleton} from "@taiga-ui/kit/directives";
       (focus)="isHovered = true"
       (blur)="isHovered = false"
     >
-      @if ((loading$ | async) && appearance !== 'text') {
-        <tui-loader
-          class="absolute loader"
-        ></tui-loader>
+      @if (loading) {
+        <app-emblem class="loader" [mono]="true" size="1.35rem" [looped]="true" />
       }
 
       <!-- Anything projected from outside (like <i> icons) goes here -->
-      <div [style.visibility]="(loading$ | async) ? 'hidden' : 'visible'" class="flex items-center">
+      <div [style.visibility]="loading ? 'hidden' : 'visible'" class="flex items-center">
         <ng-content></ng-content>
       </div>
 
-      <span [ngStyle]="{ color: ((loading$ | async) && appearance !== 'text') ? 'transparent' : 'inherit' }">
+      <span [style.color]="loading ? 'transparent' : 'inherit'">
           {{ isHovered && hoverLabel ? hoverLabel : label }}
       </span>
     </button>
@@ -63,17 +60,14 @@ import {TuiSkeleton} from "@taiga-ui/kit/directives";
   `],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
+    EmblemComponent,
     AsyncPipe,
-    NgStyle,
-    TuiLoader,
     TuiHintDirective,
-    TuiSkeleton,
   ],
 })
-export class ButtonComponent implements OnInit {
+export class ButtonComponent {
   private router = inject(Router);
 
-  private readonly destroy$ = new Subject<void>();
   @Input() loading$?: Observable<boolean>;
   @Input() label!: string;
   @Input() hoverLabel?: string;
@@ -98,19 +92,7 @@ export class ButtonComponent implements OnInit {
   @Input() hintAppearance = 'onDark';
   @Input() hintDirection: TuiHintDirection = 'top';
 
-  private loadingState = false;
   protected isHovered = false;
-  @Input() skeleton?: boolean;
-
-  ngOnInit() {
-    if (this.loading$) {
-      this.loading$
-        .pipe(takeUntil(this.destroy$))
-        .subscribe((loading) => {
-          this.loadingState = loading;
-        });
-    }
-  }
 
   get class() {
     if (this.appearance === 'bw') {
@@ -126,10 +108,6 @@ export class ButtonComponent implements OnInit {
       return this.satisfiable ? 'solid-button' : 'solid-button incomplete-button';
     }
     return '';
-  }
-
-  get isDisabled(): boolean {
-    return this.disabled || this.loadingState;
   }
 
   onClick() {

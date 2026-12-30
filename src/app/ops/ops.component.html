@@ -21,7 +21,7 @@
         </p>
       </div>
       <button class="ops-button ops-button--quiet" type="button" [disabled]="loadingStats" (click)="loadStats()">
-        {{ loadingStats ? 'Refreshing…' : 'Refresh' }}
+        @if (loadingStats && stats) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loadingStats ? 'Refreshing…' : 'Refresh' }}
       </button>
     </div>
 
@@ -31,7 +31,7 @@
         <span>{{ statsError }}</span>
       </div>
     } @else if (!stats) {
-      <p class="ops-maintenance__more">Loading…</p>
+      <app-loading-indicator embedded />
     } @else {
       <div class="ops-pulse__tiles" aria-live="polite">
         <div class="ops-pulse__tile">
@@ -144,7 +144,7 @@
           <input type="email" formControlName="email" placeholder="user@example.com" autocomplete="off" />
         </label>
         <button class="ops-button ops-button--primary" type="submit" [disabled]="lookingUp">
-          {{ lookingUp ? 'Searching…' : 'Look up user' }}
+          @if (lookingUp) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ lookingUp ? 'Searching…' : 'Look up user' }}
         </button>
       </form>
 
@@ -187,7 +187,7 @@
           <strong>English review history</strong>
           <p>English must be active. Adds up to 64 words and 160 simulated reviews. Existing words are skipped.</p>
           @if (seedingReviews) {
-            <p role="status">Adding sample reviews…</p>
+            <p role="status"><app-emblem size="1.25rem" [looped]="true" /> Adding sample reviews…</p>
           } @else if (confirmSeedFor === lookupResult.id) {
             <div class="ops-confirm">
               <p>Add permanent sample data to <strong>{{ lookupResult.email }}</strong>? It counts in their queue and statistics.</p>
@@ -274,7 +274,7 @@
         } @else {
           <div class="ops-form__actions">
             <button class="ops-button ops-button--danger" type="button" [disabled]="deletingUser" (click)="onDeleteUser()">
-              {{ deletingUser ? 'Deleting…' : 'Delete account' }}
+              @if (deletingUser) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ deletingUser ? 'Deleting…' : 'Delete account' }}
             </button>
           </div>
         }
@@ -319,7 +319,7 @@
           [disabled]="clearingSwitchCooldown"
           (click)="onResetLanguageSwitch()"
         >
-          {{ clearingSwitchCooldown ? 'Clearing…' : 'Clear cooldown' }}
+          @if (clearingSwitchCooldown) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ clearingSwitchCooldown ? 'Clearing…' : 'Clear cooldown' }}
         </button>
       </div>
     </div>
@@ -351,7 +351,7 @@
           </div>
         }
         <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loadingTranslationQueue" (click)="loadTranslationQueue()">
-          {{ loadingTranslationQueue ? 'Refreshing…' : 'Refresh' }}
+          @if (loadingTranslationQueue && translationQueue) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loadingTranslationQueue ? 'Refreshing…' : 'Refresh' }}
         </button>
       </div>
     </div>
@@ -362,7 +362,7 @@
         <span>{{ translationQueueError }}</span>
       </div>
     } @else if (!translationQueue) {
-      <p class="ops-maintenance__more">Loading…</p>
+      <app-loading-indicator embedded />
     } @else {
       <div class="ops-books__chips">
         <span class="ops-books__chip ops-books__chip--ink">Open {{ translationQueue.open }}</span>
@@ -427,7 +427,7 @@
                       · {{ job.tier }}, {{ job.mode }}
                     </code>
                     <span class="ops-queue__actions">
-                      <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="cancellingJob === job.id" (click)="onCancelTranslationJob(job)">{{ cancellingJob === job.id ? 'Cancelling…' : 'Cancel' }}</button>
+                      <button class="ops-button ops-button--quiet ops-button--tiny" type="button" [disabled]="cancellingJob === job.id" (click)="onCancelTranslationJob(job)">@if (cancellingJob === job.id) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ cancellingJob === job.id ? 'Cancelling…' : 'Cancel' }}</button>
                     </span>
                   </div>
                   @if (job.error) { <p class="ops-queue__error">{{ job.error }}</p> }
@@ -470,7 +470,7 @@
           </div>
         }
         <button class="ops-button ops-button--quiet ops-button--inline" type="button" [disabled]="loadingSuggestions" (click)="loadLibrarySuggestions()">
-          {{ loadingSuggestions ? 'Refreshing…' : 'Refresh' }}
+          @if (loadingSuggestions && suggestionQueue) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ loadingSuggestions ? 'Refreshing…' : 'Refresh' }}
         </button>
       </div>
     </div>
@@ -481,7 +481,7 @@
         <span>{{ suggestionsError }}</span>
       </div>
     } @else if (!suggestionQueue) {
-      <p class="ops-maintenance__more">Loading…</p>
+      <app-loading-indicator embedded />
     } @else {
       @if (suggestionQueue.warnings.length) {
         <ul class="ops-spend__warnings" role="alert">
@@ -588,7 +588,7 @@
         <span>{{ spendError }}</span>
       </div>
     } @else if (!spend) {
-      <p class="ops-maintenance__more">Loading…</p>
+      <app-loading-indicator embedded />
     } @else {
       @if (spend.googleTranslations; as google) {
         <h3 class="ops-spend__subtitle">Google Translate</h3>
@@ -810,7 +810,7 @@
       } @else {
         <div class="ops-form__actions">
           <button class="ops-button ops-button--primary" type="button" [disabled]="publishing" (click)="onPublish()">
-            {{ publishing ? 'Publishing…' : 'Publish' }}
+            @if (publishing) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ publishing ? 'Publishing…' : 'Publish' }}
           </button>
         </div>
       }
@@ -835,7 +835,7 @@
           <p>Accounts with no row in our database. Look first; the delete is permanent.</p>
         </div>
         <button class="ops-button ops-button--quiet" type="button" [disabled]="scanningOrphans" (click)="onScanOrphans()">
-          {{ scanningOrphans ? 'Checking…' : 'Check' }}
+          @if (scanningOrphans) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ scanningOrphans ? 'Checking…' : 'Check' }}
         </button>
       </div>
 
@@ -870,7 +870,7 @@
             } @else {
               <div class="ops-form__actions">
                 <button class="ops-button ops-button--danger" type="button" [disabled]="purgingOrphans" (click)="onPurgeOrphans()">
-                  {{ purgingOrphans ? 'Deleting…' : 'Delete orphans' }}
+                  @if (purgingOrphans) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ purgingOrphans ? 'Deleting…' : 'Delete orphans' }}
                 </button>
               </div>
             }
@@ -892,7 +892,7 @@
           </p>
         </div>
         <button class="ops-button ops-button--quiet" type="button" [disabled]="provisioningAccounts" (click)="onProvisionAccounts()">
-          {{ provisioningAccounts ? 'Rebuilding…' : 'Rebuild' }}
+          @if (provisioningAccounts) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ provisioningAccounts ? 'Rebuilding…' : 'Rebuild' }}
         </button>
       </div>
 
@@ -902,7 +902,7 @@
           <p>Re-stamps the broadcast channels with the images this client serves.</p>
         </div>
         <button class="ops-button ops-button--quiet" type="button" [disabled]="syncingArtwork" (click)="onSyncArtwork()">
-          {{ syncingArtwork ? 'Syncing…' : 'Sync' }}
+          @if (syncingArtwork) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ syncingArtwork ? 'Syncing…' : 'Sync' }}
         </button>
       </div>
     </div>
@@ -933,7 +933,7 @@
             [disabled]="purging || !canPurge"
             (click)="onPurge()"
           >
-            {{ purging ? 'Erasing…' : 'Erase everything' }}
+            @if (purging) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ purging ? 'Erasing…' : 'Erase everything' }}
           </button>
         </div>
       } @else {
@@ -963,7 +963,7 @@
       </label>
       <div class="ops-form__actions">
         <button class="ops-button ops-button--quiet" type="submit" [disabled]="lookingUpFirebase">
-          {{ lookingUpFirebase ? 'Looking up…' : 'Look up' }}
+          @if (lookingUpFirebase) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ lookingUpFirebase ? 'Looking up…' : 'Look up' }}
         </button>
       </div>
     </form>
@@ -1036,7 +1036,7 @@
             [disabled]="purgingFirebase || !canPurgeFirebase"
             (click)="onPurgeFirebase()"
           >
-            {{ purgingFirebase ? 'Erasing…' : 'Erase accounts' }}
+            @if (purgingFirebase) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ purgingFirebase ? 'Erasing…' : 'Erase accounts' }}
           </button>
         </div>
       } @else {

@@ -124,7 +124,7 @@
           <p i18n class="quiet">That was today’s last new explanation. The ones already written still open.</p>
         } @else {
           <button type="button" class="explain" [disabled]="explaining()" (click)="explain()">
-            @if (explaining()) { <ng-container i18n>Writing…</ng-container> } @else { <ng-container i18n>Explain the difference</ng-container> }
+            @if (explaining()) { <app-emblem [mono]="true" size="1em" [looped]="true" /> <ng-container i18n>Writing…</ng-container> } @else { <ng-container i18n>Explain the difference</ng-container> }
           </button>
           @if (explainError()) { <p class="error" role="alert">{{ explainError() }}</p> }
         }

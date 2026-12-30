@@ -4,7 +4,7 @@
 .date-line { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 1.15rem; color: var(--metadata-color); font-size: .8125rem; }
 // Only the book is a card, because only the book is something you pick up (Home 3a). The words, the shelf,
 // the count, the record and the plan sit on the ground, parted by hairlines.
-.continue-card, .empty-hero, .loading-card { background: var(--card-color); border-radius: var(--radius-block); box-shadow: var(--box-shadow); }
+.continue-card, .empty-hero { background: var(--card-color); border-radius: var(--radius-block); box-shadow: var(--box-shadow); }
 h1, h2 { margin: 0; font-family: var(--font-family-reading); font-weight: 600; line-height: 1.14; }
 // Type sits on the scale: 11 / 13 / 15 / 17 / 20 / 26 / 34 / 52.
 h1 { font-size: 2.125rem; } h2 { font-size: 1.625rem; }
@@ -68,8 +68,6 @@ a { color: var(--link-color); text-decoration: none; } a:hover { color: var(--br
 .suggestion-book { display: flex; align-items: center; gap: .7rem; min-width: 0; color: var(--text-color); } .suggestion-cover { flex: 0 0 46px; height: 68px; overflow: hidden; border-radius: var(--radius-paper); box-shadow: var(--shadow-book-short); }
 .suggestion-book > span:last-child { display: flex; flex-direction: column; min-width: 0; } .suggestion-book strong { overflow: hidden; font-family: var(--font-family-reading); font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; } .suggestion-book small { margin-top: .2rem; color: var(--metadata-color); font-size: .6875rem; }
 .load-note { margin: 1rem 0 0; color: var(--metadata-color); font-size: .8125rem; text-align: center; }
-.loading-card { display: flex; flex-direction: column; gap: .8rem; padding: 2rem; } .loading-line { width: 65%; height: .9rem; border-radius: 999px; background: var(--nested-color); animation: pulse 1.5s ease-in-out infinite; } .loading-line.short { width: 15%; } .loading-line.title { width: 42%; height: 2.4rem; }
-@keyframes pulse { 50% { opacity: .45; } }
 @media (max-width: 980px) { .dashboard-grid { grid-template-columns: 1fr; } .side-column { border-top: 1px solid var(--ground-hairline-color); border-left: 0; padding: 1.75rem 0 0; } .continue-card { align-items: flex-start; } .word-row { grid-template-columns: 9rem minmax(0, 1fr); } .word-note { grid-column: 2; justify-self: start; } }
 @media (max-width: 700px) { .home-shell { width: min(calc(100% - 1.5rem), 1304px); padding-top: 1rem; } .date-line { margin-bottom: .8rem; } .continue-card { flex-direction: column; padding: 1.2rem; } h1 { font-size: 1.625rem; } h2 { font-size: 1.25rem; } .hero-cover { width: 92px; height: 132px; box-shadow: var(--shadow-book); } .continue-actions { width: 100%; align-items: stretch; } .progress-row { flex-direction: column; align-items: flex-start; gap: .5rem; } .progress-track { flex: none; width: 100%; } .word-row { grid-template-columns: 1fr; gap: .45rem; } .word-note { grid-column: 1; } .book-row { overflow-x: auto; } .book-row p { flex: 0 0 13rem; } .card-heading { align-items: flex-start; } .empty-hero { flex-direction: column; align-items: flex-start; padding: 1.5rem; } .empty-actions { align-items: stretch; width: 100%; } .empty-actions { flex-direction: column; align-items: stretch; width: 100%; text-align: center; } .suggestion-row { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .loading-line { animation: none; } .book-spine:hover, .primary-action:hover, .primary-action:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .book-spine:hover, .primary-action:hover, .primary-action:active { transform: none; } }

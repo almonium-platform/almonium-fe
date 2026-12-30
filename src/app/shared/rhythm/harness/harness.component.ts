@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../loading-indicator/loading-indicator.component';
 import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {AsyncPipe} from '@angular/common';
 import {Observable, combineLatest, map} from 'rxjs';
@@ -51,7 +52,7 @@ interface RecordView {
   templateUrl: './harness.component.html',
   styleUrls: ['./harness.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [AsyncPipe],
+  imports: [LoadingIndicatorComponent, AsyncPipe],
 })
 export class HarnessComponent implements OnInit {
   private readonly rhythmService = inject(RhythmService);
@@ -76,11 +77,15 @@ export class HarnessComponent implements OnInit {
   protected editing = false;
   protected draft: WeeklyTarget = null;
   protected saving = false;
+  protected loadFailed = false;
 
   ngOnInit(): void {
     if (this.rhythmService.rhythm) return;
     this.rhythmService.load().subscribe({
-      error: error => logger.error('Could not load your record', error),
+      error: error => {
+        this.loadFailed = true;
+        logger.error('Could not load your record', error);
+      },
     });
   }
 

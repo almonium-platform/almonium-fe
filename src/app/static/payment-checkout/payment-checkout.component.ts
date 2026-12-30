@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, NgZone, ViewChild, inject, ChangeDetectionStrategy} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {initializePaddle, Environments} from '@paddle/paddle-js';
@@ -43,6 +44,7 @@ export interface CheckoutSummary {
  * A total that disagrees with the amount charged is worse than no total at all.
  */
 @Component({
+  imports: [LoadingIndicatorComponent],
   selector: 'app-payment-checkout',
   templateUrl: './payment-checkout.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

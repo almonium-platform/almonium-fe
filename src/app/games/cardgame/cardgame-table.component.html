@@ -6,7 +6,7 @@
       <span i18n class="final-round">Last round</span>
     }
     @if (!connected()) {
-      <span i18n class="offline" role="status">Connection lost. Reconnecting…</span>
+      <span class="offline" role="status"><app-emblem [mono]="true" size="1em" [looped]="true" /> <ng-container i18n>Connection lost. Reconnecting…</ng-container></span>
     }
   </header>
 

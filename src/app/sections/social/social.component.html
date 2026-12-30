@@ -9,6 +9,10 @@
   [useCountdown]="confirmation.state()?.useCountdown ?? false">
 </app-confirm-modal>
 
+<ng-template #chatLoading>
+  <app-emblem size="1.5rem" [looped]="true" label="Loading chat" i18n-label />
+</ng-template>
+
 <ng-template #customMessageActions
              let-isMine="isMine"
              let-message="message"
@@ -634,10 +638,6 @@
   @if (isPeopleOpen()) {
     <!-- Only Escape and the dismiss button close it: the conversation underneath stays clickable. -->
     <aside class="people-panel">
-      <ng-template #skeletonLoader>
-        <div class="user-tile card h-14" [tuiSkeleton]="true"></div>
-      </ng-template>
-
       <!--
         04: one row type serves both search sections, because the control on its right states the
         relationship rather than the section it sits under.
@@ -664,10 +664,7 @@
           </span>
 
           @if (sendRequestInProgressIds.has(candidate.id)) {
-            <lucide-icon name="loader-circle"
-                         class="friend-action motion-preset-spin"
-                         [size]="20"
-            ></lucide-icon>
+            <app-emblem class="friend-action" size="20px" [looped]="true" label="Loading" i18n-label />
           } @else {
             @switch (candidateState(candidate)) {
               @case ('friend') {
@@ -754,9 +751,7 @@
           <div class="tiles">
             @if (isSearchingPeople) {
               @if (peopleSearchPending) {
-                @for (i of range(3); track i) {
-                  <ng-container [ngTemplateOutlet]="skeletonLoader"></ng-container>
-                }
+                <app-loading-indicator embedded baseText="Loading people" i18n-baseText />
               } @else if (matchedUsers.length === 0) {
                 <!-- The empty line renders only when both sections come back empty. -->
                 <p i18n class="no-results">
@@ -779,10 +774,7 @@
                 }
               }
             } @else if (isPeopleDataLoading()) {
-              @for (i of range(3); track i) {
-                <ng-container [ngTemplateOutlet]="skeletonLoader"
-                              [ngTemplateOutletContext]="{ count: 3 }"></ng-container>
-              }
+              <app-loading-indicator embedded baseText="Loading people" i18n-baseText />
             } @else {
               @if (peopleMode === 'requests' && incomingRequests.length === 0 && outgoingRequests.length === 0) {
                 <p class="no-results">
@@ -830,10 +822,7 @@
                       </span>
 
                       @if (acceptInProgressIds.has(friend.relationshipId) || rejectInProgressIds.has(friend.relationshipId)) {
-                        <lucide-icon name="loader-circle"
-                                     class="friend-action motion-preset-spin"
-                                     [size]="20"
-                        ></lucide-icon>
+                        <app-emblem class="friend-action" size="20px" [looped]="true" label="Loading" i18n-label />
                       } @else if (friend.relationshipStatus === FriendshipStatus.PENDING_INCOMING) {
                         <button i18n type="button" class="friend-action action-button primary-action"
                                 (click)="acceptFriendRequest(friend)">Accept</button>
@@ -870,10 +859,7 @@
                       </span>
 
                       @if (cancelInProgressIds.has(friend.relationshipId)) {
-                        <lucide-icon name="loader-circle"
-                                     class="friend-action motion-preset-spin"
-                                     [size]="20"
-                        ></lucide-icon>
+                        <app-emblem class="friend-action" size="20px" [looped]="true" label="Loading" i18n-label />
                       } @else {
                         <button i18n type="button" class="friend-action action-button secondary"
                                 (click)="cancelFriendRequest(friend.relationshipId)">Cancel</button>
@@ -962,10 +948,7 @@
 
                   @if (peopleMode === 'blocked') {
                     @if (unblockInProgressIds.has(friend.relationshipId)) {
-                      <lucide-icon name="loader-circle"
-                                   class="friend-action motion-preset-spin"
-                                   [size]="20"
-                      ></lucide-icon>
+                      <app-emblem class="friend-action" size="20px" [looped]="true" label="Loading" i18n-label />
                     } @else {
                       <button i18n type="button" class="friend-action action-button secondary"
                               (click)="unblock(friend.id, friend.relationshipId)">Unblock</button>

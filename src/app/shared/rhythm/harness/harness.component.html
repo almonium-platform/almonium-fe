@@ -61,13 +61,7 @@
         }
       }
     </section>
-  } @else if (!view.loaded) {
-    <section class="record" aria-busy="true">
-      <div class="record-head"><span i18n class="section-label">The record</span></div>
-      <div class="weeks" aria-hidden="true">
-        @for (slot of [1,2,3,4,5,6,7,8,9,10,11,12]; track slot) { <i class="week level-0"></i> }
-      </div>
-      <span class="loading-line"></span>
-    </section>
+  } @else if (!view.loaded && !loadFailed) {
+    <app-loading-indicator embedded baseText="Loading your record" i18n-baseText />
   }
 }

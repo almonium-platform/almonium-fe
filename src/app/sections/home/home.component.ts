@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import {forkJoin, of, Subject} from 'rxjs';
@@ -34,7 +35,7 @@ export interface KeptSentence {
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, BookCoverComponent, HarnessComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, BookCoverComponent, HarnessComponent],
 })
 export class HomeComponent implements OnInit, OnDestroy {
   private readonly userService = inject(UserInfoService);

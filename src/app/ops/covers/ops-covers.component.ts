@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {ChangeDetectionStrategy, Component, OnInit, inject} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {Observable} from 'rxjs';
@@ -15,7 +17,7 @@ import {CoverRow, OpsCoversService} from '../ops-covers.service';
 @Component({
   selector: 'app-ops-covers',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [DatePipe],
+  imports: [EmblemComponent, LoadingIndicatorComponent, DatePipe],
   templateUrl: './ops-covers.component.html',
   styleUrl: './ops-covers.component.less',
 })

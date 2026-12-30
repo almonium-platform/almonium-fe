@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, inject} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {finalize} from 'rxjs';
@@ -21,7 +22,7 @@ export function reasonLabel(reason: EntryReportReason): string {
  */
 @Component({
   selector: 'app-entry-report',
-  imports: [FormsModule],
+  imports: [EmblemComponent, FormsModule],
   templateUrl: './entry-report.component.html',
   styleUrl: './entry-report.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

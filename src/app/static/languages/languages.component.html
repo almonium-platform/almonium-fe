@@ -27,7 +27,7 @@
       <div class="filters" role="group" aria-label="Filter languages" i18n-aria-label>
         @for (item of facets(); track item.key) {
           <button type="button" [attr.aria-pressed]="filters().has(item.key)" [disabled]="item.key === 'books' && !books()" (click)="toggle(item.key)">
-            {{ item.label }} <span>{{ item.key === 'books' && !books() ? '…' : item.count }}</span>
+            {{ item.label }} @if (item.key !== 'books' || books()) { <span>{{ item.count }}</span> }
           </button>
         }
         @if (filters().size || query()) { <button type="button" i18n class="reset" (click)="reset()">Clear</button> }
@@ -35,6 +35,7 @@
     </div>
 
     <div class="info">
+      @if (books() === undefined || entries() === undefined) { <app-emblem size="1.25rem" [looped]="true" label="Loading language counts" i18n-label /> }
       <span i18n>Book and entry counts come from the public catalogue and dictionary. Technical details updated {{ updated | date:'longDate' }}.</span>
       <a href="/languages#columns" i18n>Column guide</a>
       @if (books() === null) { <strong role="status" i18n>Book counts unavailable.</strong> }
@@ -102,11 +103,11 @@
               @if (view() === 'overview' || view() === 'analysis') {
                 <td class="numeric">
                   @if (works) { <a routerLink="/read" [queryParams]="{language: row.code}">{{ works | number }}</a> }
-                  @else { {{ books() ? '0' : books() === null ? '—' : '…' }} }
+                  @else { {{ books() ? '0' : books() === null ? '—' : '' }} }
                 </td>
               }
               @if (view() === 'overview' || view() === 'dictionary') {
-                <td class="numeric">{{ entries() ? (count | number) : entries() === null ? '—' : '…' }}</td>
+                <td class="numeric">{{ entries() ? (count | number) : entries() === null ? '—' : '' }}</td>
                 <td>
                   @if (row.premiumRequests) { <span class="status live" i18n>Live</span> }
                   @else if (row.trialWriter) { <span class="status ready" i18n>Trial</span> }

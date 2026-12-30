@@ -1,13 +1,17 @@
-<div class="qr-code-container cursor-pointer">
-  <div
-    class="qr-code"
-    [tuiSkeleton]="qrCodeUrl === undefined"
-    [ngStyle]="{
-      'mask-image': 'url(' + (qrCodeImgUrl || skeletonImgUrl) + ')',
-      '-webkit-mask-image': 'url(' + (qrCodeImgUrl || skeletonImgUrl) + ')'
-    }"
-    (keydown.enter)="redirect()" tabindex="0" (click)="redirect()"
-  ></div>
-
-  <div class="logo" [tuiSkeleton]="qrCodeUrl === undefined"></div>
+<div class="qr-code-container">
+  @if (qrCodeUrl) {
+    <div
+      class="qr-code cursor-pointer"
+      [ngStyle]="{
+        'mask-image': 'url(' + qrCodeUrl + ')',
+        '-webkit-mask-image': 'url(' + qrCodeUrl + ')'
+      }"
+      (keydown.enter)="redirect()" tabindex="0" (click)="redirect()"
+    ></div>
+    <div class="logo"></div>
+  } @else if (failed) {
+    <button type="button" (click)="redirect()" i18n>Open link</button>
+  } @else if (linkToEncode) {
+    <app-emblem size="3rem" [looped]="true" label="Loading QR code" i18n-label />
+  }
 </div>

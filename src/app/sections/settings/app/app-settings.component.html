@@ -72,7 +72,7 @@
           <span><strong i18n>Refresh app data</strong><small i18n>Reload account and language data without changing your preferences.</small></span>
           <button type="button" class="settings-action" [disabled]="!!(loading$ | async)" (click)="reloadCachedAppData()">
             @if (loading$ | async) {
-              <tui-loader class="action-loader" size="s"></tui-loader>
+              <app-emblem class="action-loader" size="1.25rem" [looped]="true" label="Loading" i18n-label />
             }
             <span i18n [style.visibility]="(loading$ | async) ? 'hidden' : 'visible'">Refresh</span>
           </button>

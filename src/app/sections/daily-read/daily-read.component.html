@@ -7,7 +7,7 @@
       <button i18n [attr.aria-pressed]="mode === 'saved'" (click)="archive(true)">Bookmarks</button>
     </nav>
   </header>
-  @if (busy) { <p role="status">{{busy}}</p> }
+  @if (busy) { <p role="status"><app-emblem size="1.25rem" [looped]="true" /> {{busy}}</p> }
   @if (error) {
     <p role="alert">{{error}}</p>
     @if (!issue && !shelf) { <button i18n (click)="mode === 'today' ? today() : archive(mode === 'saved')">Try again</button> }

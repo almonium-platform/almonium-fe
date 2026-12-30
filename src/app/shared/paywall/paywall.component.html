@@ -30,11 +30,11 @@
         </ul>
 
         @if (!onFreePlan) {
-          <button i18n type="button"
+          <button type="button"
                   class="cta ghost"
                   [disabled]="freeLoading$.value"
                   (click)="chooseFreePlan()">
-            {freeLoading$.value, select, true {One moment…} other {Start reading}}
+            @if (freeLoading$.value) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } <ng-container i18n>{freeLoading$.value, select, true {One moment…} other {Start reading}}</ng-container>
           </button>
         }
       </article>
@@ -76,7 +76,7 @@
           </div>
         } @else {
           <div class="price-block">
-            <div i18n class="price-loading">Loading current price…</div>
+            @if (priceLoading) { <app-emblem [mono]="true" size="1.25rem" [looped]="true" label="Loading current price" i18n-label /> } @else { <span i18n>Price unavailable</span> }
           </div>
         }
 
@@ -90,7 +90,7 @@
                 class="cta gradient"
                 [disabled]="paidLoading$.value"
                 (click)="onPaidAction()">
-          {{ paidButtonText }}
+          @if (paidLoading$.value) { <app-emblem [mono]="true" size="1em" [looped]="true" /> } {{ paidButtonText }}
         </button>
 
         <div class="founder-notes">

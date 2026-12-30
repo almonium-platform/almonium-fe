@@ -1,8 +1,6 @@
 <section>
   @if (loading) {
-    @for (item of skeletonItems; track $index) {
-      <span i18n tuiChip size="s" tuiSkeleton class="interest-skeleton">Loading topic</span>
-    }
+    <app-loading-indicator embedded baseText="Loading topics" i18n-baseText />
   }
   @for (interest of interests; track interest) {
     <label

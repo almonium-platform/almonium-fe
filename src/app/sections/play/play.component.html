@@ -23,7 +23,7 @@
       <div class="featured-actions">
         <a class="primary-action" routerLink="/play/crossword">{{ crosswordAction }}</a>
         @if (loading) {
-          <span i18n class="status-note" aria-live="polite">Loading your deck…</span>
+          <app-emblem role="status" size="1.25rem" [looped]="true" label="Loading your deck" i18n-label />
         } @else if (signedIn && deckWordCount === 0) {
           <a i18n class="text-action" routerLink="/discover">Keep a few words first</a>
         }

@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {combineLatest, of, Subject} from 'rxjs';
@@ -14,7 +15,7 @@ import {UserInfoService} from '../../services/user-info.service';
 @Component({
   selector: 'app-play',
   templateUrl: './play.component.html',
-  imports: [RouterLink],
+  imports: [EmblemComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./play.component.less'],
 })

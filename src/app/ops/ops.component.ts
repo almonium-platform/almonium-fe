@@ -1,3 +1,5 @@
+import {EmblemComponent} from '../shared/emblem/emblem.component';
+import {LoadingIndicatorComponent} from '../shared/loading-indicator/loading-indicator.component';
 import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import {CurrencyPipe, DatePipe, DecimalPipe, LowerCasePipe} from '@angular/common';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -59,7 +61,7 @@ export interface SpendLineItemTotal {
 
 @Component({
   selector: 'app-ops',
-  imports: [ReactiveFormsModule, RecentAuthGuardComponent, OpsDemandComponent, OpsCoversComponent, OpsLanguagesComponent, OpsRightsComponent, OpsEntryReportsComponent, DatePipe, DecimalPipe, CurrencyPipe, LowerCasePipe],
+  imports: [EmblemComponent, LoadingIndicatorComponent, ReactiveFormsModule, RecentAuthGuardComponent, OpsDemandComponent, OpsCoversComponent, OpsLanguagesComponent, OpsRightsComponent, OpsEntryReportsComponent, DatePipe, DecimalPipe, CurrencyPipe, LowerCasePipe],
   templateUrl: './ops.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ops.component.less',

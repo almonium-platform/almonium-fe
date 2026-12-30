@@ -31,7 +31,7 @@
             <p i18n class="footnote">Your founding-member price remains available while your subscription stays active.</p>
           }
         } @else if (!failed) {
-          <p i18n class="loading">Loading your order…</p>
+          <app-loading-indicator embedded baseText="Loading your order" i18n-baseText />
         }
       </section>
 

@@ -1,3 +1,4 @@
+import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {logger} from '../../../shared/logger';
 import {getErrorMessage} from '../../../shared/http-error';
 import {ChangeDetectorRef, Component, DestroyRef, inject, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
@@ -33,7 +34,7 @@ type CardPanel = 'none' | 'sign-up' | 'add' | 'added' | 'held' | 'owner' | 'wron
   templateUrl: './shared-card.component.html',
   styleUrls: ['./shared-card.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, AsyncPipe, AvatarComponent, PremiumStarComponent, SharedWordComponent, SharedFooterComponent, DeadLinkComponent],
+  imports: [LoadingIndicatorComponent, RouterLink, AsyncPipe, AvatarComponent, PremiumStarComponent, SharedWordComponent, SharedFooterComponent, DeadLinkComponent],
 })
 export class SharedCardComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);

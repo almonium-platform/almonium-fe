@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {logger} from "../../../shared/logger";
 import {getErrorMessage} from '../../../shared/http-error';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
@@ -13,7 +14,7 @@ import {UserInfoService} from "../../../services/user-info.service";
 import {CEFRLevel, Learner, SENSE_LEADS, SenseLead, UserInfo} from "../../../models/userinfo.model";
 import {ProfileSettingsService} from "../profile/profile-settings.service";
 import {LanguageNameService} from "../../../services/language-name.service";
-import {TuiIcon, TuiLoader, TuiNotificationService} from "@taiga-ui/core/components";
+import {TuiIcon, TuiNotificationService} from "@taiga-ui/core/components";
 import {TuiHintDirective} from "@taiga-ui/core/portals";
 import {AsyncPipe} from "@angular/common";
 import {TuiSwitch} from "@taiga-ui/kit/components";
@@ -39,12 +40,12 @@ import {NgClickOutsideDirective} from "ng-click-outside2";
 @Component({
   selector: 'app-lang-settings',
   imports: [
+    EmblemComponent,
     FormsModule,
     SettingsTabsComponent,
     FluentLanguageSelectorComponent,
     AsyncPipe,
     TuiIcon,
-    TuiLoader,
     ConfirmModalComponent,
     PaywallComponent,
     RecentAuthGuardComponent,

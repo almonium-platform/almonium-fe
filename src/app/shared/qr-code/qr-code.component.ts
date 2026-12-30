@@ -1,8 +1,8 @@
+import {EmblemComponent} from '../emblem/emblem.component';
 import {logger} from "../logger";
 import {TuiNotificationService} from "@taiga-ui/core/components";
 import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import {UtilsService} from '../../services/utils.service';
-import {TuiSkeleton} from "@taiga-ui/kit/directives";
 import {NgStyle} from "@angular/common";
 import {Router} from "@angular/router";
 import {PopupTemplateStateService} from "../modals/popup-template/popup-template-state.service";
@@ -13,7 +13,7 @@ import {PopupTemplateStateService} from "../modals/popup-template/popup-template
   styleUrls: ['./qr-code.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
-    TuiSkeleton,
+    EmblemComponent,
     NgStyle
   ]
 })
@@ -25,7 +25,7 @@ export class QRCodeComponent implements OnInit {
 
   @Input() linkToEncode = 'https://almonium.com';
   qrCodeUrl: string | undefined;
-  skeletonImgUrl = 'assets/img/other/qr-skeleton.png';
+  protected failed = false;
 
   ngOnInit(): void {
     if (this.linkToEncode) {
@@ -33,17 +33,13 @@ export class QRCodeComponent implements OnInit {
     }
   }
 
-  get qrCodeImgUrl(): string | undefined {
-    return this.qrCodeUrl ?? undefined;
-  }
-
-
   private generateQRCode(): void {
     this.utilsService.getQrCodeUrl(this.linkToEncode).subscribe({
       next: (url: string) => {
         this.qrCodeUrl = url;
       },
       error: (err) => {
+        this.failed = true;
         logger.error('Failed to generate QR code:', err);
         this.alertService.open($localize`Failed to generate QR code`, {appearance: 'negative'}).subscribe();
       },

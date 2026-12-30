@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../../shared/emblem/emblem.component';
 import {logger} from "../../../shared/logger";
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from "@angular/core";
 import {ProfileSettingsService} from "../profile/profile-settings.service";
@@ -12,7 +13,7 @@ import {
 import {SettingsTabsComponent} from "../tabs/settings-tabs.component";
 import {TuiSwitch} from "@taiga-ui/kit/components";
 import {FormsModule} from "@angular/forms";
-import {TuiLoader, TuiNotificationService} from "@taiga-ui/core/components";
+import {TuiNotificationService} from "@taiga-ui/core/components";
 import {AsyncPipe} from "@angular/common";
 import {LocalStorageService} from "../../../services/local-storage.service";
 import {SupportedLanguagesService} from "../../../services/supported-langs.service";
@@ -29,10 +30,10 @@ import {UI_LOCALE_AUTO, UiLocalePreference} from '../../../services/ui-locale';
   styleUrls: ['./app-settings.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
+    EmblemComponent,
     SettingsTabsComponent,
     TuiSwitch,
     FormsModule,
-    TuiLoader,
     AsyncPipe
   ]
 })

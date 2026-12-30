@@ -1,6 +1,5 @@
 import {Component, HostBinding, Input, ChangeDetectionStrategy} from '@angular/core';
 import {TuiAvatar} from "@taiga-ui/kit/components";
-import {TuiSkeleton} from "@taiga-ui/kit/directives";
 import {PremiumStarComponent} from '../premium-star/premium-star.component';
 import {avatarHueToken, avatarImageUrl, avatarLetter, isDefaultAvatar, schematicAvatarUrl, usesSchematic} from './avatar-display';
 
@@ -13,7 +12,6 @@ const SIZE_REM = {xs: 1.5, s: 2, m: 2.5, l: 3, xl: 4, xxl: 5} as const;
   template: `
     <span [tuiAvatar]="displayAvatarUrl ? null : letter"
       [size]="size"
-      [tuiSkeleton]="loading"
       [style.background]="discBackground"
       [style.color]="discInk"
       [style.box-shadow]="discRing"
@@ -34,7 +32,6 @@ const SIZE_REM = {xs: 1.5, s: 2, m: 2.5, l: 3, xl: 4, xxl: 5} as const;
   `,
   imports: [
     TuiAvatar,
-    TuiSkeleton,
     PremiumStarComponent
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -109,7 +106,6 @@ export class AvatarComponent {
   @Input() premium = false;
   @Input() size: 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' = 'm';
   @Input() sizeInRem: number | null = null;
-  @Input() loading = false;
   /**
    * Seat the member star in the avatar's corner. Only on a disc large enough to hold it - the
    * profile card - and only where no name is printed beside it to carry the star instead.

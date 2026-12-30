@@ -1,3 +1,4 @@
+import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, input, output, signal, untracked} from '@angular/core';
 import {AvatarComponent} from '../../shared/avatar/avatar.component';
@@ -86,7 +87,7 @@ const LOG_SHOWN = 80;
  */
 @Component({
   selector: 'app-cardgame-table',
-  imports: [AvatarComponent, CardgameCardComponent, NgTemplateOutlet],
+  imports: [EmblemComponent, AvatarComponent, CardgameCardComponent, NgTemplateOutlet],
   templateUrl: './cardgame-table.component.html',
   styleUrl: './cardgame-table.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
