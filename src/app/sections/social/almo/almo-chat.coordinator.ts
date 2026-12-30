@@ -36,7 +36,23 @@ export class AlmoChatCoordinator implements OnDestroy {
   /** Kept by the composer directive; the opener chips read it, since they only sit above an empty field. */
   readonly composerEmpty = signal(true);
   readonly offerStarters = signal(false);
+  readonly memorySuggestion = signal<string | null>(null);
+  readonly memoryEditor = signal<{suggestion: string | null} | null>(null);
+  private readonly lastSuggestion = new Map<string, number>();
+  private latestRequest?: string;
   private openedAt = 0;
+
+  openMemory(suggestion: string | null = null): void {
+    this.memoryEditor.set({suggestion});
+    this.memorySuggestion.set(null);
+  }
+
+  private resetMemoryView(): void {
+    this.latestRequest = undefined;
+    this.memoryEditor.set(null);
+    this.memorySuggestion.set(null);
+  }
+
   private readonly exhausted = signal<AlmoAllowance | null>(null);
   readonly paused = computed(() => this.activeChat() ? this.exhausted() : null);
   private resumeTimer?: ReturnType<typeof setTimeout>;
@@ -116,6 +132,8 @@ export class AlmoChatCoordinator implements OnDestroy {
     this.stopListening = undefined;
     this.channelService.customNewMessageHandler = undefined;
     this.userId = null;
+    this.resetMemoryView();
+    this.lastSuggestion.clear();
     this.setAllowance();
     this.replies.set(new Map());
     this.chats.set(new Map());
@@ -178,7 +196,10 @@ export class AlmoChatCoordinator implements OnDestroy {
   }
 
   private refreshActiveChat(channel: Channel | undefined): void {
-    if (channel?.cid !== this.activeChat()?.cid) this.openedAt = Date.now();
+    if (channel?.cid !== this.activeChat()?.cid) {
+      this.openedAt = Date.now();
+      this.resetMemoryView();
+    }
     this.updateStarters(channel);
     if (!channel || !isAlmoChannel(channel)) {
       this.activeChat.set(null);
@@ -254,11 +275,21 @@ export class AlmoChatCoordinator implements OnDestroy {
     const mark = (state: ReplyState) => {
       if (this.userId === userId) this.replies.update(previous => new Map(previous).set(id, state));
     };
+    if (this.activeChat()?.cid === cid) {
+      this.latestRequest = id;
+      this.memorySuggestion.set(null);
+    }
     mark('waiting');
     this.api.requestReply(language, id).subscribe({
       next: reply => {
         if (this.userId !== userId) return;
         if (reply.allowance?.nextReplyAt) this.setAllowance(reply.allowance);
+        // Only the sending tab can offer a note. A late answer must never follow someone to another chat.
+        if (reply.memorySuggestion && this.latestRequest === id && this.activeChat()?.cid === cid && !this.memoryEditor()
+          && Date.now() - (this.lastSuggestion.get(cid) ?? 0) >= SESSION_BREAK_MS) {
+          this.memorySuggestion.set(reply.memorySuggestion);
+          this.lastSuggestion.set(cid, Date.now());
+        }
         // A message sent from a stale tab remains retryable when a place opens.
         mark(reply.ceilingReached ? 'unanswered' : 'done');
       },

@@ -1,4 +1,4 @@
-import {almoMarksOf, defaultPreferences, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
+import {almoMarksOf, defaultPreferences, parseAlmoMemory, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
 describe('almo chat model', () => {
   it('accepts only supported per-language preferences', () => {
@@ -40,9 +40,17 @@ describe('almo chat model', () => {
 
   it('reads a reply outcome, with the ceiling defaulting to not reached', () => {
     const allowance = {dailyLimit: 60, nextReplyAt: '2027-01-01T12:30:00Z'};
-    expect(parseAlmoReply({replyMessageId: 'r1', allowance})).toEqual({replyMessageId: 'r1', ceilingReached: false, allowance});
+    expect(parseAlmoReply({replyMessageId: 'r1', allowance})).toEqual({memorySuggestion: null, replyMessageId: 'r1', ceilingReached: false, allowance});
     expect(parseAlmoReply({replyMessageId: null, ceilingReached: true, allowance}))
-      .toEqual({replyMessageId: null, ceilingReached: true, allowance});
+      .toEqual({memorySuggestion: null, replyMessageId: null, ceilingReached: true, allowance});
+  });
+
+  it('keeps suggestions separate from explicitly saved notes', () => {
+    const saved = {revision: 3, enabled: false, notes: ['I play tennis.']};
+    expect(parseAlmoMemory(saved)).toEqual(saved);
+    expect(parseAlmoReply({memorySuggestion: 'I play tennis.'}).memorySuggestion).toBe('I play tennis.');
+    expect(() => parseAlmoMemory({...saved, notes: [false]})).toThrow();
+    expect(() => parseAlmoMemory({...saved, enabled: 'no'})).toThrow();
   });
 
   it('reads his marks off a message and treats a message without them as ordinary', () => {

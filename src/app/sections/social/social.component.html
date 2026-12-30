@@ -585,6 +585,11 @@
         </ng-template>
         <ng-template #customChannelActions>
           @if (almo.activeChat(); as chat) {
+            <button type="button" class="almo-memory-action" aria-label="Almo’s memory" i18n-aria-label
+                    title="Almo’s memory" i18n-title aria-haspopup="dialog" (click)="almo.openMemory()">
+              <lucide-icon name="bookmark" [size]="19" [strokeWidth]="1.7" />
+              <span i18n>Memory</span>
+            </button>
             <app-almo-personality [language]="chat.language" [chatName]="chat.name" />
           }
           <lucide-icon name="arrow-left"

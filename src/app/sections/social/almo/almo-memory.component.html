@@ -1,0 +1,68 @@
+<dialog #sheet aria-labelledby="memory-title" [attr.closedby]="saving() ? 'none' : 'any'"
+        (cancel)="saving() ? $event.preventDefault() : undefined" (close)="dismiss.emit()">
+  <header>
+    <div>
+      <p class="language">{{ chat().name }}</p>
+      <h2 id="memory-title" i18n>Almo’s memory</h2>
+    </div>
+    @if (!saving()) {
+      <button type="button" aria-label="Close" i18n-aria-label (click)="sheet.close()">
+        <lucide-icon name="x" [size]="20" />
+      </button>
+    }
+  </header>
+  @if (draft(); as memory) {
+    <fieldset [disabled]="saving()">
+      <label class="toggle">
+        <input #enabled type="checkbox" role="switch" [checked]="memory.enabled"
+               (change)="change({enabled: enabled.checked})">
+        <span i18n>Use memory in this chat</span>
+      </label>
+      @if (memory.enabled) {
+        <p class="hint" i18n>Almo can use the notes you save here in future replies and suggest new ones for you to review.</p>
+      } @else {
+        <p class="hint" i18n>Almo won’t use saved notes or suggest new ones. Your notes stay here until you remove them.</p>
+      }
+      <div class="heading">
+        <h3 i18n>Notes</h3>
+        @if (memory.notes.length > 1) {
+          <button type="button" class="quiet" (click)="change({notes: []})" i18n>Forget all</button>
+        }
+      </div>
+      @for (text of memory.notes; track $index; let i = $index) {
+        <div class="row">
+          <textarea #note [value]="text" (input)="edit(i, note.value)" rows="2" maxlength="140" dir="auto"
+                    [attr.aria-label]="noteLabel(i + 1)"
+                    placeholder="I’m learning for a trip to Kyoto." i18n-placeholder></textarea>
+          <button type="button" (click)="forget(i)" [attr.aria-label]="forgetLabel(i + 1)"
+                  title="Forget note" i18n-title><lucide-icon name="trash" [size]="17" /></button>
+        </div>
+      }
+      @if (memory.notes.length < limit) {
+        <button type="button" class="quiet" (click)="add()">
+          <lucide-icon name="plus" [size]="17" /><span i18n>Add note</span>
+        </button>
+      } @else {
+        <p class="hint" i18n>All eight spaces are in use. Remove a note to add another.</p>
+      }
+    </fieldset>
+    <p class="hint" i18n>Keep sensitive details out. Forgetting notes leaves chat history intact. Almo can still see recent messages.</p>
+  } @else if (!error()) {
+    <p role="status" i18n>Loading memory…</p>
+  }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (draft() || error()) {
+    <footer>
+      @if (saving()) {
+        <p role="status" i18n>Saving memory…</p>
+      } @else {
+        <button type="button" (click)="sheet.close()" i18n>Cancel</button>
+        @if (!draft() || conflict()) {
+          <button type="button" class="primary" (click)="load(!conflict())" i18n>Reload</button>
+        } @else {
+          <button type="button" class="primary" (click)="save()" i18n>Save changes</button>
+        }
+      }
+    </footer>
+  }
+</dialog>

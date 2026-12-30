@@ -18,6 +18,7 @@ import {UserInfoService} from '../../../services/user-info.service';
 import {SocialChannelFacade} from '../social-channel.facade';
 import {AlmoChatCoordinator} from './almo-chat.coordinator';
 import {AlmoOpener} from './almo-chat.model';
+import {AlmoMemoryComponent} from './almo-memory.component';
 import {AlmoMessageTextComponent} from './almo-message-text.component';
 import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
 
@@ -30,7 +31,7 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
 @Component({
   selector: 'app-almo-chat',
   standalone: true,
-  imports: [AlmoMessageTextComponent, WordCardComponent],
+  imports: [AlmoMemoryComponent, AlmoMessageTextComponent, WordCardComponent],
   template: `
     <ng-template #almoMessageText let-message="message" let-isQuoted="isQuoted" let-shouldTranslate="shouldTranslate">
       <app-almo-message-text [message]="message" [isQuoted]="isQuoted" [shouldTranslate]="shouldTranslate"
@@ -48,6 +49,16 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
     </dialog>
 
     @if (coordinator.activeChat(); as chat) {
+      @if (coordinator.memoryEditor(); as editor) {
+        <app-almo-memory [chat]="chat" [suggestion]="editor.suggestion" (dismiss)="coordinator.memoryEditor.set(null)" />
+      }
+      @if (coordinator.memorySuggestion(); as note) {
+        <div class="memory-offer" role="status">
+          <span i18n>Remember “{{ note }}”?</span>
+          <button type="button" class="almo-opener" (click)="coordinator.openMemory(note)" i18n>Review</button>
+          <button type="button" class="almo-opener" (click)="coordinator.memorySuggestion.set(null)" i18n>Dismiss</button>
+        </div>
+      }
       @let reply = coordinator.replyState();
       @if (coordinator.paused(); as allowance) {
         <div class="almo-limit" role="status">

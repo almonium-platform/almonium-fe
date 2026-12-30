@@ -1,0 +1,84 @@
+dialog {
+  box-sizing: border-box;
+  width: min(29rem, 95vw);
+  max-height: 93dvh;
+  margin: auto;
+  padding: 1.25rem 1.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--radius-sheet);
+  background: var(--card-color);
+  color: var(--text-color);
+  font: 400 .9rem/1.4 var(--font-family-ui);
+  &::backdrop { background: rgb(30 20 36 / 42%); }
+  &[open] { display: grid; gap: .85rem; }
+}
+header, footer, .heading, .row, .toggle, button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+h2, h3, p, fieldset { margin: 0; }
+h2 { font: 600 1.35rem/1.45 var(--font-family-reading); }
+h3, .toggle { font-size: .95rem; font-weight: 600; }
+fieldset { padding: 0; border: 0; min-width: 0; }
+.language, .hint { color: var(--subhead-color); font-size: .83rem; }
+.heading { margin-top: .7rem; min-height: 44px; }
+.toggle { min-height: 44px; cursor: pointer; }
+input {
+  order: 1;
+  cursor: pointer;
+  appearance: none;
+  width: 2.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border-radius: 2rem;
+  background: var(--subhead-color);
+  padding: .2rem;
+  box-sizing: border-box;
+  &::before { content: ''; display: block; width: 1.1rem; height: 1.1rem; background: var(--card-color); border-radius: 50%; }
+  &:checked { background: var(--action-color); }
+  &:checked::before { margin-inline-start: auto; }
+}
+button {
+  font: inherit;
+  font-weight: 500;
+  border: 0;
+  cursor: pointer;
+  color: var(--link-color);
+  background: transparent;
+  border-radius: 2rem;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 .6rem;
+  &:hover { background: var(--state-hover); }
+}
+.quiet { padding-inline: .25rem; font-size: .85rem; }
+.row { margin-bottom: .45rem; }
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  color: inherit;
+  background: var(--main-bg-color);
+  border-radius: .9rem;
+  border: 1px solid var(--control-border-color);
+  padding: .6rem .8rem;
+  font: inherit;
+  &:focus { outline: 2px solid var(--link-color); }
+}
+footer { padding-top: .85rem; border-top: 1px solid var(--hairline-color); }
+.primary { background: var(--action-color); color: var(--on-brand-color); padding-inline: 1.2rem; }
+@media (max-width: 640px) {
+  dialog {
+    margin-bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+  textarea { font-size: 1rem; }
+}

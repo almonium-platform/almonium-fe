@@ -309,3 +309,61 @@ test('a Free learner can preview and save a personality without sending a messag
   expect(sends).toEqual([]);
   expect(replies).toEqual([]);
 });
+
+test('memory suggestions require confirmation, stay editable and can be paused or forgotten', async ({page}) => {
+  const {sends} = await openChat(page, 'empty', {free: true});
+  let memory = {revision: 0, enabled: true, notes: [] as string[]};
+  const hobby = 'I play the cello.';
+  await page.route('**/almo/chats/EN/replies', route => route.fulfill({
+    json: {replyMessageId: 'answer', ceilingReached: false, memorySuggestion: hobby},
+  }));
+  await page.route('**/almo/chats/EN/memory', route => {
+    if (route.request().method() === 'PUT') {
+      const draft = route.request().postDataJSON();
+      if (draft.revision !== memory.revision) return route.fulfill({status: 409, json: {}});
+      memory = {...draft, revision: memory.revision + 1};
+    }
+    return route.fulfill({json: memory});
+  });
+  const launch = page.getByRole('button', {name: 'Almo’s memory'});
+  const editor = page.getByRole('dialog', {name: 'Almo’s memory'});
+  const save = editor.getByRole('button', {name: 'Save changes'});
+  const first = editor.getByRole('textbox', {name: 'Note 1'});
+  const composer = page.getByPlaceholder('Write in English');
+  await composer.fill(hobby);
+  await composer.press('Enter');
+  const offer = page.locator('.memory-offer');
+  await expect(offer).toContainText(hobby);
+  await offer.getByRole('button', {name: 'Review'}).click();
+  await expect(first).toHaveValue(hobby);
+  expect(memory.notes).toEqual([]);
+  await first.fill('I play the cello on Saturdays.');
+  await save.click();
+  await expect(editor).toBeHidden();
+  expect(memory.notes).toEqual(['I play the cello on Saturdays.']);
+  await page.setViewportSize({width: 360, height: 700});
+  await launch.click();
+  await expect(first).toHaveValue(memory.notes[0]);
+  await editor.getByRole('button', {name: 'Add note'}).click();
+  await editor.getByRole('textbox', {name: 'Note 2'}).fill('I enjoy tennis.');
+  await editor.getByRole('switch').click();
+  await save.click();
+  await expect(editor).toBeHidden();
+  expect(memory.enabled).toBe(false);
+  expect(memory.notes).toHaveLength(2);
+  await launch.click();
+  await editor.getByRole('button', {name: 'Forget note 1'}).click();
+  await expect(first).toHaveValue('I enjoy tennis.');
+  await save.click();
+  await expect(editor).toBeHidden();
+  await launch.click();
+  await expect(first).toHaveValue('I enjoy tennis.');
+  memory = {notes: [], enabled: false, revision: memory.revision + 1};
+  await save.click();
+  await expect(editor.getByRole('alert')).toContainText('another device');
+  await editor.getByRole('button', {name: 'Reload'}).click();
+  await expect(first).toBeHidden();
+  await expect(editor.getByRole('switch')).not.toBeChecked();
+  expect(memory.notes).toEqual([]);
+  expect(sends).toHaveLength(1);
+});

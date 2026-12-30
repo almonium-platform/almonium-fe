@@ -1,4 +1,4 @@
-import {expectArray, expectEnum, expectNullableString, expectNumber, expectRecord, expectString} from '../../../shared/runtime-validation';
+import {expectArray, expectBoolean, expectEnum, expectNullableString, expectNumber, expectRecord, expectString} from '../../../shared/runtime-validation';
 
 /** A chip above the composer. `word` is the queue word inside it, if any, so the chip can mark provenance. */
 export interface AlmoOpener {
@@ -33,6 +33,7 @@ export interface AlmoChat {
 export interface AlmoReply {
   replyMessageId: string | null;
   ceilingReached: boolean;
+  memorySuggestion: string | null;
   allowance?: AlmoAllowance;
 }
 
@@ -60,6 +61,7 @@ export function parseAlmoReply(value: unknown, path = 'almo reply'): AlmoReply {
   const reply = expectRecord(value, path);
   return {
     replyMessageId: expectNullableString(reply['replyMessageId'] ?? null, `${path}.replyMessageId`),
+    memorySuggestion: expectNullableString(reply['memorySuggestion'] ?? null, `${path}.memorySuggestion`),
     ceilingReached: reply['ceilingReached'] === true,
     allowance: reply['allowance'] ? parseAllowance(reply['allowance']) : undefined,
   };
@@ -114,5 +116,20 @@ export function parseAlmoPreferences(value: unknown): AlmoPreferences {
     personality: expectEnum(settings['personality'], personalities, 'personality'),
     corrections: expectEnum(settings['corrections'], corrections, 'corrections'),
     replyLength: expectEnum(settings['replyLength'], replyLengths, 'replyLength'),
+  };
+}
+
+export interface AlmoMemory {
+  revision: number;
+  enabled: boolean;
+  notes: string[];
+}
+
+export function parseAlmoMemory(value: unknown): AlmoMemory {
+  const memory = expectRecord(value, 'Almo memory');
+  return {
+    revision: expectNumber(memory['revision'], 'memory.revision'),
+    enabled: expectBoolean(memory['enabled'], 'memory.enabled'),
+    notes: expectArray(memory['notes'], 'memory.notes').map(note => expectString(note, 'memory.note')),
   };
 }

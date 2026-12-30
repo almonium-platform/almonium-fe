@@ -642,3 +642,24 @@
     display: none;
   }
 }
+
+.almo-memory-action {
+  display: inline-flex;
+  margin-inline-start: auto;
+  order: 1;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: .65rem;
+  border: 0;
+  border-radius: 2rem;
+  background: transparent;
+  color: var(--link-color);
+  cursor: pointer;
+  font: 500 .9rem/1.4 var(--font-family-ui);
+  &:hover { background: var(--state-hover); }
+  @media (max-width: 850px) { span { display: none; } }
+}
