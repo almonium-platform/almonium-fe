@@ -753,6 +753,17 @@ describe('DiscoverComponent', () => {
       return element.querySelector<HTMLElement>(`${selector} .share-note`)!;
     }
 
+    it('shares a kept card by its public id separately from the dictionary meaning', async () => {
+      const element = await render(keyed(), 'en-GB');
+      createCardSpy.and.returnValue(of({id: 'private', publicId: 'public'}));
+      element.querySelectorAll<HTMLElement>('.sense')[1].click();
+      fixture.detectChanges();
+      element.querySelector<HTMLButtonElement>('button.keep')!.click();
+      fixture.detectChanges();
+      element.querySelector<HTMLButtonElement>('.card-share button')!.click();
+      expect(copy).toHaveBeenCalledOnceWith(environment.feUrl + '/c/public');
+    });
+
     it('copies the public page opened at the chosen meaning, or the word’s own page', async () => {
       const element = await render(keyed(), 'en-GB');
       element.querySelectorAll<HTMLElement>('.sense')[1].click();

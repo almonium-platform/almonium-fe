@@ -26,19 +26,25 @@ export class SharedLinkService {
 
   /** The public read: the same answer for everyone, signed in or not. */
   getCard(publicId: string): Observable<SharedCardView> {
+    return this.previewCard(publicId).pipe(
+      tap(() => this.analytics.track('share_link_opened', {kind: 'card'})),
+    );
+  }
+
+  previewCard(publicId: string): Observable<SharedCardView> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_SHARES_URL}/cards/${publicId}`)
-      .pipe(
-        map(parseSharedCardView),
-        tap(() => this.analytics.track('share_link_opened', {kind: 'card'})),
-      );
+      .pipe(map(parseSharedCardView));
   }
 
   getDeck(shareId: string): Observable<SharedDeckView> {
+    return this.previewDeck(shareId).pipe(
+      tap(() => this.analytics.track('share_link_opened', {kind: 'deck'})),
+    );
+  }
+
+  previewDeck(shareId: string): Observable<SharedDeckView> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_SHARES_URL}/decks/${shareId}`)
-      .pipe(
-        map(parseSharedDeckView),
-        tap(() => this.analytics.track('share_link_opened', {kind: 'deck'})),
-      );
+      .pipe(map(parseSharedDeckView));
   }
 
   cardViewer(publicId: string): Observable<SharedLinkViewerStatus> {
@@ -81,7 +87,7 @@ export class SharedLinkService {
     return `${environment.feUrl}/d/${shareId}`;
   }
 
-  cardLink(publicId: string): string {
+  static cardLink(publicId: string): string {
     return `${environment.feUrl}/c/${publicId}`;
   }
 }

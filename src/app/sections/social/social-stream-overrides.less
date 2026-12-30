@@ -744,3 +744,8 @@
     color: var(--subhead-color);
   }
 }
+
+// Stream can also scrape the link. Show it once, leaving uploads and quotes alone.
+::ng-deep .str-chat__message:has(app-chat-embed) .str-chat__message-attachment--card:not(.str-chat__quoted-message-preview *) {
+  display: none;
+}

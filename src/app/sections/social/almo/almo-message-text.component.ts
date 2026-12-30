@@ -1,11 +1,14 @@
 import {ChangeDetectionStrategy, Component, Input, OnChanges, signal} from '@angular/core';
 import {StreamChatModule, StreamMessage} from 'stream-chat-angular';
+import {environment} from '../../../../environments/environment';
+import {ChatEmbed, chatEmbed} from '../chat-embed';
+import {ChatEmbedComponent} from '../chat-embed.component';
 import {AlmoMessageMarks, almoMarksOf} from './almo-chat.model';
 import {isAlmoCid} from './almo-channel';
 import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
 
 /**
- * 11: the text of a bubble, in Almo's channel only. Everywhere else it is Stream's own text.
+ * 11: the text of a bubble, in Almo's channel only. Other bubbles use Stream text or an Almonium preview.
  *
  * Two marks and one gesture. A dotted underline is a word from this learner's queue, on his lines
  * and theirs alike; plum medium weight is a confusion pair he names in one plain sentence. Holding
@@ -15,7 +18,7 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
 @Component({
   selector: 'app-almo-message-text',
   standalone: true,
-  imports: [StreamChatModule],
+  imports: [StreamChatModule, ChatEmbedComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (marks; as marks) {
@@ -40,6 +43,9 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
           }
         }
       </p>
+    } @else if (embed; as link) {
+      @if (caption) { <stream-message-text [message]="caption" /> }
+      <app-chat-embed [embed]="link" />
     } @else {
       <stream-message-text [message]="message" [isQuoted]="isQuoted" [shouldTranslate]="shouldTranslate"></stream-message-text>
     }
@@ -59,6 +65,8 @@ export class AlmoMessageTextComponent implements OnChanges {
   @Input() isQuoted = false;
   @Input() shouldTranslate = false;
 
+  protected embed: ChatEmbed | null = null;
+  protected caption: typeof this.message;
   protected marks: AlmoMessageMarks | null = null;
   protected segments: AlmoSegment[] = [];
   protected readonly held = signal(false);
@@ -67,8 +75,13 @@ export class AlmoMessageTextComponent implements OnChanges {
   ngOnChanges(): void {
     const message = this.message;
     const text = message?.text ?? '';
+    const failed = message && 'status' in message && message.status === 'failed';
+    const almo = isAlmoCid(message?.cid);
+    this.embed = !failed && !this.isQuoted && !this.shouldTranslate && !almo
+      ? chatEmbed(text, environment.feUrl) : null;
+    this.caption = this.embed?.caption && message ? {...message, text: this.embed.caption} : undefined;
     // A quote is somebody else's rendering of the line; the marks belong to the bubble itself.
-    if (!message || this.isQuoted || !text || !isAlmoCid(message.cid)) {
+    if (!message || this.isQuoted || !text || !almo) {
       this.marks = null;
       this.segments = [];
       return;

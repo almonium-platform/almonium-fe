@@ -1,3 +1,4 @@
+import {SharedLinkService} from '../shared-link/shared-link.service';
 import {ContextPreviewComponent} from '../../shared/context-preview.component';
 import {EncountersService} from '../../shared/word-history/encounters.service';
 import {WordHistoryComponent} from '../../shared/word-history/word-history.component';
@@ -171,7 +172,7 @@ export class DiscoverComponent implements OnInit {
   protected selectedRow = 0;
   protected expanded = false;
   /** The card each kept sense became, by sense index, so that Kept can take it back. */
-  protected keptCards = new Map<number, string>();
+  protected keptCards = new Map<number, CardDto>();
   protected keeping = new Set<number>();
   /** Sentences from the library's books under the senses they show, by `DiscoverSense.key`; empty until they arrive. */
   protected bookExamples = new Map<string, ShownBookExample[]>();
@@ -186,7 +187,7 @@ export class DiscoverComponent implements OnInit {
   protected reportSubject = '';
   protected readonly reportLabel = $localize`Report a problem`;
   /** The share button that has just been used, and how it went; the note beside it goes away by itself. */
-  protected shared: {at: 'word' | number; note: string; copied: boolean} | null = null;
+  protected shared: {at: 'word' | 'card' | number; note: string; copied: boolean} | null = null;
   private sharedTimer?: ReturnType<typeof setTimeout>;
   protected readonly player = inject(PronunciationPlayer);
   protected loading = false;
@@ -945,21 +946,22 @@ export class DiscoverComponent implements OnInit {
     return !!sense && !!this.lookup && shareUrl(this.lookup.language, sense, true) !== null;
   }
 
-  /** Shares the word, or one meaning of it. */
-  protected async share(row: SenseRow | null, event?: Event): Promise<void> {
+  /** Shares the word, one meaning or the public page of a kept card. */
+  protected async share(row: SenseRow | null, event?: Event, publicId?: string): Promise<void> {
     event?.stopPropagation();
     const lookup = this.lookup;
     const sense = row?.sense ?? this.selectedSense;
-    const url = lookup && sense && shareUrl(lookup.language, sense, row !== null);
+    if (!lookup || !sense) return;
+    const url = publicId ? SharedLinkService.cardLink(publicId) : shareUrl(lookup.language, sense, row !== null);
     if (!url) return;
     const headword = sense.headword ?? lookup.entry;
     const outcome = await shareLink(url, headword, sense.definition ? `${headword}: ${sense.definition}` : headword);
     if (outcome === 'cancelled') return;
-    if (outcome !== 'failed') this.analytics.track('share_link_created', {kind: row ? 'sense' : 'word', method: outcome});
+    if (outcome !== 'failed') this.analytics.track('share_link_created', {kind: publicId ? 'card' : row ? 'sense' : 'word', method: outcome});
     if (outcome === 'sent') return;
     clearTimeout(this.sharedTimer);
     this.shared = {
-      at: row ? row.sense.index : 'word',
+      at: publicId ? 'card' : row ? row.sense.index : 'word',
       copied: outcome === 'copied',
       note: outcome === 'copied' ? $localize`Link copied` : $localize`Couldn’t copy the link`,
     };
@@ -1036,7 +1038,7 @@ export class DiscoverComponent implements OnInit {
     this.keeping.add(sense.index);
     this.keepError = '';
     const release = () => this.keeping.delete(sense.index);
-    const cardId = this.keptCards.get(sense.index);
+    const cardId = this.keptCards.get(sense.index)?.id;
     if (cardId) {
       this.cardService.deleteCard(cardId).pipe(finalize(release), takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.keptCards.delete(sense.index),
@@ -1046,7 +1048,7 @@ export class DiscoverComponent implements OnInit {
     }
     this.cardService.createCard(cardFor(lookup, sense)).pipe(finalize(release), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: card => {
-        if (card.id) this.keptCards.set(sense.index, card.id);
+        if (this.lookup === lookup && card.id) this.keptCards.set(sense.index, card);
         this.recents = removeRecent(lookup.language, lookup.entry);
       },
       error: error => this.keepError = getErrorMessage(error, $localize`The sense could not be kept. Please try again.`),
@@ -1263,7 +1265,7 @@ export class DiscoverComponent implements OnInit {
         if (this.lookup !== lookup) return;
         for (const sense of lookup.senses) {
           const card = keptCard(cards, lookup, sense);
-          if (card?.id) this.keptCards.set(sense.index, card.id);
+          if (card?.id) this.keptCards.set(sense.index, card);
         }
       });
   }
