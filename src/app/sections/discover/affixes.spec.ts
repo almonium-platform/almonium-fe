@@ -22,6 +22,8 @@ describe('affix lookup', () => {
     expect(() => parseAffixes([{...entries[0], variants: [{}]}], 'DE')).toThrow();
     expect(() => parseAffixes([{...entries[0], kind: 'circumfix'}], 'DE')).toThrow();
     const link = {form: 'an-', kind: 'prefix' as const, base: 'X', baseAvailable: false};
+    expect(() => parseFormations([null], 'DE')).toThrow();
+    expect(() => parseFormations([{...link, base: ' '}], 'DE')).toThrow();
     expect(parseFormations([link], 'DE')).toEqual([link]);
     expect(() => parseFormations([{...link, kind: 'suffix'}], 'DE')).toThrow();
   });

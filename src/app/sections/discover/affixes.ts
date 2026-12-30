@@ -86,9 +86,13 @@ export interface WordFormation {
 }
 
 export function parseFormations(value: unknown, language: string): WordFormation[] {
-  if (!Array.isArray(value) || !value.every(row =>
-    row && typeof row.base === 'string' && row.base.trim() &&
-    typeof row.baseAvailable === 'boolean' && validSpelling(row.form, row.kind, language))) {
+  const valid = (row: unknown): row is WordFormation => {
+    if (typeof row !== 'object' || row === null) return false;
+    const part = row as Record<string, unknown>;
+    return typeof part['base'] === 'string' && part['base'].trim().length > 0 &&
+      typeof part['baseAvailable'] === 'boolean' && validSpelling(part['form'], part['kind'], language);
+  };
+  if (!Array.isArray(value) || !value.every(valid)) {
     throw new Error('Invalid word formation');
   }
   return value;
