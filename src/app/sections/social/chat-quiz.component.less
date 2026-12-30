@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  width: min(20rem, 60vw);
+  max-width: 100%;
+  margin-block: .25rem 1.1rem;
+  white-space: normal;
+}
+section {
+  background: var(--card-color);
+  color: var(--text-color);
+  border-radius: var(--radius-block);
+  border: 1px solid var(--hairline-color);
+  padding: .85rem;
+  font: 400 .875rem/1.45 var(--font-family-ui);
+  overflow-wrap: anywhere;
+}
+header { color: var(--subhead-color); font-size: .8125rem; }
+header span:first-child { color: var(--link-color); font-weight: 600; }
+strong { display: block; margin: .3rem 0; color: var(--text-color); font: 600 1.45rem/1.3 var(--font-family-reading); }
+strong.long { font-size: 1rem; }
+.choices { display: grid; gap: .375rem; margin-top: .75rem; }
+button { font: inherit; text-align: start; color: inherit; border: 0; background: none; cursor: pointer; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  padding: .4rem .55rem;
+  background: var(--nested-color);
+  border-radius: .75rem;
+  border: 1px solid var(--hairline-color);
+  span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 1.45rem;
+    height: 1.45rem;
+    background: var(--card-color);
+    color: var(--link-color);
+    border-radius: 50%;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  &:enabled:hover, &:focus-visible, &.picked { background: var(--link-tint); border-color: var(--link-color); }
+  &:disabled { opacity: 1; cursor: default; }
+  &.correct { background: var(--success-bg-color); border-color: var(--success-color); }
+  &.correct span { color: var(--success-color); font-size: 1rem; }
+  &.wrong { background: var(--danger-bg-color); border-color: var(--danger-text-color); }
+  &.wrong span { color: var(--text-color); font-size: 1rem; }
+}
+.preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.preview .choice { min-height: 2rem; padding: .25rem; }
+.feedback { display: grid; gap: .375rem; padding-top: .75rem; }
+.keep, a { color: var(--link-color); font-weight: 500; }
+.keep { background: var(--link-tint); padding: .65rem; text-align: center; border-radius: 2rem; }
+p { margin: .4rem 0; }

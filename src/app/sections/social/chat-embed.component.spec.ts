@@ -13,6 +13,8 @@ describe('Stream message previews', () => {
 
   function bubble() {
     const shares = {
+      quiz: jasmine.createSpy().and.returnValue(of({language: 'FR', prompt: 'mer', reverse: false, choices: ['sea', 'tide', 'sand', 'bay']})),
+      addCard: jasmine.createSpy().and.returnValue(of({added: 1})),
       previewCard: jasmine.createSpy().and.returnValue(of({language: 'FR', word: {entry: 'mer', translations: ['sea'], examples: []}})),
       previewDeck: jasmine.createSpy().and.returnValue(of({status: 'REVOKED', title: 'Old title'})),
     };
@@ -38,8 +40,40 @@ describe('Stream message previews', () => {
       await fixture.whenStable();
       fixture.detectChanges();
     }
-    return {root, send, shares, games, books, art};
+    return {root, fixture, send, shares, games, books, art};
   }
+
+  it('checks a quiz only on tap, saves the card and starts over on a new round', async () => {
+    const {root, fixture, send, shares} = bubble();
+    const url = environment.feUrl + '/c/' + id + '?quiz=';
+    await send('Guess!\n' + url + 1);
+    expect(root.textContent).toContain('Guess!');
+    expect(root.querySelectorAll('.choice').length).toBe(4);
+    expect(shares.previewCard).not.toHaveBeenCalled();
+    root.querySelectorAll<HTMLButtonElement>('.choice')[1].click();
+    fixture.detectChanges();
+    expect(shares.previewCard).toHaveBeenCalledOnceWith(id);
+    expect(root.querySelector('.correct')?.textContent).toContain('sea');
+    expect(root.querySelector('.wrong')?.textContent).toContain('tide');
+    root.querySelector<HTMLButtonElement>('.keep')!.click();
+    fixture.detectChanges();
+    expect(shares.addCard).toHaveBeenCalledOnceWith(id);
+    expect(root.textContent).toContain('Added to my words');
+    await send(url + 2);
+    expect(root.querySelector('.correct')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.choice')!.click();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Correct!');
+  });
+
+  it('falls back to a card link when the round is no longer available', async () => {
+    const {root, send, shares} = bubble();
+    shares.quiz.and.returnValue(of(null));
+    await send(environment.feUrl + '/c/' + id + '?quiz=3');
+    expect(root.textContent).toContain('unavailable');
+    expect(root.querySelector('.choice')).toBeNull();
+    expect(shares.previewCard).not.toHaveBeenCalled();
+  });
 
   it('keeps the caption, replaces a card on edit and drops the embed on a plain message', async () => {
     const {root, send, shares} = bubble();

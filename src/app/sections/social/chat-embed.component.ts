@@ -148,7 +148,7 @@ export class ChatEmbedComponent {
   private readonly games = inject(CardgameApiService);
   protected readonly failedImage = signal('');
   protected readonly labels = {
-    passage: $localize`Book passage`, result: $localize`Game results`,
+    quiz: $localize`Quick quiz`, passage: $localize`Book passage`, result: $localize`Game results`,
     card: $localize`Shared card`, deck: $localize`Shared deck`, game: $localize`Game invite`,
     word: $localize`Dictionary`, sense: $localize`Meaning`, book: $localize`Book`,
   };

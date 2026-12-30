@@ -10,7 +10,18 @@
       <button type="button" class="row" (click)="openChat(row)"><span>{{ row.name }}</span><b i18n>Open chat</b></button>
     }
   } @else {
-    <app-chat-embed [embed]="link()" />
+    @if (quiz(); as round) {
+      <app-chat-quiz [link]="round.link" [preview]="round.question" />
+    } @else {
+      <app-chat-embed [embed]="link()" />
+    }
+    @if (link().kind === 'card') {
+      <button type="button" class="mode" [disabled]="preparing() || sending()" (click)="toggleQuiz()">
+        @if (preparing()) { <ng-container i18n>Preparing quiz…</ng-container> }
+        @else if (quiz()) { <ng-container i18n>Share card instead</ng-container> }
+        @else { <ng-container i18n>Quiz a friend</ng-container> }
+      </button>
+    }
     @if (link().kind === 'card') { <small i18n>The card shows the owner’s username, avatar and examples.</small> }
     <input type="search" i18n-placeholder placeholder="Search friends" i18n-aria-label aria-label="Search friends" [(ngModel)]="query" />
     <div class="rows">
@@ -30,12 +41,12 @@
     <input i18n-placeholder placeholder="Add a caption (optional)" i18n-aria-label aria-label="Caption" maxlength="500" [(ngModel)]="caption" [readOnly]="sending()" />
     @if (notice()) { <small role="status">{{ notice() }}</small> }
     @if (selected().length) {
-      <button type="button" class="send" (click)="send()">
+      <button type="button" class="send" [disabled]="preparing() || sending()" (click)="send()">
         @if (sending()) { <ng-container i18n>Sending…</ng-container> }
         @else { <ng-container i18n>Send to {{ selected().length === 1 ? selected()[0].name : selected().length }}</ng-container> }
       </button>
     } @else if (rows().length) { <small i18n>Choose a chat to send to.</small> }
-    @if (!sending()) {
+    @if (!sending() && !quiz() && !preparing()) {
       <footer>
         <button type="button" i18n (click)="shareOutside(true)">Copy link</button>
         @if (external) { <button type="button" i18n (click)="shareOutside(false)">Share externally</button> }

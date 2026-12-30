@@ -16,6 +16,8 @@ import {
   SharedDeckView,
   SharedLinkViewerStatus,
 } from './shared-link.model';
+import {expectArray, expectBoolean, expectRecord, expectString} from '../../shared/runtime-validation';
+import type {QuizLink, QuizQuestion} from '../social/chat-embed';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
 
 /** The two routes a link can open, and what a signed-in viewer may do there. */
@@ -34,6 +36,19 @@ export class SharedLinkService {
   previewCard(publicId: string): Observable<SharedCardView> {
     return this.http.get<unknown>(`${AppConstants.PUBLIC_SHARES_URL}/cards/${publicId}`)
       .pipe(map(parseSharedCardView));
+  }
+
+  quiz({id, round}: QuizLink): Observable<QuizQuestion | null> {
+    return this.http.get<unknown>(`${AppConstants.PUBLIC_SHARES_URL}/cards/${id}/quiz`, {params: {round}}).pipe(map(value => {
+      if (!value) return null;
+      const quiz = expectRecord(value, 'quiz');
+      const choices = expectArray(quiz['choices'], 'quiz.choices').map(item => expectString(item, 'choice'));
+      if (choices.length !== 4 || new Set(choices).size !== 4) return null;
+      return {
+        language: expectString(quiz['language'], 'quiz.language'), prompt: expectString(quiz['prompt'], 'quiz.prompt'),
+        reverse: expectBoolean(quiz['reverse'], 'quiz.reverse'), choices,
+      };
+    }));
   }
 
   getDeck(shareId: string): Observable<SharedDeckView> {

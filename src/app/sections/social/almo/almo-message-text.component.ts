@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, output,
 import {StreamChatModule, StreamMessage} from 'stream-chat-angular';
 import {environment} from '../../../../environments/environment';
 import {ChatEmbed, chatEmbed} from '../chat-embed';
+import {ChatQuizComponent} from '../chat-quiz.component';
 import {ChatEmbedComponent} from '../chat-embed.component';
 import {AlmoMessageMarks, almoMarksOf} from './almo-chat.model';
 import {wordContext} from '../../read/word-card/word-context';
@@ -19,7 +20,7 @@ import {ReplyPart, replyParts, segmentAlmoText} from './almo-text-segments';
 @Component({
   selector: 'app-almo-message-text',
   standalone: true,
-  imports: [StreamChatModule, ChatEmbedComponent],
+  imports: [StreamChatModule, ChatEmbedComponent, ChatQuizComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (marks; as marks) {
@@ -48,7 +49,11 @@ import {ReplyPart, replyParts, segmentAlmoText} from './almo-text-segments';
       </p>
     } @else if (embed; as link) {
       @if (caption) { <stream-message-text [message]="caption" /> }
-      <app-chat-embed [embed]="link" [allowRematch]="true" />
+      @if (link.kind === 'quiz') {
+        <app-chat-quiz [link]="link" />
+      } @else {
+        <app-chat-embed [embed]="link" [allowRematch]="true" />
+      }
     } @else {
       <stream-message-text [message]="message" [isQuoted]="isQuoted" [shouldTranslate]="shouldTranslate"></stream-message-text>
     }

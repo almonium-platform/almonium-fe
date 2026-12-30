@@ -1,0 +1,39 @@
+<section i18n-aria-label aria-label="Quick quiz">
+  @if (question(); as quiz) {
+    <header>
+      <span i18n>Quick quiz</span> · {{ languages.getLanguageName(quiz.language) }}
+      <strong dir="auto" [class.long]="quiz.prompt.length > 35">{{ quiz.prompt }}</strong>
+      @if (quiz.reverse) { <span i18n>Which word fits?</span> }
+      @else { <span i18n>What does this mean?</span> }
+    </header>
+    <div class="choices" [class.preview]="preview()">
+      @for (choice of quiz.choices; track choice; let i = $index) {
+        <button type="button" class="choice" [disabled]="!!picked() || !!preview()"
+                [class.picked]="picked() === choice" [class.correct]="answer() === choice"
+                [class.wrong]="answer() && picked() === choice && answer() !== choice" (click)="choose(choice)">
+          <span aria-hidden="true">{{ answer() === choice ? '✓' : answer() && picked() === choice ? '×' : 'ABCD'[i] }}</span>
+          <bdi>{{ choice }}</bdi>
+        </button>
+      }
+    </div>
+    <div aria-live="polite">
+      @if (answer()) {
+        <div class="feedback">
+          @if (picked() === answer()) { <b i18n>Correct!</b> }
+          @else { <span i18n>The answer is <bdi>{{ answer() }}</bdi>.</span> }
+          @switch (saveState()) {
+            @case ('added') { <span i18n>Added to my words</span> }
+            @case ('held') { <span i18n>Already in my words</span> }
+            @case ('saving') { <span i18n>Saving…</span> }
+            @default { <button type="button" class="keep" (click)="keep()" i18n>Add to my words</button> }
+          }
+          <a [href]="link().url" target="_blank" rel="noopener noreferrer" i18n>Open card ↗</a>
+        </div>
+      } @else if (picked()) { <p i18n>Checking…</p> }
+      @if (note()) { <p>{{ note() }}</p> }
+    </div>
+  } @else if (question() === null) {
+    <p i18n>This quiz is unavailable.</p>
+    <a [href]="link().url" target="_blank" rel="noopener noreferrer" i18n>Open card ↗</a>
+  } @else { <p i18n>Loading quiz…</p> }
+</section>
