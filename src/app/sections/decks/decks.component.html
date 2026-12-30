@@ -1,0 +1,141 @@
+<main>
+  @if (error) {
+    <p role="alert">{{ error }}
+      @if (!library) { <button i18n (click)="load()">Try again</button> }
+      @else if (selected && !page) { <button i18n (click)="open(selected, offset)">Try again</button> }
+    </p>
+  }
+  @if (library; as data) {
+    @if (!data.active) { <p i18n>This language is set aside. Make it active to save decks or keep words.</p> }
+    @if (!selected) {
+      <header>
+        <div><p class="section-label">{{ languageName }}</p><h1 i18n>Decks</h1></div>
+        <button class="primary" (click)="edit()" i18n>Build a deck</button>
+      </header>
+      <p class="intro" i18n>Practise a few meanings now. Keep the ones you want to see again in Review.</p>
+      <input class="search" type="search" [(ngModel)]="query" i18n-placeholder placeholder="Search decks and topics" i18n-aria-label aria-label="Search decks and topics">
+      @let mine = matching(data.saved);
+      @let starters = matching(data.catalogue.starters);
+      @for (group of [mine, starters]; track $index) {
+        @if (group.length) {
+          <section>
+            @if ($first) { <h2 i18n>My decks</h2> } @else { <h2 i18n>Ready to practise</h2> }
+            <div class="shelf">
+              @for (deck of group; track deck) {
+                <button class="deck" (click)="open(deck)">
+                  <span class="stack" aria-hidden="true"><i></i></span>
+                  <span class="copy"><strong>{{ deck.title }}</strong><small>{{ describe(deck.rules) }}</small></span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              }
+            </div>
+          </section>
+        }
+      }
+      @if (!mine.length && !starters.length) { <p i18n>No decks found. Try a different search or build a deck.</p> }
+    } @else {
+      <nav>
+        @if (practice >= 0) { <button (click)="practice = -1" i18n>‹ Back to meanings</button> }
+        @else { <button (click)="back()" i18n>‹ All decks</button> }
+        <a routerLink="/review" i18n>Review</a>
+      </nav>
+      <header>
+        <div><p class="section-label">{{ languageName }}</p><h1>{{ selected.title }}</h1></div>
+        @if (practice < 0 && page?.items?.length) {
+          <button class="primary" (click)="practice = 0; revealed = false" i18n>Practise</button>
+        }
+      </header>
+      @if (practice < 0) {
+        <p class="intro">{{ describe(selected.rules) }}</p>
+        <div class="tools">
+          <button i18n (click)="edit(selected)">Edit filters</button>
+          @if (data.active) {
+            @if (saving) { <span i18n>Saving…</span> }
+            @else if (!selected.id) { <button i18n (click)="save(selected)">Save deck</button> }
+            @else {
+              @if (data.saved.includes(selected)) { <span i18n>Saved</span> }
+              @else { <button i18n (click)="save(selected)">Save changes</button> }
+              <button i18n (click)="remove(selected)">Delete deck</button>
+            }
+          }
+        </div>
+      }
+      @if (page; as result) {
+        <ng-template #keepButton let-item>
+          @if (result.kept.includes(item.key)) { <span class="kept" i18n>Kept</span> }
+          @else if (pending.has(item.key)) { <span i18n>Keeping…</span> }
+          @else if (data.active) { <button class="keep" (click)="keep(item)" i18n>Keep for review</button> }
+        </ng-template>
+        @if (practice >= 0) {
+          @let item = result.items[practice];
+          <article class="practice" aria-live="polite">
+            <small>{{ offset + practice + 1 }} / {{ result.total }} · {{ item.level }} {{ item.pos }}</small>
+            <h2>{{ item.word }}</h2>
+            @if (item.example) { <p class="example">{{ item.example }}</p> }
+            @if (!revealed) { <button class="primary" (click)="revealed = true" i18n>Show meaning</button> }
+            @else {
+              <div class="answer"><strong>{{ item.translation }}</strong><p>{{ item.definition }}</p></div>
+              <div class="tools">
+                <ng-container *ngTemplateOutlet="keepButton; context: {$implicit: item}" />
+                @if (practice + 1 < result.items.length) {
+                  <button class="primary" (click)="practice = practice + 1; revealed = false" i18n>Next</button>
+                } @else if (offset + result.items.length < result.total) {
+                  <button class="primary" (click)="open(selected, offset + result.items.length, true)" i18n>Next</button>
+                } @else { <button class="primary" (click)="practice = -1" i18n>Finish</button> }
+              </div>
+            }
+          </article>
+        } @else if (result.items.length) {
+          <h2 class="count" i18n>{result.total, plural, =1 {1 meaning} other {{{result.total}} meanings}}</h2>
+          @for (item of result.items; track item.key) {
+            <article class="meaning">
+              <div>
+                <strong>{{ item.word }}</strong> <small>{{ item.level }} {{ item.pos }}</small>
+                @if (item.translation) { <p class="translation">{{ item.translation }}</p> }
+                <p>{{ item.definition }}</p>
+                @if (item.example) { <p class="example">{{ item.example }}</p> }
+              </div>
+              <ng-container *ngTemplateOutlet="keepButton; context: {$implicit: item}" />
+            </article>
+          }
+          <nav>
+            @if (offset) { <button (click)="open(selected, offset - 20)" i18n>Previous</button> }
+            <span>{{ offset + 1 }}–{{ offset + result.items.length }} / {{ result.total }}</span>
+            @if (offset + result.items.length < result.total) {
+              <button (click)="open(selected, offset + result.items.length)" i18n>Next</button>
+            }
+          </nav>
+        } @else {
+          <p i18n>No meanings match yet. Try removing a filter or choosing another level.</p>
+          @if (offset) { <button i18n (click)="open(selected)">First page</button> }
+        }
+      } @else if (!error) { <p role="status" i18n>Finding meanings…</p> }
+    }
+  } @else if (!error) { <p role="status" i18n>Loading decks…</p> }
+</main>
+<dialog #sheet aria-labelledby="builder">
+  <header><h2 id="builder" i18n>Deck filters</h2><button (click)="sheet.close()" i18n>Cancel</button></header>
+  <label><span i18n>Deck name</span><input maxlength="80" [(ngModel)]="draft.title" placeholder="My deck" i18n-placeholder></label>
+  <p class="hint" i18n>Choose any options within a filter. A meaning must match every filter you use.</p>
+  <input type="search" aria-label="Search filters" i18n-aria-label i18n-placeholder placeholder="Search filters" [(ngModel)]="filter">
+  <div class="choices">
+    @for (facet of facets; track facet.id) {
+      <details [open]="!!filter || facet.id === 'level'">
+        <summary>{{ facet.name }} @if (draft.rules[facet.id]; as values) { ({{ values.length }}) }</summary>
+        <div class="chips">
+          @for (option of facet.options; track option.id) {
+            <button [attr.aria-pressed]="draft.rules[facet.id]?.includes(option.id) ?? false"
+              (click)="draft.rules = toggle(draft.rules, facet.id, option.id)">{{ option.name }}</button>
+          }
+        </div>
+      </details>
+    } @empty { <p i18n>No filters found.</p> }
+  </div>
+  <footer>
+    @if (describe(draft.rules); as summary) {
+      <small>{{ summary }}</small>
+      <div class="tools"><button (click)="draft.rules = {}" i18n>Clear all</button>
+        <button class="primary" (click)="preview()" i18n>See matches</button></div>
+    } @else { <p i18n>Choose a filter to see matching meanings.</p> }
+  </footer>
+</dialog>

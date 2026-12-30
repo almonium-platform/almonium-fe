@@ -48,6 +48,7 @@
           <p i18n class="section-label">Due today</p>
           <div class="review-count"><strong>0</strong><span i18n>nothing scheduled</span></div>
           <p i18n>Reviews appear a day after you keep your first word.</p>
+          <a i18n class="text-action" routerLink="/decks">Explore decks</a>
         </section>
         <app-harness></app-harness>
       </aside>
@@ -101,7 +102,7 @@
       </div>
 
       <aside class="side-column" aria-label="Learning overview" i18n-aria-label>
-        <section class="home-card review-card"><p i18n class="section-label">Due today</p><div class="review-count"><strong>{{ reviewCount }}</strong><span i18n>{reviewCount, plural, =1 {word ready to come back} other {words ready to come back}}</span></div><p i18n>Review the vocabulary you chose to learn in {{ languageName }}.</p><a i18n class="secondary-action" routerLink="/review">Start review</a></section>
+        <section class="home-card review-card"><p i18n class="section-label">Due today</p><div class="review-count"><strong>{{ reviewCount }}</strong><span i18n>{reviewCount, plural, =1 {word ready to come back} other {words ready to come back}}</span></div><p i18n>Review the vocabulary you chose to learn in {{ languageName }}.</p><a i18n class="secondary-action" routerLink="/review">Start review</a><a i18n class="text-action" routerLink="/decks">Explore decks</a></section>
         <app-harness></app-harness>
         <section class="home-card plan-card"><p i18n class="section-label">Your plan</p><p>{{ planLine }}</p>@if (!userInfo?.premium) { <a i18n routerLink="/pricing">See what Premium adds</a> }</section>
       </aside>
