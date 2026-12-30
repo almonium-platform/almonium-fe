@@ -1,0 +1,90 @@
+<main>
+  <header>
+    <a i18n routerLink="/home">← Home</a>
+    <nav aria-label="Daily reads" i18n-aria-label>
+      <button i18n [attr.aria-pressed]="mode === 'today'" (click)="today()">Today</button>
+      <button i18n [attr.aria-pressed]="mode === 'history'" (click)="archive(false)">History</button>
+      <button i18n [attr.aria-pressed]="mode === 'saved'" (click)="archive(true)">Bookmarks</button>
+    </nav>
+  </header>
+  <div class="eyebrow"><span i18n>Your daily read</span> · {{languageName}}</div>
+  @if (busy) { <p role="status">{{busy}}</p> }
+  @if (error) {
+    <p role="alert">{{error}}</p>
+    @if (!issue && !shelf) { <button i18n (click)="mode === 'today' ? today() : archive(mode === 'saved')">Try again</button> }
+  }
+  @if (issue; as story) {
+    @if (mode !== 'today') {
+      <button i18n (click)="archive(mode === 'saved')">← Back to list</button>
+    }
+    <article #story>
+      <h1 dir="auto">{{story.passage.title}}</h1>
+      <div class="byline">{{story.day | date:'longDate'}} · {{story.passage.level}}
+        @if (story.passage.interest) { · {{story.passage.interest}} }
+        <span i18n> · AI story</span>
+      </div>
+      <div class="tools">
+        @if (story.passage.words.length) {
+          <label><input type="checkbox" [checked]="highlight" (change)="highlight = !highlight">
+            <span i18n>{story.passage.words.length, plural, =1 {Highlight 1 review word} other {Highlight {{story.passage.words.length}} review words}}</span>
+          </label>
+        } @else if (story.passage.queueRequested) {
+          <small i18n>No review words fit today’s story.</small>
+        } @else {
+          <small i18n>Written without your review queue.</small>
+        }
+        @if (!busy) {
+          <button [attr.aria-pressed]="story.bookmarked" (click)="bookmark(story)">
+            @if (story.bookmarked) { <span i18n>Remove bookmark</span> } @else { <span i18n>Bookmark</span> }
+          </button>
+        }
+      </div>
+      <div class="prose" [lang]="language.toLowerCase()">
+        @for (paragraph of paragraphs; track $index; let i = $index) {
+          <p dir="auto">@for (part of paragraph; track $index) {@if (part.word) {<button class="word" [attr.data-word]="part.target" [class.marked]="part.target && highlight" (click)="lookUp(part, story.passage.paragraphs[i])">{{part.text}}</button>} @else {{{part.text}}}}</p>
+        }
+      </div>
+      <footer i18n>Tap any word to see its meaning or save it for review.</footer>
+    </article>
+  } @else if (shelf && !busy) {
+    <h1 i18n>A story for {{shelf.day | date:'MMMM d'}}</h1>
+    <p class="lede" i18n>Read a short story in {{languageName}} at {{shelf.level}}. Tap any word to explore its meaning.</p>
+    <section>
+      @if (shelf.interests.length) {
+        <h2 i18n>Your interests</h2>
+        <p>{{shelf.interests.join(' · ')}}</p>
+      } @else {
+        <p i18n>Today’s story will be about everyday life. <a routerLink="/settings/me">Choose interests</a> for a more personal read.</p>
+      }
+      @if (shelf.candidates) {
+        <label><input type="checkbox" [checked]="queue" (change)="queue = !queue"><span i18n>Use words from my review queue</span></label>
+        @if (queue) { <small i18n>Due and difficult words help shape the topic.</small> }
+        @else { <small i18n>Only your level and interests will guide the story.</small> }
+      } @else {
+        <p i18n>No review words yet. We’ll use your level and interests.</p>
+      }
+    </section>
+    <button class="primary" i18n (click)="generate()">Create today’s read</button>
+    <small class="note" i18n>One AI story a day. Find it again in History.</small>
+  } @else if (mode !== 'today') {
+    @if (mode === 'saved') { <h1 i18n>Bookmarks</h1> } @else { <h1 i18n>Reading history</h1> }
+    @for (item of items; track item.id) {
+      <button class="row" (click)="open(item)">
+        <span dir="auto">{{item.title}}</span><small>{{item.day | date:'mediumDate'}}</small>
+      </button>
+    } @empty {
+      @if (!busy && !error) {
+        @if (mode === 'saved') { <p i18n>Bookmark a story to keep it here.</p> }
+        @else { <p i18n>Your daily stories will appear here.</p> }
+      }
+    }
+    @if (more && !busy) { <button i18n (click)="archive(mode === 'saved', true)">Earlier reads</button> }
+  }
+  <dialog #sheet (close)="selected = undefined" aria-label="Word meaning" i18n-aria-label>
+    @if (selected && issue) {
+      <app-word-card [entry]="selected.entry" [wordStart]="selected.start" [context]="selected.context"
+        [language]="language" [translationLanguage]="fluent" [source]="issue.passage.title"
+        (closed)="sheet.close()" />
+    }
+  </dialog>
+</main>

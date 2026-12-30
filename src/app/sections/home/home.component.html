@@ -1,5 +1,5 @@
 <main class="home-shell">
-  <p class="date-line">{{ today }}</p>
+  <div class="date-line"><span>{{ today }}</span><a routerLink="/read/daily" i18n>Your daily read</a></div>
 
   @if (loading) {
     <section class="home-card loading-card" aria-live="polite">

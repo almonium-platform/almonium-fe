@@ -28,6 +28,7 @@ export const routes: Routes = [
       {path: 'review', loadComponent: () => import('./sections/review/review.component').then(m => m.ReviewComponent)},
       {path: 'decks', loadComponent: () => import('./sections/decks/decks.component').then(m => m.DecksComponent)},
       // The Wanted page (W3): the public queue of books readers want, members only.
+      {path: 'read/daily', loadComponent: () => import('./sections/daily-read/daily-read.component').then(m => m.DailyReadComponent)},
       {path: 'read/wanted', loadComponent: () => import('./sections/read/wanted/wanted.component').then(m => m.WantedComponent)},
       {path: 'my-books/import', loadComponent: () => import('./sections/read/book-import/book-import.component').then(m => m.BookImportComponent)},
       {path: 'my-books/:id', loadComponent: () => import('./sections/read/book-import/book-import.component').then(m => m.BookImportComponent)},
