@@ -20,7 +20,9 @@
         }
         <small>{{ index + 1 }} / {{ exercises.length }}</small>
       </div>
-      <p class="phrase" dir="auto" [attr.lang]="bridge">{{ task.source }}</p>
+      @if (mode === 'translate' || task.source.trim() !== task.example.trim()) {
+        <p class="phrase" dir="auto" [attr.lang]="bridge">{{ task.source }}</p>
+      }
       @if (mode === 'imitate') {
         @if (!hidden || feedback) { <p class="phrase" dir="auto" [attr.lang]="language">{{ task.example }}</p> }
         @if (!feedback) {

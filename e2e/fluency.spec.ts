@@ -27,7 +27,7 @@ for (const width of [390, 1360]) {
       if (pathname.endsWith('/users/me')) return route.fulfill({json: user});
       if (pathname.endsWith('/public/csrf/token')) return route.fulfill({body: 'token'});
       if (pathname.endsWith('/fluency/EN/prompts') && searchParams.get('bridge') === 'UK') {
-        return route.fulfill({json: {exercises: [exercise, {...exercise, source: 'Ще одне.'}, exercise]}});
+        return route.fulfill({json: {exercises: [exercise, {...exercise, source: 'Ще одне.'}, {...exercise, source: exercise.example}]}});
       }
       if (pathname.endsWith('/fluency/EN/feedback')) {
         attempts.push(route.request().postDataJSON());
@@ -67,6 +67,15 @@ for (const width of [390, 1360]) {
     expect(attempts[3]).toEqual({text, bridge: 'UK', ...exercise});
     await expect(page.getByText('Ще одне.')).toBeVisible();
     await expect(input).toHaveValue('');
+    await click('Skip');
+    const example = page.getByText(exercise.example, {exact: true});
+    await expect(example).toHaveCount(1);
+    await click('Hide example');
+    await expect(example).toHaveCount(0);
+    await click('Show example');
+    await expect(example).toHaveCount(1);
+    await click('Translate');
+    await expect(example).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
