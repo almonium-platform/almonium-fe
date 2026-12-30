@@ -1276,23 +1276,24 @@ export class DiscoverComponent implements OnInit {
     return !!this.userInfoService.currentUserInfo?.premium;
   }
 
+  protected signInForTranslation(passage: DiscoverBreakdown): void {
+    const text = passage.unresolvedText ?? passage.sentences.map(sentence => sentence.text).join(' ');
+    const path = this.router.createUrlTree(['/discover', passage.language.toLowerCase()], {queryParams: {text}});
+    this.returnPath.remember(this.router.serializeUrl(path));
+    void this.router.navigate(['/auth'], {fragment: 'sign-in'});
+  }
+
   protected translatePassage(passage: DiscoverBreakdown, generate: boolean): void {
     if (!passage.sentences.length || passage.translationState === 'translating') return;
     const target = passage.translationTarget ?? this.translationLanguage(passage.language);
     passage.translationTarget = target;
-    // The handful of curated sample translations are English only.
-    if (target !== LanguageCode.EN) passage.sentences.forEach(sentence => sentence.translation = null);
-    if (passage.sentences.every(sentence => sentence.translation)) {
-      passage.translationState = 'available';
-      return;
-    }
     passage.translationState = generate ? 'translating' : 'checking';
     this.breakdownService.translatePassage(passage, target, generate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: lines => {
         lines.forEach((line, i) => passage.sentences[i].translation = line);
         passage.translationState = lines.length ? 'available' : 'missing';
       },
-      error: () => passage.translationState = generate ? 'failed' : 'missing',
+      error: error => passage.translationState = !generate ? 'missing' : httpStatus(error) === 429 ? 'limited' : 'failed',
     });
   }
 

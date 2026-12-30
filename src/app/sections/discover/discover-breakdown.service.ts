@@ -27,7 +27,7 @@ export interface BreakdownSentence {
 export interface DiscoverBreakdown {
   unresolvedText?: string;
   translationTarget?: LanguageCode;
-  translationState?: 'checking' | 'available' | 'missing' | 'translating' | 'failed';
+  translationState?: 'checking' | 'available' | 'missing' | 'translating' | 'limited' | 'failed';
   /** The language the text was read in; differs from the one asked for when the text was plainly another. */
   language: LanguageCode;
   sentences: BreakdownSentence[];
@@ -146,7 +146,7 @@ export class DiscoverBreakdownService {
         }
         if (result.status !== 'completed' || !result.sentences) throw new Error($localize`This text could not be broken down. Please try again.`);
         return {language: read, sentences: result.sentences.map(({text, units}) => ({
-          ...(FIXTURES[normalise(text)] ?? {translation: null, notes: []}),
+          notes: FIXTURES[normalise(text)]?.notes ?? [], translation: null,
           text, parts: sentenceParts(text, units), rows: breakdownRows(text, units),
         }))};
       }),
@@ -217,10 +217,10 @@ function normalise(sentence: string): string {
   return sentence.trim().replace(/\s+/g, ' ');
 }
 
-const FIXTURES: Record<string, BreakdownSentence> = Object.fromEntries(([
+type AnnotatedSample = Pick<BreakdownSentence, 'text' | 'notes'>;
+const FIXTURES: Record<string, AnnotatedSample> = Object.fromEntries(([
   {
     text: 'Die neueste Ausgabe lag ungelesen dort, während der Vater mit dem Rücken zum Fenster saß.',
-    translation: 'The latest issue lay there unread while the father sat with his back to the window.',
     notes: [
       {kind: 'tense', span: 'lag … saß', detail: 'Präteritum of liegen and sitzen: the written past of a story, not the spoken one.'},
       {kind: 'order', span: 'während der Vater … saß', detail: 'während opens a subordinate clause, so the verb waits until the end.'},
@@ -229,7 +229,6 @@ const FIXTURES: Record<string, BreakdownSentence> = Object.fromEntries(([
   },
   {
     text: 'Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.',
-    translation: 'When Gregor Samsa woke one morning from troubled dreams, he found himself transformed in his bed into a monstrous vermin.',
     notes: [
       {kind: 'case', span: 'eines Morgens', detail: 'A genitive of time: "one morning", with no preposition.'},
       {kind: 'order', span: 'Als … erwachte, fand er', detail: 'The als clause fills the first position, so the main verb fand comes straight after it, before its subject.'},
@@ -238,15 +237,13 @@ const FIXTURES: Record<string, BreakdownSentence> = Object.fromEntries(([
   },
   {
     text: 'Er lag auf seinem panzerartig harten Rücken.',
-    translation: 'He lay on his armour-hard back.',
     notes: [{kind: 'case', span: 'auf seinem … Rücken', detail: 'auf with the dative for where something is, not where it goes.'}],
   },
   {
     text: 'Il pleut des cordes depuis ce matin.',
-    translation: 'It has been pouring since this morning.',
     notes: [
       {kind: 'idiom', span: 'pleuvoir des cordes', detail: 'Literally "to rain ropes": to pour.'},
       {kind: 'tense', span: 'pleut depuis', detail: 'French uses the present with depuis where English uses "has been".'},
     ],
   },
-] satisfies BreakdownSentence[]).map(sentence => [normalise(sentence.text), sentence]));
+] satisfies AnnotatedSample[]).map(sentence => [normalise(sentence.text), sentence]));

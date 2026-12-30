@@ -148,7 +148,37 @@ describe('DiscoverComponent', () => {
     });
   }
 
-  it('only generates on request and keeps the original and rows usable through a retry', async () => {
+  it('brings a guest back to the passage after signing in to translate', async () => {
+    const text = 'I sat on the bank. The bank was closed.';
+    const passage = {language: LanguageCode.EN, unresolvedText: text, sentences: [{text, notes: [], translation: null}]};
+    spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of(passage));
+    const translate = spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
+    const view = await render(lookupOf([]), null, {text});
+    const router = TestBed.inject(Router);
+    const remember = spyOn(TestBed.inject(ReturnPathService), 'remember');
+    const navigate = spyOn(router, 'navigate');
+    const button = view.querySelector<HTMLButtonElement>('.passage-translation button')!;
+    expect(button.textContent).toContain('Sign in to translate with Google');
+    button.click();
+    expect(router.parseUrl(remember.calls.mostRecent().args[0]).queryParams).toEqual({text});
+    expect(navigate).toHaveBeenCalledWith(['/auth'], {fragment: 'sign-in'});
+    expect(translate).toHaveBeenCalledOnceWith(passage, LanguageCode.UK, false);
+  });
+
+  it('explains a translation limit without sending the reader to pricing', async () => {
+    const text = 'I sat on the bank.';
+    const passage = {language: LanguageCode.EN, sentences: [{text, rows: [], notes: [], translation: null}]};
+    spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of(passage));
+    spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValues(of([]),
+      throwError(() => new AppHttpError(new HttpErrorResponse({status: 429}))));
+    const view = await render(lookupOf([]), 'GB', {text});
+    view.querySelector<HTMLButtonElement>('.passage-translation button')!.click();
+    fixture.detectChanges();
+    expect(view.querySelector('.passage-translation')?.textContent).toContain('Daily translation limit');
+    expect(view.querySelector('.passage-translation a')).toBeNull();
+  });
+
+  it('lets Free members translate on request and keeps the original and rows usable through a retry', async () => {
     const text = 'I sat on the bank. The bank was closed.';
     const sentences = ['I sat on the bank.', 'The bank was closed.'].map(line =>
       ({text: line, rows: [], notes: [], translation: null}));
@@ -158,7 +188,7 @@ describe('DiscoverComponent', () => {
     const translate = spyOn(DiscoverBreakdownService.prototype, 'translatePassage')
       .and.returnValues(of([]), throwError(() => new Error('offline')), pending);
     const lookup = lookupOf([]);
-    const view = await render(lookup, 'GB', {text}, lookup, true);
+    const view = await render(lookup, 'GB', {text});
     expect(translate).toHaveBeenCalledOnceWith(passage, LanguageCode.UK, false);
     const click = () => {
       view.querySelector<HTMLButtonElement>('.passage-translation button')!.click();
@@ -174,6 +204,7 @@ describe('DiscoverComponent', () => {
     fixture.detectChanges();
     expect(Array.from(view.querySelectorAll('.sentence-copy + .translation'), el => el.textContent)).toEqual(lines);
     expect(view.querySelector('.passage-translation')).toBeNull();
+    expect(view.querySelectorAll('.translation-credit')).toHaveSize(2);
   });
 
   it('shows a cached full breakdown to guests and opens the chosen occurrence without reanalysis', async () => {

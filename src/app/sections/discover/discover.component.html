@@ -155,18 +155,24 @@
           </p>
           @if (sentence.translation) {
             <p class="translation" dir="auto" [attr.lang]="breakdown.translationTarget" aria-live="polite">{{ sentence.translation }}</p>
+            <a class="translation-credit" href="https://translate.google.com/" rel="noopener noreferrer" target="_blank" aria-label="Google Translate">
+              <img class="wordmark-light" src="assets/google-translate/color.png" alt="" width="176" height="16">
+              <img class="wordmark-dark" src="assets/google-translate/white.png" alt="" width="176" height="16">
+            </a>
           }
           @if ($first && breakdown.translationTarget && breakdown.translationState !== 'available' && breakdown.translationState !== 'checking') {
             <div class="passage-translation" role="status">
               @if (breakdown.translationState === 'translating') {
                 <small i18n>Translating…</small>
-              } @else if (canResolvePassage) {
+              } @else if (breakdown.translationState === 'limited') {
+                <small i18n>Daily translation limit reached. Saved translations are still available.</small>
+              } @else if (signedIn) {
                 @if (breakdown.translationState === 'failed') {
                   <small i18n>Translation unavailable. Try again.</small>
                 }
-                <button class="correction-action" type="button" (click)="translatePassage(breakdown, true)" i18n>Translate into {{ languageName(breakdown.translationTarget) }}</button>
-              } @else if (sentence.rows) {
-                <a routerLink="/pricing" class="breakdown-offer" i18n>Translate into {{ languageName(breakdown.translationTarget) }} with Premium</a>
+                <button class="correction-action" type="button" (click)="translatePassage(breakdown, true)" i18n>Translate into {{ languageName(breakdown.translationTarget) }} with Google</button>
+              } @else {
+                <button class="correction-action" type="button" (click)="signInForTranslation(breakdown)" i18n>Sign in to translate with Google</button>
               }
             </div>
           }
