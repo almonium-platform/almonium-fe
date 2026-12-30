@@ -19,14 +19,15 @@
 // The level is a chip, never part of the title.
 .pill--level { background: var(--link-tint); color: var(--link-color); font-weight: 600; }
 .book-head__actions { display: flex; grid-area: actions; flex-wrap: wrap; align-items: center; align-self: end; gap: .6rem; }
-.read-action, .own-language { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: .6rem 1.4rem; border-radius: 999px; cursor: pointer; font: 600 .9375rem/1.2 var(--font-family-ui); text-decoration: none; white-space: nowrap; }
+.reading-actions { display: flex; align-items: center; gap: .25rem; }
+.read-action, .own-language { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: .6rem 1rem; border-radius: 999px; cursor: pointer; font: 600 .9375rem/1.2 var(--font-family-ui); text-align: center; text-decoration: none; }
 .read-action { border: 0; background: var(--action-color); color: var(--on-brand-color); transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }
 .read-action:hover { background: var(--action-hover); box-shadow: 0 6px 16px color-mix(in srgb, var(--action-color) 28%, transparent); transform: translateY(-1px); }
 .read-action:active { background: var(--action-pressed); box-shadow: none; transform: translateY(1px); }
 // The reader's own language beside the main action: an outline, so "Start reading" stays the one solid button.
 .own-language { border: 1px solid var(--control-border-color); background: transparent; color: var(--action-color); }
 .own-language:hover { border-color: var(--action-color); background: var(--state-selected); }
-.bookmark { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--subhead-color); cursor: pointer; }
+.bookmark { display: grid; flex: none; padding: 0; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--subhead-color); cursor: pointer; }
 .bookmark:hover { background: var(--state-hover); color: var(--brand-margin); }
 .bookmark--on { color: var(--brand-margin); }
 
@@ -130,7 +131,9 @@
   .book-head { grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-areas: "cover copy" "actions actions"; grid-template-rows: auto; column-gap: 1.1rem; }
   .book-thumb { align-self: start; }
   .book-title { font-size: 1.625rem; }
+  .reading-actions { flex-basis: 100%; }
   .read-action { flex: 1; }
+  .own-language { flex-grow: 1; }
   .contents__description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
   .edition { grid-template-columns: minmax(0, 1fr) 2rem 5rem 3.5rem; column-gap: .75rem; }
 }

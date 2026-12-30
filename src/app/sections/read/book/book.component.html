@@ -67,7 +67,14 @@
           @if (book.sample?.oneStory) { <p i18n class="book-note">The other stories at this level are written when readers ask for them. You can ask at the end of this one.</p> } @else if (book.sample) { <p i18n class="book-note">The rest of the book at this level is written when readers ask for it. You can ask at the end of the chapter.</p> }
         </div>
         <div class="book-head__actions">
-          <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
+          <div class="reading-actions">
+            <button type="button" class="read-action" (click)="goToReader()">{{ actionBtnLabel }}</button>
+            @if (authenticated) {
+              <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
+                <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
+              </button>
+            }
+          </div>
           <!-- The reader's own language, one tap away: the pair opened, or the missing edition made. -->
           @if (ownLanguageAction; as own) {
             @if (own.editionSlug) {
@@ -76,15 +83,10 @@
               <button type="button" class="own-language" (click)="haveOwnLanguageMade(row)">{{ own.label }}</button>
             }
           }
-          @if (authenticated) {
-            @if (book.onShelf !== undefined) {
-              @if (justRemoved) { <span role="status" i18n>Removed from shelf</span> }
-              <button type="button" class="own-language" (click)="toggleShelf(book)">
-                @if (book.onShelf) { <span i18n>Remove from shelf</span> } @else if (justRemoved) { <span i18n>Undo</span> } @else { <span i18n>Add to shelf</span> }
-              </button>
-            }
-            <button type="button" class="bookmark" [class.bookmark--on]="book.favorite" [attr.aria-pressed]="book.favorite" [attr.aria-label]="bookmarkLabel" (click)="onBookmarkClick()">
-              <lucide-icon [name]="bookmarkIcon" [strokeWidth]="1.4" size="22"></lucide-icon>
+          @if (authenticated && book.onShelf !== undefined) {
+            @if (justRemoved) { <span role="status" i18n>Removed from shelf</span> }
+            <button type="button" class="own-language" (click)="toggleShelf(book)">
+              @if (book.onShelf) { <span i18n>Remove from shelf</span> } @else if (justRemoved) { <span i18n>Undo</span> } @else { <span i18n>Add to shelf</span> }
             </button>
           }
         </div>

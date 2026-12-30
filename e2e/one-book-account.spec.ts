@@ -149,3 +149,25 @@ test('a peek stays in Recent and removing, restoring and clearing history preser
   await button('Reading').click();
   await expect(shelf.locator('article')).toContainText('26%');
 });
+
+test('the bookmark stays beside the reading button when other book actions wrap', async ({page}) => {
+  await routeSignedIn(page, {continueReading: [], available: [book]});
+  await page.route(`**/public/books/${book.editionSlug}`, route => route.fulfill({json: book}));
+  await page.route(`**/books/${book.id}/language/EN`, route => route.fulfill({json: {...book, onShelf: false, favorite: true, progressPercentage: 0}}));
+  await page.goto(`/books/${book.editionSlug}`);
+  const actions = page.locator('.book-head__actions');
+  const shelf = actions.getByRole('button', {name: 'Add to shelf'});
+  await expect(actions.getByText('Have it made in Ukrainian')).toBeVisible();
+  await expect(shelf).toBeVisible();
+  const bookmark = actions.getByRole('button', {name: 'Remove from favourites'});
+  await expect(bookmark).toBeVisible();
+  await page.evaluate(async () => { await document.fonts.ready; });
+  for (const width of [1125, 720, 375, 320]) {
+    await page.setViewportSize({width, height: 900});
+    const read = await actions.getByText('Start reading').boundingBox();
+    const icon = await bookmark.boundingBox();
+    expect(icon!.y).toBeCloseTo(read!.y, 0);
+    expect(icon!.x).toBeGreaterThan(read!.x + read!.width);
+    if (width === 1125) expect((await shelf.boundingBox())!.y).toBeCloseTo(read!.y, 0);
+  }
+});
