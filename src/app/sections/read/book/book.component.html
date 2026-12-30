@@ -84,9 +84,6 @@
               </button>
             }
           </div>
-          @if (authenticated) {
-            <button type="button" class="share-chat" (click)="chatShare.open('/books/' + bookSlug)" i18n>Share to chat</button>
-          }
           <!-- The reader's own language, one tap away: the pair opened, or the missing edition made. -->
           @if (ownLanguageAction; as own) {
             @if (own.editionSlug) {
@@ -100,6 +97,9 @@
             <button type="button" class="own-language" (click)="toggleShelf(book)">
               @if (book.onShelf) { <span i18n>Remove from shelf</span> } @else if (justRemoved) { <span i18n>Undo</span> } @else { <span i18n>Add to shelf</span> }
             </button>
+          }
+          @if (authenticated) {
+            <button type="button" class="share-chat" (click)="chatShare.open('/books/' + bookSlug)" i18n>Share to chat</button>
           }
         </div>
       </header>
