@@ -11,7 +11,7 @@ import {parseBooks} from '../../sections/read/book.model';
 import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
 import {PageSeoService} from '../../shared/seo/page-seo.service';
 import {LanguageNameService} from '../../services/language-name.service';
-import {Artifacts, Dictionary, IndexCounts, StudioLanguage, dictionaryCounts, libraryCounts, levels, translations} from './coverage';
+import {Artifacts, Dictionary, IndexCounts, StudioLanguage, studioLanguages, dictionaryCounts, libraryCounts, levels, translations} from './coverage';
 
 type SortKey = 'topics' | 'glosses' | 'name' | 'books' | 'entries';
 type View = 'grammar' | 'overview' | 'dictionary' | 'translations' | 'library' | 'analysis' | 'speech';
@@ -52,7 +52,7 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   // Read the public shelf directly to avoid the reader's retained last successful shelf.
   protected readonly books = toSignal(this.http.get<unknown>(AppConstants.PUBLIC_BOOKS_URL,
     {withCredentials: true, timeout: 30000}).pipe(map(parseBooks), catchError(() => of(null))));
-  protected readonly studio = this.read<Record<string, StudioLanguage>>(studioUrl);
+  protected readonly studio = this.read<Record<string, StudioLanguage>>(studioLanguages);
   protected readonly artifacts = this.read<Artifacts>(studioUrl + 'library/');
   protected readonly dictionary = this.read<Dictionary>(dictionaryUrl);
   // The smaller headword count completes first. Bypass the API's HTTP freshness window on each visit.

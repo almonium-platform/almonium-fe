@@ -55,7 +55,7 @@ describe('LanguagesComponent', () => {
   const rowNames = () => Array.from(page.querySelectorAll('tbody th'), cell => cell.textContent?.trim() ?? '');
   const row = (name: string) => Array.from(page.querySelectorAll('tbody tr')).find(item => item.querySelector('th')?.textContent?.includes(name))!;
   function load() {
-    http.expectOne(studioUrl).flush({EN: {writer: 'live', grammar: {'past-simple': 'Past simple', inversion: 'Inversion'}}, UK: {translationTarget: true}, HU: {model: 'hu_new_model'}});
+    http.expectOne('http://localhost:8000/api/v1/public/languages/').flush({EN: {writer: 'live', grammar: {'past-simple': 'Past simple', inversion: 'Inversion'}}, UK: {translationTarget: true}, HU: {model: 'hu_new_model'}});
     http.expectOne(dictionaryUrl).flush({writers: ['en'], varieties: [], guides: {}, meanings,
       entries: [{language: 'en', entries: 641, audio: 2, ipa: 20, forms: 4}]});
     fixture.detectChanges();
@@ -73,7 +73,7 @@ describe('LanguagesComponent', () => {
 
   it('keeps outages distinct from missing coverage', () => {
     expect(button('Live writer').disabled).toBeTrue();
-    const request = http.expectOne(studioUrl);
+    const request = http.expectOne('http://localhost:8000/api/v1/public/languages/');
     expect(request.request.withCredentials).toBeFalse();
     request.flush(null, {status: 503, statusText: 'Unavailable'});
     http.expectOne(dictionaryUrl).flush(null, {status: 503, statusText: 'Unavailable'});
@@ -103,7 +103,7 @@ describe('LanguagesComponent', () => {
   });
 
   it('finds a language by model and distinguishes trial from live support', () => {
-    http.expectOne(studioUrl).flush({EN: {writer: 'live', grammar: {'past-simple': 'Past simple', inversion: 'Inversion'}}, HU: {model: 'hu_new_model', writer: 'trial', bookLanguage: true}});
+    http.expectOne('http://localhost:8000/api/v1/public/languages/').flush({EN: {writer: 'live', grammar: {'past-simple': 'Past simple', inversion: 'Inversion'}}, HU: {model: 'hu_new_model', writer: 'trial', bookLanguage: true}});
     const search = page.querySelector<HTMLInputElement>('input[type=search]')!;
     search.value = 'hu_new_model';
     search.dispatchEvent(new Event('input'));

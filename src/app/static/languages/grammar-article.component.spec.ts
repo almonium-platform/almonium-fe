@@ -12,7 +12,7 @@ describe('GrammarArticleComponent', () => {
       {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'en', topic: 'past-simple'}))}},
     ]});
     const fixture = TestBed.createComponent(GrammarArticleComponent);
-    const request = TestBed.inject(HttpTestingController).expectOne('https://studio.almonium.com/api/v1/public/languages/grammar/en/');
+    const request = TestBed.inject(HttpTestingController).expectOne('http://localhost:8000/api/v1/public/languages/grammar/en/');
     return {fixture, request, view: fixture.nativeElement as HTMLElement};
   }
 

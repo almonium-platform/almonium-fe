@@ -1,4 +1,9 @@
+import {environment} from '../../../environments/environment';
 import {Book, ratedLevel} from '../../sections/read/book.model';
+
+// Topic IDs must come from the Studio instance that runs the resolver.
+export const studioLanguages = (environment.production ? 'https://studio.almonium.com' : 'http://localhost:8000') +
+  '/api/v1/public/languages/';
 
 export interface StudioLanguage {
   grammar?: Record<string, string>;

@@ -5,6 +5,7 @@ import {ActivatedRoute, RouterLink} from '@angular/router';
 import {catchError, map, of, startWith, switchMap} from 'rxjs';
 import {LanguageNameService} from '../../services/language-name.service';
 import {PageSeoService} from '../../shared/seo/page-seo.service';
+import {studioLanguages} from './coverage';
 
 interface Article {
   title: string;
@@ -30,7 +31,7 @@ export class GrammarArticleComponent implements OnDestroy {
     const slug = params.get('topic') ?? '';
     if (!/^[a-z]{2,3}$/.test(lang) || !/^[a-z0-9-]+$/.test(slug)) return of(null);
     return this.http.get<Record<string, Article>>(
-      `https://studio.almonium.com/api/v1/public/languages/grammar/${lang}/`, {withCredentials: false, timeout: 15000},
+      `${studioLanguages}grammar/${lang}/`, {withCredentials: false, timeout: 15000},
     ).pipe(
       map(articles => {
         if (!Object.hasOwn(articles, slug)) return null;
