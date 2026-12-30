@@ -231,6 +231,7 @@ test('a guest narrows the library by genre, and by where and when a story is set
   await expect(choices).toBeHidden();
   await expect(page.getByRole('button', {name: 'Filters · 1'})).toBeFocused();
   await page.getByRole('button', {name: 'Filters · 1'}).click();
+  await expect(sheet).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(choices).toBeHidden();
 });

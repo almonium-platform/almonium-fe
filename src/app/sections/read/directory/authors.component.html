@@ -3,9 +3,12 @@
     @for (tile of list; track tile.author.slug) {
       <li>
         <a class="tile" [routerLink]="['/works/authors', tile.author.slug]" [queryParams]="filter().language ? {lang: filter().language} : {}">
-          <span class="portrait">
-            @if (tile.author.portrait; as file) { <img [src]="directory.portrait(file)" alt="" width="330" height="412" loading="lazy" decoding="async"> }
-            @else { <span class="initial" aria-hidden="true">{{ tile.author.name.charAt(0) }}</span> }
+          <span #portrait class="portrait">
+            @if (tile.author.portrait; as file) {
+              @defer (on viewport({trigger: portrait, rootMargin: '600px'})) {
+                <img [src]="directory.portrait(file)" alt="" width="330" height="412" loading="lazy" decoding="async">
+              }
+            } @else { <span class="initial" aria-hidden="true">{{ tile.author.name.charAt(0) }}</span> }
           </span>
           <strong>{{ tile.author.name }}</strong>
           @if (tile.years) { <span class="tile__meta">{{ tile.years }}</span> }

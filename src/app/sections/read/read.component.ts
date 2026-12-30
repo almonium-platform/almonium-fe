@@ -260,7 +260,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.directoryService.index.pipe(takeUntil(this.destroy$)).subscribe({
       next: directory => {
         this.directory = directory;
-        this.applyFiltersAndSort(true);
+        if (this.searchTerm || this.authorSlug) this.applyFiltersAndSort(true);
       },
       error: () => { /* Keep ordinary byline search available. */ },
     });

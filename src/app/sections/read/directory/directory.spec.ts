@@ -32,15 +32,16 @@ describe('Library connections', () => {
   describe('the shelf of authors', () => {
     const person = (slug: string, name: string, description: string, works: string[], aliases: string[] = []) => ({slug, name, description, works, aliases, guide: ''});
     const edition = (workSlug: string, title: string, language: string, editionType = 'original') => ({...original, workSlug, title, language, editionType} as Book);
-    const index = {series: [], authors: [
+    const authors = [
       person('dumas-fils', 'Alexandre Dumas fils', 'French writer (1824–1895)', ['camelias']),
       person('chekhov', 'Anton Chekhov', 'Russian author (1860-1904)', ['ward', 'dog', 'steppe']),
       person('twain', 'Mark Twain', 'American author', ['finn'], ['Samuel Clemens', 'Марк Твен']),
       person('gone', 'Nobody Here', '', ['unpublished']),
-    ]};
-    const shelf = [edition('camelias', 'La Dame aux camélias', 'FR'), edition('camelias', 'The Lady of the Camellias', 'EN', 'machine_translation'),
+    ];
+    const titles = [edition('camelias', 'La Dame aux camélias', 'FR'), edition('camelias', 'The Lady of the Camellias', 'EN', 'machine_translation'),
       edition('ward', 'Палата № 6', 'RU'), edition('steppe', 'Степь', 'RU'), edition('dog', 'The Lady with the Dog', 'EN'), edition('finn', 'Huckleberry Finn', 'EN')];
-    const slugs = (filter: object) => authorShelf(index, shelf, {term: '', language: '', order: 'name', ...filter}).map(tile => tile.author.slug);
+    const shelf = {authors, titles};
+    const slugs = (filter: object) => authorShelf(shelf, {term: '', language: '', order: 'name', ...filter}).map(tile => tile.author.slug);
 
     it('takes the years out of a description, wherever they stand', () => {
       expect(lifeOf('Norwegian novelist (1882–1949) and Nobel laureate')).toEqual({role: 'Norwegian novelist and Nobel laureate', years: '1882–1949'});
@@ -58,11 +59,11 @@ describe('Library connections', () => {
       expect(slugs({term: 'nobody'})).toEqual([]);
     });
     it('counts what can be read in the language and tells who wrote in it', () => {
-      const english = authorShelf(index, shelf, {term: '', language: 'en', order: 'name'});
+      const english = authorShelf(shelf, {term: '', language: 'en', order: 'name'});
       expect(english.map(({author, native, count, only}) => [author.slug, native, count, only])).toEqual([
         ['chekhov', false, 1, 'The Lady with the Dog'], ['dumas-fils', false, 1, 'The Lady of the Camellias'], ['twain', true, 1, 'Huckleberry Finn'],
       ]);
-      expect(authorLanguages(index, shelf)[0]).toEqual({language: 'en', count: 3});
+      expect(authorLanguages(shelf)[0]).toEqual({language: 'en', count: 3});
     });
   });
 

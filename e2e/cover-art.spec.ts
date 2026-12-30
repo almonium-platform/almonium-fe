@@ -56,13 +56,17 @@ test('a cover far down the shelf is fetched only when the reader comes near it',
   });
 
   await page.goto('/read');
-  const images = page.locator('.book-shelf--library .cover-book .art-cover__image');
+  const tiles = page.locator('.book-shelf--library .cover-book');
+  await expect(tiles).toHaveCount(42);
   await expect.poll(() => fetched.size).toBeGreaterThan(0);
-  const last = images.last();
-  const path = new URL((await last.getAttribute('src'))!).pathname;
+  const last = tiles.last();
+  const slug = (await last.getAttribute('href'))!.split('/').pop()!.replace('-en-original', '');
+  const path = '/v1/public/covers/' + slug + '/image';
+  await expect(last.locator('app-book-cover')).toHaveCount(0);
   expect(fetched.has(path)).toBe(false);
 
   await last.scrollIntoViewIfNeeded();
+  await expect(last.locator('.art-cover__image')).toHaveCount(1);
   await expect.poll(() => fetched.has(path)).toBe(true);
 });
 

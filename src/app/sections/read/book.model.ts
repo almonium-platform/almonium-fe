@@ -20,6 +20,8 @@ import {parseVocabulary, VocabularyProfile} from './vocabulary-profile';
  */
 export type EditionSpelling = 'en-US' | 'en-GB' | 'mixed' | 'de-1996' | 'de-1901' | 'pt-BR' | 'pt-PT';
 
+const LANGUAGE_CODES = Object.values(LanguageCode);
+const CEFR_LEVELS = Object.values(CEFRLevel);
 const SPELLINGS: readonly string[] = ['en-US', 'en-GB', 'mixed', 'de-1996', 'de-1901', 'pt-BR', 'pt-PT'];
 
 /**
@@ -162,7 +164,7 @@ export function parseBookMiniDetails(value: unknown): BookMiniDetails {
   const data = expectRecord(value, 'book');
   return {
     progressPercentage: expectNumber(data['progressPercentage'], 'book.progressPercentage'),
-    language: expectEnum(data['language'], Object.values(LanguageCode), 'book.language'),
+    language: expectEnum(data['language'], LANGUAGE_CODES, 'book.language'),
     languageVariants: parseLanguageVariants(data['languageVariants'], 'book.languageVariants'),
   };
 }
@@ -195,8 +197,8 @@ export function parseBook(value: unknown, path = 'book'): Book {
     ...parseVocabulary(data['vocabulary'], `${path}.vocabulary`),
     ...parseSpelling(data['spelling']),
     ...(data['spellingUpdated'] === true ? {spellingUpdated: true as const} : {}),
-    language: expectEnum(data['language'], Object.values(LanguageCode), `${path}.language`),
-    cefrLevel: expectEnum(data['cefrLevel'], Object.values(CEFRLevel), `${path}.cefrLevel`),
+    language: expectEnum(data['language'], LANGUAGE_CODES, `${path}.language`),
+    cefrLevel: expectEnum(data['cefrLevel'], CEFR_LEVELS, `${path}.cefrLevel`),
     ...(data['levelProvisional'] === true ? {levelProvisional: true} : {}),
     ...(data['hasSummary'] === true ? {hasSummary: true} : {}),
     ...(typeof data['summaryPath'] === 'string' ? {summaryPath: data['summaryPath']} : {}),
@@ -204,7 +206,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     ...optionalString(data['arrivedAt'], 'arrivedAt', path),
     ...optionalString(data['editionType'], 'editionType', path),
     ...optionalString(data['literaryRegister'], 'literaryRegister', path),
-    ...optionalEnum(data['adaptsTo'], Object.values(CEFRLevel), 'adaptsTo', path),
+    ...optionalEnum(data['adaptsTo'], CEFR_LEVELS, 'adaptsTo', path),
     progressPercentage: expectNullableNumber(data['progressPercentage'], `${path}.progressPercentage`),
     currentChapter: data['currentChapter'] === undefined ? null : expectNullableNumber(data['currentChapter'], `${path}.currentChapter`),
     place: parseChapterPlace(data['place'], `${path}.place`),
@@ -223,7 +225,7 @@ export function parseBook(value: unknown, path = 'book'): Book {
     favorite: data['favorite'] === undefined
       ? false
       : expectBoolean(data['favorite'], `${path}.favorite`),
-    ...optionalEnum(data['originalLanguage'], Object.values(LanguageCode), 'originalLanguage', path),
+    ...optionalEnum(data['originalLanguage'], LANGUAGE_CODES, 'originalLanguage', path),
     ...optionalUuid(data['originalId'], 'originalId', path),
     ...optionalString(data['originalTitle'], 'originalTitle', path),
     ...optionalString(data['translator'], 'translator', path),
@@ -273,7 +275,7 @@ function parseLanguageVariants(value: unknown, path: string): BookLanguageVarian
       aligned: data['aligned'] === true,
       id: expectUuid(data['id'], `${itemPath}.id`),
       editionSlug: expectString(data['editionSlug'], `${itemPath}.editionSlug`),
-      language: expectEnum(data['language'], Object.values(LanguageCode), `${itemPath}.language`),
+      language: expectEnum(data['language'], LANGUAGE_CODES, `${itemPath}.language`),
       ...(data['editionType'] == null ? {} : {editionType: expectString(data['editionType'], `${itemPath}.editionType`)}),
       ...(data['literaryRegister'] == null ? {} : {literaryRegister: expectString(data['literaryRegister'], `${itemPath}.literaryRegister`)}),
       ...(data['cefrLevel'] == null ? {} : {cefrLevel: expectString(data['cefrLevel'], `${itemPath}.cefrLevel`)}),

@@ -19,6 +19,10 @@ async function open(page: Page, address: string) {
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/public/books')) await route.fulfill({json: [valley, scarletUk, scarlet, scarletEasy]});
+    else if (path.endsWith('/public/library/authors')) await route.fulfill({json: {
+      authors: library.authors,
+      titles: [valley, scarletUk, scarlet, scarletEasy].map(({workSlug, title, language, editionType}) => ({workSlug, title, language, editionType})),
+    }});
     else if (path.endsWith('/public/library')) await route.fulfill({json: library});
     else await route.fulfill({status: 401, json: {message: 'Anonymous preview'}});
   });
@@ -107,3 +111,24 @@ for (const width of [1280, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+test('authors use one compact shelf and fetch portraits only near the viewport', async ({page}) => {
+  const authors = Array.from({length: 100}, (_, i) => ({
+    ...library.authors[0], slug: 'author-' + i, name: 'Author ' + i, portrait: 'Q' + i + '.jpg',
+  }));
+  const requests: string[] = [];
+  await page.route('**/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/library/authors')) return route.fulfill({json: {authors, titles: [scarlet]}});
+    if (path.endsWith('/public/books') || path.endsWith('/public/library')) requests.push(path);
+    return route.fulfill({status: 404, json: {}});
+  });
+  await page.goto('/authors');
+  const tiles = page.locator('.tile');
+  await expect(tiles).toHaveCount(100);
+  await expect(tiles.first().locator('img')).toHaveCount(1);
+  await expect(tiles.last().locator('img')).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await tiles.last().scrollIntoViewIfNeeded();
+  await expect(tiles.last().locator('img')).toHaveCount(1);
+});

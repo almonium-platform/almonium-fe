@@ -2,12 +2,11 @@ import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {catchError, combineLatest, map, of, startWith, Subject, switchMap} from 'rxjs';
+import {catchError, map, of, startWith, Subject, switchMap} from 'rxjs';
 import {LanguageNameService} from '../../../services/language-name.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
 import {LibraryNavComponent} from '../library-nav.component';
-import {ReadService} from '../read.service';
 import {languageName} from '../summaries/summary.model';
 import {AuthorFilter, authorLanguages, authorShelf} from './directory';
 import {DirectoryService} from './directory.service';
@@ -28,14 +27,13 @@ export class AuthorsComponent implements OnDestroy {
   protected readonly names = inject(LanguageNameService);
   protected readonly languageName = languageName;
 
-  private readonly library = inject(ReadService);
   protected readonly retry = new Subject<void>();
 
   /** Undefined while loading, null when it could not be. */
   protected readonly shelf = toSignal(this.retry.pipe(
     startWith(undefined),
-    switchMap(() => combineLatest([this.directory.index, this.library.getBooks()]).pipe(
-      map(([directory, books]) => ({directory, books, languages: authorLanguages(directory, books)})),
+    switchMap(() => this.directory.authors.pipe(
+      map(shelf => ({...shelf, languages: authorLanguages(shelf)})),
       catchError(() => of(null)), startWith(undefined),
     )),
   ));
@@ -44,7 +42,7 @@ export class AuthorsComponent implements OnDestroy {
   protected readonly filter = signal(this.filterInAddress());
   protected readonly shown = computed(() => {
     const shelf = this.shelf();
-    return shelf ? authorShelf(shelf.directory, shelf.books, this.filter()) : [];
+    return shelf ? authorShelf(shelf, this.filter()) : [];
   });
   /** Who wrote in the chosen language, and who is translated into it: a learner looks for the first. */
   protected readonly groups = computed(() => {

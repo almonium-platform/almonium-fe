@@ -52,6 +52,13 @@ export interface AuthorFilter {
   order: AuthorOrder;
 }
 
+export type AuthorTitle = Pick<Book, 'workSlug' | 'title' | 'language' | 'editionType'>;
+
+export interface AuthorShelf {
+  authors: Author[];
+  titles: AuthorTitle[];
+}
+
 export interface AuthorTile {
   author: Author;
   years: string;
@@ -64,18 +71,18 @@ export interface AuthorTile {
 }
 
 /** The languages the authors can be read in and how many of them, the fullest first. */
-export function authorLanguages(directory: Directory, books: Book[]): {language: string; count: number}[] {
+export function authorLanguages(shelf: AuthorShelf): {language: string; count: number}[] {
   const counts = new Map<string, number>();
-  for (const {editions} of withEditions(directory, books)) {
+  for (const {editions} of withEditions(shelf)) {
     for (const language of new Set(editions.map(b => b.language.toLowerCase()))) counts.set(language, (counts.get(language) ?? 0) + 1);
   }
   return [...counts].map(([language, count]) => ({language, count})).sort((a, b) => b.count - a.count || a.language.localeCompare(b.language));
 }
 
 /** The authors a reader narrowed the shelf to. A search knows their other names and the titles of their books. */
-export function authorShelf(directory: Directory, books: Book[], filter: AuthorFilter): AuthorTile[] {
+export function authorShelf(shelf: AuthorShelf, filter: AuthorFilter): AuthorTile[] {
   const words = fold(filter.term).split(/\s+/).filter(Boolean);
-  return withEditions(directory, books).flatMap(({author, editions}) => {
+  return withEditions(shelf).flatMap(({author, editions}) => {
     const readable = editions.filter(b => !filter.language || b.language.toLowerCase() === filter.language);
     if (!readable.length) return [];
     const text = fold([author.name, ...author.aliases, ...editions.map(b => b.title)].join(' '));
@@ -88,15 +95,15 @@ export function authorShelf(directory: Directory, books: Book[], filter: AuthorF
     || surname(a.author.name).localeCompare(surname(b.author.name)) || a.author.name.localeCompare(b.author.name));
 }
 
-function withEditions(directory: Directory, books: Book[]): {author: Author; editions: Book[]}[] {
-  const byWork = new Map<string, Book[]>();
-  for (const book of books) byWork.set(book.workSlug, [...byWork.get(book.workSlug) ?? [], book]);
-  return directory.authors.map(author => ({author, editions: author.works.flatMap(work => byWork.get(work) ?? [])}))
+function withEditions(shelf: AuthorShelf): {author: Author; editions: AuthorTitle[]}[] {
+  const byWork = new Map<string, AuthorTitle[]>();
+  for (const book of shelf.titles) byWork.set(book.workSlug, [...byWork.get(book.workSlug) ?? [], book]);
+  return shelf.authors.map(author => ({author, editions: author.works.flatMap(work => byWork.get(work) ?? [])}))
     .filter(({editions}) => editions.length > 0);
 }
 
 /** The language most of an author's originals are in. One published English text does not make Chekhov an English writer. */
-function ownLanguage(editions: Book[]): string {
+function ownLanguage(editions: AuthorTitle[]): string {
   return shelfLanguages(editions.filter(b => b.editionType === 'original'))[0]?.language.toLowerCase() ?? '';
 }
 
@@ -122,7 +129,7 @@ export function preferred(books: Book[], current: Book): Book | undefined {
 }
 
 /** The languages a collection can be read in and how many of its works each one has: the fullest shelf first, then a language they were written in. */
-export function shelfLanguages(books: Book[]): {language: string; count: number}[] {
+export function shelfLanguages(books: AuthorTitle[]): {language: string; count: number}[] {
   const works = new Map<string, Set<string>>();
   for (const book of books) works.set(book.language, (works.get(book.language) ?? new Set()).add(book.workSlug));
   const written = new Set(books.filter(b => b.editionType === 'original').map(b => String(b.language)));

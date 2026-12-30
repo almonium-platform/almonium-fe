@@ -193,9 +193,11 @@
       <div #rail class="collections">
         @for (row of collections; track row.label) {
           <button type="button" class="collection" (click)="selectCollection(row)">
-            <span class="collection__covers" aria-hidden="true">
-              @for (book of row.covers; track book.workSlug) {
-                <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" />
+            <span #preview class="collection__covers" aria-hidden="true">
+              @defer (on viewport({trigger: preview, rootMargin: '600px'})) {
+                @for (book of row.covers; track book.workSlug) {
+                  <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" />
+                }
               }
             </span>
             <span>{{ row.label }}<small i18n>{{ row.works.size }} books</small></span>
@@ -245,7 +247,12 @@
             @let book = tile.edition;
             <div class="book-context" tuiDropdownContext #dropdown="tuiDropdown" [tuiDropdown]="book.progressPercentage ? dropdownTemplate : null" (contextmenu)="onRightClick($event, book)">
               <a class="cover-book" [routerLink]="['/books', book.editionSlug]">
-                <span class="cover-book__plate"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl"></app-book-cover>@if (book.progressPercentage) { <span class="cover-book__progress" [style.--book-color]="continueInk(book.workSlug, book.coverUrl)"><i [style.width.%]="book.progressPercentage"></i></span> }</span>
+                <span #plate class="cover-book__plate">
+                  @defer (on viewport({trigger: plate, rootMargin: '600px'})) {
+                    <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" />
+                  }
+                  @if (book.progressPercentage) { <span class="cover-book__progress" [style.--book-color]="continueInk(book.workSlug, book.coverUrl)"><i [style.width.%]="book.progressPercentage"></i></span> }
+                </span>
                 <span class="cover-book__text">
                   <strong>{{ book.title }}</strong>
                   <span class="cover-book__author">{{ book.author }}</span>
