@@ -2,13 +2,8 @@
   <button type="button" class="plate__close" aria-label="Close the word card" i18n-aria-label (click)="closed.emit()">×</button>
   <!-- What the rail puts first: the way back to the list the word came from (J4). -->
   <ng-content />
-  <header class="plate__head">
-    <span class="plate__kicker">{{ languageLabel }}</span>
-    @if (frequencyBand) { <span class="plate__band">{{ frequencyBand }}</span> }
-  </header>
-
   <div class="plate__title">
-    <h2 class="plate__word">{{ headword }}</h2>
+    <h2 class="plate__word" [attr.lang]="language.toLowerCase()">{{ headword }}</h2>
     @if (!loading && lookup && hasWordContext && !beingWritten) {
       <app-word-context-menu [target]="lookup" [match]="contextual" [unmatched]="lookup.resolutionStatus === 'unmatched'"
                              [exhausted]="exhausted" (signIn)="askForAccount('sign-in', false)" (resolve)="resolveMeaning()" />
@@ -46,6 +41,7 @@
     @if (!readings?.groups?.length && transcription) { <span class="plate__ipa">{{ transcription }}</span> }
     @if (partOfSpeech) { <span class="plate__pos">{{ partOfSpeech }}</span> }
     @if (article) { <span class="plate__article">{{ article }}</span> }
+    @if (frequencyBand) { <span class="plate__band">{{ frequencyBand }}</span> }
     @if (loading) { <span i18n class="plate__loading">Looking it up…</span> }
   </div>
 

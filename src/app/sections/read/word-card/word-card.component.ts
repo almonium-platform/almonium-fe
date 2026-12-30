@@ -9,7 +9,6 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subscription, finalize} from 'rxjs';
 import {LanguageCode} from '../../../models/language.enum';
 import {CardService} from '../../../services/card.service';
-import {LanguageNameService} from '../../../services/language-name.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {varietyLabel} from '../../../shared/language-varieties';
@@ -105,8 +104,6 @@ export class WordCardComponent implements OnChanges {
   @Input() sourceChapter: number | null = null;
   /** The edition's slug, which a report on the word names the book by. */
   @Input() bookSlug: string | null = null;
-  /** The book's level, shown beside the language in the kicker. */
-  @Input() level: string | null = null;
   /** The form met in the text, when it differs from the entry; it is what the sentence marks. */
   @Input() highlight = '';
   /** The pieces of an expression other words come between, when the sentence has to mark more than one place. */
@@ -122,7 +119,6 @@ export class WordCardComponent implements OnChanges {
   private readonly discoverService = inject(DiscoverService);
   private readonly cardService = inject(CardService);
   private readonly userInfoService = inject(UserInfoService);
-  private readonly languageNameService = inject(LanguageNameService);
   private readonly router = inject(Router);
   private readonly returnPath = inject(ReturnPathService);
   private readonly destroyRef = inject(DestroyRef);
@@ -166,11 +162,6 @@ export class WordCardComponent implements OnChanges {
 
   protected get signedIn(): boolean {
     return this.userInfoService.currentUserInfo !== null;
-  }
-
-  protected get languageLabel(): string {
-    const name = this.languageNameService.getLanguageName(this.language);
-    return this.level ? `${name} · ${this.level}` : name;
   }
 
   protected get activeSense(): DiscoverSense | null {

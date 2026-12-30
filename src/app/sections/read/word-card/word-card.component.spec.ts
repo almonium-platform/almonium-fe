@@ -7,7 +7,6 @@ import {AppConstants} from '../../../app.constants';
 import {LanguageCode} from '../../../models/language.enum';
 import {UserInfo} from '../../../models/userinfo.model';
 import {CardService} from '../../../services/card.service';
-import {LanguageNameService} from '../../../services/language-name.service';
 import {ReturnPathService} from '../../../services/return-path.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {DiscoverLookup, DiscoverService, NO_ENTRY} from '../../discover/discover.service';
@@ -42,7 +41,6 @@ describe('WordCardComponent', () => {
         {provide: DiscoverService, useValue: {lookup: () => of(shown), contextAllowance: allowance, resolveWord, wanted: () => NEVER}},
         {provide: EntryReportService, useValue: {report: reportSpy}},
         {provide: CardService, useValue: {createCard: () => of({})}},
-        {provide: LanguageNameService, useValue: {getLanguageName: () => 'German'}},
         {provide: UserInfoService, useValue: {currentUserInfo: signedIn ? {premium, learners: [{language: shown.language, variety}]} as UserInfo : null}},
       ],
     });
@@ -56,6 +54,13 @@ describe('WordCardComponent', () => {
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('starts with the headword and groups frequency with the part of speech', () => {
+    const view = render(true, {...lookup, frequency: {score: 64, band: 'Common', provenance: 'wordfreq'}});
+    expect(view.querySelector('.plate__close + .plate__title .plate__word')?.textContent).toBe('Bank');
+    expect(view.querySelector('.plate__word')?.getAttribute('lang')).toBe('de');
+    expect(view.querySelector('.plate__pos ~ .plate__band')?.textContent).toBe('Common');
+  });
 
   it('records the displayed lookup with context before any decision to save', () => {
     const view = render(true);

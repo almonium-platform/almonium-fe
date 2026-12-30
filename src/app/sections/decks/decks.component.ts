@@ -6,7 +6,6 @@ import {RouterLink} from '@angular/router';
 import {distinctUntilChanged, Subscription, switchMap, timer} from 'rxjs';
 import {LanguageCode} from '../../models/language.enum';
 import {CardService} from '../../services/card.service';
-import {LanguageNameService} from '../../services/language-name.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
 import {Deck, DeckCount, DeckPage, describe, Library, Meaning, Rules, toggle} from './decks';
@@ -23,12 +22,10 @@ export class DecksComponent {
   private readonly api = inject(DecksService);
   private readonly cards = inject(CardService);
   private readonly user = inject(UserInfoService);
-  private readonly names = inject(LanguageNameService);
   private readonly destroy = inject(DestroyRef);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
   private request?: Subscription;
   private language = LanguageCode.EN;
-  protected languageName = '';
   protected library?: Library;
   protected selected?: Deck;
   protected page?: DeckPage;
@@ -49,7 +46,6 @@ export class DecksComponent {
       .subscribe(language => {
         if (this.library) this.sheet().nativeElement.close();
         this.language = language;
-        this.languageName = this.names.getLanguageName(language);
         this.query = '';
         this.pending = new Set();
         this.saving = false;

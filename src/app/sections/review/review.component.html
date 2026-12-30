@@ -119,7 +119,7 @@
         <p i18n>Nothing is lost if you stop now. The remaining queue keeps its place.</p>
       </article>
       @if (result.dessertSentences.length) {
-        <article class="dessert-card"><header><p i18n class="eyebrow">A short re-encounter</p><h2 i18n>Saved sentences around the words that resisted</h2></header>@for (sentence of result.dessertSentences; track sentence) { <p>{{ sentence }}</p> }</article>
+        <article class="dessert-card"><header><h2 i18n>Saved sentences around the words that resisted</h2></header>@for (sentence of result.dessertSentences; track sentence) { <p>{{ sentence }}</p> }</article>
       }
       <button i18n class="primary-button" type="button" (click)="done()">Done for now</button>
     </section>

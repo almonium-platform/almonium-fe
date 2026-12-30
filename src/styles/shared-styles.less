@@ -472,11 +472,9 @@ tui-data-list button[tuiOption].context-button {
 .avatar-hue-4 { background: var(--avatar-hue-4); box-shadow: inset 0 0 0 1px var(--avatar-hue-4-edge); }
 
 /*
- * The eyebrow: a kicker only, a short uppercase label carrying different information from the
- * heading under it (German · B2 over the headword, Checkout over the plan name). At most three
- * words or one X · Y pair, at most one per card; see Constitution v3.4. 11px, 550, 1.5px of
- * tracking, raspberry, and 8px of air before whatever it introduces. It is a block so the gap
- * holds whether it is a <p>, a <div> or a <span>; a surface on a dark ground may recolour it.
+ * Reserve the eyebrow for information like a plan name or a shared item's ownership.
+ * Skip page labels above titles. Keep edition details with the book and let a word card
+ * start with the word.
  */
 .eyebrow {
   display: block;

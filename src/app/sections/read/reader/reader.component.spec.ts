@@ -290,6 +290,7 @@ describe('ReaderComponent', () => {
   it('shows the chapter the route names: a four-line header, its text, and the next chapter after it', () => {
     const host = loadBook();
     expect(host.querySelector('.chapter-head__book')?.textContent).toContain('Modern Flirtations');
+    expect(host.querySelector('.chapter-head__book')?.textContent).not.toContain('B2');
     expect(host.querySelector('.chapter-head__place')?.textContent).toContain('1 of 2');
     expect(host.querySelector('.chapter-head__place')?.textContent).toContain('Estimated B2');
     expect(host.querySelector('.chapter-head__title')?.textContent).toBe('Chapter V');
@@ -304,6 +305,13 @@ describe('ReaderComponent', () => {
     expect(host.querySelector('.chapter-end__link--previous')).toBeNull();
     expect(host.querySelector('.chapter-end__account')?.textContent).toContain('Your place is kept on this device');
     expect(document.title).toContain('Chapter V — Modern Flirtations (English, B2)');
+  });
+
+  it('shows the edition level beside the book when the chapter has a different estimate', () => {
+    paramMap.next(convertToParamMap({slug: 'modern-flirtations', sequence: '12'}));
+    const host = loadBook();
+    expect(host.querySelector('.chapter-head__book')?.textContent).toContain('B2');
+    expect(host.querySelector('.chapter-head__place')?.textContent).toContain('Estimated C1');
   });
 
   it('starts a new reader at the story when the front door meets a preface', () => {

@@ -7,7 +7,6 @@
       <button i18n [attr.aria-pressed]="mode === 'saved'" (click)="archive(true)">Bookmarks</button>
     </nav>
   </header>
-  <div class="eyebrow"><span i18n>Your daily read</span> · {{languageName}}</div>
   @if (busy) { <p role="status">{{busy}}</p> }
   @if (error) {
     <p role="alert">{{error}}</p>

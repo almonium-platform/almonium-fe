@@ -4,10 +4,7 @@
       <section class="membership-shell free-membership" aria-labelledby="membership-title">
         <div class="current-plan panel">
           <div class="plan-heading">
-            <div>
-              <span i18n class="eyebrow">Membership</span>
-              <h1 i18n id="membership-title">You're on Free</h1>
-            </div>
+            <h1 i18n id="membership-title">You're on Free</h1>
             <div class="billing-toggle" role="group" aria-label="Billing period" i18n-aria-label>
               <button i18n type="button" [attr.aria-pressed]="billingPeriod === 'monthly'" (click)="choosePeriod('monthly')">Monthly</button>
               <button i18n type="button" [attr.aria-pressed]="billingPeriod === 'yearly'" (click)="choosePeriod('yearly')">Annual</button>

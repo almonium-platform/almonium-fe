@@ -9,7 +9,7 @@
     @if (!data.active) { <p i18n>This language is set aside. Make it active to save decks or keep words.</p> }
     @if (!selected) {
       <header>
-        <div><p class="section-label">{{ languageName }}</p><h1 i18n>Decks</h1></div>
+        <h1 i18n>Decks</h1>
         <button class="primary" (click)="edit()" i18n>Build a deck</button>
       </header>
       <p class="intro" i18n>Practise a few meanings now. Keep the ones you want to see again in Review.</p>
@@ -40,7 +40,7 @@
         <a routerLink="/review" i18n>Review</a>
       </nav>
       <header>
-        <div><p class="section-label">{{ languageName }}</p><h1>{{ selected.title }}</h1></div>
+        <h1>{{ selected.title }}</h1>
         @if (practice < 0 && page?.items?.length) {
           <button class="primary" (click)="practice = 0; revealed = false" i18n>Practise</button>
         }

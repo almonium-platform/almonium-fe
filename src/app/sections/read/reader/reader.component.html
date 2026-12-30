@@ -119,7 +119,11 @@
         <div class="reader-column">
           <!-- The chapter header (J2): four lines, then the text starts under the hairline. -->
           <header class="chapter-head">
-            <a class="chapter-head__book" [routerLink]="bookLink"><span class="chapter-head__name">{{ bookTitle }}</span>@if (bookAuthor) {<span class="chapter-head__dot" aria-hidden="true"> · </span>{{ bookAuthor }}}</a>
+            <a class="chapter-head__book" [routerLink]="bookLink">
+              <span class="chapter-head__name">{{ bookTitle }}</span>
+              @if (bookAuthor) {<span class="chapter-head__dot" aria-hidden="true"> · </span>{{ bookAuthor }}}
+              @if (bookLevel && !isParallelViewActive && bookLevel !== currentMetadata?.cefrEstimate) {<span class="chapter-head__dot" aria-hidden="true"> · </span>{{ bookLevel }}}
+            </a>
             <!-- The chapter ornament (1d): the branch hairline, only here at a chapter start. -->
             <svg class="chapter-head__ornament" viewBox="0 0 520 40" fill="none" aria-hidden="true" focusable="false">
               <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -300,7 +304,7 @@
                          [sourceImportId]="other || bookSlug ? null : bookId"
                          [displayChapter]="other && !sharedChapters ? null : currentPlace?.group?.number ?? null"
                          [sourceChapter]="other && !sharedChapters ? null : currentChapter?.key ?? null"
-                         [bookSlug]="other ? companionSlug : bookSlug" [level]="other ? companionEdition?.cefrLevel ?? null : bookLevel"
+                         [bookSlug]="other ? companionSlug : bookSlug"
                          (closed)="closeRail()" (savedEntry)="onWordSaved($event)">
             @if (railFromWords) {
               <button i18n type="button" class="reader-rail__back" (click)="backToWords()"><lucide-icon name="arrow-left" size="16" strokeWidth="1.75" aria-hidden="true"></lucide-icon> Words</button>
