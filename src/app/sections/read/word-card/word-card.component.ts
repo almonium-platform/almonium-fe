@@ -96,6 +96,7 @@ export class WordCardComponent implements OnChanges {
   @Input({required: true}) translationLanguage: LanguageCode = LanguageCode.EN;
   /** Where the sentence comes from: the book's title, shown under the quotation. */
   @Input() source = '';
+  @Input() encounterSource: 'READER' | 'ALMO' = 'READER';
   /** The library edition the word is being read in, so a saved word remembers where it was met. */
   @Input() sourceBookId: string | null = null;
   /** The reader's own upload the page is of, when it is not a library book. */
@@ -223,7 +224,7 @@ export class WordCardComponent implements OnChanges {
 
   private observe(lookup: DiscoverLookup, kind: 'INSPECTED' | 'TRANSLATED'): void {
     if (this.signedIn) this.encounters.record({language: lookup.language, entries: [lookup.entry],
-      source: 'READER', kind, bookTitle: this.source || undefined, chapter: this.displayChapter ?? undefined,
+      source: this.encounterSource, kind, bookTitle: this.source || undefined, chapter: this.displayChapter ?? undefined,
       context: lookup.sourceContext ?? (this.context || undefined)});
   }
 
@@ -328,6 +329,10 @@ export class WordCardComponent implements OnChanges {
           this.otherMeanings = !!returning && returning !== this.contextual;
           this.updateReadings(lookup);
           this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senses);
+          // Tapping Almo is a translation request. Keep explicit learning preferences.
+          if (this.encounterSource === 'ALMO' && this.userInfoService.currentUserInfo?.uiPreferences?.learning?.senseLead !== 'definition') {
+            this.meanings.definitions = false;
+          }
           this.lookup = refresh && entryBeingWritten(lookup) ? {...lookup, wanted: {...lookup.wanted!, state: 'LATER'}} : lookup;
           if (!refresh && entryBeingWritten(lookup)) {
             this.following = followEntry(this.discoverService, lookup, entry, this.language, wanted => {

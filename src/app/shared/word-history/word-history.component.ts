@@ -63,7 +63,7 @@ export class WordHistoryComponent implements OnChanges, OnDestroy {
   protected failed = false;
   protected more = false;
   protected rows: WordEvent[] = [];
-  protected readonly sources = {DISCOVER: $localize`Discover`, READER: $localize`Reader`,
+  protected readonly sources = {ALMO: $localize`Almo`, DISCOVER: $localize`Discover`, READER: $localize`Reader`,
     REVIEW: $localize`Review`, COLLECTION: $localize`Collection`};
 
   constructor() {

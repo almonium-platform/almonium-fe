@@ -1,12 +1,14 @@
-import {Injectable, OnDestroy, computed, inject, signal} from '@angular/core';
-import {Subscription, firstValueFrom} from 'rxjs';
+import {DOCUMENT, Injectable, OnDestroy, computed, inject, signal} from '@angular/core';
+import {Subscription, firstValueFrom, fromEvent} from 'rxjs';
 import {filter} from 'rxjs/operators';
 import {Channel, Event as StreamEvent} from 'stream-chat';
 import {ChannelService, ChatClientService} from 'stream-chat-angular';
 import {logger} from '../../../shared/logger';
 import {AlmoChat} from './almo-chat.model';
 import {AlmoChatService} from './almo-chat.service';
-import {almoLanguageOf, isAlmoChannel, isAlmoCid} from './almo-channel';
+import {almoLanguageOf, isAlmoChannel, isAlmoCid, isAlmoUser} from './almo-channel';
+
+const SESSION_BREAK_MS = 30 * 60 * 1000;
 
 type ReplyState = 'waiting' | 'failed' | 'done';
 
@@ -22,6 +24,7 @@ type ReplyState = 'waiting' | 'failed' | 'done';
  */
 @Injectable()
 export class AlmoChatCoordinator implements OnDestroy {
+  private readonly document = inject(DOCUMENT);
   private readonly api = inject(AlmoChatService);
   private readonly chatService = inject(ChatClientService);
   private readonly channelService = inject(ChannelService);
@@ -32,6 +35,8 @@ export class AlmoChatCoordinator implements OnDestroy {
   readonly activeChat = signal<AlmoChat | null>(null);
   /** Kept by the composer directive; the opener chips read it, since they only sit above an empty field. */
   readonly composerEmpty = signal(true);
+  readonly offerStarters = signal(false);
+  private openedAt = 0;
 
   private userId: string | null = null;
   private activeSubscription?: Subscription;
@@ -133,9 +138,16 @@ export class AlmoChatCoordinator implements OnDestroy {
 
   private followActiveChannel(): void {
     this.activeSubscription = this.channelService.activeChannel$.subscribe(channel => this.refreshActiveChat(channel));
+    this.activeSubscription.add(fromEvent(this.document, 'visibilitychange').subscribe(() => {
+      if (this.document.visibilityState !== 'visible') return;
+      this.openedAt = Date.now();
+      this.updateStarters(this.channelService.activeChannel ?? undefined);
+    }));
   }
 
   private refreshActiveChat(channel: Channel | undefined): void {
+    if (channel?.cid !== this.activeChat()?.cid) this.openedAt = Date.now();
+    this.updateStarters(channel);
     if (!channel || !isAlmoChannel(channel)) {
       this.activeChat.set(null);
       return;
@@ -152,11 +164,26 @@ export class AlmoChatCoordinator implements OnDestroy {
     );
   }
 
+  /** Re-evaluate the break on entry or return. Never pop chips up while someone is reading.
+   * Use the newest message even if the reader is paging back, and leave unanswered sends to retry.
+   */
+  private updateStarters(channel: Channel | undefined): void {
+    if (!channel || !isAlmoChannel(channel)) {
+      this.offerStarters.set(false);
+      return;
+    }
+    const last = channel.state.latestMessages.at(-1);
+    this.offerStarters.set(last
+      ? isAlmoUser(last.user ?? undefined) && this.openedAt - last.created_at.getTime() >= SESSION_BREAK_MS
+      : !channel.state.last_message_at);
+  }
+
   /** A confirmed send and its socket echo can arrive in either order. History alone never buys a reply. */
   private answerOwnMessages(userId: string): void {
     const sending = new Set<string>();
     const messages = this.channelService.activeChannelMessages$.subscribe(list => {
       const channel = this.channelService.activeChannel;
+      this.updateStarters(channel ?? undefined);
       const last = list.at(-1);
       if (!channel || !isAlmoChannel(channel) || !last || last.user?.id !== userId || !last.text?.trim()
         || last.deleted_at || last.status === 'failed' || (last.cid && last.cid !== channel.cid)

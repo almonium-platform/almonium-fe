@@ -44,3 +44,22 @@ export function segmentAlmoText(text: string, words: readonly string[], contrast
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
+
+/** Only Almo's replies are interactive. Keep phrase markings while exposing individual words. */
+export interface ReplyPart extends AlmoSegment {
+  start?: number;
+}
+
+export function replyParts(segments: AlmoSegment[], language: string): ReplyPart[] {
+  const words = new Intl.Segmenter(language, {granularity: 'word'});
+  const parts: ReplyPart[] = [];
+  let offset = 0;
+  for (const {text, kind} of segments) {
+    for (const part of words.segment(text)) {
+      const start = part.isWordLike && part.segment.length <= 80 ? offset + part.index : undefined;
+      parts.push({kind, text: part.segment, start});
+    }
+    offset += text.length;
+  }
+  return parts;
+}

@@ -12,6 +12,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {combineLatest} from 'rxjs';
 import {filter} from 'rxjs/operators';
 import {ChannelService, ChatClientService, CustomTemplatesService, MessageTextContext} from 'stream-chat-angular';
+import {LanguageCode} from '../../../models/language.enum';
+import {WordCardComponent} from '../../read/word-card/word-card.component';
 import {UserInfoService} from '../../../services/user-info.service';
 import {SocialChannelFacade} from '../social-channel.facade';
 import {AlmoChatCoordinator} from './almo-chat.coordinator';
@@ -28,11 +30,22 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
 @Component({
   selector: 'app-almo-chat',
   standalone: true,
-  imports: [AlmoMessageTextComponent],
+  imports: [AlmoMessageTextComponent, WordCardComponent],
   template: `
     <ng-template #almoMessageText let-message="message" let-isQuoted="isQuoted" let-shouldTranslate="shouldTranslate">
-      <app-almo-message-text [message]="message" [isQuoted]="isQuoted" [shouldTranslate]="shouldTranslate"></app-almo-message-text>
+      <app-almo-message-text [message]="message" [isQuoted]="isQuoted" [shouldTranslate]="shouldTranslate"
+                             (wordPicked)="openWord($event, sheet)" />
     </ng-template>
+
+    <dialog #sheet [attr.closedby]="'any'" aria-label="Word meaning" i18n-aria-label (close)="selected = undefined">
+      @defer (when selected) {
+        @if (selected; as word) {
+          <app-word-card [entry]="word.entry" [wordStart]="word.wordStart" [context]="word.context"
+                         [language]="word.language" [translationLanguage]="word.translation"
+                         [encounterSource]="'ALMO'" (closed)="sheet.close()" />
+        }
+      }
+    </dialog>
 
     @if (coordinator.activeChat(); as chat) {
       @let reply = coordinator.replyState();
@@ -49,7 +62,7 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
         </div>
       }
       <!-- Written in the target language at the learner's level, and sent as written. -->
-      @if (coordinator.composerEmpty() && chat.openers.length) {
+      @if (coordinator.offerStarters() && coordinator.composerEmpty() && chat.openers.length) {
         <div class="almo-openers" role="group" aria-label="Ways to start" i18n-aria-label>
           @for (opener of chat.openers; track opener.text) {
             <button type="button" class="almo-opener" (click)="send(opener.text)">
@@ -98,6 +111,17 @@ export class AlmoChatComponent implements AfterViewInit, OnDestroy {
     if (this.customTemplates.messageTextTemplate$.getValue() === this.messageText) {
       this.customTemplates.messageTextTemplate$.next(undefined);
     }
+  }
+
+  protected selected?: {entry: string; context: string; wordStart?: number; language: LanguageCode; translation: LanguageCode};
+
+  protected openWord(word: {entry: string; context: string; wordStart?: number}, sheet: HTMLDialogElement): void {
+    const language = this.coordinator.activeChat()?.language as LanguageCode | undefined;
+    if (!language) return;
+    const translation = this.userInfoService.currentUserInfo?.fluentLangs.find(code => code !== language)
+      ?? (language === LanguageCode.EN ? LanguageCode.UK : LanguageCode.EN);
+    this.selected = {...word, language, translation};
+    sheet.showModal();
   }
 
   protected segmentsOf(opener: AlmoOpener): AlmoSegment[] {

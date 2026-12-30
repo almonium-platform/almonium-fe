@@ -7,7 +7,7 @@ export interface WordEvent {
   id: string;
   at: string;
   entry: string;
-  source: 'DISCOVER' | 'READER' | 'REVIEW' | 'COLLECTION';
+  source: 'ALMO' | 'DISCOVER' | 'READER' | 'REVIEW' | 'COLLECTION';
   kind: 'DISPLAYED' | 'INSPECTED' | 'TRANSLATED' | 'SAVED' | 'REVIEWED';
   context?: string;
   bookTitle?: string;
@@ -19,7 +19,7 @@ export interface WordEvent {
 
 type Observation = Pick<WordEvent, 'bookTitle' | 'chapter' | 'context'> & {
   language: string;
-  source: 'DISCOVER' | 'READER';
+  source: 'ALMO' | 'DISCOVER' | 'READER';
   kind: 'DISPLAYED' | 'INSPECTED' | 'TRANSLATED';
   entries: string[];
   visit?: string;
