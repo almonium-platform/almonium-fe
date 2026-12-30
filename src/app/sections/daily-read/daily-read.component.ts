@@ -95,6 +95,7 @@ export class DailyReadComponent {
     this.requests.add(this.api.create(this.language, this.queue).subscribe({
       next: issue => this.read(issue),
       error: (err: HttpErrorResponse) => this.fail(err.status === 409 ? $localize`Your story is still being written. Try again in a moment.`
+        : err.status === 503 ? $localize`Daily Read is temporarily unavailable. This didn’t use an attempt. Please try again later.`
         : err.status === 429 ? $localize`Couldn’t finish today’s story. Come back tomorrow.` : $localize`Couldn’t write your story. Please try again.`),
     }));
   }

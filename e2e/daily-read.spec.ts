@@ -96,7 +96,7 @@ for (const candidates of [0, 10]) {
       if (pathname.endsWith('/daily-reads/EN')) {
         if (request.method() === 'POST') {
           queues.push(searchParams.get('queue')!);
-          if (!calls++) return route.fulfill({status: 502, json: {}});
+          if (!calls++) return route.fulfill({status: candidates ? 503 : 502, json: {}});
           return route.fulfill({json: {...story, passage: {...story.passage, queueRequested: false, words: []}}});
         }
         return route.fulfill({json: {day: story.day, level: 'A2', interests: ['Travel'], candidates}});
@@ -108,7 +108,7 @@ for (const candidates of [0, 10]) {
     else await expect(page.getByText(/No review words yet/)).toBeVisible();
     const create = page.getByRole('button', {name: 'Create today’s read'});
     await create.click();
-    await expect(page.getByText(/Couldn’t write/)).toBeVisible();
+    await expect(page.getByText(candidates ? /This didn’t use an attempt/ : /Couldn’t write/)).toBeVisible();
     await create.click();
     await expect(page.getByText('Written without your review queue.')).toBeVisible();
     expect(queues).toEqual(['false', 'false']);
