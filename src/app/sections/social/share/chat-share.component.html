@@ -1,0 +1,45 @@
+<dialog #sheet aria-labelledby="share-title" (cancel)="$event.preventDefault(); close()">
+  <header>
+    <h2 id="share-title">@if (sent().length) { <ng-container i18n>Sent</ng-container> }
+      @else if (invite()) { <ng-container i18n>Invite friends</ng-container> }
+      @else { <ng-container i18n>Share to chat</ng-container> }</h2>
+    @if (!sending()) { <button type="button" i18n-aria-label aria-label="Close" (click)="close()">×</button> }
+  </header>
+  @if (sent().length) {
+    @for (row of sent(); track row.id) {
+      <button type="button" class="row" (click)="openChat(row)"><span>{{ row.name }}</span><b i18n>Open chat</b></button>
+    }
+  } @else {
+    <app-chat-embed [embed]="link()" />
+    @if (link().kind === 'card') { <small i18n>The card shows the owner’s username, avatar and examples.</small> }
+    <input type="search" i18n-placeholder placeholder="Search friends" i18n-aria-label aria-label="Search friends" [(ngModel)]="query" />
+    <div class="rows">
+      @if (loading()) { <small i18n>Loading chats…</small> }
+      @else if (!rows().length) { <button type="button" i18n (click)="load()">Retry</button> }
+      @else {
+        @for (row of visible(); track row.id) {
+          <button type="button" class="row" [attr.aria-pressed]="selected().includes(row)" (click)="toggle(row)">
+            <app-avatar [username]="row.name" [avatarUrl]="row.friend?.avatarUrl ?? null" size="xs" />
+            <span>{{ row.name }}</span>
+            @if (selected().includes(row)) { <b>✓</b> }
+          </button>
+        } @empty { <small i18n>No matching friends</small> }
+      }
+    </div>
+    @if (selected().length > 1) { <small class="names">{{ names() }}</small> }
+    <input i18n-placeholder placeholder="Add a caption (optional)" i18n-aria-label aria-label="Caption" maxlength="500" [(ngModel)]="caption" [readOnly]="sending()" />
+    @if (notice()) { <small role="status">{{ notice() }}</small> }
+    @if (selected().length) {
+      <button type="button" class="send" (click)="send()">
+        @if (sending()) { <ng-container i18n>Sending…</ng-container> }
+        @else { <ng-container i18n>Send to {{ selected().length === 1 ? selected()[0].name : selected().length }}</ng-container> }
+      </button>
+    } @else if (rows().length) { <small i18n>Choose a chat to send to.</small> }
+    @if (!sending()) {
+      <footer>
+        <button type="button" i18n (click)="shareOutside(true)">Copy link</button>
+        @if (external) { <button type="button" i18n (click)="shareOutside(false)">Share externally</button> }
+      </footer>
+    }
+  }
+</dialog>

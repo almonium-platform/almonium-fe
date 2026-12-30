@@ -305,7 +305,9 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
 
       // Now decide whether to open a specific chat or initialize channel service
       if (this.redirectId) {
-        const cid = this.channels.friendshipCid(this.redirectId);
+        const cid = this.redirectId === 'saved'
+          ? `${AppConstants.SELF_CHAT_TYPE}:${userInfo.id}`
+          : this.channels.friendshipCid(this.redirectId);
         this.schedule(() => {
           void this.openChatByCid(cid).then((found) => {
             if (!found) {

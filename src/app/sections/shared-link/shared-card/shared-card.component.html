@@ -35,6 +35,9 @@
         }
       </header>
 
+      @if (signedIn) {
+        <button class="text-link" type="button" i18n (click)="chatShare.open('/c/' + publicId)">Share to chat</button>
+      }
       <app-shared-word [word]="view.word" [expanded]="true" [languageBadge]="view.language" [badgeFill]="badgeFill"></app-shared-word>
 
       @switch (panel) {

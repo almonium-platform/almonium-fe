@@ -29,6 +29,9 @@
         <div class="head-copy">
           <p i18n [class]="panel === 'owner' ? 'section-label' : 'eyebrow'">{panel, select, owner {Your deck} other {Shared deck}}</p>
           <h1>{{ view.title }}</h1>
+          @if (signedIn && ownDeck?.shareEnabled !== false) {
+            <button class="text-link" type="button" i18n (click)="chatShare.open('/d/' + shareId)">Share to chat</button>
+          }
           @if (subhead) {
             <p class="subhead">{{ subhead }}</p>
           }

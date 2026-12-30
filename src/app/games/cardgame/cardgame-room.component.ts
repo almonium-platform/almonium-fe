@@ -1,3 +1,4 @@
+import {ChatShareService} from '../../sections/social/share/chat-share.service';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {LoadingIndicatorComponent} from '../../shared/loading-indicator/loading-indicator.component';
 import {HttpErrorResponse} from '@angular/common/http';
@@ -34,6 +35,7 @@ type Busy = 'join' | 'bot' | 'start' | 'leave' | 'seat' | 'autopilot' | null;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardgameRoomComponent {
+  protected readonly chatShare = inject(ChatShareService);
   private readonly api = inject(CardgameApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -83,7 +85,8 @@ export class CardgameRoomComponent {
     const result = this.result();
     return result ? describeResult(result, this.room()) : '';
   });
-  protected readonly inviteLink = computed(() => `${window.location.origin}/play/cardgame/${this.roomId()}`);
+  protected readonly invitePath = computed(() => `/play/cardgame/${this.roomId()}`);
+  protected readonly inviteLink = computed(() => window.location.origin + this.invitePath());
 
   constructor() {
     this.api.cards().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

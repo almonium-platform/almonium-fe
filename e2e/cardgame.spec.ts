@@ -397,3 +397,50 @@ for (const viewport of VIEWPORTS) {
     });
   });
 }
+
+test('invite friends sends separate captioned Stream messages without leaving the lobby', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await mockGame(page, {room: room('LOBBY', {players: players.slice(0, 2)})});
+  const messages: {path: string; text: string}[] = [];
+  const friends = ['marta', 'ivan'].map(username => ({
+    username, id: username, relationshipId: username + '-friendship', relationshipStatus: 'FRIENDS',
+    avatarUrl: null, premium: false, learning: [],
+  }));
+  await page.route(/\/v1\/users\/me(?:\?|$)/, route => route.fulfill({json: {
+    ...user, streamChatToken: 'test.' + Buffer.from(JSON.stringify({user_id: user.id})).toString('base64url') + '.test',
+  }}));
+  await page.route(/\/v1\/relationships(?:\?|$)/, route => route.fulfill({json: friends}));
+  await page.routeWebSocket(/stream-io-api\.com/, ws => {
+    ws.send(JSON.stringify({type: 'health.check', connection_id: 'test', me: {id: user.id, name: user.username}}));
+  });
+  await page.route(/stream-io-api\.com/, async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/message')) {
+      const {message} = route.request().postDataJSON() as {message: {text: string}};
+      messages.push({path, text: message.text});
+      await route.fulfill({json: {message}});
+    } else if (path.endsWith('/query')) {
+      await route.fulfill({json: {channel: {id: path.split('/').at(-2), type: 'private'}, members: [], messages: []}});
+    } else {
+      await route.fulfill({json: {channels: []}});
+    }
+  });
+  await page.goto(`/play/cardgame/${GAME}`);
+  await page.getByRole('button', {name: 'Invite friends'}).click();
+  const sheet = page.getByRole('dialog', {name: 'Invite friends'});
+  await expect(sheet).toContainText('2 of 4 seats taken');
+  await expect(sheet).toContainText('Saved Messages');
+  await sheet.getByText('marta', {exact: true}).click();
+  await sheet.getByRole('searchbox').fill('iv');
+  await sheet.getByText('ivan', {exact: true}).click();
+  await sheet.getByLabel('Caption', {exact: true}).fill('Join me');
+  await expect(sheet.locator('.names')).toHaveText('marta, ivan');
+  if (SHOTS) await page.screenshot({path: join(SHOTS, 'invite.png')});
+  await sheet.getByRole('button', {name: 'Send to 2'}).click();
+  await expect(page.getByRole('button', {name: /Open chat/})).toHaveCount(2);
+  expect(messages.map(m => m.path).sort()).toEqual(friends.map(f => '/channels/private/private_' + f.relationshipId + '/message').sort());
+  for (const m of messages) expect(m.text).toContain('Join me\n');
+  for (const m of messages) expect(m.text).toContain('/play/cardgame/' + GAME);
+  await page.getByRole('button', {name: 'Close', exact: true}).click();
+  await expect(page.locator('.seat')).toHaveCount(4);
+});

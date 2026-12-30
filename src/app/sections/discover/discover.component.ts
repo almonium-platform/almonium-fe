@@ -1,3 +1,4 @@
+import {ChatShareService} from '../social/share/chat-share.service';
 import {SharedLinkService} from '../shared-link/shared-link.service';
 import {ContextPreviewComponent} from '../../shared/context-preview.component';
 import {EncountersService} from '../../shared/word-history/encounters.service';
@@ -88,6 +89,7 @@ interface WordTarget {
   styleUrls: ['./discover.component.less'],
 })
 export class DiscoverComponent implements OnInit {
+  protected readonly chatShare = inject(ChatShareService);
   /** A second parent of the same phrase owns a sheet, without its own search or route subscription. */
   @Input() additionalEntry?: DiscoverLookup;
   @Input() titleId = 'entry-title';
@@ -954,6 +956,7 @@ export class DiscoverComponent implements OnInit {
     if (!lookup || !sense) return;
     const url = publicId ? SharedLinkService.cardLink(publicId) : shareUrl(lookup.language, sense, row !== null);
     if (!url) return;
+    if (this.signedIn) return this.chatShare.open(url);
     const headword = sense.headword ?? lookup.entry;
     const outcome = await shareLink(url, headword, sense.definition ? `${headword}: ${sense.definition}` : headword);
     if (outcome === 'cancelled') return;

@@ -1,3 +1,4 @@
+import {ChatShareService} from '../../social/share/chat-share.service';
 import {discover, Match, Tag} from '../discovery';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {logger} from "../../../shared/logger";
@@ -118,6 +119,7 @@ interface EditionRow {
   styleUrl: './book.component.less'
 })
 export class BookComponent implements OnInit, OnDestroy {
+  protected readonly chatShare = inject(ChatShareService);
   private activatedRoute = inject(ActivatedRoute);
   private alertService = inject(TuiNotificationService);
   private languageNameService = inject(LanguageNameService);

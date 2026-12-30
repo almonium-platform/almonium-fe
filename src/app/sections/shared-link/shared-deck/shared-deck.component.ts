@@ -1,3 +1,4 @@
+import {ChatShareService} from '../../social/share/chat-share.service';
 import {LoadingIndicatorComponent} from '../../../shared/loading-indicator/loading-indicator.component';
 import {logger} from '../../../shared/logger';
 import {getErrorMessage} from '../../../shared/http-error';
@@ -65,6 +66,7 @@ type DeckPanel =
   imports: [LoadingIndicatorComponent, RouterLink, AsyncPipe, AvatarComponent, PremiumStarComponent, SharedWordComponent, SharedFooterComponent, DeadLinkComponent, DeckShareSheetComponent],
 })
 export class SharedDeckComponent implements OnInit, AfterViewInit, OnDestroy {
+  protected readonly chatShare = inject(ChatShareService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sharedLinkService = inject(SharedLinkService);

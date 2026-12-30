@@ -87,6 +87,7 @@
         <section class="invite" aria-labelledby="cardgame-invite-title">
           <h2 i18n class="mini-label" id="cardgame-invite-title">Invite link</h2>
           <div class="invite-row">
+            <button type="button" class="secondary-action" (click)="chatShare.open(invitePath())" i18n>Invite friends</button>
             <code class="invite-link">{{ inviteLink() }}</code>
             <button i18n type="button" class="secondary-action" (click)="copyLink()">Copy link</button>
           </div>

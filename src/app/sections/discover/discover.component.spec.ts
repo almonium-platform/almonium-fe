@@ -1,3 +1,4 @@
+import {ChatShareService} from '../social/share/chat-share.service';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick} from '@angular/core/testing';
@@ -755,17 +756,21 @@ describe('DiscoverComponent', () => {
 
     it('shares a kept card by its public id separately from the dictionary meaning', async () => {
       const element = await render(keyed(), 'en-GB');
+      const open = spyOn(TestBed.inject(ChatShareService), 'open').and.resolveTo();
       createCardSpy.and.returnValue(of({id: 'private', publicId: 'public'}));
       element.querySelectorAll<HTMLElement>('.sense')[1].click();
       fixture.detectChanges();
       element.querySelector<HTMLButtonElement>('button.keep')!.click();
       fixture.detectChanges();
       element.querySelector<HTMLButtonElement>('.card-share button')!.click();
-      expect(copy).toHaveBeenCalledOnceWith(environment.feUrl + '/c/public');
+      expect(open).toHaveBeenCalledOnceWith(environment.feUrl + '/c/public');
+      element.querySelector<HTMLButtonElement>('[aria-label="Share this meaning"]')!.click();
+      expect(open).toHaveBeenCalledWith(environment.feUrl + '/dictionary/en/colour?sense=abcdef02');
+      expect(copy).not.toHaveBeenCalled();
     });
 
     it('copies the public page opened at the chosen meaning, or the word’s own page', async () => {
-      const element = await render(keyed(), 'en-GB');
+      const element = await render(keyed(), null);
       element.querySelectorAll<HTMLElement>('.sense')[1].click();
       fixture.detectChanges();
       expect(element.querySelectorAll('.sense .share').length).toBe(1);
@@ -779,7 +784,7 @@ describe('DiscoverComponent', () => {
 
     it('says so when the link cannot be copied', async () => {
       copy.and.rejectWith(new Error('denied'));
-      const note = await press(await render(keyed(), 'en-GB'), '.sense');
+      const note = await press(await render(keyed(), null), '.sense');
       expect(note.textContent?.trim()).toBe('Couldn’t copy the link');
     });
 
