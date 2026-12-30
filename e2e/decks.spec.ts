@@ -20,6 +20,7 @@ const item = {key: 'a-key', word: 'drink', definition: 'to take liquid into your
 for (const width of [390, 1280]) {
   test(`build a deck and keep just one meaning at ${width}px`, async ({page}, testInfo) => {
     let saved: object[] = [];
+    let failCount = false;
     await page.setViewportSize({width, height: 820});
     await page.addInitScript(() => localStorage.setItem('current_language', JSON.stringify('EN')));
     await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
@@ -27,6 +28,14 @@ for (const width of [390, 1280]) {
       const path = new URL(request.url()).pathname;
       if (path.endsWith('/users/me')) return route.fulfill({json: user});
       if (path.endsWith('/public/csrf/token')) return route.fulfill({body: 'token'});
+      if (path.endsWith('/study-decks/EN/count')) {
+        if (failCount) return route.fulfill({status: 503, json: {}});
+        const {rules} = request.postDataJSON();
+        if (rules.topic) return route.fulfill({json: {words: 1, meanings: 1}});
+        if (rules.level.length === 2) return route.fulfill({json: {words: 1250, meanings: 1650}});
+        if (rules.level[0] === 'A2') return route.fulfill({json: {words: 0, meanings: 0}});
+        return route.fulfill({json: {words: 1, meanings: 2}});
+      }
       if (path.endsWith('/study-decks/EN/search')) {
         expect(request.postDataJSON().fluent).toBe('UK');
         return route.fulfill({json: {items: [item], total: 1, kept: []}});
@@ -50,10 +59,24 @@ for (const width of [390, 1280]) {
     const button = (name: string) => page.getByRole('button', {name, exact: true});
     await page.getByText('First verbs').click();
     await button('Edit filters').click();
+    const count = page.getByRole('dialog').getByRole('status');
+    await expect(count).toHaveText('1 word · 2 meanings');
+    await button('Clear all').click();
+    await expect(count).toHaveCount(0);
+    await button('A2').click();
+    await expect(count).toHaveText('0 words · 0 meanings');
+    failCount = true;
+    await button('A1').click();
+    await expect(count).toHaveText('Count unavailable');
+    await expect(button('See matches')).toBeEnabled();
+    failCount = false;
+    await button('A2').click();
     await page.getByLabel('Deck name').fill('Tea time');
     await button('A2').click();
+    await expect(count).toHaveText('1,250 words · 1,650 meanings');
     await page.getByLabel('Search filters').fill('Drinks');
     await button('Drinks').click();
+    await expect(count).toHaveText('1 word · 1 meaning');
     await page.screenshot({path: testInfo.outputPath('builder.png')});
     await button('See matches').click();
     await button('Save deck').click();

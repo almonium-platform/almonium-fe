@@ -2,7 +2,7 @@ import {HttpClient} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
-import {Deck, DeckPage, Library, Rules} from './decks';
+import {Deck, DeckCount, DeckPage, Library, Rules} from './decks';
 
 @Injectable({providedIn: 'root'})
 export class DecksService {
@@ -12,6 +12,10 @@ export class DecksService {
 
   library(language: LanguageCode) {
     return this.http.get<Library>(this.base + language, this.options);
+  }
+
+  count(language: LanguageCode, rules: Rules) {
+    return this.http.post<DeckCount>(this.base + language + '/count', {rules}, this.options);
   }
 
   search(language: LanguageCode, fluent: LanguageCode, rules: Rules, offset: number) {

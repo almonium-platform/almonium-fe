@@ -1,20 +1,20 @@
-import {NgTemplateOutlet} from '@angular/common';
+import {DecimalPipe, NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {distinctUntilChanged, Subscription} from 'rxjs';
+import {distinctUntilChanged, Subscription, switchMap, timer} from 'rxjs';
 import {LanguageCode} from '../../models/language.enum';
 import {CardService} from '../../services/card.service';
 import {LanguageNameService} from '../../services/language-name.service';
 import {TargetLanguageDropdownService} from '../../services/target-language-dropdown.service';
 import {UserInfoService} from '../../services/user-info.service';
-import {Deck, DeckPage, describe, Library, Meaning, Rules, toggle} from './decks';
+import {Deck, DeckCount, DeckPage, describe, Library, Meaning, Rules, toggle} from './decks';
 import {DecksService} from './decks.service';
 
 @Component({
   selector: 'app-decks',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet],
+  imports: [FormsModule, RouterLink, NgTemplateOutlet, DecimalPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './decks.component.html',
   styleUrl: './decks.component.less',
@@ -41,11 +41,13 @@ export class DecksComponent {
   protected error = '';
   protected saving = false;
   protected pending = new Set<string>();
-  protected readonly toggle = toggle;
+  protected count?: DeckCount | null;
+  protected counting?: Subscription;
 
   constructor() {
     inject(TargetLanguageDropdownService).currentLanguage$.pipe(distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(language => {
+        if (this.library) this.sheet().nativeElement.close();
         this.language = language;
         this.languageName = this.names.getLanguageName(language);
         this.query = '';
@@ -108,7 +110,32 @@ export class DecksComponent {
   protected edit(deck?: Deck) {
     this.draft = {id: deck?.id, title: deck?.title ?? '', rules: deck?.rules ?? {}};
     this.filter = '';
+    this.updateCount();
     this.sheet().nativeElement.showModal();
+  }
+
+  protected toggle(facet: string, value: string) {
+    this.draft.rules = toggle(this.draft.rules, facet, value);
+    this.updateCount();
+  }
+
+  protected clear() {
+    this.draft.rules = {};
+    this.updateCount();
+  }
+
+  private updateCount() {
+    this.counting?.unsubscribe();
+    this.count = undefined;
+    const {rules} = this.draft;
+    if (!Object.keys(rules).length) return;
+    this.counting = timer(250).pipe(
+      switchMap(() => this.api.count(this.language, rules)),
+      takeUntilDestroyed(this.destroy),
+    ).subscribe({
+      next: count => this.count = count,
+      error: () => this.count = null,
+    });
   }
 
   protected preview() {

@@ -113,7 +113,7 @@
     }
   } @else if (!error) { <p role="status" i18n>Loading decks…</p> }
 </main>
-<dialog #sheet aria-labelledby="builder">
+<dialog #sheet (close)="counting?.unsubscribe()" aria-labelledby="builder">
   <header><h2 id="builder" i18n>Deck filters</h2><button (click)="sheet.close()" i18n>Cancel</button></header>
   <label><span i18n>Deck name</span><input maxlength="80" [(ngModel)]="draft.title" placeholder="My deck" i18n-placeholder></label>
   <p class="hint" i18n>Choose any options within a filter. A meaning must match every filter you use.</p>
@@ -125,7 +125,7 @@
         <div class="chips">
           @for (option of facet.options; track option.id) {
             <button [attr.aria-pressed]="draft.rules[facet.id]?.includes(option.id) ?? false"
-              (click)="draft.rules = toggle(draft.rules, facet.id, option.id)">{{ option.name }}</button>
+              (click)="toggle(facet.id, option.id)">{{ option.name }}</button>
           }
         </div>
       </details>
@@ -133,8 +133,16 @@
   </div>
   <footer>
     @if (describe(draft.rules); as summary) {
-      <small>{{ summary }}</small>
-      <div class="tools"><button (click)="draft.rules = {}" i18n>Clear all</button>
+      <div class="matches">
+        <strong role="status" aria-atomic="true">
+          @if (count; as size) {
+            <ng-container i18n>{size.words, plural, =1 {1 word} other {{{size.words | number}} words}} · {size.meanings, plural, =1 {1 meaning} other {{{size.meanings | number}} meanings}}</ng-container>
+          } @else if (count === null) { <ng-container i18n>Count unavailable</ng-container> }
+          @else { <ng-container i18n>Counting…</ng-container> }
+        </strong>
+        <small>{{ summary }}</small>
+      </div>
+      <div class="tools"><button (click)="clear()" i18n>Clear all</button>
         <button class="primary" (click)="preview()" i18n>See matches</button></div>
     } @else { <p i18n>Choose a filter to see matching meanings.</p> }
   </footer>

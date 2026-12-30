@@ -11,6 +11,7 @@ export interface Meaning {
   example: string | null;
   translation: string | null;
 }
+export interface DeckCount { words: number; meanings: number }
 export interface DeckPage { total: number; items: Meaning[]; kept: string[] }
 
 export function toggle(rules: Rules, facet: string, value: string): Rules {
