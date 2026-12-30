@@ -90,3 +90,16 @@ test('both landing page links point to the Almonium Chrome Web Store listing', a
     await expect(link).toHaveAttribute('href', 'https://chromewebstore.google.com/detail/peapdeiljhemkeifmblpbnegnbfbhhgm');
   }
 });
+
+test.describe('touch screens', () => {
+  test.use({hasTouch: true});
+
+  test('hides both Chrome extension offers on the landing page', async ({page}) => {
+    await page.goto('/');
+    const offers = page.locator('app-root app-landing .extension');
+    await expect(offers).toHaveCount(2);
+    for (const offer of await offers.all()) {
+      await expect(offer).toBeHidden();
+    }
+  });
+});

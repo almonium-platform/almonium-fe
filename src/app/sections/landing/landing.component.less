@@ -117,8 +117,6 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .web-card__foot { display: flex; align-items: center; gap: 16px; margin-top: 10px; border-top: 1px solid #e9e3ea; padding: 12px 18px; font-size: 13px; font-weight: 600; }
 .web-card__save { flex: 1; border-radius: 999px; padding: 9px; background: var(--berry); color: #fff; text-align: center; }
 .web-card__more { color: var(--plum); }
-/* Chrome on a phone or a tablet runs no extensions. */
-@media (pointer: coarse) { .extension { display: none; } }
 
 .review-section { background: #2c2530; color: #f9f6f5; }
 .review-layout { display: flex; flex-direction: column; gap: 44px; }
@@ -235,3 +233,6 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
   .founder { flex-direction: column; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+
+/* Chrome on a phone or a tablet runs no extensions. */
+@media (pointer: coarse) { .extension { display: none; } }
