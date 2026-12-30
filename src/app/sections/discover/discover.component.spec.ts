@@ -85,7 +85,10 @@ describe('DiscoverComponent', () => {
     bookExamplesSpy = jasmine.createSpy('bookExamples').and.callFake(() => bookExamplesAnswer());
     allowance = jasmine.createSpy('contextAllowance').and.returnValue(of({premium: false, remaining: 2}));
     resolveWord = jasmine.createSpy('resolveWord').and.returnValue(of({...lookup, resolutionStatus: 'matched'}));
-    const discoverService = {contextAllowance: allowance, resolveWord, affixes: () => of([{
+    const discoverService = {contextAllowance: allowance, resolveWord,
+      formations: (_language: string, word: string) => of(word === 'happiness'
+        ? [{form: '-ness', kind: 'suffix', base: 'happy', baseAvailable: true}] : []),
+      affixes: () => of([{
       form: '-ness', language: 'en', kind: 'suffix', variants: [], caution: 'Watch the spelling.',
       patterns: [{baseClass: 'adjective', resultClass: 'noun', meaning: 'A quality', productivity: 'Works with many adjectives.',
         examples: [{base: 'happy', word: 'happiness', gloss: 'the state of being happy', baseAvailable: false, wordAvailable: true}]}],
@@ -1476,7 +1479,7 @@ describe('DiscoverComponent', () => {
         providers: [
           provideRouter([]),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({})), queryParamMap: of(convertToParamMap({text: 'word'}))}},
-          {provide: DiscoverService, useValue: {affixes: () => of([]), lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
+          {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
           {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
           {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: of(LanguageCode.FR), setCurrentLanguage}},
@@ -1830,7 +1833,7 @@ describe('DiscoverComponent', () => {
         providers: [
           provideRouter([]),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'Vogel'}))}},
-          {provide: DiscoverService, useValue: {affixes: () => of([]), lookup: localLookupSpy, suggest: () => of([])}},
+          {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: localLookupSpy, suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
           {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
           {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: language$.asObservable(), setCurrentLanguage}},
@@ -1881,7 +1884,7 @@ describe('DiscoverComponent', () => {
         providers: [
           provideRouter([]),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'Vogel'}))}},
-          {provide: DiscoverService, useValue: {affixes: () => of([]), lookup: localLookupSpy, suggest: () => of([])}},
+          {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: localLookupSpy, suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
           {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
           {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: of(LanguageCode.EN), setCurrentLanguage: () => undefined}},
@@ -1922,7 +1925,7 @@ describe('DiscoverComponent', () => {
         providers: [
           provideRouter([]),
           {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({language: 'de'})), queryParamMap: of(convertToParamMap({text: 'bird'}))}},
-          {provide: DiscoverService, useValue: {affixes: () => of([]), lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
+          {provide: DiscoverService, useValue: {affixes: () => of([]), formations: () => of([]), lookup: jasmine.createSpy('lookup').and.returnValue(of(redirected)), suggest: () => of([])}},
           {provide: EntryReportService, useValue: {report: () => of({id: 'r1'})}},
           {provide: CardService, useValue: {createCard: () => of({id: 'c1'}), deleteCard: () => of(void 0), getCardsInLanguage: () => of([])}},
           {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: language$.asObservable(), setCurrentLanguage}},

@@ -13,14 +13,14 @@
   @for (example of examples(); track $index) {
     <p class="formation">
       <span class="label" i18n>Word formation</span>
-      @if (example.entry.kind === 'prefix') {
-        <a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a><span class="plus">+</span>
+      @if (example.kind === 'prefix') {
+        <a [routerLink]="path()" [queryParams]="{text: example.form}">{{ example.form }}</a><span class="plus">+</span>
       }
-      @if (example.pair.baseAvailable) {
-        <a [routerLink]="path()" [queryParams]="{text: example.pair.base}">{{ example.pair.base }}</a>
-      } @else { <span>{{ example.pair.base }}</span> }
-      @if (example.entry.kind !== 'prefix') {
-        <span class="plus">+</span><a [routerLink]="path()" [queryParams]="{text: example.entry.form}">{{ example.entry.form }}</a>
+      @if (example.baseAvailable) {
+        <a [routerLink]="path()" [queryParams]="{text: example.base}">{{ example.base }}</a>
+      } @else { <span>{{ example.base }}</span> }
+      @if (example.kind !== 'prefix') {
+        <span class="plus">+</span><a [routerLink]="path()" [queryParams]="{text: example.form}">{{ example.form }}</a>
       }
     </p>
   }

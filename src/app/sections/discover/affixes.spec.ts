@@ -1,4 +1,4 @@
-import {affixIn, affixQuery, formations, matchingGuides, parseAffixes} from './affixes';
+import {affixIn, affixQuery, matchingGuides, parseAffixes, parseFormations} from './affixes';
 
 describe('affix lookup', () => {
   it('accepts marked spellings across scripts and leaves ordinary words alone', () => {
@@ -21,8 +21,9 @@ describe('affix lookup', () => {
     expect(matchingGuides(entries, 'an-')).toEqual([entries[1], entries[0]]);
     expect(() => parseAffixes([{...entries[0], variants: [{}]}], 'DE')).toThrow();
     expect(() => parseAffixes([{...entries[0], kind: 'circumfix'}], 'DE')).toThrow();
-    const repeated = {...entries[0], patterns: [...entries[0].patterns, ...entries[0].patterns]};
-    expect(formations([repeated], 'anX').length).toBe(1);
+    const link = {form: 'an-', kind: 'prefix' as const, base: 'X', baseAvailable: false};
+    expect(parseFormations([link], 'DE')).toEqual([link]);
+    expect(() => parseFormations([{...link, kind: 'suffix'}], 'DE')).toThrow();
   });
 
   it('highlights visible letters on either or both sides of a named result', () => {

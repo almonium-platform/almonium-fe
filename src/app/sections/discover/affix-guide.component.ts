@@ -5,7 +5,7 @@ import {RouterLink} from '@angular/router';
 import {catchError, of, startWith, switchMap} from 'rxjs';
 import {LanguageCode} from '../../models/language.enum';
 import {DiscoverService} from './discover.service';
-import {affixIn, formations, matchingGuides} from './affixes';
+import {affixIn, matchingGuides} from './affixes';
 
 @Component({
   selector: 'app-affix-guide',
@@ -20,9 +20,9 @@ export class AffixGuideComponent {
   readonly word = input<string | null>(null);
   private readonly service = inject(DiscoverService);
   protected readonly attempt = signal(0);
-  private readonly request = computed(() => ({language: this.language(), attempt: this.attempt()}));
+  private readonly request = computed(() => ({language: this.language(), attempt: this.attempt(), word: this.word()}));
   protected readonly catalogue = toSignal(toObservable(this.request).pipe(
-    switchMap(({language}) => this.service.affixes(language).pipe(startWith(undefined), catchError(() => of(null)))),
+    switchMap(({language, word}) => word ? of([]) : this.service.affixes(language).pipe(startWith(undefined), catchError(() => of(null)))),
   ));
   protected readonly selected = computed(() => matchingGuides(this.catalogue() ?? [], this.form()));
   protected readonly groups = computed(() => {
@@ -33,7 +33,11 @@ export class AffixGuideComponent {
       {title: $localize`Circumfixes`, entries: entries.filter(entry => entry.kind === 'circumfix')},
     ].filter(group => group.entries.length);
   });
-  protected readonly examples = computed(() => formations(this.catalogue() ?? [], this.word() ?? ''));
+  protected readonly examples = toSignal(toObservable(this.request).pipe(
+    switchMap(({language, word}) => word ? this.service.formations(language, word).pipe(
+      startWith([]), catchError(() => of([])),
+    ) : of([])),
+  ));
   private readonly firstGuide = viewChild<ElementRef<HTMLElement>>('guide');
 
   constructor() {
