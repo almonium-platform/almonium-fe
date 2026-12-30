@@ -18,8 +18,13 @@ describe('LandingContextComponent', () => {
     return {host, words, click, tap, lit, answer};
   }
 
-  it('opens on a piece of an idiom with every piece lit and both answers shown', () => {
-    const {host, lit, answer} = setup();
+  it('opens on the phrasal verb in the introduction and compares both readings of the idiom', () => {
+    const {host, lit, answer, click} = setup();
+    expect(host.querySelector('.context-sentence')?.textContent).toBe('She turned the job down.');
+    expect(lit()).toEqual(['turned', 'down']);
+    expect(host.querySelector('.tapped')?.textContent).toBe('down');
+    expect(answer('here')).toContain('to refuse an offer');
+    click(host.querySelector<HTMLButtonElement>('.context-picker button')!);
     expect(host.querySelector('.context-sentence')?.textContent).toBe('She took everything he did for granted.');
     expect(lit()).toEqual(['took', 'for', 'granted']);
     expect(host.querySelector('.tapped')?.textContent).toBe('granted');
@@ -29,7 +34,8 @@ describe('LandingContextComponent', () => {
   });
 
   it('answers for the piece that was tapped, and keeps the expression', () => {
-    const {tap, lit, answer} = setup();
+    const {host, click, tap, lit, answer} = setup();
+    click(host.querySelector<HTMLButtonElement>('.context-picker button')!);
     tap('took');
     expect(lit()).toEqual(['took', 'for', 'granted']);
     expect(answer('alone')).toContain('to reach out and get hold of something');
@@ -37,7 +43,8 @@ describe('LandingContextComponent', () => {
   });
 
   it('shows one answer for a word that stands by itself', () => {
-    const {host, tap, lit, answer} = setup();
+    const {host, tap, lit, answer, click} = setup();
+    click(host.querySelector<HTMLButtonElement>('.context-picker button')!);
     tap('did');
     expect(lit()).toEqual(['did']);
     expect(answer('alone')).toBeNull();

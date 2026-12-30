@@ -118,10 +118,10 @@ const SENTENCES: Sentence[] = [
 })
 export class LandingContextComponent {
   protected readonly sentences = SENTENCES;
-  protected readonly index = signal(0);
+  protected readonly index = signal(1);
   protected readonly sentence = computed(() => SENTENCES[this.index()]);
   /** The tapped word, as a place among the sentence's tokens. */
-  protected readonly picked = signal(SENTENCES[0].start);
+  protected readonly picked = signal(this.sentence().start);
   protected readonly word = computed(() => this.sentence().tokens[this.picked()]);
   protected readonly unit = computed(() => this.sentence().units[this.word().unit!]);
   /** What the tapped word answers on its own, when it is one piece of an expression. */

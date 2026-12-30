@@ -381,6 +381,25 @@ describe('DiscoverComponent', () => {
       expect(view.querySelector('.resolve-context')?.textContent).toContain('Explain all words and phrases');
     });
 
+    it('opens one piece without context or a new analysis and restores the phrase from memory', async () => {
+      const context = 'She turned the job down';
+      const phrase = {...lookupOf([]), entry: 'turn down', sourceContext: context, resolutionStatus: 'matched' as const,
+        contextParts: [[4, 10], [19, 23]] as [number, number][]};
+      const view = await render(phrase, 'en-GB', {...word, text: 'down', context, wordStart: '19'}, {...lookupOf([]), entry: 'down'});
+      const words = view.querySelectorAll<HTMLButtonElement>('.phrase-words button');
+      expect(Array.from(words, b => b.textContent)).toEqual(['turned', 'down']);
+      words[1].click();
+      fixture.detectChanges();
+      expect(lookupSpy.calls.mostRecent().args).toEqual(['down', LanguageCode.EN, LanguageCode.UK, undefined, false]);
+      expect(view.querySelector('.context-answer, app-word-context-menu, blockquote')).toBeNull();
+      view.querySelector<HTMLButtonElement>('.sentence-card > .correction-action')!.click();
+      fixture.detectChanges();
+      expect(view.querySelector('.context-answer')).not.toBeNull();
+      expect(view.querySelectorAll('blockquote mark').length).toBe(2);
+      expect(lookupSpy).toHaveBeenCalledTimes(2);
+      expect(resolveWord).not.toHaveBeenCalled();
+    });
+
     it('keeps unmatched results neutral', async () => {
       const view = await render({...lookupOf([]), resolutionStatus: 'unmatched'}, 'en-GB', word);
       expect(view.querySelector('.sense.selected')).toBeNull();

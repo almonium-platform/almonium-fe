@@ -167,6 +167,15 @@ app-word-context-action { margin-top: .5rem; }
   .section-label { margin: 0; }
   div { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; font: 18px/1.5 var(--font-family-reading); }
   strong { color: var(--brand-primary); }
+  .phrase-words {
+    margin-top: .45rem; gap: .35rem; align-items: center; font: 14px/1.4 var(--font-family-ui);
+    small { font: inherit; margin-inline-end: .35rem; }
+    button {
+      padding: .4rem .9rem; border: 1px solid var(--hairline-color); border-radius: 999px;
+      color: var(--brand-primary); background: var(--card-color); font: inherit; font-weight: 600; cursor: pointer;
+      &:hover { border-color: currentColor; }
+    }
+  }
 }
 .sentence-card small { color: var(--metadata-color); }
 .loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); }

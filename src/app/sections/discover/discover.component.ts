@@ -80,6 +80,7 @@ interface WordTarget {
   resolved?: boolean;
   senseId?: string;
   unit?: SentencePart['unit'];
+  phrase?: DiscoverLookup;
 }
 
 @Component({
@@ -234,7 +235,7 @@ export class DiscoverComponent implements OnInit {
 
   protected activeToken(sentence: string, start: number): boolean {
     if (this.context !== sentence) return false;
-    const parts = !this.loading && this.lookup?.contextParts;
+    const parts = !this.loading && (this.wordTarget?.phrase ?? this.lookup)?.contextParts;
     return parts && parts.length ? parts.some(([a, b]) => a <= start && start < b) : this.wordTarget?.wordStart === start;
   }
   /** The language the field was set to before a breakdown found the text plainly in another. */
@@ -725,7 +726,35 @@ export class DiscoverComponent implements OnInit {
     });
   }
 
+  protected get phraseWords(): string[] {
+    const marks = this.contextMarks;
+    if (!marks || marks.length < 2) return [];
+    return [...new Set(marks.map(m => this.context.slice(m.start, m.start + m.length)))];
+  }
+
+  protected wordAlone(word: string, target: WordTarget, phrase: DiscoverLookup): void {
+    this.wordLookup?.unsubscribe();
+    this.stopWaiting();
+    this.errorMessage = '';
+    this.loading = true;
+    this.wordLookup = this.discoverService.lookup(word, target.language, this.translationLanguage(target.language), undefined, false)
+      .pipe(finalize(() => this.loading = false), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: sheet => {
+          this.wordTarget = {...target, phrase};
+          this.showLookup(sheet);
+        },
+        error: error => this.errorMessage = getErrorMessage(error, $localize`Could not load the dictionary entry.`),
+      });
+  }
+
+  protected backToPhrase(target: WordTarget, phrase: DiscoverLookup): void {
+    this.wordTarget = {...target, phrase: undefined};
+    this.showLookup(phrase, target.senseId);
+  }
+
   protected get contextMatch(): DiscoverSense | undefined {
+    if (this.wordTarget?.phrase) return undefined;
     if (this.lookup?.resolutionStatus === 'matched') return this.lookup.senses[0];
     const key = this.wordTarget?.senseId;
     return key ? this.lookup?.senses.find(sense => sense.key === key) : undefined;
@@ -991,7 +1020,7 @@ export class DiscoverComponent implements OnInit {
 
   /** A dictionary ranking alone says nothing about the meaning in this sentence. */
   private defaultRow(): number {
-    if (!this.wordTarget || this.contextMatch) return 0;
+    if (!this.wordTarget || this.wordTarget.phrase || this.contextMatch) return 0;
     return this.senseRows.length === 1 && this.lookup?.resolutionStatus !== 'unmatched' && !this.wordTarget.resolved ? 0 : -1;
   }
 
