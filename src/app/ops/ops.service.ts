@@ -277,6 +277,11 @@ export class OpsService {
     return this.http.delete(url, {withCredentials: true});
   }
 
+  seedEnglishReviews(userId: string): Observable<{added: number; skipped: number; reviews: number}> {
+    const url = `${AppConstants.OPS_URL}/users/${userId}/review/seed-english`;
+    return this.http.post<{added: number; skipped: number; reviews: number}>(url, {}, {withCredentials: true});
+  }
+
   /**
    * Hands back the once-a-month active-language switch, whatever the calendar says.
    */

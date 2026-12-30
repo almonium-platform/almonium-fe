@@ -25,6 +25,15 @@ describe('OpsService', () => {
     request.flush({googleTranslations});
   });
 
+  it('seeds English reviews on the chosen account with the session cookie', () => {
+    const result = {added: 63, skipped: 1, reviews: 159};
+    service.seedEnglishReviews('u1').subscribe(value => expect(value).toEqual(result));
+    const request = http.expectOne(`${AppConstants.OPS_URL}/users/u1/review/seed-english`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBeTrue();
+    request.flush(result);
+  });
+
   it('deletes a user account with the session cookie', () => {
     service.deleteUser('u1').subscribe();
     const request = http.expectOne(`${AppConstants.OPS_URL}/users/u1`);

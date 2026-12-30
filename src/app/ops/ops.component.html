@@ -135,7 +135,7 @@
         <span class="ops-card__step">01</span>
         <div>
           <h2 id="lookup-title">Find a user</h2>
-          <p>Search by email to load their current access and user ID.</p>
+          <p>Search by email to manage access or add sample English reviews.</p>
         </div>
       </div>
 
@@ -182,6 +182,25 @@
               <span class="ops-summary__status-dot" aria-hidden="true"></span>
               <span>No active grant — access comes from their plan.</span>
             </div>
+          }
+        </div>
+        <div class="ops-maintenance">
+          <strong>English review history</strong>
+          <p>English must be active. Adds up to 64 words and 160 simulated reviews. Existing words are skipped.</p>
+          @if (seedingReviews) {
+            <p role="status">Adding sample reviews…</p>
+          } @else if (confirmSeedFor === lookupResult.id) {
+            <div class="ops-confirm">
+              <p>Add permanent sample data to <strong>{{ lookupResult.email }}</strong>? It counts in their queue and statistics.</p>
+              <div class="ops-form__actions">
+                <button class="ops-button ops-button--primary" type="button" (click)="seedReviews(lookupResult)">Yes, add reviews</button>
+                <button class="ops-button ops-button--quiet" type="button" (click)="confirmSeedFor = null">Cancel</button>
+              </div>
+            </div>
+          } @else if (!lookingUp) {
+            <button class="ops-button ops-button--quiet" type="button" (click)="confirmSeedFor = lookupResult.id">
+              Add sample English reviews
+            </button>
           }
         </div>
       }

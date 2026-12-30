@@ -138,6 +138,8 @@ export class OpsComponent implements OnInit {
 
   protected lookingUp = false;
   protected submitting = false;
+  protected seedingReviews = false;
+  protected confirmSeedFor: string | null = null;
   protected clearingSwitchCooldown = false;
   protected deletingUser = false;
   /** Deleting an account cannot be undone, so it asks twice. */
@@ -152,6 +154,7 @@ export class OpsComponent implements OnInit {
       return;
     }
     const email = this.lookupForm.controls.email.value;
+    this.confirmSeedFor = null;
     this.lookingUp = true;
     this.opsService.findUserByEmail(email)
       .pipe(finalize(() => this.lookingUp = false))
@@ -166,6 +169,26 @@ export class OpsComponent implements OnInit {
           this.notify(getErrorMessage(error, 'No user found with that email'), 'negative');
         },
       });
+  }
+
+  protected seedReviews(target: OpsUserSummary): void {
+    if (this.seedingReviews || this.confirmSeedFor !== target.id) {
+      return;
+    }
+    this.confirmSeedFor = null;
+    this.recentAuthGuardService.guardAction(() => {
+      if (this.lookupResult?.id !== target.id || this.lookingUp || this.seedingReviews) {
+        return;
+      }
+      this.seedingReviews = true;
+      this.opsService.seedEnglishReviews(target.id)
+        .pipe(finalize(() => this.seedingReviews = false))
+        .subscribe({
+          next: ({added, skipped, reviews}) => this.notify(
+            `Added ${added} words and ${reviews} reviews for ${target.email}. Skipped ${skipped} existing words.`, 'positive'),
+          error: error => this.notify(getErrorMessage(error, 'Failed to add English reviews'), 'negative'),
+        });
+    }, false, 'Add reviews');
   }
 
   protected onGrant(): void {
