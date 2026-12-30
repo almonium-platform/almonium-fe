@@ -3682,7 +3682,6 @@
     "7679999902875474902": "When an entry is missing, Discover can use its published spelling index to point a known inflection to its headword. The evidence count also includes languages measured offline.",
     "2584999818755296173": "Discover can use the surrounding passage to identify the word or expression you meant. Studio accepts books in these languages.",
     "5626324375010852147": "Tested voice and recorded audio",
-    "1616978732407529341": "The tested voice is the engine used in pronunciation trials. Recorded audio means at least one dictionary pronunciation has a verified clip. Where a clip is missing, playback can use a voice on your device.",
     "1126495197865779003": "A voice normally guesses a pronunciation from the spelling, and for a word like {$START_EMPHASISED_TEXT}read{$CLOSE_EMPHASISED_TEXT} or {$START_EMPHASISED_TEXT}record{$CLOSE_EMPHASISED_TEXT} it can guess the wrong one. Here the voice is given the same IPA you see on the page. “Sounds and stress” means we heard it say those sounds with the stress where the IPA marks it. “Sounds” means the sounds follow and the stress was not obeyed or not judged. “Reads the spelling only” means no engine we tried follows IPA for that language, so the audio and the transcription can disagree.",
     "856590851750486335": "How the pronunciation column was tested: each voice was sent a made-up word whose IPA spelled a different word than its text. A voice that says the IPA’s word follows the IPA; a voice that says the text does not. The stress was then moved from syllable to syllable and listened to. An engine accepting the request counted for nothing; only what was heard did.",
     "857772228948241105": "Sounds and stress",
@@ -3944,7 +3943,6 @@
     "4283797111543770842": "{$INTERPOLATION} of {$INTERPOLATION_1} languages",
     "1935565622498361824": "Filter languages",
     "2083290832878720598": "Loading language counts",
-    "6251512272456524392": "Book and entry counts come from the public catalogue and dictionary. Technical details updated {$INTERPOLATION}.",
     "1610736914825206864": "Column guide",
     "10319814532477826": "Book counts unavailable.",
     "6276904913363976430": "Dictionary counts unavailable.",
@@ -3989,6 +3987,12 @@
     "3060618346224218135": "Sounds (no word stress)",
     "3097269798920322906": "Compare books, dictionary entries, text analysis and speech across {$count} languages.",
     "2680102459084948113": "Distinct works · {$INTERPOLATION}",
-    "8850684954620501196": "Entries · {$INTERPOLATION}"
+    "8850684954620501196": "Entries · {$INTERPOLATION}",
+    "3848743739498998555": "Each visit checks the catalogue, dictionary and Studio. Voice tests, spelling lookup and Wiktionary figures reflect the December 2026 review.",
+    "1703497420137521364": "Studio coverage unavailable. Model and writer support is unknown.",
+    "41661960051084136": "Audio production",
+    "176079749190390862": "Audio production · {$INTERPOLATION}",
+    "3828144470585436701": "The tested voice is the engine used in pronunciation trials. Audio production shows which languages Studio can record today. Recorded audio means the December review found a verified dictionary clip. Where a clip is missing, playback can use a voice on your device.",
+    "4467323362722952678": "Unknown"
   }
 }

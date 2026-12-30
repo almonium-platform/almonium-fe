@@ -32,16 +32,9 @@ describe('language capabilities', () => {
     expect(english.recordedAudio).toBeTrue();
   });
 
-  it('distinguishes an indexed language, existing entries and a writer', () => {
+  it('distinguishes indexed spellings from independent senses', () => {
     const russian = LANGUAGE_CAPABILITIES.find(row => row.code === LanguageCode.RU)!;
     expect(russian.suggestions).toBeGreaterThan(0);
-    expect(russian.headwords).toBeGreaterThan(0);
-    expect(russian.premiumRequests).toBeTrue();
-    expect(LANGUAGE_CAPABILITIES.filter(row => row.premiumRequests).length).toBe(12);
-    const trials = LANGUAGE_CAPABILITIES.filter(row => row.trialWriter);
-    expect(trials.map(row => row.code).sort()).toEqual([LanguageCode.JA, LanguageCode.KO, LanguageCode.ZH]);
-    expect(trials.every(row => !row.premiumRequests)).toBeTrue();
-    expect(LANGUAGE_CAPABILITIES.filter(row => row.bookLanguage).length).toBe(35);
     for (const row of LANGUAGE_CAPABILITIES) {
       expect(row.withOwnSense).withContext(row.code).toBeLessThanOrEqual(row.suggestions);
     }
@@ -65,6 +58,23 @@ describe('LanguagesComponent', () => {
     fixture = TestBed.createComponent(LanguagesComponent);
     fixture.detectChanges();
     page = fixture.nativeElement as HTMLElement;
+  });
+
+  const studio = () => http.expectOne('https://studio.almonium.com/api/v1/public/languages/');
+
+  it('keeps technical filters unavailable until confirmed and shows outages separately', () => {
+    expect(button('Live writer').disabled).toBeTrue();
+    const request = studio();
+    expect(request.request.withCredentials).toBeFalse();
+    request.flush(null, {status: 503, statusText: 'Unavailable'});
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Studio coverage unavailable');
+    expect(page.querySelector('tbody')?.textContent).toContain('Unknown');
+    expect(button('spaCy').disabled).toBeTrue();
+    expect(button('Books').disabled).toBeFalse();
+    page.querySelector<HTMLButtonElement>('tbody th button')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('.details')?.textContent).not.toContain('No writer');
   });
 
   const button = (label: string) => Array.from(page.querySelectorAll<HTMLButtonElement>('button')).find(item => item.textContent.trim().startsWith(label))!;
@@ -98,6 +108,8 @@ describe('LanguagesComponent', () => {
 
   it('counts works once per language and combines live counts with writer filters', () => {
     http.expectOne(`${AppConstants.PUBLIC_URL}/lexicon/coverage`).flush([{language: 'EN', entries: 641}]);
+    studio().flush({HU: {writer: 'trial'}, EN: {writer: 'live'}});
+    fixture.detectChanges();
     button('Books').click();
     fixture.detectChanges();
     expect(rowNames().length).toBe(2);
@@ -113,11 +125,18 @@ describe('LanguagesComponent', () => {
 
   it('keeps model support visible when entry counts fail and distinguishes language resources', () => {
     http.expectOne(`${AppConstants.PUBLIC_URL}/lexicon/coverage`).flush(null, {status: 503, statusText: 'Unavailable'});
+    studio().flush({
+      HU: {model: 'hu_new_model', bookLanguage: true, headwordSource: 'model'},
+      HR: {simplemmaCode: 'hbs'},
+      JA: {model: 'ja_model', headwordSource: 'tokenizer'},
+      ZH: {model: 'zh_model', headwordSource: 'surface'},
+      TR: {model: null},
+    });
     button('Book analysis').click();
     fixture.detectChanges();
     expect(page.textContent).toContain('Dictionary counts unavailable');
     const row = (name: string) => Array.from(page.querySelectorAll('tbody tr')).find(item => item.querySelector('th')?.textContent?.includes(name))!;
-    expect(row('Hungarian').textContent).toContain('hu_core_news_md');
+    expect(row('Hungarian').textContent).toContain('hu_new_model');
     expect(row('Croatian').textContent).toContain('hbs');
     expect(row('Japanese').textContent).toContain('SudachiPy');
     expect(row('Chinese').textContent).toContain('Surface form');

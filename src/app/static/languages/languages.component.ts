@@ -8,7 +8,7 @@ import {AppConstants} from '../../app.constants';
 import {ReadService} from '../../sections/read/read.service';
 import {languageCounts} from '../../sections/read/shelf-filter';
 import {Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core';
-import {DatePipe, DecimalPipe} from '@angular/common';
+import {DecimalPipe} from '@angular/common';
 import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
 import {PageSeoService} from '../../shared/seo/page-seo.service';
 import {LanguageNameService} from '../../services/language-name.service';
@@ -16,7 +16,6 @@ import {
   CapabilityStatus,
   IpaMatch,
   LANGUAGE_CAPABILITIES,
-  LANGUAGE_CAPABILITIES_UPDATED,
   LanguageCapability,
 } from './language-capabilities';
 
@@ -24,7 +23,20 @@ type SortKey = 'speakers' | 'name' | 'books' | 'entries';
 type View = 'overview' | 'dictionary' | 'analysis' | 'speech';
 type Filter = 'books' | 'writers' | 'model' | 'voice' | 'imports' | 'frequency' | 'simplemma' | 'trials';
 
-interface LanguageRow extends LanguageCapability {
+// All three web environments describe the same published library and its production Studio.
+const STUDIO_LANGUAGES = 'https://studio.almonium.com/api/v1/public/languages/';
+
+interface StudioLanguage {
+  bookLanguage: boolean;
+  model: string | null;
+  headwordSource: 'surface' | 'tokenizer' | 'model' | null;
+  simplemmaCode: string | null;
+  frequencyCode: string | null;
+  writer: 'live' | 'trial' | null;
+  audioProduction: boolean;
+}
+
+interface LanguageRow extends LanguageCapability, Partial<StudioLanguage> {
   name: string;
   speakers: string;
 }
@@ -37,7 +49,7 @@ interface LanguageRow extends LanguageCapability {
  */
 @Component({
   selector: 'app-languages',
-  imports: [EmblemComponent, RouterLink, DatePipe, DecimalPipe, PublicFooterComponent],
+  imports: [EmblemComponent, RouterLink, DecimalPipe, PublicFooterComponent],
   templateUrl: './languages.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './languages.component.less',
@@ -67,36 +79,42 @@ export class LanguagesComponent implements OnInit, OnDestroy {
     map(counts => new Map(counts.map(item => [item.language.toUpperCase(), item.entries]))),
     catchError(() => of(null)),
   ));
-  protected readonly updated = LANGUAGE_CAPABILITIES_UPDATED;
+  protected readonly studio = toSignal(inject(HttpClient).get<Record<string, StudioLanguage>>(
+    STUDIO_LANGUAGES, {withCredentials: false, timeout: 10000},
+  ).pipe(catchError(() => of(null))));
+  protected readonly unknown = computed(() => this.studio() === null ? $localize`Unknown` : '');
   protected readonly sortKey = signal<SortKey>('speakers');
 
 
-  private readonly all: LanguageRow[] = LANGUAGE_CAPABILITIES.map(row => ({
+  private readonly all = computed<LanguageRow[]>(() => LANGUAGE_CAPABILITIES.map(row => ({
+    ...this.studio()?.[row.code],
     ...row,
     name: this.languageNames.getLanguageName(row.code),
     speakers: this.speakersLabel(row.nativeSpeakersMillions),
-  }));
+  })));
 
-  protected readonly total = this.all.length;
+  protected readonly total = LANGUAGE_CAPABILITIES.length;
   protected readonly options = [
     {key: 'books', label: $localize`Books`, matches: (row: LanguageRow) => !!this.books()?.get(row.code)},
-    {key: 'writers', label: $localize`Live writer`, matches: (row: LanguageRow) => row.premiumRequests},
-    {key: 'trials', label: $localize`Trial writer`, matches: (row: LanguageRow) => row.trialWriter},
-    {key: 'imports', label: $localize`Book imports`, matches: (row: LanguageRow) => row.bookLanguage},
+    {key: 'writers', label: $localize`Live writer`, matches: (row: LanguageRow) => row.writer === 'live'},
+    {key: 'trials', label: $localize`Trial writer`, matches: (row: LanguageRow) => row.writer === 'trial'},
+    {key: 'imports', label: $localize`Book imports`, matches: (row: LanguageRow) => !!row.bookLanguage},
     {key: 'model', label: 'spaCy', matches: (row: LanguageRow) => !!row.model},
     {key: 'simplemma', label: 'simplemma', matches: (row: LanguageRow) => !!row.simplemmaCode},
     {key: 'frequency', label: 'wordfreq', matches: (row: LanguageRow) => !!row.frequencyCode},
     {key: 'voice', label: $localize`Tested voice`, matches: (row: LanguageRow) => !!row.voice.engine},
   ] as const;
   protected readonly facets = computed(() => this.options.map(option => ({
-    ...option, count: this.all.filter(option.matches).length,
+    ...option,
+    available: option.key === 'books' ? !!this.books() : option.key === 'voice' || !!this.studio(),
+    count: this.all().filter(option.matches).length,
   })));
 
   protected readonly rows = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
     const selected = this.options.filter(option => this.filters().has(option.key));
     const exact = (row: LanguageRow) => row.code.toLowerCase() === query;
-    const rows = this.all.filter(row => selected.every(option => option.matches(row)) &&
+    const rows = this.all().filter(row => selected.every(option => option.matches(row)) &&
       (!query || row.name.toLocaleLowerCase().includes(query) || exact(row) ||
         (row.model ?? '').includes(query) || this.lemma(row).toLowerCase().includes(query)));
     const key = this.sortKey();
@@ -112,11 +130,17 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   });
 
   protected lemma(row: LanguageRow): string {
+    if (!this.studio()) return this.unknown();
     if (!row.model) return '—';
-    if (row.code === LanguageCode.ZH) return $localize`Surface form`;
-    if (row.code === LanguageCode.JA) return 'SudachiPy';
+    if (row.headwordSource === 'surface') return $localize`Surface form`;
+    if (row.headwordSource === 'tokenizer') return 'SudachiPy';
     if (row.code === LanguageCode.KO) return $localize`spaCy + stem rules`;
     return row.code === LanguageCode.HU ? 'HuSpaCy' : 'spaCy';
+  }
+
+  protected support(enabled: boolean | undefined): string {
+    if (!this.studio()) return this.unknown();
+    return enabled ? this.statusLabels.live : '—';
   }
 
   protected toggle(key: Filter): void {

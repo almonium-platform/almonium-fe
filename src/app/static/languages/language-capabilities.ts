@@ -4,8 +4,7 @@ import {LanguageCode} from '../../models/language.enum';
 /**
  * What Almonium can do in each language, as one table the public `/languages` page renders.
  *
- * This file is the thing to edit as the linguistic core lands: move a cell from `planned` to
- * `ready` when the capability is built and verified, and to `live` when a learner can use it.
+ * Studio reports model, writer and resource support on each visit.
  * The pronunciation columns come from listening tests recorded in
  * `almonium-be/docs/TTS_IPA_FINDINGS.md`; do not mark an engine as following IPA on its
  * documentation alone, only after the audio was heard.
@@ -54,18 +53,9 @@ export interface LanguageCapability {
   /** The voice picked for word audio, where one exists. */
   voice: {status: CapabilityStatus; engine?: VoiceEngine};
   ipaMatch: IpaMatch;
-  /** Book analysis pipeline and language data available to Studio. */
-  model?: string;
-  frequencyCode?: string;
-  simplemmaCode?: string;
-  /** A stored dictionary entry with senses and a level per sense. */
-  headwords: number;
   suggestions: number;
   withOwnSense: number;
-  bookLanguage: boolean;
   indexedFormLookup: boolean;
-  premiumRequests: boolean;
-  trialWriter: boolean;
   recordedAudio: boolean;
 }
 
@@ -164,51 +154,22 @@ const PRONUNCIATION: Partial<Record<LanguageCode, Pronunciation>> = {
   SW: ['Google Chirp 3 HD', 'not-followed'],
 };
 
-// Studio docs/LANGUAGES.md and the worker's pinned wheels. A blank sentencizer cannot analyse vocabulary.
-const MODELS: Partial<Record<LanguageCode, string>> = {
-  CA: 'ca_core_news_sm', DA: 'da_core_news_sm', DE: 'de_core_news_sm', EL: 'el_core_news_sm',
-  EN: 'en_core_web_sm', ES: 'es_core_news_sm', FI: 'fi_core_news_sm', FR: 'fr_core_news_sm',
-  HR: 'hr_core_news_sm', HU: 'hu_core_news_md', IT: 'it_core_news_sm', JA: 'ja_core_news_sm',
-  KO: 'ko_core_news_sm', LT: 'lt_core_news_sm', MK: 'mk_core_news_sm', NL: 'nl_core_news_sm',
-  NO: 'nb_core_news_sm', PL: 'pl_core_news_sm', PT: 'pt_core_news_sm', RO: 'ro_core_news_sm',
-  RU: 'ru_core_news_sm', SL: 'sl_core_news_sm', SV: 'sv_core_news_sm', UK: 'uk_core_news_sm', ZH: 'zh_core_web_sm',
-};
-
-// Installed data, including languages outside the book registry. Resolve the aliases Studio uses.
-const WORDFREQ = new Set('ar bg bn ca cs da de el en es fa fi fil fr he hi hu id is it ja ko lt lv mk ms nb nl pl pt ro ru sh sk sl sv ta tr uk ur vi zh'.split(' '));
-const SIMPLEMMA = new Set('ast bg ca cs cy da de el en enm eo es et fa fi fr ga gd gl gv hbs hi hu hy id is it ka la lb lt lv mk ms nb nl nn pl pt ro ru se sk sl sq sv sw tl tr uk'.split(' '));
-
-// Studio's book registry also defines the languages supported by passage resolution.
-const BOOK_LANGUAGES = new Set('BG CA CS DA DE EL EN ES ET FI FR GA HR HU IS IT JA KO LT LV MK MT NL NO PL PT RO RU SK SL SR SV TR UK ZH'.split(' '));
 // Language snapshots currently loaded in the dictionary service’s spelling table.
 const SPELLING_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT']);
-// The languages Studio's writers write (its prompting.TARGET_LANGUAGES); the dictionary service's WRITER_LANGUAGES.
-const WRITER_LANGUAGES = new Set(['DE', 'EN', 'ES', 'FR', 'IT', 'PT', 'NL', 'PL', 'RU', 'SV', 'TR', 'UK']);
-// Studio's PILOT_LANGUAGES.
-const TRIAL_WRITERS = new Set(['JA', 'KO', 'ZH']);
 const RECORDED_AUDIO = new Set(['DE', 'EN', 'ES', 'FR']);
 
 function capabilityOf(code: LanguageCode): LanguageCapability {
   const [nativeSpeakersMillions, ethnologue] = SPEAKERS[code];
-  const language = code === LanguageCode.NO ? 'nb' : code.toLowerCase();
-  const frequency = code === LanguageCode.HR ? 'sh' : language;
-  const lemma = code === LanguageCode.HR ? 'hbs' : language;
   const pronunciation = PRONUNCIATION[code];
-  const [suggestions, withOwnSense, headwords] = DISCOVER_INVENTORY[code] ?? [0, 0, 0];
+  const [suggestions, withOwnSense] = DISCOVER_INVENTORY[code] ?? [0, 0, 0];
   return {
     code,
     nativeSpeakersMillions,
     speakersFromEthnologue: ethnologue === true,
     voice: pronunciation ? {status: 'ready', engine: pronunciation[0]} : {status: 'none'},
     ipaMatch: pronunciation ? pronunciation[1] : 'untested',
-    model: MODELS[code],
-    frequencyCode: WORDFREQ.has(frequency) ? frequency : undefined,
-    simplemmaCode: SIMPLEMMA.has(lemma) ? lemma : undefined,
-    headwords, suggestions, withOwnSense,
-    bookLanguage: BOOK_LANGUAGES.has(code),
+    suggestions, withOwnSense,
     indexedFormLookup: SPELLING_LANGUAGES.has(code),
-    premiumRequests: WRITER_LANGUAGES.has(code),
-    trialWriter: TRIAL_WRITERS.has(code),
     recordedAudio: RECORDED_AUDIO.has(code),
   };
 }
@@ -216,6 +177,3 @@ function capabilityOf(code: LanguageCode): LanguageCapability {
 /** One row per language the app lists, in the enum's order. */
 export const LANGUAGE_CAPABILITIES: readonly LanguageCapability[] =
   (Object.values(LanguageCode) as LanguageCode[]).map(capabilityOf);
-
-/** The date the table last changed, not the deploy date: bump it with the data. */
-export const LANGUAGE_CAPABILITIES_UPDATED = new Date(2026, 11, 30);

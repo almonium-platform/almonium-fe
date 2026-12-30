@@ -26,8 +26,8 @@
       </div>
       <div class="filters" role="group" aria-label="Filter languages" i18n-aria-label>
         @for (item of facets(); track item.key) {
-          <button type="button" [attr.aria-pressed]="filters().has(item.key)" [disabled]="item.key === 'books' && !books()" (click)="toggle(item.key)">
-            {{ item.label }} @if (item.key !== 'books' || books()) { <span>{{ item.count }}</span> }
+          <button type="button" [attr.aria-pressed]="filters().has(item.key)" [disabled]="!item.available" (click)="toggle(item.key)">
+            {{ item.label }} @if (item.available) { <span>{{ item.count }}</span> }
           </button>
         }
         @if (filters().size || query()) { <button type="button" i18n class="reset" (click)="reset()">Clear</button> }
@@ -35,9 +35,10 @@
     </div>
 
     <div class="info">
-      @if (books() === undefined || entries() === undefined) { <app-emblem size="1.25rem" [looped]="true" label="Loading language counts" i18n-label /> }
-      <span i18n>Book and entry counts come from the public catalogue and dictionary. Technical details updated {{ updated | date:'longDate' }}.</span>
+      @if (books() === undefined || entries() === undefined || studio() === undefined) { <app-emblem size="1.25rem" [looped]="true" label="Loading language counts" i18n-label /> }
+      <span i18n>Each visit checks the catalogue, dictionary and Studio. Voice tests, spelling lookup and Wiktionary figures reflect the December 2026 review.</span>
       <a href="/languages#columns" i18n>Column guide</a>
+      @if (studio() === null) { <strong role="status" i18n>Studio coverage unavailable. Model and writer support is unknown.</strong> }
       @if (books() === null) { <strong role="status" i18n>Book counts unavailable.</strong> }
       @if (entries() === null) { <strong role="status" i18n>Dictionary counts unavailable.</strong> }
     </div>
@@ -76,6 +77,7 @@
               }
               @case ('speech') {
                 <th i18n scope="col">Tested voice</th>
+                <th i18n scope="col">Audio production</th>
                 <th i18n scope="col">Recorded audio</th>
                 <th i18n scope="col">Audio follows the IPA</th>
               }
@@ -109,65 +111,67 @@
               @if (view() === 'overview' || view() === 'dictionary') {
                 <td class="numeric">{{ entries() ? (count | number) : entries() === null ? '—' : '' }}</td>
                 <td>
-                  @if (row.premiumRequests) { <span class="status live" i18n>Live</span> }
-                  @else if (row.trialWriter) { <span class="status ready" i18n>Trial</span> }
-                  @else { — }
+                  @if (row.writer === 'live') { <span class="status live" i18n>Live</span> }
+                  @else if (row.writer === 'trial') { <span class="status ready" i18n>Trial</span> }
+                  @else { {{ studio() ? '—' : unknown() }} }
                 </td>
               }
               @switch (view()) {
                 @case ('overview') {
                   <td>{{ lemma(row) }}</td>
-                  <td>{{ row.frequencyCode ? 'wordfreq' : '—' }}</td>
+                  <td>{{ row.frequencyCode ? 'wordfreq' : studio() ? '—' : unknown() }}</td>
                   <td>{{ row.voice.engine ?? '—' }}</td>
                 }
                 @case ('dictionary') {
                   <td>{{ row.indexedFormLookup ? statusLabels.live : '—' }}</td>
-                  <td>{{ row.bookLanguage ? statusLabels.live : '—' }}</td>
+                  <td>{{ support(row.bookLanguage) }}</td>
                 }
                 @case ('analysis') {
-                  <td>{{ row.bookLanguage ? statusLabels.live : '—' }}</td>
-                  <td><code>{{ row.model ?? '—' }}</code></td>
+                  <td>{{ support(row.bookLanguage) }}</td>
+                  <td><code>{{ row.model ?? (studio() ? '—' : unknown()) }}</code></td>
                   <td>{{ lemma(row) }}</td>
-                  <td>{{ row.simplemmaCode ?? '—' }}</td>
-                  <td>{{ row.frequencyCode ?? '—' }}</td>
-                  <td>{{ row.model && row.frequencyCode ? statusLabels.live : '—' }}</td>
+                  <td>{{ row.simplemmaCode ?? (studio() ? '—' : unknown()) }}</td>
+                  <td>{{ row.frequencyCode ?? (studio() ? '—' : unknown()) }}</td>
+                  <td>{{ support(!!row.model && !!row.frequencyCode) }}</td>
                 }
                 @case ('speech') {
                   <td>{{ row.voice.engine ?? '—' }}</td>
+                  <td>{{ support(row.audioProduction) }}</td>
                   <td>{{ row.recordedAudio ? statusLabels.live : '—' }}</td>
                   <td><span class="ipa" [class]="row.ipaMatch">{{ ipaLabels[row.ipaMatch] }}</span></td>
                 }
               }
             </tr>
             @if (open) {
-              <tr class="details"><td [attr.colspan]="view() === 'speech' ? 4 : view() === 'dictionary' ? 7 : 8">
+              <tr class="details"><td [attr.colspan]="view() === 'speech' ? 5 : view() === 'dictionary' ? 7 : 8">
                 <div class="detail-grid">
                   <div>
                     <strong i18n>Books</strong>
                     @if (books()) { <span i18n>Distinct works · {{ works | number }}</span> }
                     @if (row.bookLanguage) { <span i18n>Imports and passage lookup</span> }
-                    @else { <span i18n>No book imports</span> }
+                    @else if (studio()) { <span i18n>No book imports</span> }
                     @if (row.model) { <code>{{ row.model }}</code> }
                     @else if (row.bookLanguage) { <span i18n>Rule-based sentence splitting</span> }
                   </div>
                   <div>
                     <strong i18n>Word analysis</strong>
                     <span i18n>Book headwords · {{ lemma(row) }}</span>
-                    <span i18n>simplemma · {{ row.simplemmaCode ?? '—' }}</span>
-                    <span i18n>wordfreq · {{ row.frequencyCode ?? '—' }}</span>
+                    <span i18n>simplemma · {{ row.simplemmaCode ?? (studio() ? '—' : unknown()) }}</span>
+                    <span i18n>wordfreq · {{ row.frequencyCode ?? (studio() ? '—' : unknown()) }}</span>
                   </div>
                   <div>
                     <strong i18n>Dictionary</strong>
                     @if (entries()) { <span i18n>Entries · {{ count | number }}</span> }
-                    @if (row.premiumRequests) { <span i18n>Live writer · Premium requests</span> }
-                    @else if (row.trialWriter) { <span i18n>Writer prepared for trials</span> }
-                    @else { <span i18n>No writer</span> }
+                    @if (row.writer === 'live') { <span i18n>Live writer · Premium requests</span> }
+                    @else if (row.writer === 'trial') { <span i18n>Writer prepared for trials</span> }
+                    @else if (studio()) { <span i18n>No writer</span> }
                     <span i18n>Indexed form lookup · {{ row.indexedFormLookup ? statusLabels.live : '—' }}</span>
                   </div>
                   <div>
                     <strong i18n>Speech</strong>
                     <span>{{ row.voice.engine ?? '—' }}</span>
                     <span i18n>IPA · {{ ipaLabels[row.ipaMatch] }}</span>
+                    <span i18n>Audio production · {{ support(row.audioProduction) }}</span>
                     <span i18n>Recorded audio · {{ row.recordedAudio ? statusLabels.live : '—' }}</span>
                   </div>
                 </div>
@@ -209,7 +213,7 @@
         </div>
         <div>
           <dt i18n>Tested voice and recorded audio</dt>
-          <dd i18n>The tested voice is the engine used in pronunciation trials. Recorded audio means at least one dictionary pronunciation has a verified clip. Where a clip is missing, playback can use a voice on your device.</dd>
+          <dd i18n>The tested voice is the engine used in pronunciation trials. Audio production shows which languages Studio can record today. Recorded audio means the December review found a verified dictionary clip. Where a clip is missing, playback can use a voice on your device.</dd>
         </div>
         <div>
           <dt i18n>Audio follows the IPA</dt>
