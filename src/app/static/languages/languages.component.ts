@@ -115,6 +115,26 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   protected readonly targets = computed(() => this.all().filter(row =>
     !!row.translationTarget || this.translations().incoming.has(row.code)).sort((a, b) => a.code.localeCompare(b.code)));
   protected readonly active = computed(() => this.targets().filter(row => row.translationTarget).length);
+  // Only a successful read can establish zero coverage. Search and filters should
+  // never change the column layout, even if every matching language has a gap.
+  protected readonly visible = computed(() => {
+    const rows = this.all();
+    const library = (key: keyof Row['library']) => !this.books() || rows.some(row => row.library[key]);
+    const dictionary = (key: keyof Row['dict']) => !this.dictionary() || rows.some(row => row.dict[key]);
+    return {
+      books: library('books'), originals: library('originals'), adaptations: library('adaptations'),
+      translations: library('translations'), parallel: library('parallel'), words: library('words'),
+      summaries: !this.artifacts() || library('summaries'), profiles: !this.artifacts() || library('profiles'),
+      levels: library('levels'),
+      entries: (!this.dictionary() && !this.entries()) || rows.some(row => row.entries),
+      glosses: !this.dictionary() || rows.some(row => row.glosses),
+      notes: !this.dictionary() || [...this.translations().incoming.values()].some(item => item.notes),
+      lexemes: dictionary('lexemes'), senses: dictionary('senses'), examples: dictionary('examples'),
+      ipa: dictionary('ipa'),
+      forms: dictionary('forms'), affixes: dictionary('prefixes') || dictionary('suffixes'),
+    };
+  });
+
   protected readonly facets = computed(() => {
     const option = (key: string, label: string, source: unknown, matches: (row: Row) => boolean) =>
       ({key, label, matches, available: !!source, count: this.all().filter(matches).length});
@@ -126,9 +146,8 @@ export class LanguagesComponent implements OnInit, OnDestroy {
       option('model', 'spaCy', this.studio(), r => !!r.model),
       option('simplemma', 'simplemma', this.studio(), r => !!r.simplemmaCode),
       option('frequency', 'wordfreq', this.studio(), r => !!r.frequencyCode),
-      option('voice', $localize`Verified audio`, this.dictionary(), r => !!r.dict.audio),
       option('glosses', $localize`Glosses`, this.dictionary(), r => !!r.glosses),
-    ];
+    ].filter(item => !item.available || item.count > 0);
   });
   protected readonly gaps = computed(() => {
     const gap = (key: string, label: string, source: unknown, matches: (row: Row) => boolean) =>
@@ -137,10 +156,9 @@ export class LanguagesComponent implements OnInit, OnDestroy {
       gap('books', $localize`Books without a live writer`, this.books() && this.studio(), r => !!r.library.books && r.writer !== 'live'),
       gap('models', $localize`Live writer without spaCy`, this.studio(), r => r.writer === 'live' && !r.model),
       gap('entries', $localize`Glosses without entries`, this.dictionary(), r => !!r.glosses && !r.dict.entries),
-      gap('audio', $localize`Entries without verified audio`, this.dictionary(), r => !!r.dict.entries && !r.dict.audio),
       gap('lemma', $localize`Frequency without a lemmatizer`, this.studio(),
         r => !!r.frequencyCode && !r.simplemmaCode && (!r.model || r.headwordSource === 'surface')),
-    ];
+    ].filter(item => !item.available || item.count > 0);
   });
 
   protected readonly rows = computed(() => {
@@ -171,9 +189,13 @@ export class LanguagesComponent implements OnInit, OnDestroy {
     return source ? enabled ? $localize`Yes` : '—' : this.unavailable(source);
   }
 
+  protected count(value: number | undefined): string {
+    return value ? value.toLocaleString() : '—';
+  }
+
   protected percent(count: number, total: number): string {
-    if (!total) return '—';
-    if (count && count / total < .001) return '<0.1%';
+    if (!count || !total) return '—';
+    if (count / total < .001) return '<0.1%';
     if (count < total && count / total > .999) return '>99.9%';
     return (count * 100 / total).toLocaleString(undefined, {maximumFractionDigits: 1}) + '%';
   }

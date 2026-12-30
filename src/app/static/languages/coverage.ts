@@ -31,7 +31,7 @@ interface Meaning {
 export interface Dictionary {
   writers: string[];
   guides: Record<string, {prefixes: number; suffixes: number; words: number}>;
-  entries: {language: string; entries: number; lexemes: number; ipa: number; audio: number; forms: number}[];
+  entries: {language: string; entries: number; lexemes: number; ipa: number; forms: number}[];
   varieties: {language: string; variety: string; engine: string | null}[];
   meanings: Meaning[];
 }
@@ -84,9 +84,8 @@ export function dictionaryCounts(code: string, data?: Dictionary | null, indexes
   const guides = data?.guides[language];
   return {
     entries: entries?.entries ?? 0, lexemes: entries?.lexemes ?? 0,
-    ipa: entries?.ipa ?? 0, audio: entries?.audio ?? 0, forms: entries?.forms ?? 0,
+    ipa: entries?.ipa ?? 0, forms: entries?.forms ?? 0,
     varieties: [...new Set(pronunciations.map(row => row.variety))].join(', '),
-    engines: [...new Set(pronunciations.map(row => row.engine).filter(Boolean))].join(', '),
     onDemand: data?.writers.includes(language),
     senses: senses.reduce((n, row) => n + row.senses, 0),
     examples: senses.reduce((n, row) => n + row.examples, 0),

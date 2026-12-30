@@ -5,6 +5,7 @@
       <p i18n class="lede">You can save and review words in all {{ total }} languages. Compare what’s available or select a language to see how it works.</p>
     </header>
 
+    @let show = visible();
     <div class="controls">
       <div class="views" role="group" aria-label="Capabilities" i18n-aria-label>
         @for (item of views; track item.key) {
@@ -63,12 +64,14 @@
             <option value="" i18n>All levels</option>
             @for (item of levels; track item) { <option [value]="item">{{ item }}</option> }
           </select>
-          @if (studio()) { <strong i18n>{{ active() }} active targets</strong> }
+          @if (active()) { <strong i18n>{{ active() }} active targets</strong> }
         </div>
         @if (matrix()) {
           <p i18n>Read across from the source language to each target. Darker cells mean more meanings have glosses. Select a cell for exact counts. Filters apply to sources.</p>
           @if (translations().pairs.get(selectedPair()); as pair) {
-            <strong aria-live="polite" i18n>{{ selectedPair().replace(':', ' → ') }} · {{ pair.glosses | number }} of {{ pair.total | number }} meanings · Explanations {{ pair.notes | number }}</strong>
+            <strong aria-live="polite" i18n>{{ selectedPair().replace(':', ' → ') }}</strong>
+            @if (pair.glosses) { <span i18n>{{ pair.glosses | number }} of {{ pair.total | number }} meanings</span> }
+            @if (pair.notes) { <span i18n>Explanations {{ pair.notes | number }}</span> }
           }
         } @else {
           <p i18n>Coverage counts meanings with at least one gloss in the target language. Explanations for meanings with no equivalent word are counted separately.</p>
@@ -87,30 +90,48 @@
             } @else {
               @switch (view()) {
                 @case ('overview') {
-                  <th i18n class="numeric">Books</th><th i18n class="numeric">Entries</th><th i18n class="numeric">Incoming glosses</th>
-                  <th i18n>Writer</th><th i18n>Word forms</th><th i18n>Frequency</th><th i18n>Verified audio</th>
+                  @if (show.books) { <th i18n class="numeric">Books</th> }
+                  @if (show.entries) { <th i18n class="numeric">Entries</th> }
+                  @if (show.glosses) { <th i18n class="numeric">Incoming glosses</th> }
+                  <th i18n>Writer</th><th i18n>Word forms</th><th i18n>Frequency</th>
                 }
                 @case ('dictionary') {
-                  <th i18n class="numeric">Entries</th><th i18n class="numeric">Lexemes</th><th i18n class="numeric">Meanings</th>
-                  <th i18n class="numeric">Examples</th><th i18n class="numeric">IPA</th><th i18n class="numeric">Verified audio</th>
-                  <th i18n class="numeric">Other forms</th><th i18n>On demand</th><th i18n>Prefixes / suffixes</th>
+                  @if (show.entries) { <th i18n class="numeric">Entries</th> }
+                  @if (show.lexemes) { <th i18n class="numeric">Lexemes</th> }
+                  @if (show.senses) { <th i18n class="numeric">Meanings</th> }
+                  @if (show.examples) { <th i18n class="numeric">Examples</th> }
+                  @if (show.ipa) { <th i18n class="numeric">IPA</th> }
+                  @if (show.forms) { <th i18n class="numeric">Other forms</th> }
+                  <th i18n>On demand</th>
+                  @if (show.affixes) { <th i18n>Prefixes / suffixes</th> }
                 }
                 @case ('translations') {
-                  <th i18n>Target</th><th i18n class="numeric">With glosses</th><th i18n class="numeric">Eligible meanings</th>
-                  <th i18n class="numeric">Coverage</th><th i18n class="numeric">Explanations</th><th i18n>Sources</th>
+                  <th i18n>Target</th>
+                  @if (show.glosses) { <th i18n class="numeric">With glosses</th> }
+                  <th i18n class="numeric">Eligible meanings</th>
+                  @if (show.glosses) { <th i18n class="numeric">Coverage</th> }
+                  @if (show.notes) { <th i18n class="numeric">Explanations</th> }
+                  <th i18n>Sources</th>
                 }
                 @case ('library') {
-                  <th i18n class="numeric">Books</th><th i18n class="numeric">Originals</th><th i18n class="numeric">Adaptations</th>
-                  <th i18n class="numeric">Translations</th><th i18n class="numeric">Summaries</th><th i18n class="numeric">Parallel</th>
-                  <th i18n class="numeric">Vocabulary</th><th i18n class="numeric">Words</th><th i18n>Levels</th>
+                  @if (show.books) { <th i18n class="numeric">Books</th> }
+                  @if (show.originals) { <th i18n class="numeric">Originals</th> }
+                  @if (show.adaptations) { <th i18n class="numeric">Adaptations</th> }
+                  @if (show.translations) { <th i18n class="numeric">Translations</th> }
+                  @if (show.summaries) { <th i18n class="numeric">Summaries</th> }
+                  @if (show.parallel) { <th i18n class="numeric">Parallel</th> }
+                  @if (show.profiles) { <th i18n class="numeric">Vocabulary</th> }
+                  @if (show.words) { <th i18n class="numeric">Words</th> }
+                  @if (show.levels) { <th i18n>Levels</th> }
                 }
                 @case ('analysis') {
                   <th i18n>Imports</th><th i18n>spaCy model</th><th i18n>Lemmatization</th>
                   <th i18n>simplemma</th><th i18n>wordfreq</th><th i18n>Detection</th><th i18n>Sentences</th><th i18n>Vocabulary analysis</th>
                 }
                 @case ('speech') {
-                  <th i18n>Audio production</th><th i18n>Verified engines</th><th i18n>Varieties</th>
-                  <th i18n class="numeric">Entries with audio</th><th i18n>Browser voices</th><th i18n>Local recognition</th>
+                  <th i18n>Audio production</th>
+                  <th i18n>Varieties</th>
+                  <th i18n>Browser voices</th><th i18n>Local recognition</th>
                 }
               }
             }
@@ -135,58 +156,65 @@
                   @let key = row.code + ':' + target.code;
                   @let cell = translations().pairs.get(key);
                   @let totalMeanings = translations().totals.get(row.code) ?? 0;
-                  @let count = cell?.glosses ?? 0;
+                  @let translated = cell?.glosses ?? 0;
                   <td class="heat">
-                    @if (row.code === target.code) { — }
+                    @if (!cell) { — }
                     @else {
-                      <button type="button" [disabled]="!cell" [attr.aria-pressed]="selectedPair() === key"
-                        [style.background-color]="'rgba(90,26,116,' + (count / totalMeanings * 0.86) + ')'"
-                        [class.dark]="count / totalMeanings > 0.71" (click)="selectedPair.set(key)"
-                        [title]="row.name + ' → ' + target.name + ' · ' + count + ' / ' + totalMeanings">{{ percent(count, totalMeanings) }}</button>
+                      <button type="button" [attr.aria-pressed]="selectedPair() === key"
+                        [style.background-color]="'rgba(90,26,116,' + (translated / totalMeanings * 0.86) + ')'"
+                        [class.dark]="translated / totalMeanings > 0.71" (click)="selectedPair.set(key)"
+                        [title]="row.name + ' → ' + target.name + ' · ' + count(translated) + ' / ' + totalMeanings">{{ percent(translated, totalMeanings) }}</button>
                     }
                   </td>
                 }
               } @else {
-                @if (view() === 'overview' || view() === 'library') {
+                @if (show.books && (view() === 'overview' || view() === 'library')) {
                   <td class="numeric">
                     @if (b.books) { <a routerLink="/read" [queryParams]="{language: row.code}">{{ b.books | number }}</a> }
-                    @else { {{ books() ? 0 : unavailable(books()) }} }
+                    @else { {{ books() ? '—' : unavailable(books()) }} }
                   </td>
                 }
-                @if (view() === 'overview' || view() === 'dictionary') {
-                  <td class="numeric">{{ dictionary() || entries() ? (row.entries | number) : unavailable(dictionary()) }}</td>
+                @if (show.entries && (view() === 'overview' || view() === 'dictionary')) {
+                  <td class="numeric">{{ dictionary() || entries() ? count(row.entries) : unavailable(dictionary()) }}</td>
                 }
                 @switch (view()) {
                   @case ('overview') {
-                    <td class="numeric">{{ dictionary() ? (row.glosses | number) : unavailable(dictionary()) }}</td>
+                    @if (show.glosses) { <td class="numeric">{{ dictionary() ? count(row.glosses) : unavailable(dictionary()) }}</td> }
                     <td class="status" [class.live]="row.writer === 'live'">{{ writer }}</td>
                     <td>{{ row.model ? lemma(row) : row.simplemmaCode ? 'simplemma' : lemma(row) }}</td>
                     <td>{{ row.frequencyCode ? 'wordfreq' : support(false, studio()) }}</td>
-                    <td>{{ support(d.audio, dictionary()) }}</td>
                   }
                   @case ('dictionary') {
                     @if (dictionary()) {
-                      <td class="numeric">{{ d.lexemes | number }}</td><td class="numeric">{{ d.senses | number }}</td>
-                      <td class="numeric">{{ percent(d.examples, d.senses) }}</td>
-                      <td class="numeric">{{ percent(d.ipa, d.entries) }}</td><td class="numeric">{{ percent(d.audio, d.entries) }}</td>
-                      <td class="numeric">{{ percent(d.forms, d.entries) }}</td><td>{{ support(d.onDemand, dictionary()) }}</td>
-                      <td>{{ d.prefixes }} / {{ d.suffixes }}</td>
-                    } @else { <td colspan="8">{{ unavailable(dictionary()) }}</td> }
+                      @if (show.lexemes) { <td class="numeric">{{ count(d.lexemes) }}</td> }
+                      @if (show.senses) { <td class="numeric">{{ count(d.senses) }}</td> }
+                      @if (show.examples) { <td class="numeric">{{ percent(d.examples, d.senses) }}</td> }
+                      @if (show.ipa) { <td class="numeric">{{ percent(d.ipa, d.entries) }}</td> }
+                      @if (show.forms) { <td class="numeric">{{ percent(d.forms, d.entries) }}</td> }
+                      <td>{{ support(d.onDemand, dictionary()) }}</td>
+                      @if (show.affixes) { <td>{{ d.prefixes || d.suffixes ? count(d.prefixes) + ' / ' + count(d.suffixes) : '—' }}</td> }
+                    } @else { <td colspan="7">{{ unavailable(dictionary()) }}</td> }
                   }
                   @case ('translations') {
                     <td>{{ !studio() ? unavailable(studio()) : row.translationTarget ? activeLabel : incoming ? publishedLabel : '—' }}</td>
                     @if (dictionary()) {
-                      <td class="numeric">{{ row.glosses | number }}</td><td class="numeric">{{ eligible | number }}</td>
-                      <td class="numeric">{{ percent(row.glosses, eligible) }}</td><td class="numeric">{{ incoming?.notes ?? 0 | number }}</td>
+                      @if (show.glosses) { <td class="numeric">{{ count(row.glosses) }}</td> }
+                      <td class="numeric">{{ count(eligible) }}</td>
+                      @if (show.glosses) { <td class="numeric">{{ percent(row.glosses, eligible) }}</td> }
+                      @if (show.notes) { <td class="numeric">{{ count(incoming?.notes) }}</td> }
                       <td class="sources">{{ incoming?.sources?.join(', ') || '—' }}</td>
                     } @else { <td colspan="5">{{ unavailable(dictionary()) }}</td> }
                   }
                   @case ('library') {
                     @if (books()) {
-                      <td class="numeric">{{ b.originals }}</td><td class="numeric">{{ b.adaptations }}</td><td class="numeric">{{ b.translations }}</td>
-                      <td class="numeric">{{ artifacts() ? b.summaries : unavailable(artifacts()) }}</td><td class="numeric">{{ b.parallel }}</td>
-                      <td class="numeric">{{ artifacts() ? percent(b.profiles, b.editions) : unavailable(artifacts()) }}</td>
-                      <td class="numeric">{{ b.words | number }}</td><td class="sources">{{ b.levels || '—' }}</td>
+                      @if (show.originals) { <td class="numeric">{{ count(b.originals) }}</td> }
+                      @if (show.adaptations) { <td class="numeric">{{ count(b.adaptations) }}</td> }
+                      @if (show.translations) { <td class="numeric">{{ count(b.translations) }}</td> }
+                      @if (show.summaries) { <td class="numeric">{{ artifacts() ? count(b.summaries) : unavailable(artifacts()) }}</td> }
+                      @if (show.parallel) { <td class="numeric">{{ count(b.parallel) }}</td> }
+                      @if (show.profiles) { <td class="numeric">{{ artifacts() ? percent(b.profiles, b.editions) : unavailable(artifacts()) }}</td> }
+                      @if (show.words) { <td class="numeric">{{ count(b.words) }}</td> }
+                      @if (show.levels) { <td class="sources">{{ b.levels || '—' }}</td> }
                     } @else { <td colspan="8">{{ unavailable(books()) }}</td> }
                   }
                   @case ('analysis') {
@@ -200,9 +228,7 @@
                   }
                   @case ('speech') {
                     <td>{{ support(row.audioProduction, studio()) }}</td>
-                    <td>{{ dictionary() ? d.engines || '—' : unavailable(dictionary()) }}</td>
                     <td>{{ dictionary() ? d.varieties || '—' : unavailable(dictionary()) }}</td>
-                    <td class="numeric">{{ dictionary() ? (d.audio | number) : unavailable(dictionary()) }}</td>
                     <td>{{ voices().length ? speechTags(row.code) || '—' : unknown }}</td>
                     <td>
                       @if (recognition?.available && !recognitionStatus()[row.code]) {
@@ -216,46 +242,66 @@
             @if (open) {
               <tr class="details">
                 <td colspan="100">
+                  @let hasDictionary = !dictionary() || row.writer || d.senses || d.ipa || d.forms;
+                  @let hasLookup = !indexes() || d.suggestions || d.spellings || d.reviewed || d.prefixes || d.suffixes || d.formations;
+                  @let hasLibrary = !books() || !studio() || b.editions || row.bookLanguage || row.model;
+                  @let hasTranslations = !dictionary() || row.glosses || incoming?.notes;
                   <div class="detail-grid">
-                    <div>
-                      <strong i18n>Dictionary · {{ writer }}</strong>
-                      @if (dictionary()) {
-                        <span i18n>{{ d.senses | number }} meanings · {{ d.examples | number }} with examples</span>
-                        <span>{{ d.levels }}</span>
-                        <span i18n>{{ d.ipa | number }} entries with IPA · {{ d.audio | number }} with verified audio</span>
-                        <span i18n>{{ d.forms | number }} entries with other forms</span>
-                      } @else { {{ unavailable(dictionary()) }} }
-                    </div>
-                    <div>
-                      <strong i18n>Lookup and word formation</strong>
-                      @if (indexes()) {
-                        <span i18n>{{ d.suggestions | number }} approved suggestions</span>
-                        <span i18n>{{ d.spellings | number }} indexed spellings · {{ d.mapped | number }} mapped to lemmas</span>
-                        <span i18n>{{ d.reviewed | number }} words with reviewed formations</span>
-                      } @else { {{ unavailable(indexes()) }} }
-                      @if (dictionary()) {
-                        <span i18n>{{ d.prefixes }} prefixes · {{ d.suffixes }} suffixes · {{ d.formations | number }} words in the guides</span>
-                      }
-                    </div>
-                    <div>
-                      <strong i18n>Library</strong>
-                      @if (artifacts() && books()) {
-                        <span i18n>{{ b.profiles }} of {{ b.editions }} editions analyzed</span>
-                        <span i18n>{{ b.summaries }} books with summaries · {{ b.parallel }} with parallel text</span>
-                      } @else { {{ unavailable(books() && artifacts()) }} }
-                      @if (books() && examples()) {
-                        <span i18n>{{ b.examples | number }} dictionary examples from books</span>
-                      } @else { <span i18n>Book examples · {{ unavailable(books() && examples()) }}</span> }
-                      <span i18n>Passage lookup · {{ support(row.bookLanguage, studio()) }}</span>
-                      <span>{{ b.levels }}</span><code>{{ row.model }}</code>
-                    </div>
-                    <div>
-                      <strong i18n>Translations into {{ row.name }}</strong>
-                      @if (dictionary()) {
-                        <span i18n>{{ row.glosses | number }} meanings with glosses · Explanations {{ incoming?.notes ?? 0 | number }}</span>
-                        <span>{{ incoming?.sources?.join(', ') }}</span>
-                      } @else { {{ unavailable(dictionary()) }} }
-                    </div>
+                    @if (!hasDictionary && !hasLookup && !hasLibrary && !hasTranslations) {
+                      <span i18n>No additional details for this language.</span>
+                    }
+                    @if (hasDictionary) {
+                      <div>
+                        <strong i18n>Dictionary · {{ writer }}</strong>
+                        @if (dictionary()) {
+                          @if (d.senses) { <span i18n>{{ d.senses | number }} meanings</span> }
+                          @if (d.examples) { <span i18n>{{ d.examples | number }} with examples</span> }
+                          @if (d.levels) { <span>{{ d.levels }}</span> }
+                          @if (d.ipa) { <span i18n>{{ d.ipa | number }} entries with IPA</span> }
+                          @if (d.forms) { <span i18n>{{ d.forms | number }} entries with other forms</span> }
+                        } @else { {{ unavailable(dictionary()) }} }
+                      </div>
+                    }
+                    @if (hasLookup) {
+                      <div>
+                        <strong i18n>Lookup and word formation</strong>
+                        @if (indexes()) {
+                          @if (d.suggestions) { <span i18n>{{ d.suggestions | number }} approved suggestions</span> }
+                          @if (d.spellings) { <span i18n>{{ d.spellings | number }} indexed spellings</span> }
+                          @if (d.mapped) { <span i18n>{{ d.mapped | number }} mapped to lemmas</span> }
+                          @if (d.reviewed) { <span i18n>{{ d.reviewed | number }} words with reviewed formations</span> }
+                        } @else { {{ unavailable(indexes()) }} }
+                        @if (d.prefixes) { <span i18n>{{ d.prefixes }} prefixes</span> }
+                        @if (d.suffixes) { <span i18n>{{ d.suffixes }} suffixes</span> }
+                        @if (d.formations) { <span i18n>{{ d.formations | number }} words in the guides</span> }
+                      </div>
+                    }
+                    @if (hasLibrary) {
+                      <div>
+                        <strong i18n>Library</strong>
+                        @if (artifacts() && books()) {
+                          @if (b.profiles) { <span i18n>{{ b.profiles }} of {{ b.editions }} editions analyzed</span> }
+                          @if (b.summaries) { <span i18n>{{ b.summaries }} books with summaries</span> }
+                        } @else { {{ unavailable(books() && artifacts()) }} }
+                        @if (b.parallel) { <span i18n>{{ b.parallel }} with parallel text</span> }
+                        @if (books() && examples()) {
+                          @if (b.examples) { <span i18n>{{ b.examples | number }} dictionary examples from books</span> }
+                        } @else { <span i18n>Book examples · {{ unavailable(books() && examples()) }}</span> }
+                        @if (row.bookLanguage) { <span i18n>Passage lookup · {{ support(row.bookLanguage, studio()) }}</span> }
+                        @if (b.levels) { <span>{{ b.levels }}</span> }
+                        @if (row.model) { <code>{{ row.model }}</code> }
+                      </div>
+                    }
+                    @if (hasTranslations) {
+                      <div>
+                        <strong i18n>Translations into {{ row.name }}</strong>
+                        @if (dictionary()) {
+                          @if (row.glosses) { <span i18n>{{ row.glosses | number }} meanings with glosses</span> }
+                          @if (incoming?.notes) { <span i18n>Explanations {{ incoming?.notes | number }}</span> }
+                          @if (incoming?.sources?.length) { <span>{{ incoming?.sources?.join(', ') }}</span> }
+                        } @else { {{ unavailable(dictionary()) }} }
+                      </div>
+                    }
                   </div>
                 </td>
               </tr>
@@ -270,10 +316,10 @@
       <h2 i18n>Column guide</h2>
       <dl>
         <div><dt i18n>Library</dt><dd i18n>Books, summaries and parallel texts count distinct works per language. Types, word totals, levels and vocabulary profiles count editions. A question mark marks an unrated level. Select a book count to browse the shelf.</dd></div>
-        <div><dt i18n>Dictionary</dt><dd i18n>An entry is a published headword. It can have several lexemes, each with several meanings. Examples are measured per meaning. IPA, verified audio and additional indexed forms are measured per entry. Expand a language to see the counts and level distribution.</dd></div>
+        <div><dt i18n>Dictionary</dt><dd i18n>An entry is a published headword. It can have several lexemes, each with several meanings. Examples are measured per meaning. IPA and additional indexed forms are measured per entry. Expand a language to see the counts and level distribution.</dd></div>
         <div><dt i18n>Translations</dt><dd i18n>Active targets come from Studio’s translation job. Published-only targets still have translations. The denominator includes all meanings at the selected level in other languages, including those with no translation yet.</dd></div>
         <div><dt i18n>Book analysis</dt><dd i18n>Studio reports its sentence splitter, installed models, simplemma dictionaries, wordfreq lists and language detectors. A model can split sentences without reducing words to dictionary forms. Chinese keeps the surface form.</dd></div>
-        <div><dt i18n>Speech</dt><dd i18n>Varieties come from dictionary pronunciations. Engines have at least one verified headword clip. Browser voices are the text-to-speech fallback on this device. Checking local recognition asks the browser about language packs without recording audio or downloading anything.</dd></div>
+        <div><dt i18n>Speech</dt><dd i18n>Varieties come from dictionary pronunciations. Browser voices are the text-to-speech fallback on this device. Checking local recognition asks the browser about language packs without recording audio or downloading anything.</dd></div>
       </dl>
     </section>
   </div>

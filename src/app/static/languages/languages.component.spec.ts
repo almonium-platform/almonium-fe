@@ -73,7 +73,7 @@ describe('LanguagesComponent', () => {
     expect(page.querySelector('tbody')?.textContent).toContain('Unknown');
     expect(button('spaCy').disabled).toBeTrue();
     expect(button('Books').disabled).toBeFalse();
-    expect(button('Verified audio').disabled).toBeTrue();
+    expect(button('Glosses').disabled).toBeTrue();
   });
 
   it('lists all languages, combines live filters and counts each work once', () => {
@@ -93,7 +93,7 @@ describe('LanguagesComponent', () => {
   });
 
   it('finds a language by model and distinguishes trial from live support', () => {
-    http.expectOne(studioUrl).flush({HU: {model: 'hu_new_model', writer: 'trial', bookLanguage: true}});
+    http.expectOne(studioUrl).flush({EN: {writer: 'live'}, HU: {model: 'hu_new_model', writer: 'trial', bookLanguage: true}});
     const search = page.querySelector<HTMLInputElement>('input[type=search]')!;
     search.value = 'hu_new_model';
     search.dispatchEvent(new Event('input'));
@@ -134,6 +134,39 @@ describe('LanguagesComponent', () => {
     level.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(row('English').textContent).toContain('60%');
+  });
+
+  it('omits zero filters, gaps, columns and detail counts while preserving positive coverage', () => {
+    load();
+    expect(button('Trial writer')).toBeUndefined();
+    expect(page.querySelector('option[value="audio"]')).toBeNull();
+    expect(page.querySelector('option[value="lemma"]')).toBeNull();
+    expect(page.querySelector('option[value="models"]')).not.toBeNull();
+    button('Library').click();
+    fixture.detectChanges();
+    expect(page.querySelector('thead')?.textContent).not.toContain('Translations');
+    expect(row('Hungarian').textContent).not.toContain('0%');
+    row('English').querySelector('button')!.click();
+    fixture.detectChanges();
+    http.expectOne(studioUrl + 'examples/').flush({});
+    http.expectOne(dictionaryUrl + '/indexes').flush([]);
+    fixture.detectChanges();
+    const details = page.querySelector('.details')?.textContent;
+    expect(details).not.toContain('dictionary examples from books');
+    expect(details).not.toContain('verified audio');
+    expect(details).toContain('20 entries with IPA');
+    expect(details).toContain('4 entries with other forms');
+  });
+
+  it('never offers verification metrics even when the service reports clips', () => {
+    load();
+    for (const view of ['Overview', 'Dictionary', 'Speech']) {
+      button(view).click();
+      fixture.detectChanges();
+      expect(page.textContent?.toLowerCase()).not.toContain('verified');
+      expect(page.querySelector('thead')?.textContent).not.toContain('Entries with audio');
+    }
+    expect(page.querySelector('thead')?.textContent).toContain('Audio production');
   });
 
   it('finds languages with translations but no dictionary entries', () => {
