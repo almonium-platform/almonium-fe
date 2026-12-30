@@ -1,0 +1,18 @@
+@import (reference) '../../../styles/variables.less';
+:host { display: block; }
+main { .light-theme-tokens(); background: #f9f6f5; color: #2c2530; font: 17px/1.6 var(--font-family-ui); min-height: 100vh; }
+article { width: min(calc(100% - 40px), 680px); margin-inline: auto; padding: 2rem 0 5rem; overflow-wrap: anywhere; }
+a { color: #5a1a74; text-underline-offset: .2em; font-size: .92em; font-weight: 600; }
+p, h1, h2 { margin: 0; }
+header { margin-top: 2rem; }
+.language { color: #872657; font-weight: 600; }
+h1, h2, .sample { font-family: var(--font-family-reading); line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); margin: .3rem 0 1rem; }
+.rule { font-size: 1.14em; }
+section { margin-top: 1.75rem; }
+h2 { font-size: 1.35em; margin-bottom: .55rem; }
+.example { padding: 1.15rem; background: #fff; border: 1px solid #edebe8; border-radius: var(--radius-block); margin: .8rem 0; }
+.sample { font-size: 1.3em; line-height: 1.55; margin-bottom: .45rem; }
+mark { background: #f2e8f7; color: #5a1a74; border-radius: 4px; }
+.example a { display: inline-block; margin-top: .75rem; }
+.pitfall { padding-inline-start: 1rem; border-inline-start: 3px solid #872657; }

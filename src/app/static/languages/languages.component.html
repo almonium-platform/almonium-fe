@@ -19,6 +19,7 @@
           <select [value]="sortKey()" (change)="sortKey.set($any($event.target).value)">
             <option i18n value="glosses" [disabled]="!dictionary()">Glosses</option>
             <option i18n value="name">Name</option>
+            <option i18n value="topics" [disabled]="!studio()">Grammar topics</option>
             <option i18n value="books" [disabled]="!books()">Books</option>
             <option i18n value="entries" [disabled]="!dictionary() && !entries()">Dictionary entries</option>
           </select>
@@ -55,6 +56,9 @@
       @if (artifacts() === null) { <strong role="status" i18n>Vocabulary and summary counts unavailable.</strong> }
     </div>
 
+    @if (view() === 'grammar') {
+      <p i18n class="grammar-intro">Search for a topic or pick a lesson below. These are the topics Discover and Reader can identify in each language.</p>
+    }
     @if (view() === 'translations') {
       <section class="translation-tools">
         <div class="filters">
@@ -79,7 +83,7 @@
       </section>
     }
     <div class="table-scroll" tabindex="0" role="region" aria-label="Language capabilities" i18n-aria-label>
-      <table [class.matrix]="pairView()">
+      <table [class.grammar]="view() === 'grammar'" [class.matrix]="pairView()">
         <thead>
           <tr>
             <th i18n scope="col">Language</th>
@@ -89,7 +93,11 @@
               }
             } @else {
               @switch (view()) {
+                @case ('grammar') {
+                  <th i18n class="numeric">Topics</th><th i18n>Grammar lessons</th>
+                }
                 @case ('overview') {
+                  <th i18n class="numeric">Grammar topics</th>
                   @if (show.books) { <th i18n class="numeric">Books</th> }
                   @if (show.entries) { <th i18n class="numeric">Entries</th> }
                   @if (show.glosses) { <th i18n class="numeric">Incoming glosses</th> }
@@ -168,6 +176,13 @@
                   </td>
                 }
               } @else {
+                @if (view() === 'overview' || view() === 'grammar') {
+                  <td class="numeric">
+                    @if (view() === 'overview' && row.topics.length) {
+                      <button class="topic-count" type="button" (click)="changeView('grammar'); query.set(row.code)">{{ row.topics.length }}</button>
+                    } @else { {{ studio() ? count(row.topics.length) : unavailable(studio()) }} }
+                  </td>
+                }
                 @if (show.books && (view() === 'overview' || view() === 'library')) {
                   <td class="numeric">
                     @if (b.books) { <a routerLink="/read" [queryParams]="{language: row.code}">{{ b.books | number }}</a> }
@@ -178,6 +193,15 @@
                   <td class="numeric">{{ dictionary() || entries() ? count(row.entries) : unavailable(dictionary()) }}</td>
                 }
                 @switch (view()) {
+                  @case ('grammar') {
+                    <td>
+                      <div class="topic-list">
+                        @for (topic of row.topics; track topic[0]) {
+                          <a lang="en" [routerLink]="['/languages', row.code.toLowerCase(), 'grammar', topic[0]]">{{ topic[1] }}</a>
+                        } @empty { {{ studio() ? '—' : unavailable(studio()) }} }
+                      </div>
+                    </td>
+                  }
                   @case ('overview') {
                     @if (show.glosses) { <td class="numeric">{{ dictionary() ? count(row.glosses) : unavailable(dictionary()) }}</td> }
                     <td class="status" [class.live]="row.writer === 'live'">{{ writer }}</td>
@@ -318,6 +342,7 @@
         <div><dt i18n>Library</dt><dd i18n>Books, summaries and parallel texts count distinct works per language. Types, word totals, levels and vocabulary profiles count editions. A question mark marks an unrated level. Select a book count to browse the shelf.</dd></div>
         <div><dt i18n>Dictionary</dt><dd i18n>An entry is a published headword. It can have several lexemes, each with several meanings. Examples are measured per meaning. IPA and additional indexed forms are measured per entry. Expand a language to see the counts and level distribution.</dd></div>
         <div><dt i18n>Translations</dt><dd i18n>Active targets come from Studio’s translation job. Published-only targets still have translations. The denominator includes all meanings at the selected level in other languages, including those with no translation yet.</dd></div>
+        <div><dt i18n>Grammar</dt><dd i18n>Each topic has a lesson with examples. Counts refer to the language of the sentence. The language you read the explanation in can be different.</dd></div>
         <div><dt i18n>Book analysis</dt><dd i18n>Studio reports its sentence splitter, installed models, simplemma dictionaries, wordfreq lists and language detectors. A model can split sentences without reducing words to dictionary forms. Chinese keeps the surface form.</dd></div>
         <div><dt i18n>Speech</dt><dd i18n>Varieties come from dictionary pronunciations. Browser voices are the text-to-speech fallback on this device. Checking local recognition asks the browser about language packs without recording audio or downloading anything.</dd></div>
       </dl>

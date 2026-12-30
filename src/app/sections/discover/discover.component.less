@@ -145,6 +145,8 @@ button:disabled { cursor: not-allowed; }
     color: var(--metadata-color); text-align: start; overflow-wrap: anywhere;
     &:hover, &.active { background: var(--chat-selected-color); }
   }
+  li .grammar-note { margin: 0 .25rem .85rem calc(24% + 1.25rem); }
+  @media (max-width: 560px) { li .grammar-note { margin-inline-start: .25rem; } }
   .surface { color: var(--brand-primary); font: 600 17px/1.4 var(--font-family-reading); }
   .meaning { color: var(--text-color); font: 16px/1.5 var(--font-family-reading); }
   small { display: block; font: 13px/1.5 var(--font-family-ui); }

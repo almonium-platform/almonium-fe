@@ -105,3 +105,18 @@ td.heat { padding: 2px; text-align: center; vertical-align: middle; }
 .matrix thead th:not(:first-child) { padding-inline: 4px; text-align: center; }
 .matrix td.heat { padding-inline: 3px; }
 .matrix .heat button { padding-inline: 2px; min-width: 54px; }
+
+.grammar-intro { margin: 0; color: var(--copy); line-height: 1.5; }
+.topic-count { color: var(--plum); text-decoration: underline; text-underline-offset: .2em; }
+.topic-list { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; white-space: normal; }
+.topic-list a { text-underline-offset: .2em; }
+table.grammar { min-width: 0; }
+.grammar th:first-child { max-width: 13rem; white-space: normal; }
+@media (max-width: 600px) {
+  .grammar th, .grammar td { padding: .65rem .4rem; }
+  .grammar th:first-child { min-width: 6.6rem; max-width: 7rem; }
+  .grammar tbody th button { overflow-wrap: break-word; hyphens: auto; }
+  .grammar .topic-list a { padding-block: .25rem; }
+  .grammar .code { display: none; }
+  .grammar .topic-list { overflow-wrap: anywhere; }
+}

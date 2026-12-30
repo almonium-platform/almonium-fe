@@ -193,12 +193,12 @@
                       @else if (row.unit.status === 'matched') { <span i18n>Open dictionary entry</span> }
                       @else if (row.unit.status === 'skip') { <span i18n>Not analyzed</span> }
                       @else { <span i18n>No exact meaning found in this context.</span> }
-                      @if (row.unit.grammar; as grammar) {
-                        <app-grammar-note class="grammar-note" [note]="grammar" [language]="breakdown.language" />
-                      }
                     </span>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
                   </button>
+                  @if (row.unit.grammar; as grammar) {
+                    <app-grammar-note class="grammar-note" [note]="grammar" [language]="breakdown.language" />
+                  }
                 </li>
               }
             </ul>

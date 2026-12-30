@@ -1,6 +1,7 @@
 import {Book, ratedLevel} from '../../sections/read/book.model';
 
 export interface StudioLanguage {
+  grammar?: Record<string, string>;
   bookLanguage: boolean;
   model: string | null;
   headwordSource: 'surface' | 'tokenizer' | 'model' | null;

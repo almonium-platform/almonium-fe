@@ -1,0 +1,36 @@
+<main>
+  <article>
+    <a class="back" routerLink="/languages" [queryParams]="{view: 'grammar', language: page()?.lang}" i18n>← Grammar topics</a>
+    @if (page(); as lesson) {
+      <div lang="en">
+        <header>
+          <p class="language">{{ lesson.name }}</p>
+          <h1>{{ lesson.article.title }}</h1>
+          <p class="rule">{{ lesson.article.rule }}</p>
+        </header>
+        <section>
+          <h2>How to spot it</h2>
+          <p>{{ lesson.article.clue }}</p>
+        </section>
+        <section>
+          <h2>Compare the examples</h2>
+          @for (example of lesson.examples; track example.text) {
+            <div class="example">
+              <p class="sample" [attr.lang]="lesson.lang" dir="auto">{{ example.before }}<mark>{{ example.focus }}</mark>{{ example.after }}</p>
+              <p>{{ example.why }}</p>
+              <a [routerLink]="['/discover', lesson.lang]" [queryParams]="{text: example.text}">Open in Discover →</a>
+            </div>
+          }
+        </section>
+        <section class="pitfall">
+          <h2>Watch for this</h2>
+          <p>{{ lesson.article.pitfall }}</p>
+        </section>
+      </div>
+    } @else if (page() === null) {
+      <p role="status" i18n>This lesson is unavailable. Browse the grammar topics to find another lesson.</p>
+    } @else {
+      <p role="status" i18n>Loading lesson…</p>
+    }
+  </article>
+</main>

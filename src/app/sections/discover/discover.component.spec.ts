@@ -316,13 +316,20 @@ describe('DiscoverComponent', () => {
     const rows = [2, text.lastIndexOf('read')].map((start, i) => ({
       text: 'read', unit: {headword: 'read', status: 'matched' as const, parts: [[start, start + 4]] as [number, number][],
         senseId: 'same', grammar: i ? {label: 'Present simple', explanation: 'Usually marks a habit.', verbForm: 'present'}
-          : {label: 'Past simple', explanation: 'Yesterday places it in the past.', verbForm: 'past'}},
+          : {label: 'Past simple', explanation: 'Yesterday places it in the past.', verbForm: 'past',
+            topics: [{id: 'past-simple', title: 'Past simple'}]}},
     }));
     spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of({
       language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null}],
     }));
     spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
     const view = await render(lookupOf([]), null, {text});
+    view.querySelector<HTMLButtonElement>('.breakdown-toggle')!.click();
+    fixture.detectChanges();
+    expect(view.querySelector('.breakdown-rows .grammar-note a')?.getAttribute('href')).toBe('/languages/en/grammar/past-simple');
+    expect(view.querySelector('.breakdown-rows button a')).toBeNull();
+    view.querySelector<HTMLButtonElement>('.breakdown-toggle')!.click();
+    fixture.detectChanges();
     const words = view.querySelectorAll<HTMLButtonElement>('.sentence-copy button');
     for (const [i, form] of ['past', 'present'].entries()) {
       words[i].click();

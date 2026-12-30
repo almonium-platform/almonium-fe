@@ -55,11 +55,21 @@ describe('LanguagesComponent', () => {
   const rowNames = () => Array.from(page.querySelectorAll('tbody th'), cell => cell.textContent?.trim() ?? '');
   const row = (name: string) => Array.from(page.querySelectorAll('tbody tr')).find(item => item.querySelector('th')?.textContent?.includes(name))!;
   function load() {
-    http.expectOne(studioUrl).flush({EN: {writer: 'live'}, UK: {translationTarget: true}, HU: {model: 'hu_new_model'}});
+    http.expectOne(studioUrl).flush({EN: {writer: 'live', grammar: {'past-simple': 'Past simple', inversion: 'Inversion'}}, UK: {translationTarget: true}, HU: {model: 'hu_new_model'}});
     http.expectOne(dictionaryUrl).flush({writers: ['en'], varieties: [], guides: {}, meanings,
       entries: [{language: 'en', entries: 641, audio: 2, ipa: 20, forms: 4}]});
     fixture.detectChanges();
   }
+
+  it('counts topics and opens the language-specific lessons', () => {
+    load();
+    const count = row('English').querySelector<HTMLButtonElement>('.topic-count')!;
+    expect(count.textContent.trim()).toBe('2');
+    count.click();
+    fixture.detectChanges();
+    expect(row('English').querySelector('.topic-list a')?.getAttribute('href')).toBe('/languages/en/grammar/past-simple');
+    expect(page.querySelectorAll('button a').length).toBe(0);
+  });
 
   it('keeps outages distinct from missing coverage', () => {
     expect(button('Live writer').disabled).toBeTrue();
@@ -93,7 +103,7 @@ describe('LanguagesComponent', () => {
   });
 
   it('finds a language by model and distinguishes trial from live support', () => {
-    http.expectOne(studioUrl).flush({EN: {writer: 'live'}, HU: {model: 'hu_new_model', writer: 'trial', bookLanguage: true}});
+    http.expectOne(studioUrl).flush({EN: {writer: 'live', grammar: {'past-simple': 'Past simple', inversion: 'Inversion'}}, HU: {model: 'hu_new_model', writer: 'trial', bookLanguage: true}});
     const search = page.querySelector<HTMLInputElement>('input[type=search]')!;
     search.value = 'hu_new_model';
     search.dispatchEvent(new Event('input'));

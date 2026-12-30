@@ -1,6 +1,6 @@
 import {HttpClient} from '@angular/common/http';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {catchError, map, of, Subject, switchMap, take} from 'rxjs';
 import {Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {DecimalPipe} from '@angular/common';
@@ -13,12 +13,13 @@ import {PageSeoService} from '../../shared/seo/page-seo.service';
 import {LanguageNameService} from '../../services/language-name.service';
 import {Artifacts, Dictionary, IndexCounts, StudioLanguage, dictionaryCounts, libraryCounts, levels, translations} from './coverage';
 
-type SortKey = 'glosses' | 'name' | 'books' | 'entries';
-type View = 'overview' | 'dictionary' | 'translations' | 'library' | 'analysis' | 'speech';
+type SortKey = 'topics' | 'glosses' | 'name' | 'books' | 'entries';
+type View = 'grammar' | 'overview' | 'dictionary' | 'translations' | 'library' | 'analysis' | 'speech';
 const studioUrl = 'https://studio.almonium.com/api/v1/public/languages/';
 const dictionaryUrl = 'https://lexicon.almonium.com/v1/public/lexicon/languages';
 
 interface Row extends Partial<StudioLanguage> {
+  topics: [string, string][];
   name: string;
   code: LanguageCode;
   library: ReturnType<typeof libraryCounts>;
@@ -40,6 +41,7 @@ interface Recognition {
 })
 export class LanguagesComponent implements OnInit, OnDestroy {
   private readonly seo = inject(PageSeoService);
+  private readonly route = inject(ActivatedRoute);
   private readonly languageNames = inject(LanguageNameService);
   private readonly http = inject(HttpClient);
   private read<T>(url: string) {
@@ -75,6 +77,7 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   protected readonly views: {key: View; label: string}[] = [
     {key: 'overview', label: $localize`Overview`},
     {key: 'dictionary', label: $localize`Dictionary`},
+    {key: 'grammar', label: $localize`Grammar`},
     {key: 'translations', label: $localize`Translations`},
     {key: 'library', label: $localize`Library`},
     {key: 'analysis', label: $localize`Book analysis`},
@@ -104,6 +107,7 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   private readonly all = computed<Row[]>(() => Object.values(LanguageCode).map(code => ({
     code, name: this.languageNames.getLanguageName(code),
     ...this.studio()?.[code],
+    topics: Object.entries(this.studio()?.[code]?.grammar ?? {}),
     library: libraryCounts(this.books()?.filter(book => book.language === code) ?? [], this.artifacts(), this.examples()),
     dict: dictionaryCounts(code, this.dictionary(), this.indexes()),
     entries: this.dictionary()
@@ -139,6 +143,7 @@ export class LanguagesComponent implements OnInit, OnDestroy {
     const option = (key: string, label: string, source: unknown, matches: (row: Row) => boolean) =>
       ({key, label, matches, available: !!source, count: this.all().filter(matches).length});
     return [
+      option('grammar', $localize`Grammar guides`, this.studio(), r => !!r.topics.length),
       option('books', $localize`Books`, this.books(), r => !!r.library.books),
       option('writers', $localize`Live writer`, this.studio(), r => r.writer === 'live'),
       option('trials', $localize`Trial writer`, this.studio(), r => r.writer === 'trial'),
@@ -166,12 +171,15 @@ export class LanguagesComponent implements OnInit, OnDestroy {
     const selected = this.facets().filter(option => this.filters().has(option.key));
     const gap = this.gaps().find(item => item.key === this.gap());
     const exact = (row: Row) => row.code.toLowerCase() === query;
-    const rows = this.all().filter(row => (!gap || gap.matches(row)) && selected.every(option => option.matches(row)) &&
+    const byCode = this.view() === 'grammar' && this.all().some(exact);
+    const rows = this.all().filter(row => (!byCode || exact(row)) && (!gap || gap.matches(row)) && selected.every(option => option.matches(row)) &&
       (!this.pairView() || this.translations().totals.has(row.code)) &&
-      (!query || row.name.toLocaleLowerCase().includes(query) || exact(row) ||
+      (!query || (this.view() === 'grammar' && row.topics.some(([, title]) => title.toLocaleLowerCase().includes(query))) ||
+        row.name.toLocaleLowerCase().includes(query) || exact(row) ||
         (row.model ?? '').includes(query) || this.lemma(row).toLowerCase().includes(query)));
     const score = (row: Row) => {
       switch (this.sortKey()) {
+        case 'topics': return row.topics.length;
         case 'books': return row.library.books;
         case 'entries': return row.entries;
         case 'glosses': return row.glosses;
@@ -211,7 +219,7 @@ export class LanguagesComponent implements OnInit, OnDestroy {
 
   protected changeView(view: View): void {
     this.view.set(view);
-    this.sortKey.set(view === 'translations' ? 'glosses' : view === 'dictionary' || view === 'speech' ? 'entries' : 'books');
+    this.sortKey.set(view === 'grammar' ? 'topics' : view === 'translations' ? 'glosses' : view === 'dictionary' || view === 'speech' ? 'entries' : 'books');
     this.selectedPair.set('');
   }
 
@@ -261,6 +269,11 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('view') === 'grammar') {
+      this.changeView('grammar');
+      this.query.set(params.get('language') ?? '');
+    }
     this.updateVoices();
     this.synthesis?.addEventListener('voiceschanged', this.updateVoices);
     this.seo.describe({

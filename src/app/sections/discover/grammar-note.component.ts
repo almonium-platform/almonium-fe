@@ -1,3 +1,4 @@
+import {RouterLink} from '@angular/router';
 import {AsyncPipe} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {Component, Injectable, computed, inject, input} from '@angular/core';
@@ -49,18 +50,30 @@ class GrammarTranslations {
 
 @Component({
   selector: 'app-grammar-note',
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, RouterLink],
   template: `
     @let local = translated() | async;
     @if (local) {
       <span [attr.lang]="target().toLowerCase()" dir="auto"><strong>{{ local.label }}</strong> {{ local.explanation }}</span>
     }
     <span lang="en" dir="ltr" [class.secondary]="!!local"><strong>{{ note().label }}</strong> {{ note().explanation }}</span>
+    @if (note().topics?.length) {
+      <span class="lessons" lang="en" dir="ltr">
+        @for (topic of note().topics; track topic.id) {
+          <a [routerLink]="['/languages', language().toLowerCase(), 'grammar', topic.id]" target="_blank" rel="noopener">
+            {{ topic.title }} <span aria-hidden="true">↗</span>
+          </a>
+        }
+      </span>
+    }
   `,
   styles: `
     :host { display: block; overflow-wrap: anywhere; }
     span { display: block; text-align: start; }
     strong { display: block; color: var(--brand-primary); font-weight: 600; }
+    .lessons { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .35rem; }
+    .lessons a { padding-block: .2rem; color: var(--brand-primary); font-weight: 600; text-underline-offset: .2em; }
+    .lessons span { display: inline; }
     .secondary { margin-top: .35rem; font-size: .92em; color: var(--subhead-color); }
     .secondary strong { display: inline; color: inherit; margin-inline-end: .25em; }
   `,

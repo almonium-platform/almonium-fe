@@ -40,6 +40,7 @@ export interface PrivateText {
 }
 
 export interface ContextGrammar {
+  topics?: {id: string; title: string}[];
   ref?: string;
   index?: number;
   label: string;
