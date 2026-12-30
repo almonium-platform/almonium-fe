@@ -11,10 +11,11 @@ import {LandingContextComponent} from './context/landing-context.component';
 import {LandingFeedbackComponent} from './feedback/landing-feedback.component';
 import {LandingLexiconComponent} from './lexicon/landing-lexicon.component';
 import {LandingReaderComponent} from './reader/landing-reader.component';
+import {LandingVocabularyComponent} from './vocabulary/landing-vocabulary.component';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, PublicFooterComponent, LandingFeedbackComponent, LandingBooksComponent, LandingLexiconComponent, LandingReaderComponent, LandingContextComponent],
+  imports: [RouterLink, NgTemplateOutlet, PaywallComponent, PublicFooterComponent, LandingFeedbackComponent, LandingBooksComponent, LandingLexiconComponent, LandingReaderComponent, LandingContextComponent, LandingVocabularyComponent],
   templateUrl: './landing.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './landing.component.less'

@@ -1,0 +1,17 @@
+<figure>
+  <figcaption>
+    <h3 i18n>Read <cite>Frankenstein</cite> at B1 with about a third of the vocabulary</h3>
+    <p i18n>How many common English words do you need to know to recognize {{ knownPercent }}% of the text, excluding names?</p>
+  </figcaption>
+  <ul [class.revealed]="revealed()">
+    @for (edition of editions; track edition.slug) {
+      <li>
+        <a [routerLink]="['/books', edition.slug]">
+          <span>{{ edition.level }} {{ edition.label }}</span>
+          <span class="track" aria-hidden="true"><span [style.width.%]="edition.width"></span></span>
+          <strong>{{ edition.count }}</strong>
+        </a>
+      </li>
+    }
+  </ul>
+</figure>

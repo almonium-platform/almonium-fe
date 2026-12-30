@@ -1847,6 +1847,8 @@
     "7757589596005127751": "Tap a sentence to open its companion under it.",
     "3888859226680730679": "The professor of natural philosophy who tells Victor that his earlier reading was a waste of time.",
     "4723033434605205808": "The chemistry professor Victor encounters at university.",
+    "7474559564376522441": "Read {$START_TAG_CITE}Frankenstein{$CLOSE_TAG_CITE} at B1 with about a third of the vocabulary",
+    "3433239586243269303": "How many common English words do you need to know to recognize {$INTERPOLATION}% of the text, excluding names?",
     "3737711445155929474": "Membership",
     "2900768075618572661": "You're on Free",
     "5439242970477787820": "Billing period",
