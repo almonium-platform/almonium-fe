@@ -991,7 +991,8 @@ export class DiscoverComponent implements OnInit {
   protected readonly frameParts = frameParts;
 
   protected matchesUsage(phrase: string): boolean {
-    return phrase.trim().normalize().toLowerCase() === this.lookup?.entry.trim().normalize().toLowerCase();
+    const searched = this.lookup?.matchedText ?? this.lookup?.entry;
+    return phrase.trim().normalize().toLowerCase() === searched?.trim().normalize().toLowerCase();
   }
 
   /** Keep on the selected row, Kept to take it back; a guest is sent to sign in. */

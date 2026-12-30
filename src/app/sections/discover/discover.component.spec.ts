@@ -1358,6 +1358,22 @@ describe('DiscoverComponent', () => {
       expect(element.querySelector('.suggestions')).toBeNull();
     });
 
+    it('keeps the typed infinitive and highlights the matching usage under its noun', async () => {
+      const {element, detect} = await renderEmpty({language: 'en'});
+      const lookup = lookupOf([]);
+      lookup.entry = 'to marry into the royal family';
+      lookup.matchedText = 'marry into the royal family';
+      lookup.senses = [{...lookup.senses[0], headword: 'royal family', collocations: ['the royal family', lookup.matchedText]}];
+      recognizesSpy.and.returnValue(of(true));
+      lookupSpy.and.returnValue(of(lookup));
+      type(element, lookup.entry);
+      press(element, 'Enter');
+      detect();
+      expect(field(element).value).toBe(lookup.entry);
+      expect(element.querySelector('#entry-title')?.textContent).toContain('royal family');
+      expect(Array.from(element.querySelectorAll('.usage-match'), el => el.textContent)).toEqual([lookup.matchedText]);
+    });
+
     it('looks up a typed four-word indexed expression before trying passage resolution', async () => {
       const {element, detect} = await renderEmpty({language: 'de'});
       recognizesSpy.and.returnValue(of(true));
