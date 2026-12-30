@@ -40,6 +40,8 @@ export interface PrivateText {
 }
 
 export interface ContextGrammar {
+  ref?: string;
+  index?: number;
   label: string;
   explanation: string;
   verbForm?: string;

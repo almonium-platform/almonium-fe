@@ -98,7 +98,7 @@
         <ng-container [ngTemplateOutlet]="row" [ngTemplateOutletContext]="{$implicit: contextual}" />
       </ol>
       @if (lookup?.contextGrammar; as grammar) {
-        <p class="plate__note" lang="en"><strong>{{ grammar.label }}</strong> {{ grammar.explanation }}</p>
+        <app-grammar-note class="plate__note" [note]="grammar" [language]="language" />
       }
       @if (senses.length) {
         <details [open]="otherMeanings" class="plate__others">

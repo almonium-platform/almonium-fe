@@ -426,6 +426,8 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
       additionalEntries: expectArray(data['additionalEntries'], 'discoverLookup.additionalEntries').map(parseDiscoverLookup),
     }),
     ...(grammar && {contextGrammar: {
+      ...(grammar['ref'] != null && {ref: expectString(grammar['ref'], 'grammar.ref')}),
+      ...(grammar['index'] != null && {index: expectNumber(grammar['index'], 'grammar.index')}),
       label: expectString(grammar['label'], 'grammar.label'),
       explanation: expectString(grammar['explanation'], 'grammar.explanation'),
       verbForm: expectString(grammar['verbForm'], 'grammar.verbForm'),

@@ -1,3 +1,4 @@
+import {GrammarNoteComponent} from './grammar-note.component';
 import {ChatShareService} from '../social/share/chat-share.service';
 import {SharedLinkService} from '../shared-link/shared-link.service';
 import {ContextPreviewComponent} from '../../shared/context-preview.component';
@@ -86,7 +87,7 @@ interface WordTarget {
 @Component({
   selector: 'app-discover',
   providers: [PronunciationPlayer],
-  imports: [ContextPreviewComponent, WordHistoryComponent, MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [GrammarNoteComponent, ContextPreviewComponent, WordHistoryComponent, MeaningModeComponent, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, AffixGuideComponent, NgTemplateOutlet, RouterLink, EmblemComponent, EntryReportComponent, WordComparisonComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './discover.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./discover.component.less'],
