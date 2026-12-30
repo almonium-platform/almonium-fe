@@ -1,7 +1,7 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {AffixGuideComponent} from './affix-guide.component';
 import {affixQuery} from './affixes';
-import {ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, HostListener, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, HostListener, Input, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
@@ -83,6 +83,10 @@ interface WordTarget {
   styleUrls: ['./discover.component.less'],
 })
 export class DiscoverComponent implements OnInit {
+  /** A second parent of the same phrase owns a sheet, without its own search or route subscription. */
+  @Input() additionalEntry?: DiscoverLookup;
+  @Input() titleId = 'entry-title';
+
   protected readonly readingLabel = readingLabel;
   protected readonly chromeStoreUrl = CHROME_STORE_URL;
   private readonly discoverService = inject(DiscoverService);
@@ -261,6 +265,7 @@ export class DiscoverComponent implements OnInit {
   /** What ↵ will do, said before it is pressed. */
   protected get actionLabel(): string {
     const spelling = this.queryText.trim().replace(/\s+/g, ' ').normalize().toLowerCase();
+    if (this.lookup?.senses.length && this.lookup.entry.normalize().toLowerCase() === spelling) return $localize`Look up`;
     if (this.suggestions.some(row => row.headword.normalize().toLowerCase() === spelling)) return $localize`Look up`;
     switch (this.tier) {
       case 'word': return $localize`Look up`;
@@ -361,6 +366,10 @@ export class DiscoverComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.additionalEntry) {
+      this.showLookup(this.additionalEntry);
+      return;
+    }
     this.suggestionQueries.pipe(
       distinctUntilChanged((a, b) => a?.prefix === b?.prefix && a?.language === b?.language && a?.glossLanguage === b?.glossLanguage),
       switchMap(query => query
@@ -434,6 +443,7 @@ export class DiscoverComponent implements OnInit {
   constructor() {
     // The line is focused on arrival, once it is on the page.
     afterNextRender(() => {
+      if (this.additionalEntry) return;
       this.focusField();
       this.scheduleLayout();
     });
@@ -444,7 +454,9 @@ export class DiscoverComponent implements OnInit {
   protected focusShortcut(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
     const editable = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-    if (!editable && this.sheetShortcut(event)) return;
+    const owner = target?.closest?.('app-discover');
+    if (!editable && (owner ? owner === this.host.nativeElement : !this.additionalEntry) && this.sheetShortcut(event)) return;
+    if (this.additionalEntry) return;
     const slash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !editable;
     const commandK = (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k';
     if (!slash && !commandK) return;

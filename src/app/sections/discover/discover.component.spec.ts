@@ -110,6 +110,30 @@ describe('DiscoverComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('keeps the sounds and meanings of each parent on an independent sheet', async () => {
+    const phrase = 'marry into money';
+    const parent = (word: string, ipa: string, definition: string) => {
+      const lookup = lookupOf([{...british, ipa, segments: null, senses: [1]}]);
+      lookup.entry = phrase;
+      lookup.senses = [{...lookup.senses[0], headword: word, translations: [], definition, collocations: [phrase]}];
+      return lookup;
+    };
+    const lookup = parent('marry into', '/mæɹi/', 'join a family');
+    lookup.additionalEntries = [parent('money', '/mʌni/', 'wealth')];
+    const view = await render(lookup, null, {text: phrase, language: 'en'});
+    expect(view.querySelectorAll('#discover-search').length).toBe(1);
+    expect(lookupSpy).toHaveBeenCalledTimes(1);
+    expect(view.querySelector('.usage-heading')?.textContent).toBe(phrase);
+    expect(view.querySelector('button.run')?.textContent).toContain('Look up');
+    const cards = Array.from(view.querySelectorAll('.word-sheet'));
+    expect(cards.map(card => card.querySelector('h2')?.textContent)).toEqual(['marry into', 'money']);
+    expect(cards.map(card => card.querySelector('.usage-match')?.textContent)).toEqual([phrase, phrase]);
+    expect(cards[0].textContent).toContain('mæɹi');
+    expect(cards[0].textContent).not.toContain('mʌni');
+    expect(cards[1].textContent).toContain('mʌni');
+    expect(cards[1].textContent).not.toContain('join a family');
+  });
+
   for (const phrase of ['bright colour', 'colour of sth']) {
     it(`highlights the searched usage ${phrase} under its parent`, async () => {
       const lookup = lookupOf([]);

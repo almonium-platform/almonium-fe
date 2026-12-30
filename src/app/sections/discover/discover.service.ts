@@ -183,6 +183,7 @@ export interface DiscoverHomophone {
 }
 
 export interface DiscoverLookup {
+  additionalEntries?: DiscoverLookup[];
   resolutionStatus?: 'matched' | 'unmatched';
   entry: string;
   sourceContext: string | null;
@@ -406,6 +407,9 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
   const frequencyData = data['frequency'] == null ? null : expectRecord(data['frequency'], 'discoverLookup.frequency');
   return {
     entry: expectString(data['entry'], 'discoverLookup.entry'),
+    ...(data['additionalEntries'] != null && {
+      additionalEntries: expectArray(data['additionalEntries'], 'discoverLookup.additionalEntries').map(parseDiscoverLookup),
+    }),
     ...(data['resolutionStatus'] === 'matched' || data['resolutionStatus'] === 'unmatched' ? {resolutionStatus: data['resolutionStatus']} : {}),
     sourceContext: data['sourceContext'] == null ? null : expectString(data['sourceContext'], 'discoverLookup.sourceContext'),
     language: expectString(data['language'], 'discoverLookup.language') as LanguageCode,

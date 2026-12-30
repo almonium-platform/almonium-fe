@@ -1,3 +1,6 @@
+@if (additionalEntry) {
+  <ng-container [ngTemplateOutlet]="sheet" />
+} @else {
 <main class="discover-page" [class.at-rest]="atRest">
   @if (sourceBook) {
     <aside class="sentence-card" aria-label="Book source" i18n-aria-label>
@@ -253,10 +256,23 @@
   }
 
   @if (lookup && !loading) {
-    <article class="word-sheet" aria-labelledby="entry-title">
+    @if (lookup.additionalEntries?.length) {
+      <h1 class="usage-heading" dir="auto">{{ lookup.entry }}</h1>
+    }
+    <ng-container [ngTemplateOutlet]="sheet" />
+    @for (other of lookup.additionalEntries; track other; let i = $index) {
+      <app-discover class="additional-entry" [additionalEntry]="other" [titleId]="'entry-title-' + (i + 2)" />
+    }
+  }
+</main>
+}
+
+<ng-template #sheet>
+  @if (lookup) {
+    <article class="word-sheet" [attr.aria-labelledby]="titleId">
       <header class="entry-header">
         <div class="headline">
-          <h2 id="entry-title">{{ selectedSense?.headword || lookup.entry }}</h2>
+          <h2 [id]="titleId">{{ selectedSense?.headword || lookup.entry }}</h2>
           @if (lookup.frequency) {
             <span class="frequency" [title]="frequencyTitle">
               <span class="bars" aria-hidden="true">
@@ -761,7 +777,7 @@
       @if (meanings?.grouped || !hiddenRows.length) { <ng-container [ngTemplateOutlet]="credit" /> }
     </article>
   }
-</main>
+</ng-template>
 
 <!-- Where the entry comes from: at the end of the "Show more" line when the card has one, on a line of its own otherwise. -->
 <ng-template #credit>
