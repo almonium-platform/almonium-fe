@@ -367,16 +367,16 @@ test('a Free learner can preview and save a personality without sending a messag
 
 test('memory suggestions require confirmation, stay editable and can be paused or forgotten', async ({page}) => {
   const {sends} = await openChat(page, 'empty', {free: true});
-  let memory = {revision: 0, enabled: true, notes: [] as string[]};
+  let memory = {revision: 0, enabled: true, notes: [] as string[], personalRevision: 0, personalNotes: [] as string[]};
   const hobby = 'I play the cello.';
   await page.route('**/almo/chats/EN/replies?stream=true', route => route.fulfill({
-    json: {replyMessageId: 'answer', ceilingReached: false, memorySuggestion: hobby},
+    json: {replyMessageId: 'answer', ceilingReached: false, memorySuggestion: hobby, memoryScope: 'personal'},
   }));
   await page.route('**/almo/chats/EN/memory', route => {
     if (route.request().method() === 'PUT') {
       const draft = route.request().postDataJSON();
-      if (draft.revision !== memory.revision) return route.fulfill({status: 409, json: {}});
-      memory = {...draft, revision: memory.revision + 1};
+      if (draft.revision !== memory.revision || draft.personalRevision !== memory.personalRevision) return route.fulfill({status: 409, json: {}});
+      memory = {...draft, revision: memory.revision + 1, personalRevision: memory.personalRevision + 1};
     }
     return route.fulfill({json: memory});
   });
@@ -391,29 +391,39 @@ test('memory suggestions require confirmation, stay editable and can be paused o
   await expect(offer).toContainText(hobby);
   await offer.getByRole('button', {name: 'Review'}).click();
   await expect(first).toHaveValue(hobby);
-  expect(memory.notes).toEqual([]);
+  const scope = (n: number) => editor.getByRole('combobox', {name: 'Use note ' + n + ' in'});
+  await expect(scope(1)).toHaveValue('personal');
+  expect(memory.personalNotes).toEqual([]);
   await first.fill('I play the cello on Saturdays.');
   await save.click();
   await expect(editor).toBeHidden();
-  expect(memory.notes).toEqual(['I play the cello on Saturdays.']);
+  expect(memory.personalNotes).toEqual(['I play the cello on Saturdays.']);
   await page.setViewportSize({width: 360, height: 700});
   await launch.click();
-  await expect(first).toHaveValue(memory.notes[0]);
+  await expect(first).toHaveValue(memory.personalNotes[0]);
   await editor.getByRole('button', {name: 'Add note'}).click();
-  await editor.getByRole('textbox', {name: 'Note 2'}).fill('I enjoy tennis.');
+  await expect(scope(2)).toHaveValue('personal');
+  await editor.getByRole('textbox', {name: 'Note 2'}).fill('I have an English exam.');
+  await scope(2).selectOption('language');
   await editor.getByRole('switch').click();
   await save.click();
   await expect(editor).toBeHidden();
   expect(memory.enabled).toBe(false);
-  expect(memory.notes).toHaveLength(2);
+  expect(memory.notes).toEqual(['I have an English exam.']);
+  expect(memory.personalNotes).toEqual(['I play the cello on Saturdays.']);
   await launch.click();
+  await expect(scope(2)).toHaveValue('language');
   await editor.getByRole('button', {name: 'Forget note 1'}).click();
-  await expect(first).toHaveValue('I enjoy tennis.');
+  await expect(first).toHaveValue('I have an English exam.');
+  await expect(scope(1)).toHaveValue('language');
+  await scope(1).selectOption('personal');
   await save.click();
   await expect(editor).toBeHidden();
   await launch.click();
-  await expect(first).toHaveValue('I enjoy tennis.');
-  memory = {notes: [], enabled: false, revision: memory.revision + 1};
+  await expect(first).toHaveValue('I have an English exam.');
+  await expect(scope(1)).toHaveValue('personal');
+  expect(memory.notes).toEqual([]);
+  memory = {...memory, personalNotes: [], personalRevision: memory.personalRevision + 1};
   await save.click();
   await expect(editor.getByRole('alert')).toContainText('another device');
   await editor.getByRole('button', {name: 'Reload'}).click();
@@ -421,4 +431,32 @@ test('memory suggestions require confirmation, stay editable and can be paused o
   await expect(editor.getByRole('switch')).not.toBeChecked();
   expect(memory.notes).toEqual([]);
   expect(sends).toHaveLength(1);
+});
+
+
+test('an English learning goal starts in English only and can be moved before saving', async ({page}) => {
+  await openChat(page, 'empty');
+  const goal = 'I am preparing for my English exam.';
+  let memory = {revision: 0, enabled: true, notes: [] as string[], personalRevision: 1, personalNotes: ['I play the cello.']};
+  await page.route('**/almo/chats/EN/replies?stream=true', route => route.fulfill({
+    json: {replyMessageId: 'answer', ceilingReached: false, memorySuggestion: goal, memoryScope: 'language'},
+  }));
+  await page.route('**/almo/chats/EN/memory', route => {
+    if (route.request().method() === 'PUT') memory = route.request().postDataJSON();
+    return route.fulfill({json: memory});
+  });
+  const composer = page.getByPlaceholder('Write in English');
+  await composer.fill(goal);
+  await composer.press('Enter');
+  await page.locator('.memory-offer').getByRole('button', {name: 'Review'}).click();
+  const editor = page.getByRole('dialog', {name: 'Almo’s memory'});
+  await expect(editor.getByRole('textbox', {name: 'Note 1'})).toHaveValue(goal);
+  const scope = editor.getByRole('combobox', {name: 'Use note 1 in'});
+  await expect(scope).toHaveValue('language');
+  await expect(scope.locator('option:checked')).toHaveText('English only');
+  await scope.selectOption('personal');
+  await editor.getByRole('button', {name: 'Save changes'}).click();
+  await expect(editor).toBeHidden();
+  expect(memory.personalNotes).toEqual([goal, 'I play the cello.']);
+  expect(memory.notes).toEqual([]);
 });

@@ -54,7 +54,7 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
       }
       @if (coordinator.memorySuggestion(); as note) {
         <div class="memory-offer" role="status">
-          <span i18n>Remember “{{ note }}”?</span>
+          <span i18n>Remember “{{ note.text }}”?</span>
           <button type="button" class="almo-opener" (click)="coordinator.openMemory(note)" i18n>Review</button>
           <button type="button" class="almo-opener" (click)="coordinator.memorySuggestion.set(null)" i18n>Dismiss</button>
         </div>

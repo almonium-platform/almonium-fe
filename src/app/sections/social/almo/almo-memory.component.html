@@ -19,34 +19,39 @@
         <span i18n>Use memory in this chat</span>
       </label>
       @if (memory.enabled) {
-        <p class="hint" i18n>Almo can use the notes you save here in future replies and suggest new ones for you to review.</p>
+        <p class="hint" i18n>Share interests across languages or keep a learning goal just for {{ languageName() }}.</p>
       } @else {
-        <p class="hint" i18n>Almo won’t use saved notes or suggest new ones. Your notes stay here until you remove them.</p>
+        <p class="hint" i18n>Almo won’t use or suggest notes in this chat. Other languages can still use shared notes.</p>
       }
       <div class="heading">
         <h3 i18n>Notes</h3>
         @if (memory.notes.length > 1) {
-          <button type="button" class="quiet" (click)="change({notes: []})" i18n>Forget all</button>
+          <button type="button" class="quiet" (click)="change({notes: []})" i18n>Forget shown notes</button>
         }
       </div>
-      @for (text of memory.notes; track $index; let i = $index) {
+      @for (entry of memory.notes; track $index; let i = $index) {
         <div class="row">
-          <textarea #note [value]="text" (input)="edit(i, note.value)" rows="2" maxlength="140" dir="auto"
+          <textarea #note [value]="entry.text" (input)="edit(i, {text: note.value})" rows="2" maxlength="140" dir="auto"
                     [attr.aria-label]="noteLabel(i + 1)"
-                    placeholder="I’m learning for a trip to Kyoto." i18n-placeholder></textarea>
+                    placeholder="I play the cello." i18n-placeholder></textarea>
+          <select #scope [attr.aria-label]="scopeLabel(i + 1)" [value]="entry.scope"
+                  (change)="edit(i, {scope: scope.value === 'language' ? 'language' : 'personal'})">
+            <option value="personal" i18n>All languages</option>
+            <option value="language" i18n>{{ languageName() }} only</option>
+          </select>
           <button type="button" (click)="forget(i)" [attr.aria-label]="forgetLabel(i + 1)"
                   title="Forget note" i18n-title><lucide-icon name="trash" [size]="17" /></button>
         </div>
       }
-      @if (memory.notes.length < limit) {
+      @if (memory.notes.length < 2 * limit) {
         <button type="button" class="quiet" (click)="add()">
           <lucide-icon name="plus" [size]="17" /><span i18n>Add note</span>
         </button>
       } @else {
-        <p class="hint" i18n>All eight spaces are in use. Remove a note to add another.</p>
+        <p class="hint" i18n>Both sets of notes are full. Remove a note to add another.</p>
       }
     </fieldset>
-    <p class="hint" i18n>Keep sensitive details out. Forgetting notes leaves chat history intact. Almo can still see recent messages.</p>
+    <p class="hint" i18n>Forgetting a shared note removes it from all languages. Almo can still see recent messages. Leave out sensitive details.</p>
   } @else if (!error()) {
     <p role="status" i18n>Loading memory…</p>
   }

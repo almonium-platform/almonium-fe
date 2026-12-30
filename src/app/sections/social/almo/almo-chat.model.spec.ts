@@ -46,9 +46,12 @@ describe('almo chat model', () => {
   });
 
   it('keeps suggestions separate from explicitly saved notes', () => {
-    const saved = {revision: 3, enabled: false, notes: ['I play tennis.']};
+    const saved = {revision: 3, enabled: false, notes: ['I have an English exam.'], personalRevision: 1, personalNotes: ['I play tennis.']};
     expect(parseAlmoMemory(saved)).toEqual(saved);
-    expect(parseAlmoReply({memorySuggestion: 'I play tennis.'}).memorySuggestion).toBe('I play tennis.');
+    expect(parseAlmoReply({memorySuggestion: 'I play tennis.', memoryScope: 'personal'}).memorySuggestion)
+      .toEqual({text: 'I play tennis.', scope: 'personal'});
+    expect(() => parseAlmoMemory({...saved, personalNotes: [false]})).toThrow();
+    expect(() => parseAlmoReply({memorySuggestion: 'I play tennis.', memoryScope: 'unknown'})).toThrow();
     expect(() => parseAlmoMemory({...saved, notes: [false]})).toThrow();
     expect(() => parseAlmoMemory({...saved, enabled: 'no'})).toThrow();
   });

@@ -14,7 +14,7 @@ dialog {
   &::backdrop { background: rgb(30 20 36 / 42%); }
   &[open] { display: grid; gap: .85rem; }
 }
-header, footer, .heading, .row, .toggle, button {
+header, footer, .heading, .toggle, button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,15 +57,34 @@ button {
   &:hover { background: var(--state-hover); }
 }
 .quiet { padding-inline: .25rem; font-size: .85rem; }
-.row { margin-bottom: .45rem; }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: .65rem;
+  border: 1px solid var(--control-border-color);
+  border-radius: .9rem;
+  background: var(--main-bg-color);
+}
+select {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 .5rem;
+  margin-inline-start: .25rem;
+  font: 500 .85rem/1.4 var(--font-family-ui);
+  border: none;
+  color: var(--link-color);
+  background: var(--main-bg-color);
+  cursor: pointer;
+  border-radius: .9rem;
+}
 textarea {
-  flex: 1;
+  grid-column: 1 / -1;
   min-width: 0;
   resize: vertical;
   color: inherit;
   background: var(--main-bg-color);
   border-radius: .9rem;
-  border: 1px solid var(--control-border-color);
+  border: none;
   padding: .6rem .8rem;
   font: inherit;
   &:focus { outline: 2px solid var(--link-color); }

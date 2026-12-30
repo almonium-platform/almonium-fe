@@ -4,7 +4,7 @@ import {filter} from 'rxjs/operators';
 import {Channel, Event as StreamEvent} from 'stream-chat';
 import {ChannelService, ChatClientService} from 'stream-chat-angular';
 import {logger} from '../../../shared/logger';
-import {AlmoAllowance, AlmoChat} from './almo-chat.model';
+import {AlmoAllowance, AlmoChat, AlmoNote} from './almo-chat.model';
 import {AlmoChatService} from './almo-chat.service';
 import {almoLanguageOf, isAlmoChannel, isAlmoCid, isAlmoUser} from './almo-channel';
 
@@ -36,8 +36,8 @@ export class AlmoChatCoordinator implements OnDestroy {
   /** Kept by the composer directive; the opener chips read it, since they only sit above an empty field. */
   readonly composerEmpty = signal(true);
   readonly offerStarters = signal(false);
-  readonly memorySuggestion = signal<string | null>(null);
-  readonly memoryEditor = signal<{suggestion: string | null} | null>(null);
+  readonly memorySuggestion = signal<AlmoNote | null>(null);
+  readonly memoryEditor = signal<{suggestion: AlmoNote | null} | null>(null);
   private readonly lastSuggestion = new Map<string, number>();
   private readonly draft = signal<{id: string; text: string} | null>(null);
   readonly preview = computed(() => {
@@ -47,7 +47,7 @@ export class AlmoChatCoordinator implements OnDestroy {
   private latestRequest?: string;
   private openedAt = 0;
 
-  openMemory(suggestion: string | null = null): void {
+  openMemory(suggestion: AlmoNote | null = null): void {
     this.memoryEditor.set({suggestion});
     this.memorySuggestion.set(null);
   }

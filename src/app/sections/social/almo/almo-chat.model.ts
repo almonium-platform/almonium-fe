@@ -33,7 +33,7 @@ export interface AlmoChat {
 export interface AlmoReply {
   replyMessageId: string | null;
   ceilingReached: boolean;
-  memorySuggestion: string | null;
+  memorySuggestion: AlmoNote | null;
   allowance?: AlmoAllowance;
 }
 
@@ -59,9 +59,10 @@ export function parseAlmoChats(value: unknown, path = 'almo chats'): AlmoChat[] 
 
 export function parseAlmoReply(value: unknown, path = 'almo reply'): AlmoReply {
   const reply = expectRecord(value, path);
+  const text = expectNullableString(reply['memorySuggestion'] ?? null, `${path}.memorySuggestion`);
   return {
     replyMessageId: expectNullableString(reply['replyMessageId'] ?? null, `${path}.replyMessageId`),
-    memorySuggestion: expectNullableString(reply['memorySuggestion'] ?? null, `${path}.memorySuggestion`),
+    memorySuggestion: text ? {text, scope: expectEnum(reply['memoryScope'], ['personal', 'language'] as const, `${path}.memoryScope`)} : null,
     ceilingReached: reply['ceilingReached'] === true,
     allowance: reply['allowance'] ? parseAllowance(reply['allowance']) : undefined,
   };
@@ -119,7 +120,14 @@ export function parseAlmoPreferences(value: unknown): AlmoPreferences {
   };
 }
 
+export interface AlmoNote {
+  text: string;
+  scope: 'personal' | 'language';
+}
+
 export interface AlmoMemory {
+  personalRevision: number;
+  personalNotes: string[];
   revision: number;
   enabled: boolean;
   notes: string[];
@@ -128,6 +136,8 @@ export interface AlmoMemory {
 export function parseAlmoMemory(value: unknown): AlmoMemory {
   const memory = expectRecord(value, 'Almo memory');
   return {
+    personalRevision: expectNumber(memory['personalRevision'], 'memory.personalRevision'),
+    personalNotes: expectArray(memory['personalNotes'], 'memory.personalNotes').map(note => expectString(note, 'memory.personalNote')),
     revision: expectNumber(memory['revision'], 'memory.revision'),
     enabled: expectBoolean(memory['enabled'], 'memory.enabled'),
     notes: expectArray(memory['notes'], 'memory.notes').map(note => expectString(note, 'memory.note')),
