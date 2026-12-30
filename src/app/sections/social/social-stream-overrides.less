@@ -143,10 +143,7 @@
   color: var(--subhead-color);
 }
 
-/*
- * 06/08: rows sit inset in the column with a corner of their own, and carry no divider. The open
- * chat takes the tint and a plum bar down its leading edge, so it reads without relying on the tint.
- */
+// Chat rows sit inset in the column with rounded corners and no divider.
 ::ng-deep .str-chat__channel-preview-messenger.str-chat__channel-preview {
   border-radius: var(--radius-block);
   margin-inline: .5rem;
@@ -159,7 +156,6 @@
   &-messenger--active {
     // selected chat preview
     background-color: var(--chat-selected-color);
-    box-shadow: inset 3px 0 0 var(--link-color);
     color: var(--text-color);
 
     .muted-icon {
