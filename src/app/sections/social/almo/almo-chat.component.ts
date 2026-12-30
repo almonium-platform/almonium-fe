@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {combineLatest} from 'rxjs';
-import {filter} from 'rxjs/operators';
+import {distinctUntilChanged, filter} from 'rxjs/operators';
 import {ChannelService, ChatClientService, CustomTemplatesService, MessageTextContext} from 'stream-chat-angular';
 import {LanguageCode} from '../../../models/language.enum';
 import {WordCardComponent} from '../../read/word-card/word-card.component';
@@ -49,7 +49,12 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
 
     @if (coordinator.activeChat(); as chat) {
       @let reply = coordinator.replyState();
-      @if (reply === 'waiting' || reply === 'failed' || reply === 'unanswered') {
+      @if (coordinator.paused(); as allowance) {
+        <div class="almo-limit" role="status">
+          <span i18n>You’ve reached your limit of {{ allowance.dailyLimit }} Almo replies in 24 hours.</span>
+          <strong i18n>Chat again on <time [attr.datetime]="allowance.nextReplyAt">{{ localTime(allowance.nextReplyAt) }}</time>.</strong>
+        </div>
+      } @else if (reply === 'waiting' || reply === 'failed' || reply === 'unanswered') {
         <div class="almo-reply" role="status">
           @if (reply === 'waiting') {
             <span i18n>Almo is replying…</span>
@@ -62,7 +67,7 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
         </div>
       }
       <!-- Written in the target language at the learner's level, and sent as written. -->
-      @if (coordinator.offerStarters() && coordinator.composerEmpty() && chat.openers.length) {
+      @if (!coordinator.paused() && coordinator.offerStarters() && coordinator.composerEmpty() && chat.openers.length) {
         <div class="almo-openers" role="group" aria-label="Ways to start" i18n-aria-label>
           @for (opener of chat.openers; track opener.text) {
             <button type="button" class="almo-opener" (click)="send(opener.text)">
@@ -99,8 +104,11 @@ export class AlmoChatComponent implements AfterViewInit, OnDestroy {
       // The connected user, which is what says the client can be asked to query and pin.
       this.chatService.user$.pipe(filter(user => !!user)),
     ])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([info]) => this.coordinator.start({id: info.id, premium: info.premium}, () => this.channels.reload(false)));
+      .pipe(
+        distinctUntilChanged(([a, chatA], [b, chatB]) => a.id === b.id && a.premium === b.premium && chatA.id === chatB.id),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(([info]) => this.coordinator.start(info.id, () => this.channels.reload(false)));
   }
 
   ngAfterViewInit(): void {
@@ -122,6 +130,10 @@ export class AlmoChatComponent implements AfterViewInit, OnDestroy {
       ?? (language === LanguageCode.EN ? LanguageCode.UK : LanguageCode.EN);
     this.selected = {...word, language, translation};
     sheet.showModal();
+  }
+
+  protected localTime(instant: string | null): string {
+    return instant ? new Date(instant).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'medium'}) : '';
   }
 
   protected segmentsOf(opener: AlmoOpener): AlmoSegment[] {

@@ -628,7 +628,7 @@
                       [disabled]="unblockInProgressIds.has(blocked.friendshipId)"
                       (click)="unblockInterlocutor(blocked)">Unblock</button>
             </div>
-          } @else {
+          } @else if (!almo.paused()) {
             <stream-message-input appAlmoComposer></stream-message-input>
           }
         }

@@ -1,9 +1,22 @@
-import {expectArray, expectNullableString, expectRecord, expectString} from '../../../shared/runtime-validation';
+import {expectArray, expectNullableString, expectNumber, expectRecord, expectString} from '../../../shared/runtime-validation';
 
 /** A chip above the composer. `word` is the queue word inside it, if any, so the chip can mark provenance. */
 export interface AlmoOpener {
   text: string;
   word: string | null;
+}
+
+export interface AlmoAllowance {
+  dailyLimit: number;
+  nextReplyAt: string | null;
+}
+
+export function parseAllowance(value: unknown, path = 'Almo allowance'): AlmoAllowance {
+  const allowance = expectRecord(value, path);
+  return {
+    dailyLimit: expectNumber(allowance['dailyLimit'], `${path}.dailyLimit`),
+    nextReplyAt: expectNullableString(allowance['nextReplyAt'] ?? null, `${path}.nextReplyAt`),
+  };
 }
 
 /** One Almo channel: a conversation is a language, so the server hands one of these per target language. */
@@ -13,18 +26,21 @@ export interface AlmoChat {
   name: string;
   placeholder: string;
   openers: AlmoOpener[];
+  allowance?: AlmoAllowance;
 }
 
 /** What became of a request for a reply. The reply itself arrives through Stream. */
 export interface AlmoReply {
   replyMessageId: string | null;
   ceilingReached: boolean;
+  allowance?: AlmoAllowance;
 }
 
 export function parseAlmoChats(value: unknown, path = 'almo chats'): AlmoChat[] {
   return expectArray(value, path).map((item, index) => {
     const chat = expectRecord(item, `${path}[${index}]`);
     return {
+      allowance: chat['allowance'] ? parseAllowance(chat['allowance']) : undefined,
       cid: expectString(chat['cid'], `${path}[${index}].cid`),
       language: expectString(chat['language'], `${path}[${index}].language`),
       name: expectString(chat['name'], `${path}[${index}].name`),
@@ -45,6 +61,7 @@ export function parseAlmoReply(value: unknown, path = 'almo reply'): AlmoReply {
   return {
     replyMessageId: expectNullableString(reply['replyMessageId'] ?? null, `${path}.replyMessageId`),
     ceilingReached: reply['ceilingReached'] === true,
+    allowance: reply['allowance'] ? parseAllowance(reply['allowance']) : undefined,
   };
 }
 

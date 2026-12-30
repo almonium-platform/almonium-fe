@@ -140,6 +140,7 @@ export class SocialComponent implements OnInit, OnDestroy, AfterViewInit {
   private dateParser = inject(DateParserService);
   private languageNames = inject(LanguageNameService);
   protected channels = inject(SocialChannelFacade);
+  protected readonly almo = inject(AlmoChatCoordinator);
   protected confirmation = inject(SocialConfirmationService);
 
   @ViewChild('chatLoading', {static: true}) chatLoading!: TemplateRef<void>;

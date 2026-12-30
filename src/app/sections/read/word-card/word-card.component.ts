@@ -5,7 +5,7 @@ import {EncountersService} from '../../../shared/word-history/encounters.service
 import {WordHistoryComponent} from '../../../shared/word-history/word-history.component';
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Subscription, finalize} from 'rxjs';
 import {LanguageCode} from '../../../models/language.enum';
@@ -76,7 +76,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [GrammarNoteComponent, ContextPreviewComponent, WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [RouterLink, GrammarNoteComponent, ContextPreviewComponent, WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

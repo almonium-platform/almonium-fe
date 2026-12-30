@@ -195,6 +195,7 @@ export function freeTierFeatures(savedItems: number | null): string[] {
     $localize`Audio in the main varieties of each language`,
     savedItemsFeature(savedItems),
     $localize`One target language, unlimited review`,
+    $localize`10 replies from Almo every 24 hours`,
     $localize`Confusion feedback`,
   ];
 }
@@ -210,7 +211,7 @@ export function paidTierFeatures(offer: PlanOffer | null): string[] {
     $localize`Unlimited new entries in all 328 languages`,
     $localize`Audio in every variety, from Canadian to Indian English`,
     $localize`Every book at your level — B1, B2 and C1 editions*`,
-    $localize`Chat with Almo, who uses the words you’re learning`,
+    $localize`60 replies from Almo every 24 hours`,
     $localize`Narrated audiobooks, coming soon`,
     $localize`Your book requests go first, ready within a day`,
     $localize`Import 2 of your own books a month, private to you`,

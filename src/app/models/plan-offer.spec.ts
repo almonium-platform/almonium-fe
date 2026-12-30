@@ -143,6 +143,11 @@ describe('PlanOffer', () => {
 });
 
 describe('freeTierFeatures', () => {
+  it('compares Almo allowances over the same rolling day', () => {
+    expect(freeTierFeatures(null)).toContain('10 replies from Almo every 24 hours');
+    expect(paidTierFeatures(null)).toContain('60 replies from Almo every 24 hours');
+  });
+
   it('prints the plain ceiling until something is saved', () => {
     expect(freeTierFeatures(null)).toContain('100 saved words and phrases');
     expect(freeTierFeatures(0)).toContain('100 saved words and phrases');

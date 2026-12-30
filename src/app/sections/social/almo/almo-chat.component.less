@@ -6,6 +6,7 @@
   display: block;
 }
 
+.almo-limit,
 .almo-reply,
 .almo-openers {
   background: var(--card-color);
@@ -14,6 +15,16 @@
   flex-wrap: wrap;
   gap: .5rem;
   padding: .625rem 1.125rem 0;
+}
+
+.almo-limit {
+  flex-direction: column;
+  gap: .25rem;
+  padding-block: .875rem calc(.875rem + env(safe-area-inset-bottom));
+  font: 400 .875rem/1.4 var(--font-family-ui);
+  color: var(--subhead-color);
+
+  strong { font-weight: 500; color: var(--text-color); }
 }
 
 .almo-reply {

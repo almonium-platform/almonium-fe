@@ -133,6 +133,10 @@
       <blockquote [attr.lang]="language.toLowerCase()">
         <app-context-preview [text]="quote" [entry]="highlight || entry" [wordStart]="wordStart" [marks]="quote === context ? resolvedMarks ?? marks : undefined" />
       </blockquote>
+      @if (encounterSource === 'ALMO') {
+        <a class="plate__link plate__sentence" [routerLink]="['/discover', language.toLowerCase()]"
+           [queryParams]="{text: quote}" target="_blank" rel="noopener noreferrer" i18n>Break down in Discover</a>
+      }
       @if (source) { <span class="plate__source">{{ source }}</span> }
     </section>
   }

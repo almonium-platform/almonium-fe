@@ -9,7 +9,9 @@ const user = {
 };
 
 // Stub both Stream transports. A successful send can reach the composer before the socket echo.
-async function openChat(page: Page, history: 'empty' | 'unanswered' | number = 'unanswered') {
+async function openChat(page: Page, history: 'empty' | 'unanswered' | number = 'unanswered',
+                        options: {free?: boolean; nextReplyAt?: string; afterSend?: string; refused?: boolean} = {}) {
+  const allowance = {dailyLimit: options.free ? 10 : 60, nextReplyAt: options.nextReplyAt ?? null};
   const me = {id: user.id, name: user.username, role: 'user', mutes: [], channel_mutes: [], total_unread_count: 0};
   user.streamChatToken = 'header.' + Buffer.from(JSON.stringify({user_id: me.id})).toString('base64url') + '.signature';
   const almo = {id: 'almo', name: 'Almo', role: 'user'};
@@ -52,15 +54,20 @@ async function openChat(page: Page, history: 'empty' | 'unanswered' | number = '
   await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path.endsWith('/users/me')) return route.fulfill({json: user});
+    if (path.endsWith('/users/me')) return route.fulfill({json: options.free
+      ? {...user, premium: false, subscription: {...user.subscription, name: 'FREE'}} : user});
+    if (path.endsWith('/almo/chats/allowance')) return route.fulfill({json: allowance});
     if (path.endsWith('/public/csrf/token')) return route.fulfill({body: 'token'});
     if (path.endsWith('/almo/chats')) return route.fulfill({json: [
-      {cid, language: 'EN', name: channel.name, placeholder: 'Write in English', openers: [{text: 'Tell me about your day'}]},
+      {cid, allowance, language: 'EN', name: channel.name, placeholder: 'Write in English', openers: [{text: 'Tell me about your day'}]},
     ]});
     if (path.endsWith('/almo/chats/EN/replies')) {
       replies.push(request.postDataJSON().userMessageId);
       if (history === 'unanswered' && replies.length === 1) return route.fulfill({status: 503, json: {}});
-      return route.fulfill({json: {replyMessageId: 'answer', ceilingReached: false}});
+      return route.fulfill({json: {
+        replyMessageId: options.refused ? null : 'answer', ceilingReached: !!options.refused,
+        allowance: {...allowance, nextReplyAt: options.afterSend ?? null},
+      }});
     }
     return route.fulfill({json: []});
   });
@@ -70,7 +77,7 @@ async function openChat(page: Page, history: 'empty' | 'unanswered' | number = '
   await page.goto('/social');
   await inbox;
   await page.locator('.almo-row').first().click();
-  await expect(page.getByPlaceholder('Write in English')).toBeVisible();
+  if (!options.nextReplyAt) await expect(page.getByPlaceholder('Write in English')).toBeVisible();
   return {emit: emit!, cid, me, almo, message, replies, sends};
 }
 
@@ -147,6 +154,50 @@ test('an older thread offers starters on opening without sending anything', asyn
   expect(replies).toEqual([]);
 });
 
+test('a Free learner sees when to come back immediately after the tenth reply', async ({page}, testInfo) => {
+  const next = new Date(Date.now() + 3_600_000).toISOString();
+  const {sends, replies, emit, almo, message, cid} = await openChat(page, 'empty', {free: true, afterSend: next});
+  await page.getByRole('button', {name: 'Tell me about your day'}).click();
+  await expect(page.locator('.almo-limit time')).toHaveAttribute('datetime', next);
+  emit({type: 'message.new', cid, user: almo, message: {...message, id: 'answer', text: 'A fine day.', user: almo, created_at: new Date().toISOString()}});
+  await expect(page.locator('.almo-limit')).toContainText('10 Almo replies');
+  await expect(page.getByPlaceholder('Write in English')).toBeHidden();
+  await expect(page.locator('.almo-text').last()).toHaveText('A fine day.');
+  await page.screenshot({path: testInfo.outputPath('free-limit.png')});
+  expect(sends).toHaveLength(1);
+  expect(replies).toEqual(sends);
+});
+
+test('a full Premium account can read history and the composer returns automatically', async ({page}) => {
+  await page.clock.install();
+  const next = new Date(Date.now() + 15_000).toISOString();
+  const {sends, replies} = await openChat(page, 31, {nextReplyAt: next});
+  await expect(page.locator('.almo-limit')).toContainText('60 Almo replies');
+  await expect(page.locator('.almo-limit time')).toHaveAttribute('datetime', next);
+  await expect(page.getByPlaceholder('Write in English')).toBeHidden();
+  await expect(page.getByRole('group', {name: 'Ways to start'})).toBeHidden();
+  await expect(page.locator('.almo-text')).toHaveText('Hello');
+  await page.clock.fastForward(16_000);
+  await expect(page.getByPlaceholder('Write in English')).toBeVisible();
+  await expect(page.locator('.almo-limit')).toBeHidden();
+  expect(sends).toEqual([]);
+  expect(replies).toEqual([]);
+});
+
+test('a send refused after another device used the final reply can be retried when the limit lifts', async ({page}) => {
+  await page.clock.install();
+  const next = new Date(Date.now() + 15_000).toISOString();
+  const {sends, replies} = await openChat(page, 'empty', {free: true, refused: true, afterSend: next});
+  await page.getByRole('button', {name: 'Tell me about your day'}).click();
+  await expect(page.locator('.almo-limit')).toBeVisible();
+  const retry = page.getByRole('button', {name: 'Ask Almo to reply'});
+  await expect(retry).toBeHidden();
+  await page.clock.fastForward(16_000);
+  await expect(retry).toBeVisible();
+  expect(replies).toEqual(sends);
+  expect(sends).toHaveLength(1);
+});
+
 test('tap a word in Almo’s answer for its Reader card, hold for the whole reply', async ({page}, testInfo) => {
   const {emit, cid, almo, message, sends, replies} = await openChat(page);
   const lookups: URLSearchParams[] = [];
@@ -187,6 +238,11 @@ test('tap a word in Almo’s answer for its Reader card, hold for the whole repl
   await bank.click();
   const card = page.getByRole('dialog', {name: 'Word meaning'});
   await expect(card).toContainText('берег');
+  const sentence = card.getByRole('link', {name: 'Break down in Discover'});
+  const link = new URL((await sentence.getAttribute('href'))!, page.url());
+  expect(link.pathname).toBe('/discover/en');
+  expect(link.searchParams.get('text')).toBe('🌊 The bank by the river is my favourite bank.');
+  await expect(sentence).toHaveAttribute('target', '_blank');
   expect(lookups[0].get('context')).toBe('🌊 The bank by the river is my favourite bank.');
   expect(lookups[0].get('wordStart')).toBe(String(Array.from('🌊 The bank by the river is my favourite ').length));
   await expect.poll(() => observations.length).toBe(1);

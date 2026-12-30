@@ -7,6 +7,7 @@ describe('almo chat model', () => {
         cid: 'private:almo_1_de',
         language: 'DE',
         name: 'Almo · Deutsch',
+        allowance: {dailyLimit: 10, nextReplyAt: null},
         placeholder: 'Schreib auf Deutsch',
         openers: [{text: 'Ein Satz mit dennoch', word: 'dennoch'}, {text: 'Frag mich meine Wörter ab', word: null}],
       },
@@ -17,6 +18,7 @@ describe('almo chat model', () => {
         cid: 'private:almo_1_de',
         language: 'DE',
         name: 'Almo · Deutsch',
+        allowance: {dailyLimit: 10, nextReplyAt: null},
         placeholder: 'Schreib auf Deutsch',
         openers: [{text: 'Ein Satz mit dennoch', word: 'dennoch'}, {text: 'Frag mich meine Wörter ab', word: null}],
       },
@@ -28,8 +30,10 @@ describe('almo chat model', () => {
   });
 
   it('reads a reply outcome, with the ceiling defaulting to not reached', () => {
-    expect(parseAlmoReply({replyMessageId: 'r1'})).toEqual({replyMessageId: 'r1', ceilingReached: false});
-    expect(parseAlmoReply({replyMessageId: null, ceilingReached: true})).toEqual({replyMessageId: null, ceilingReached: true});
+    const allowance = {dailyLimit: 60, nextReplyAt: '2027-01-01T12:30:00Z'};
+    expect(parseAlmoReply({replyMessageId: 'r1', allowance})).toEqual({replyMessageId: 'r1', ceilingReached: false, allowance});
+    expect(parseAlmoReply({replyMessageId: null, ceilingReached: true, allowance}))
+      .toEqual({replyMessageId: null, ceilingReached: true, allowance});
   });
 
   it('reads his marks off a message and treats a message without them as ordinary', () => {

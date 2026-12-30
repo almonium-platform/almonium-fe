@@ -4,13 +4,13 @@ import {filter} from 'rxjs/operators';
 import {Channel, Event as StreamEvent} from 'stream-chat';
 import {ChannelService, ChatClientService} from 'stream-chat-angular';
 import {logger} from '../../../shared/logger';
-import {AlmoChat} from './almo-chat.model';
+import {AlmoAllowance, AlmoChat} from './almo-chat.model';
 import {AlmoChatService} from './almo-chat.service';
 import {almoLanguageOf, isAlmoChannel, isAlmoCid, isAlmoUser} from './almo-channel';
 
 const SESSION_BREAK_MS = 30 * 60 * 1000;
 
-type ReplyState = 'waiting' | 'failed' | 'done';
+type ReplyState = 'waiting' | 'failed' | 'unanswered' | 'done';
 
 /**
  * 11: what the chat list and the thread need to know about Almo, in one place for the life of the
@@ -37,6 +37,10 @@ export class AlmoChatCoordinator implements OnDestroy {
   readonly composerEmpty = signal(true);
   readonly offerStarters = signal(false);
   private openedAt = 0;
+  private readonly exhausted = signal<AlmoAllowance | null>(null);
+  readonly paused = computed(() => this.activeChat() ? this.exhausted() : null);
+  private resumeTimer?: ReturnType<typeof setTimeout>;
+  private allowanceVersion = 0;
 
   private userId: string | null = null;
   private activeSubscription?: Subscription;
@@ -59,20 +63,46 @@ export class AlmoChatCoordinator implements OnDestroy {
    * Called once the chat client is connected and the account is known. Listeners install once;
    * the channels are asked for on every start, so a plan that began since the last visit shows up.
    */
-  start(user: {id: string; premium: boolean}, reload: () => void): void {
-    if (this.userId !== user.id) {
+  start(userId: string, reload: () => void): void {
+    if (this.userId !== userId) {
       this.stop();
-      this.userId = user.id;
+      this.userId = userId;
       this.keepPinnedRowsFirst();
       this.followActiveChannel();
-      this.answerOwnMessages(user.id);
+      this.answerOwnMessages(userId);
     }
 
-    if (!user.premium) return;
-
+    const version = this.allowanceVersion;
     this.api.ensureChats().subscribe({
-      next: chats => void this.adopt(chats, reload),
+      next: chats => {
+        if (this.userId !== userId) return;
+        if (version === this.allowanceVersion) this.setAllowance(chats[0]?.allowance);
+        void this.adopt(chats, reload);
+      },
       error: error => logger.error("Could not set up Almo's channels", error),
+    });
+  }
+
+  private setAllowance(allowance?: AlmoAllowance): void {
+    this.allowanceVersion++;
+    clearTimeout(this.resumeTimer);
+    const delay = allowance?.nextReplyAt ? Date.parse(allowance.nextReplyAt) - Date.now() : 0;
+    if (!allowance || !(delay > 0)) {
+      this.exhausted.set(null);
+      return;
+    }
+    this.exhausted.set(allowance);
+    this.resumeTimer = setTimeout(() => this.setAllowance(), delay);
+  }
+
+  // A different device may have spent the last reply or the learner may have upgraded.
+  private refreshAllowance(): void {
+    const version = this.allowanceVersion;
+    this.api.allowance().subscribe({
+      next: allowance => {
+        if (version === this.allowanceVersion) this.setAllowance(allowance);
+      },
+      error: error => logger.error('Could not refresh Almo availability', error),
     });
   }
 
@@ -86,6 +116,7 @@ export class AlmoChatCoordinator implements OnDestroy {
     this.stopListening = undefined;
     this.channelService.customNewMessageHandler = undefined;
     this.userId = null;
+    this.setAllowance();
     this.replies.set(new Map());
     this.chats.set(new Map());
     this.latest.set(null);
@@ -141,6 +172,7 @@ export class AlmoChatCoordinator implements OnDestroy {
     this.activeSubscription.add(fromEvent(this.document, 'visibilitychange').subscribe(() => {
       if (this.document.visibilityState !== 'visible') return;
       this.openedAt = Date.now();
+      if (this.activeChat()) this.refreshAllowance();
       this.updateStarters(this.channelService.activeChannel ?? undefined);
     }));
   }
@@ -224,8 +256,12 @@ export class AlmoChatCoordinator implements OnDestroy {
     };
     mark('waiting');
     this.api.requestReply(language, id).subscribe({
-      // The daily ceiling remains silent. A transport failure is recoverable with the same message ID.
-      next: () => mark('done'),
+      next: reply => {
+        if (this.userId !== userId) return;
+        if (reply.allowance?.nextReplyAt) this.setAllowance(reply.allowance);
+        // A message sent from a stale tab remains retryable when a place opens.
+        mark(reply.ceilingReached ? 'unanswered' : 'done');
+      },
       error: error => {
         mark('failed');
         logger.error('Almo could not answer', error);

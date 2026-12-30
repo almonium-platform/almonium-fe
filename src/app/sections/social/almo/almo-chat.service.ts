@@ -3,7 +3,7 @@ import {Injectable, inject} from '@angular/core';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {AppConstants} from '../../../app.constants';
-import {AlmoChat, AlmoReply, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
+import {AlmoAllowance, AlmoChat, AlmoReply, parseAllowance, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
 /**
  * The part of Almo's channel that Stream cannot do. The messages travel through Stream like any
@@ -13,11 +13,16 @@ import {AlmoChat, AlmoReply, parseAlmoChats, parseAlmoReply} from './almo-chat.m
 export class AlmoChatService {
   private readonly http = inject(HttpClient);
 
-  /** One channel per active target language for a member, nothing for a free account. Idempotent. */
+  /** One channel per active target language for every signed-in learner. Idempotent. */
   ensureChats(): Observable<AlmoChat[]> {
     return this.http
       .post<unknown>(AppConstants.ALMO_CHATS_URL, {}, {withCredentials: true})
       .pipe(map(value => parseAlmoChats(value)));
+  }
+
+  allowance(): Observable<AlmoAllowance> {
+    return this.http.get<unknown>(AppConstants.ALMO_CHATS_URL + '/allowance', {withCredentials: true})
+      .pipe(map(value => parseAllowance(value)));
   }
 
   /** Asks Almo to answer the message the learner just sent in that language's channel. */
