@@ -1,7 +1,8 @@
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpEventType} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
+import {filter, map} from 'rxjs/operators';
+import {expectRecord} from '../../../shared/runtime-validation';
 import {AppConstants} from '../../../app.constants';
 import {AlmoAllowance, AlmoChat, AlmoMemory, AlmoPreferences, AlmoReply, parseAllowance, parseAlmoMemory, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
@@ -50,13 +51,30 @@ export class AlmoChatService {
   }
 
   /** Asks Almo to answer the message the learner just sent in that language's channel. */
-  requestReply(language: string, userMessageId: string): Observable<AlmoReply> {
-    return this.http
-      .post<unknown>(
-        `${AppConstants.ALMO_CHATS_URL}/${encodeURIComponent(language)}/replies`,
-        {userMessageId},
-        {withCredentials: true},
-      )
-      .pipe(map(value => parseAlmoReply(value)));
+  requestReply(language: string, userMessageId: string, preview: (text: string) => void): Observable<AlmoReply> {
+    const url = `${AppConstants.ALMO_CHATS_URL}/${encodeURIComponent(language)}/replies`;
+    let offset = 0;
+    return this.http.post(url, {userMessageId}, {
+      params: {stream: 'true'}, withCredentials: true, observe: 'events', reportDownloadProgress: true, responseType: 'text',
+    }).pipe(
+      map(event => {
+        if (event.type === HttpEventType.DownloadProgress && event.partialText) {
+          // Progress is cumulative and may stop in the middle of a JSON string.
+          const data = event.partialText;
+          let end: number;
+          while ((end = data.indexOf('\n', offset)) >= 0) {
+            const frame = expectRecord(JSON.parse(data.slice(offset, end)), 'Almo frame');
+            offset = end + 1;
+            if (typeof frame['preview'] === 'string') preview(frame['preview']);
+          }
+        }
+        if (event.type !== HttpEventType.Response) return;
+        const last = event.body?.trim().split('\n').at(-1);
+        const receipt = expectRecord(last && JSON.parse(last), 'Almo receipt');
+        if (typeof receipt['ceilingReached'] !== 'boolean') throw new Error('Missing final Almo reply');
+        return parseAlmoReply(receipt);
+      }),
+      filter((reply): reply is AlmoReply => !!reply),
+    );
   }
 }

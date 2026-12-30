@@ -96,6 +96,61 @@ test('Almo can answer a delivered message without resending it', async ({page}) 
   expect(sends).toEqual([]);
 });
 
+test('Almo previews one complete reply until the chat message arrives', async ({page}) => {
+  await page.addInitScript(() => {
+    const open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function(method: string, url: string | URL, ...args: unknown[]) {
+      if (String(url).endsWith('/replies?stream=true')) {
+        Object.assign(window, {preview: (data: string) => {
+          Object.defineProperty(this, 'responseText', {configurable: true, value: data});
+          this.dispatchEvent(new ProgressEvent('progress', {loaded: data.length}));
+          Reflect.deleteProperty(this, 'responseText');
+        }});
+      }
+      return Reflect.apply(open, this, [method, url, ...args]);
+    };
+  });
+  const {emit, cid, almo, message, sends} = await openChat(page, 'empty');
+  const text = 'I like walking by the river.';
+  const line = JSON.stringify({preview: text}) + '\n';
+  let finish!: () => void;
+  const pending = new Promise<void>(resolve => finish = resolve);
+  await page.route('**/almo/chats/EN/replies?stream=true', async route => {
+    await pending;
+    await route.fulfill({contentType: 'application/x-ndjson', body: line + '{"replyMessageId":"answer","ceilingReached":false}\n'});
+  });
+  const composer = page.getByPlaceholder('Write in English');
+  await composer.fill('Where do you like to walk?');
+  await composer.press('Enter');
+  await expect(page.getByText('Almo is replying…')).toBeVisible();
+  const progress = (part: string) => page.evaluate(data => (window as Window & {preview(data: string): void}).preview(data), part);
+  await progress(line.slice(0, -4));
+  await expect(page.locator('.almo-preview')).toHaveCount(0);
+  await progress(line);
+  await expect(page.locator('.almo-preview')).toHaveText(text);
+  emit({type: 'message.new', cid, user: almo, message: {...message, id: 'answer', text, user: almo, created_at: new Date().toISOString()}});
+  await expect(page.locator('.almo-text').last()).toHaveText(text);
+  await expect(page.locator('.almo-preview')).toHaveCount(0);
+  const receipt = page.waitForResponse('**/almo/chats/EN/replies?stream=true');
+  finish();
+  await receipt;
+  // The inbox also shows the latest text. Count only the conversation.
+  await expect(page.locator('.almo-text, .almo-preview').filter({hasText: text})).toHaveCount(1);
+  expect(sends).toHaveLength(1);
+});
+
+test('an interrupted Almo preview leaves the original message retryable', async ({page}) => {
+  const {sends} = await openChat(page);
+  await page.route('**/almo/chats/EN/replies?stream=true', route => route.fulfill({
+    contentType: 'application/x-ndjson', body: '{"preview":"Hello!"}\n{"error":"unavailable"}\n',
+  }));
+  const ask = page.getByRole('button', {name: 'Ask Almo to reply'});
+  await ask.click();
+  await expect(page.getByText('Almo couldn’t reply.')).toBeVisible();
+  await expect(ask).toBeVisible();
+  expect(sends).toEqual([]);
+});
+
 test('the first send hides starters and new messages request one reply', async ({page}) => {
   const {emit, cid, me, almo, message, replies, sends} = await openChat(page, 'empty');
   const ask = page.getByRole('button', {name: 'Ask Almo to reply'});
@@ -314,7 +369,7 @@ test('memory suggestions require confirmation, stay editable and can be paused o
   const {sends} = await openChat(page, 'empty', {free: true});
   let memory = {revision: 0, enabled: true, notes: [] as string[]};
   const hobby = 'I play the cello.';
-  await page.route('**/almo/chats/EN/replies', route => route.fulfill({
+  await page.route('**/almo/chats/EN/replies?stream=true', route => route.fulfill({
     json: {replyMessageId: 'answer', ceilingReached: false, memorySuggestion: hobby},
   }));
   await page.route('**/almo/chats/EN/memory', route => {

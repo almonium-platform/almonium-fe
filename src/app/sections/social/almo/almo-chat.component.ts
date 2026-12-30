@@ -68,7 +68,11 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
       } @else if (reply === 'waiting' || reply === 'failed' || reply === 'unanswered') {
         <div class="almo-reply" role="status">
           @if (reply === 'waiting') {
-            <span i18n>Almo is replying…</span>
+            @if (coordinator.preview(); as text) {
+              <div class="almo-preview" dir="auto" [attr.lang]="chat.language">{{ text }}</div>
+            } @else {
+              <span i18n>Almo is replying…</span>
+            }
           } @else {
             @if (reply === 'failed') {
               <span i18n>Almo couldn’t reply.</span>

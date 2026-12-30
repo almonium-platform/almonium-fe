@@ -39,6 +39,11 @@ export class AlmoChatCoordinator implements OnDestroy {
   readonly memorySuggestion = signal<string | null>(null);
   readonly memoryEditor = signal<{suggestion: string | null} | null>(null);
   private readonly lastSuggestion = new Map<string, number>();
+  private readonly draft = signal<{id: string; text: string} | null>(null);
+  readonly preview = computed(() => {
+    const draft = this.draft();
+    return draft && draft.id === this.latest()?.id && this.replyState() === 'waiting' ? draft.text : null;
+  });
   private latestRequest?: string;
   private openedAt = 0;
 
@@ -48,6 +53,7 @@ export class AlmoChatCoordinator implements OnDestroy {
   }
 
   private resetMemoryView(): void {
+    this.draft.set(null);
     this.latestRequest = undefined;
     this.memoryEditor.set(null);
     this.memorySuggestion.set(null);
@@ -276,11 +282,16 @@ export class AlmoChatCoordinator implements OnDestroy {
       if (this.userId === userId) this.replies.update(previous => new Map(previous).set(id, state));
     };
     if (this.activeChat()?.cid === cid) {
+      this.draft.set(null);
       this.latestRequest = id;
       this.memorySuggestion.set(null);
     }
     mark('waiting');
-    this.api.requestReply(language, id).subscribe({
+    this.api.requestReply(language, id, text => {
+      if (this.userId === userId && this.latestRequest === id && this.activeChat()?.cid === cid) {
+        this.draft.set({id, text});
+      }
+    }).subscribe({
       next: reply => {
         if (this.userId !== userId) return;
         if (reply.allowance?.nextReplyAt) this.setAllowance(reply.allowance);
