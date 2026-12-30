@@ -1,9 +1,9 @@
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse, HttpEventType} from '@angular/common/http';
 import {afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, Injector, viewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {distinctUntilChanged, Observable, of, Subscription} from 'rxjs';
+import {distinctUntilChanged, filter, map, Observable, of, Subscription} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {LanguageNameService} from '../../services/language-name.service';
@@ -21,6 +21,8 @@ interface Feedback {
   casual: Tone;
   formal: Tone;
 }
+
+type Preview = Pick<Feedback, 'natural' | 'fixes'> & Partial<Feedback>;
 
 @Component({
   selector: 'app-fluency',
@@ -43,7 +45,7 @@ export class FluencyComponent {
   protected exercises: Exercise[] = [];
   protected index = 0;
   protected drafts = {write: '', translate: '', imitate: ''};
-  protected feedback?: Feedback;
+  protected feedback?: Preview;
   protected original: {text: string; marked: boolean}[] = [];
   protected hidden = false;
   protected busy: 'check' | 'prepare' | '' = '';
@@ -128,20 +130,53 @@ export class FluencyComponent {
       example: this.mode === 'imitate' ? this.exercise?.example : undefined};
     const key = JSON.stringify([this.level, body]);
     const response = this.lastCheck?.key === key ? of(this.lastCheck.result) :
-      this.http.post<Feedback>(AppConstants.API_URL + '/fluency/' + this.language + '/feedback', body, {withCredentials: true});
+      this.stream(body);
     this.send(response, 'check', result => {
       this.lastCheck = {key, result};
-      this.feedback = result;
-      let cursor = 0;
-      this.original = [];
-      for (const fix of result.fixes) {
-        const start = text.indexOf(fix.before, cursor);
-        this.original.push({text: text.slice(cursor, start), marked: false}, {text: fix.before, marked: true});
-        cursor = start + fix.before.length;
-      }
-      this.original.push({text: text.slice(cursor), marked: false});
-      afterNextRender(() => this.animate(), {injector: this.injector});
+      this.show(result);
     });
+  }
+
+  private stream(body: {text: string}): Observable<Feedback> {
+    let offset = 0;
+    let final: Feedback | undefined;
+    return this.http.post(AppConstants.API_URL + '/fluency/' + this.language + '/feedback/stream', body, {
+      withCredentials: true, observe: 'events', reportDownloadProgress: true, responseType: 'text',
+    }).pipe(
+      map(event => {
+        const complete = event.type === HttpEventType.Response;
+        const data = complete ? event.body : event.type === HttpEventType.DownloadProgress ? event.partialText : '';
+        // Angular delivers cumulative text. A progress event can split a JSON line anywhere.
+        if (data) {
+          let end: number;
+          while ((end = data.indexOf('\n', offset)) >= 0) {
+            const frame = JSON.parse(data.slice(offset, end)) as {draft?: Preview; feedback?: Feedback};
+            offset = end + 1;
+            if (frame.draft) this.show(frame.draft);
+            else if (frame.feedback) final = frame.feedback;
+            else throw new Error('Feedback interrupted');
+          }
+        }
+        if (complete && !final) throw new Error('Missing final feedback');
+        return complete ? final : undefined;
+      }),
+      filter((result): result is Feedback => !!result),
+    );
+  }
+
+  private show(result: Preview) {
+    const animate = this.feedback?.natural !== result.natural;
+    this.feedback = result;
+    const text = this.drafts[this.mode].trim();
+    let cursor = 0;
+    this.original = [];
+    for (const fix of result.fixes) {
+      const start = text.indexOf(fix.before, cursor);
+      this.original.push({text: text.slice(cursor, start), marked: false}, {text: fix.before, marked: true});
+      cursor = start + fix.before.length;
+    }
+    this.original.push({text: text.slice(cursor), marked: false});
+    if (animate) afterNextRender(() => this.animate(), {injector: this.injector});
   }
 
   private send<T>(call: Observable<T>, operation: 'check' | 'prepare', done: (result: T) => void) {
@@ -151,6 +186,7 @@ export class FluencyComponent {
       next: result => { this.busy = ''; done(result); },
       error: (e: HttpErrorResponse) => {
         this.busy = '';
+        if (operation === 'check') this.feedback = undefined;
         this.error = e.status === 429 ? $localize`Take a minute, then try again.` : $localize`The trainer couldn’t answer. Please try again.`;
       },
     });

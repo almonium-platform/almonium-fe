@@ -29,7 +29,7 @@
           <button (click)="hidden = !hidden">@if (hidden) { <span i18n>Show example</span> } @else { <span i18n>Hide example</span> }</button>
         }
       }
-      @if (mode === 'translate' && busy === 'check' && task.source.trim() !== task.example.trim()) {
+      @if (mode === 'translate' && busy === 'check' && !feedback && task.source.trim() !== task.example.trim()) {
         <strong i18n>Model translation</strong>
         <p class="phrase" dir="auto" [attr.lang]="language">{{ task.example }}</p>
       }
@@ -39,12 +39,12 @@
     <section #comparison aria-live="polite">
       <div class="row">
         <strong i18n>Your version</strong>
-        <button (click)="feedback = undefined" i18n>Edit and retry</button>
+        @if (!busy) { <button (click)="feedback = undefined" i18n>Edit and retry</button> }
       </div>
       <p class="original phrase" dir="auto" [attr.lang]="language">@for (part of original; track $index) {@for (word of words(part.text); track $index) {<span [class.marked]="part.marked">{{ word }}</span>}}</p>
       <strong i18n>Natural</strong>
       <p class="natural phrase" dir="auto" [attr.lang]="language">@for (word of words(result.natural); track $index) {<span>{{ word }}</span>}</p>
-      <p dir="auto">{{ result.note }}</p>
+      @if (result.note) { <p dir="auto">{{ result.note }}</p> }
       @for (fix of result.fixes; track $index) {
         <article [style.animation-delay.ms]="$index * 95">
           <strong dir="auto">{{ fix.kind }}</strong>
@@ -58,8 +58,12 @@
       @if (result.variety; as variety) {
         <article><strong i18n>Variety</strong><p class="edit" dir="auto">{{ variety.clue }}</p><p dir="auto">{{ variety.why }}</p></article>
       }
-      <article><strong i18n>More casual</strong><p class="edit" dir="auto">{{ result.casual.text }}</p><p dir="auto">{{ result.casual.why }}</p></article>
-      <article><strong i18n>More formal</strong><p class="edit" dir="auto">{{ result.formal.text }}</p><p dir="auto">{{ result.formal.why }}</p></article>
+      @if (result.casual; as tone) {
+        <article><strong i18n>More casual</strong><p class="edit" dir="auto">{{ tone.text }}</p><p dir="auto">{{ tone.why }}</p></article>
+      }
+      @if (result.formal; as tone) {
+        <article><strong i18n>More formal</strong><p class="edit" dir="auto">{{ tone.text }}</p><p dir="auto">{{ tone.why }}</p></article>
+      }
     </section>
     @if (!busy) {
       <div class="row">

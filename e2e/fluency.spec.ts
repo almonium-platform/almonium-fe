@@ -21,11 +21,26 @@ for (const width of [390, 1360]) {
   test('practice, feedback and retry at ' + width, async ({page}, info) => {
     await page.setViewportSize({width, height: 850});
     await page.addInitScript(() => localStorage.setItem('current_language', JSON.stringify('EN')));
+    // Hold the HTTP response open while the browser receives a partial line and then a draft.
+    await page.addInitScript(() => {
+      const open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function(method: string, url: string | URL, ...args: unknown[]) {
+        if (String(url).endsWith('/feedback/stream')) {
+          Object.assign(window, {preview: (data: string) => {
+            Object.defineProperty(this, 'responseText', {configurable: true, value: data});
+            this.dispatchEvent(new ProgressEvent('progress', {loaded: data.length}));
+            Reflect.deleteProperty(this, 'responseText');
+          }});
+        }
+        return Reflect.apply(open, this, [method, url, ...args]);
+      };
+    });
     const attempts: unknown[] = [];
     let promptCount = 0;
     let finishPrompts!: () => void;
     const prompts = new Promise<void>(resolve => finishPrompts = resolve);
     let finishCheck!: () => void;
+    const preview = JSON.stringify({draft: {natural: feedback.natural, fixes: feedback.fixes}}) + '\n';
     const translation = new Promise<void>(resolve => finishCheck = resolve);
     await page.route(/(api\.almonium\.com|localhost:9998)\/v1\//, async route => {
       const {pathname, searchParams} = new URL(route.request().url());
@@ -36,11 +51,11 @@ for (const width of [390, 1360]) {
         await prompts;
         return route.fulfill({json: {exercises: [exercise, {...exercise, source: 'Ще одне.'}, {...exercise, source: exercise.example}]}});
       }
-      if (pathname.endsWith('/fluency/EN/feedback')) {
+      if (pathname.endsWith('/fluency/EN/feedback/stream')) {
         attempts.push(route.request().postDataJSON());
         if (attempts.length === 1) return route.fulfill({status: 502, json: {}});
         if (attempts.length === 3) await translation;
-        return route.fulfill({json: feedback});
+        return route.fulfill({contentType: 'application/x-ndjson', body: (attempts.length === 3 ? preview : '') + JSON.stringify({feedback}) + '\n'});
       }
       return route.fulfill({json: {}});
     });
@@ -75,7 +90,18 @@ for (const width of [390, 1360]) {
     await click('Check phrasing');
     await expect(page.getByText(exercise.example, {exact: true})).toBeVisible();
     await expect(page.getByText('Checking your phrasing…')).toBeVisible();
+    const publish = (data: string) => page.evaluate(chunk =>
+      (window as unknown as {preview: (text: string) => void}).preview(chunk), data);
+    await publish(preview.slice(0, -4));
+    await expect(page.locator('.natural')).toHaveCount(0);
+    await publish(preview);
+    await expect(page.locator('.natural')).toHaveText(feedback.natural);
+    await expect(page.locator('.marked')).toHaveText('made');
+    await expect(page.getByText('I got a shot.')).toHaveCount(0);
+    await expect(page.getByText(exercise.example, {exact: true})).toHaveCount(1);
+    await expect(page.getByText('Checking your phrasing…')).toBeVisible();
     finishCheck();
+    await expect(page.getByText('I got a shot.')).toBeVisible();
     await expect(page.locator('.natural')).toHaveText(feedback.natural);
     expect(attempts[2]).toEqual({text, bridge: 'UK', source: exercise.source});
     await click('Imitate');
