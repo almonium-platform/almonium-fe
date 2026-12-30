@@ -79,3 +79,25 @@ for (const width of [390, 1360]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test('the landing page opens the released trainer for a member', async ({page}) => {
+  await page.route('**/v1/**', route => route.fulfill({json: route.request().url().endsWith('/users/me') ? user : {}}));
+  await page.goto('/');
+  const section = page.locator('#fluency');
+  await expect(section.getByRole('heading', {name: 'Fluency trainer'})).toBeVisible();
+  await expect(section).toContainText('Free with an account');
+  await section.getByRole('link', {name: 'Try the fluency trainer'}).click();
+  await expect(page).toHaveURL(/\/fluency$/);
+  await expect(page.locator('#phrase')).toBeVisible();
+});
+
+test('a guest can start from the trainer section on a phone', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.route('**/v1/**', route => route.fulfill({status: 401, json: {message: 'Guest'}}));
+  await page.goto('/');
+  const section = page.locator('#fluency');
+  await expect(section).toBeVisible();
+  expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await section.getByRole('link', {name: 'Try the fluency trainer'}).click();
+  await expect(page).toHaveURL(/\/auth$/);
+});

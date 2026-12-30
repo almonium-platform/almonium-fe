@@ -138,6 +138,33 @@
       </div>
     </section>
 
+    <section class="section-minor container pair" id="fluency">
+      <div class="minor-heading">
+        <span i18n class="soft-pill">Available now · Free with an account</span>
+        <h2 i18n>Fluency trainer</h2>
+        <p i18n>Write your own sentence, translate one at your level, or read a native example, hide it and try it from memory.</p>
+        <p i18n>Get AI feedback on word choice, grammar and word order. See what changed and why, then compare casual and formal versions.</p>
+        <a i18n class="button button-primary" routerLink="/fluency">Try the fluency trainer</a>
+      </div>
+      <div class="trainer" lang="en" aria-label="Example of fluency feedback" i18n-aria-label>
+        <p class="trainer-input"><span class="variety-mark">{{ 'At the weekend' }}</span>{{ ' I ' }}<mark>{{ 'made a photo' }}</mark>{{ ' of the ' }}<mark>{{ 'high building' }}</mark>{{ ' ' }}<mark>{{ 'near station' }}</mark>.</p>
+        <div class="trainer-fixes">
+          <div class="trainer-row"><span i18n class="row-label">Collocation</span><div><span class="fix"><s>{{ 'made a photo' }}</s> <b>{{ 'took a photo' }}</b></span><span i18n class="why">In English you take a photo.</span></div></div>
+          <div class="trainer-row"><span i18n class="row-label">Word choice</span><div><span class="fix"><s>{{ 'high building' }}</s> <b>{{ 'tall building' }}</b></span><span i18n class="why">tall for buildings and people; high for mountains and prices.</span></div></div>
+          <div class="trainer-row"><span i18n class="row-label">Article</span><div><span class="fix"><s>{{ 'near station' }}</s> <b>{{ 'near the station' }}</b></span><span i18n class="why">A singular countable noun needs an article.</span></div></div>
+        </div>
+        <div class="trainer-row ruled"><span i18n class="row-label">Natural</span><span class="natural">{{ 'At the weekend I took a photo of the tall building near the station.' }}</span></div>
+        <div class="trainer-row ruled"><span i18n class="row-label">Tone</span><div class="tones">
+          <div><span i18n class="tone-name">More casual</span><span class="fix">{{ 'I ' }}<b>{{ 'got' }}</b>{{ ' a photo of ' }}<b>{{ 'that' }}</b>{{ ' tall building ' }}<b>{{ 'by' }}</b>{{ ' the station at the weekend.' }}</span><span i18n class="why">got, that and by are the everyday choices. Putting the time last sounds like speech.</span></div>
+          <div><span i18n class="tone-name">More formal</span><span class="fix">{{ 'At the weekend I ' }}<b>{{ 'photographed' }}</b>{{ ' the tall building near the station.' }}</span><span i18n class="why">One precise verb in place of took a photo of. A single verb reads more formal than a verb plus a noun.</span></div>
+        </div></div>
+        <div class="trainer-row ruled">
+          <span i18n class="row-label">Variety</span>
+          <span i18n class="why">In British English, people often say <span class="said">at the weekend</span>. In American English, it’s usually <span class="said">on the weekend</span>.</span>
+        </div>
+      </div>
+    </section>
+
     <section class="section-minor section-white" id="together">
       <div class="container together-layout">
         <div class="pair">
@@ -194,33 +221,6 @@
         <article><strong i18n>The full dictionary in six languages, free</strong><p i18n>English, German, Spanish, French, Italian and Portuguese have full entries, word forms and voices, with unlimited lookups. More languages join this list as demand shows.</p></article>
         <article><strong i18n>Every other language, written on demand</strong><p i18n>An entry is written the first time someone looks a word up, and is free for everyone after that. Your first 20 new entries are free; more come with Premium. These entries are labelled as unreviewed. Saving a word with your own translation is always free.</p></article>
         <article class="language-note-tint"><strong i18n>You decide what comes next</strong><p i18n>Your lookups and book requests show which language to build next. Or <a routerLink="/" fragment="feedback">write to me</a>. I read every message myself.</p></article>
-      </div>
-    </section>
-
-    <section class="section-minor section-flush-top container pair" id="roadmap">
-      <div class="minor-heading">
-        <span i18n class="soft-pill">Fluency trainer</span>
-        <h2 i18n>See what would sound off to a native speaker</h2>
-        <p i18n>Type a phrase and the fluency trainer marks what a native speaker would notice: a missing article, a word that is close but not the one people use, a structure that is correct but unnatural.</p>
-        <p i18n>It also offers a more casual and a more formal version and says what changed, and tells you which variety your sentence reads as, with the phrase that gave it away.</p>
-        <a i18n class="button button-primary" routerLink="/fluency">Try the fluency trainer</a>
-      </div>
-      <div class="trainer" lang="en" aria-label="Preview of the fluency trainer" i18n-aria-label>
-        <p class="trainer-input"><span class="variety-mark">{{ 'At the weekend' }}</span>{{ ' I ' }}<mark>{{ 'made a photo' }}</mark>{{ ' of the ' }}<mark>{{ 'high building' }}</mark>{{ ' ' }}<mark>{{ 'near station' }}</mark>.</p>
-        <div class="trainer-fixes">
-          <div class="trainer-row"><span i18n class="row-label">Collocation</span><div><span class="fix"><s>{{ 'made a photo' }}</s> <b>{{ 'took a photo' }}</b></span><span i18n class="why">In English you take a photo.</span></div></div>
-          <div class="trainer-row"><span i18n class="row-label">Word choice</span><div><span class="fix"><s>{{ 'high building' }}</s> <b>{{ 'tall building' }}</b></span><span i18n class="why">tall for buildings and people; high for mountains and prices.</span></div></div>
-          <div class="trainer-row"><span i18n class="row-label">Article</span><div><span class="fix"><s>{{ 'near station' }}</s> <b>{{ 'near the station' }}</b></span><span i18n class="why">A singular countable noun needs an article.</span></div></div>
-        </div>
-        <div class="trainer-row ruled"><span i18n class="row-label">Natural</span><span class="natural">{{ 'At the weekend I took a photo of the tall building near the station.' }}</span></div>
-        <div class="trainer-row ruled"><span i18n class="row-label">Tone</span><div class="tones">
-          <div><span i18n class="tone-name">More casual</span><span class="fix">{{ 'I ' }}<b>{{ 'got' }}</b>{{ ' a photo of ' }}<b>{{ 'that' }}</b>{{ ' tall building ' }}<b>{{ 'by' }}</b>{{ ' the station at the weekend.' }}</span><span i18n class="why">got, that and by are the everyday choices. Putting the time last sounds like speech.</span></div>
-          <div><span i18n class="tone-name">More formal</span><span class="fix">{{ 'At the weekend I ' }}<b>{{ 'photographed' }}</b>{{ ' the tall building near the station.' }}</span><span i18n class="why">One precise verb in place of took a photo of. A single verb reads more formal than a verb plus a noun.</span></div>
-        </div></div>
-        <div class="trainer-row ruled"><span i18n class="row-label">Variety</span><div class="variety">
-          <span i18n class="why">This reads British: <a class="linked-word" routerLink="/" fragment="dictionary">at the weekend</a>. American English says <span class="said">on the weekend</span>.</span>
-          <span i18n class="outline-chip">Change to American</span>
-        </div></div>
       </div>
     </section>
 

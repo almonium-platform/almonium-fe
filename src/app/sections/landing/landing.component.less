@@ -143,7 +143,6 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 
 /* The quieter half of the page: smaller headings, less air. */
 .section-minor { padding-block: 64px; scroll-margin-top: 24px; }
-.section-flush-top { padding-top: 0; }
 .minor-heading { display: flex; flex-direction: column; gap: 14px; }
 .minor-heading h2 { font-size: 28px; font-weight: 600; line-height: 1.15; text-wrap: pretty; }
 .minor-heading p { margin: 0; color: var(--copy); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
@@ -205,7 +204,6 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .trainer-row.ruled { border-top: 1px solid var(--line); padding-top: 16px; }
 .trainer-row > div, .tones > div { display: flex; flex-direction: column; gap: 2px; }
 .trainer-row > .tones { gap: 12px; }
-.trainer-row > .variety { gap: 10px; }
 .row-label { color: var(--muted); font-size: 12.5px; }
 .fix { color: var(--ink); font: 15.5px/1.5 var(--font-family-reading); }
 .fix s { margin-right: .3em; color: var(--muted); }
@@ -213,9 +211,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
 .why { color: var(--copy); font-size: 13.5px; line-height: 1.5; }
 .natural { color: #33292e; font: italic 16px/1.6 var(--font-family-reading); }
 .tone-name { color: var(--plum); font-size: 12.5px; font-weight: 600; }
-.linked-word { border-bottom: 1px solid #e2d3ea; color: var(--plum); font: 500 15.5px var(--font-family-reading); }
 .said { color: var(--ink); font: 15.5px var(--font-family-reading); }
-.outline-chip { align-self: flex-start; border: 1.5px solid var(--ink); border-radius: 999px; padding: 8px 18px; color: var(--ink); font-size: 13.5px; font-weight: 600; }
 
 @media (max-width: 900px) {
   .ladder-grid { grid-template-columns: 1fr; }
@@ -225,7 +221,7 @@ mark { border-radius: 4px; padding: 1px 3px; background: #efd6e1; color: #65183e
   .container { width: min(calc(100% - 36px), 1056px); }
   .proof-pair { grid-template-columns: 1fr; } .proof-pair > div, .proof-final { padding: 20px 20px 22px; } .proof-pair > div + div { border-top: 1px solid var(--line); border-left: 0; } .proof .proof-note { padding: 14px 20px; } .proof-final p[lang] { font-size: 17px; }
   .hero { padding-block: 50px 30px; } h1 { font-size: clamp(28px, 8.4vw, 40px); } .hero-copy > p { font-size: 17px; } .cta-row { align-items: flex-start; flex-direction: column; }
-  .section { padding-block: 65px; } .section-minor { padding-block: 52px; } .section-flush-top { padding-top: 0; }
+  .section { padding-block: 65px; } .section-minor { padding-block: 52px; }
   .books-section, .section-flush { padding-bottom: 65px; }
   .confusion-card { padding: 22px 20px; } .friend-stage { padding: 12px; } .friend-card { padding: 20px 20px 18px; }
   .trainer { padding: 22px 18px; } .trainer-row { grid-template-columns: 1fr; row-gap: 2px; }
