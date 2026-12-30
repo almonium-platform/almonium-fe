@@ -1276,6 +1276,26 @@ export class DiscoverComponent implements OnInit {
     return !!this.userInfoService.currentUserInfo?.premium;
   }
 
+  protected translatePassage(passage: DiscoverBreakdown, generate: boolean): void {
+    if (!passage.sentences.length || passage.translationState === 'translating') return;
+    const target = passage.translationTarget ?? this.translationLanguage(passage.language);
+    passage.translationTarget = target;
+    // The handful of curated sample translations are English only.
+    if (target !== LanguageCode.EN) passage.sentences.forEach(sentence => sentence.translation = null);
+    if (passage.sentences.every(sentence => sentence.translation)) {
+      passage.translationState = 'available';
+      return;
+    }
+    passage.translationState = generate ? 'translating' : 'checking';
+    this.breakdownService.translatePassage(passage, target, generate).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: lines => {
+        lines.forEach((line, i) => passage.sentences[i].translation = line);
+        passage.translationState = lines.length ? 'available' : 'missing';
+      },
+      error: () => passage.translationState = generate ? 'failed' : 'missing',
+    });
+  }
+
   protected breakDown(text: string, generate = false): void {
     this.translationRequest?.unsubscribe();
     this.breakdownDefinitions = true;
@@ -1298,6 +1318,7 @@ export class DiscoverComponent implements OnInit {
         next: breakdown => {
           this.breakdown = breakdown;
           this.showBreakdown = generate;
+          this.translatePassage(breakdown, false);
           if (breakdown.language !== asked) {
             this.correctedFrom = asked;
             if (this.commandLanguage) {

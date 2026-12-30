@@ -26,6 +26,8 @@ export interface BreakdownSentence {
 
 export interface DiscoverBreakdown {
   unresolvedText?: string;
+  translationTarget?: LanguageCode;
+  translationState?: 'checking' | 'available' | 'missing' | 'translating' | 'failed';
   /** The language the text was read in; differs from the one asked for when the text was plainly another. */
   language: LanguageCode;
   sentences: BreakdownSentence[];
@@ -149,6 +151,16 @@ export class DiscoverBreakdownService {
         }))};
       }),
     );
+  }
+
+  translatePassage(breakdown: DiscoverBreakdown, fluent: LanguageCode, generate: boolean): Observable<string[]> {
+    const base = generate ? AppConstants.API_URL : AppConstants.PUBLIC_URL;
+    const sentences = breakdown.sentences.map(sentence => sentence.text);
+    return this.http.post<{lines: string[]}>(`${base}/discover/translate/${breakdown.language}/${fluent}`, sentences,
+      {withCredentials: generate}).pipe(map(({lines}) => {
+      if ((generate || lines.length) && lines.length !== sentences.length) throw new Error('Incomplete translation');
+      return lines;
+    }));
   }
 
   translations(breakdown: DiscoverBreakdown, fluent: LanguageCode): Observable<Map<string, string>> {

@@ -6,6 +6,24 @@ import {LanguageCode} from '../../models/language.enum';
 import {resolveContext, DiscoverBreakdown, DiscoverBreakdownService} from './discover-breakdown.service';
 
 describe('DiscoverBreakdownService', () => {
+  it('keeps translation cache reads separate from buying a whole passage', () => {
+    TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
+    const http = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(DiscoverBreakdownService);
+    const sentences = ['I sat on the bank.', 'The bank was closed.'];
+    const passage = {language: LanguageCode.EN, sentences: sentences.map(text => ({text, notes: [], translation: null}))};
+    service.translatePassage(passage, LanguageCode.UK, false).subscribe(lines => expect(lines).toEqual([]));
+    const cached = http.expectOne(`${AppConstants.PUBLIC_URL}/discover/translate/EN/UK`);
+    expect(cached.request.body).toEqual(sentences);
+    cached.flush({lines: []});
+    service.translatePassage(passage, LanguageCode.UK, true).subscribe(lines => expect(lines.length).toBe(2));
+    const paid = http.expectOne(`${AppConstants.API_URL}/discover/translate/EN/UK`);
+    expect(paid.request.withCredentials).toBeTrue();
+    expect(paid.request.body).toEqual(sentences);
+    paid.flush({lines: ['Я сидів на березі.', 'Банк був зачинений.']});
+    http.verify();
+  });
+
   it('reads distinct matched sense IDs in one batch and keeps right-to-left alternatives together', () => {
     TestBed.configureTestingModule({providers: [provideHttpClient(), provideHttpClientTesting()]});
     const http = TestBed.inject(HttpTestingController);

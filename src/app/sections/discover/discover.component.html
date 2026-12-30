@@ -153,6 +153,23 @@
               }
             }
           </p>
+          @if (sentence.translation) {
+            <p class="translation" dir="auto" [attr.lang]="breakdown.translationTarget" aria-live="polite">{{ sentence.translation }}</p>
+          }
+          @if ($first && breakdown.translationTarget && breakdown.translationState !== 'available' && breakdown.translationState !== 'checking') {
+            <div class="passage-translation" role="status">
+              @if (breakdown.translationState === 'translating') {
+                <small i18n>Translating…</small>
+              } @else if (canResolvePassage) {
+                @if (breakdown.translationState === 'failed') {
+                  <small i18n>Translation unavailable. Try again.</small>
+                }
+                <button class="correction-action" type="button" (click)="translatePassage(breakdown, true)" i18n>Translate into {{ languageName(breakdown.translationTarget) }}</button>
+              } @else if (sentence.rows) {
+                <a routerLink="/pricing" class="breakdown-offer" i18n>Translate into {{ languageName(breakdown.translationTarget) }} with Premium</a>
+              }
+            </div>
+          }
           @if (showBreakdown && sentence.rows) {
             <ul class="breakdown-rows">
               @for (row of sentence.rows; track $index) {
@@ -176,9 +193,6 @@
                 </li>
               }
             </ul>
-          }
-          @if (sentence.translation) {
-            <p class="translation">{{ sentence.translation }}</p>
           }
           @if (sentence.notes.length) {
             <ul class="notes">

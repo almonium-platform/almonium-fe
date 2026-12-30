@@ -91,7 +91,8 @@ textarea.scrolled { -webkit-mask-image: linear-gradient(to bottom, transparent 0
   font: 500 12px/1.5 var(--font-family-ui); cursor: help; }
 .sentence + .sentence { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hairline-color); }
 .translation { margin-bottom: .6rem; color: var(--subhead-color); font-size: .95rem; line-height: 1.55; }
-.translation.missing { color: var(--metadata-color); font-style: italic; }
+.translation { overflow-wrap: anywhere; text-align: start; }
+.passage-translation:not(:empty) { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: .6rem; }
 .notes { display: flex; flex-direction: column; gap: .45rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
 .notes li { display: grid; grid-template-columns: 90px 170px minmax(0, 1fr); gap: .75rem; align-items: baseline; font-size: .86rem; line-height: 1.5; }
 .notes .kind { color: var(--link-color); font: 600 .68rem/1.5 var(--font-family-ui); text-transform: uppercase; letter-spacing: .05em; }

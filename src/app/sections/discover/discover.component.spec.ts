@@ -145,6 +145,34 @@ describe('DiscoverComponent', () => {
     });
   }
 
+  it('only generates on request and keeps the original and rows usable through a retry', async () => {
+    const text = 'I sat on the bank. The bank was closed.';
+    const sentences = ['I sat on the bank.', 'The bank was closed.'].map(line =>
+      ({text: line, rows: [], notes: [], translation: null}));
+    const passage = {language: LanguageCode.EN, sentences};
+    spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of(passage));
+    const pending = new Subject<string[]>();
+    const translate = spyOn(DiscoverBreakdownService.prototype, 'translatePassage')
+      .and.returnValues(of([]), throwError(() => new Error('offline')), pending);
+    const lookup = lookupOf([]);
+    const view = await render(lookup, 'GB', {text}, lookup, true);
+    expect(translate).toHaveBeenCalledOnceWith(passage, LanguageCode.UK, false);
+    const click = () => {
+      view.querySelector<HTMLButtonElement>('.passage-translation button')!.click();
+      fixture.detectChanges();
+    };
+    click();
+    expect(view.textContent).toContain('Translation unavailable');
+    click();
+    expect(view.textContent).toContain('Translating…');
+    expect(translate.calls.mostRecent().args[2]).toBeTrue();
+    const lines = ['Я сидів на березі.', 'Банк був зачинений.'];
+    pending.next(lines);
+    fixture.detectChanges();
+    expect(Array.from(view.querySelectorAll('.sentence-copy + .translation'), el => el.textContent)).toEqual(lines);
+    expect(view.querySelector('.passage-translation')).toBeNull();
+  });
+
   it('shows a cached full breakdown to guests and opens the chosen occurrence without reanalysis', async () => {
     const text = 'A river bank opposite the bank.';
     const rows = [
@@ -154,6 +182,8 @@ describe('DiscoverComponent', () => {
     const breakdown = spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of({
       language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null}],
     }));
+    const sentenceTranslation = spyOn(DiscoverBreakdownService.prototype, 'translatePassage')
+      .and.returnValue(of(['Берег річки навпроти банку.']));
     const translations = spyOn(DiscoverBreakdownService.prototype, 'translations')
       .and.returnValues(throwError(() => new Error('offline')), of(new Map([['shore', 'берег']])));
     const view = await render(lookupOf([]), null, {text});
@@ -190,6 +220,9 @@ describe('DiscoverComponent', () => {
     fixture.detectChanges();
     expect(lookupSpy.calls.mostRecent().args.slice(4)).toEqual([false, 'finance', true, 26]);
     expect(breakdown).toHaveBeenCalledTimes(1);
+    expect(sentenceTranslation).toHaveBeenCalledTimes(1);
+    expect(sentenceTranslation.calls.first().args[2]).toBeFalse();
+    expect(view.querySelector('.translation')?.textContent).toContain('Берег річки навпроти банку.');
     expect(resolveWord).not.toHaveBeenCalled();
   });
 
