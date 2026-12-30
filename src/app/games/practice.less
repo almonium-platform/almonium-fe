@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-height: calc(100dvh - var(--header-height));
+  background: var(--page-ground);
+  color: var(--text-color);
+  padding: clamp(1rem, 4vw, 4rem) 1rem 4rem;
+  font-size: .9375rem;
+}
+app-emblem { display: block; margin: 4rem auto; }
+main { margin: auto; }
+header, footer, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  font-size: .8125rem;
+  color: var(--subhead-color);
+}
+header { margin-bottom: 1.25rem; }
+footer { justify-content: space-between; margin-top: 1.25rem; }
+h1, h2, .label, small {
+  margin: 0;
+  font: 500 .72rem/1.55 var(--font-family-ui);
+  color: var(--subhead-color);
+}
+h1, h2 { letter-spacing: .12em; text-transform: uppercase; }
+h1, a { color: var(--action-color); }
+a { text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+article {
+  padding: clamp(1rem, 3vw, 1.875rem);
+  background: var(--card-color);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--box-shadow);
+  overflow-wrap: anywhere;
+}
+p { font: 400 1.25rem/1.65 var(--font-family-reading); margin: .85rem 0; }
+button { background: none; color: inherit; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.actions { border-top: 1px solid var(--hairline-color); padding-top: 1rem; margin-top: 1.125rem; }
+.actions button {
+  color: var(--brand-primary);
+  border-radius: 999px;
+  border: 1px solid var(--control-border-color);
+  font-weight: 600;
+  padding: .45rem .8rem;
+}
+.actions button:hover { background: var(--state-selected); }

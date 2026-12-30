@@ -1,0 +1,41 @@
+@if (round | async; as data) {
+  @let game = data.game;
+  <main>
+    <header>
+      <h1 i18n>The passage</h1>
+      @if (data.sample) { <span i18n>French sample</span> } @else { <span i18n>Deck practice</span> }
+      <span aria-live="polite" i18n>{{ game.solved }} of {{ game.gaps.length }} words</span>
+    </header>
+    <article>
+      @if (game.source) { <small>{{ game.source }}</small> }
+      <p dir="auto">@for (gap of game.gaps; track gap) {
+        {{ gap.before }}@if (gap.filled) {<strong>{{ gap.answer }}</strong>} @else {
+          <button class="blank" i18n-aria-label aria-label="Blank {{ $index + 1 }}" (click)="game.fill(gap)"
+            (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); game.fill(gap)"></button>
+        }
+      }{{ game.tail }}</p>
+      @if (game.solved < game.gaps.length) {
+        <div class="bank">
+          @for (word of game.bank; track word) {
+            @if (game.used(word)) { <s>{{ word }}</s> }
+            @else {
+              <button draggable="true" (dragstart)="game.selected = word" (click)="game.choose(word)"
+                [attr.aria-pressed]="game.selected === word">{{ word }}</button>
+            }
+          }
+        </div>
+        <small role="status">@if (game.message) { {{ game.message }} } @else { <span i18n>Pick a word, then tap a blank.</span> }</small>
+      } @else {
+        <div class="actions" role="status">
+          <span i18n>Passage complete · {{ game.misses }} missed attempts</span>
+          <a routerLink="/play/crossword" i18n>Play Crossword</a>
+        </div>
+      }
+    </article>
+    <footer>
+      <a routerLink="/play" i18n>Back to Play</a>
+      @if (data.failed) { <small i18n>Your deck couldn’t load. Try this sample.</small> }
+      @else if (data.sample) { <small i18n>Save three words from one passage to play with your own reading.</small> }
+    </footer>
+  </main>
+} @else { <app-emblem [looped]="true" label="Loading your deck" i18n-label /> }

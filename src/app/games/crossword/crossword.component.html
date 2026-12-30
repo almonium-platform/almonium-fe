@@ -1,1 +1,106 @@
-<app-not-ready></app-not-ready>
+@if (round; as game) {
+  @let word = game.active;
+  <main>
+    <section [style.--cols]="game.columns" [style.--rows]="game.rows">
+      <header>
+        <h1 i18n>Today’s grid</h1>
+        @if (game.done) {
+          <span i18n>Done · {{ (game.elapsed - game.elapsed % 60) / 60 }} min {{ game.elapsed % 60 }} s</span>
+        } @else if (isSample) {
+          <span i18n>French sample · {{ game.words.length }} words</span>
+        } @else {
+          <span i18n>{{ game.words.length }} words · deck practice</span>
+        }
+      </header>
+      <div class="grid">
+        @for (cell of game.cells; track cell) {
+          <button class="cell" tabindex="-1" [style.grid-area]="cell.row + ' / ' + cell.col"
+            [class.active]="!game.done && word.cells.includes(cell)" [class.cursor]="!game.done && game.cursor === cell"
+            [class.solved]="game.locked(cell)" (click)="pick(game, cell)"
+            i18n-aria-label aria-label="Row {{ cell.row }}, column {{ cell.col }} {{ cell.value }}">
+            <small>{{ cell.number }}</small>{{ cell.value }}
+          </button>
+        }
+        @if (!game.done) {
+          <input #keyboard autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+            [style.grid-area]="game.cursor.row + ' / ' + game.cursor.col"
+            aria-labelledby="clue-label clue" (keydown)="keydown(game, $event)"
+            (input)="!$any($event).isComposing && type(game, keyboard)" (compositionend)="type(game, keyboard)">
+        }
+      </div>
+      <footer>
+        <span aria-live="polite" i18n>{{ game.solved }} of {{ game.words.length }} words</span>
+        @if (!game.done) {
+          <a routerLink="/play">@if (canSave) { <span i18n>Leave, keep progress</span> } @else { <span i18n>Back to Play</span> }</a>
+        }
+      </footer>
+    </section>
+    <section class="panel">
+      @if (!game.done) {
+        <article>
+          <div id="clue-label" class="label" i18n>{{ word.number }} {{ directions[+word.down] }} · {{ word.cells.length }} letters</div>
+          <p id="clue" dir="auto">
+            @if (word.solved) {
+              <strong>{{ word.entry }}</strong> · {{ word.meaning }}
+            } @else if (word.sentence) {
+              @for (part of word.sentence.split('___'); track $index) {
+                @if (!$first) {<span class="blank" [style.width.px]="word.cells.length * 14"></span>}{{ part }}
+              }
+            } @else { {{ word.meaning }} }
+          </p>
+          @if (word.source) { <small>{{ word.source }}</small> }
+          @if (!word.solved) {
+            <div aria-live="polite">
+              @if (game.wrong) {
+                @if (confusion; as other) {
+                  <div i18n>{{ other.entry }} is a different word. It means {{ other.meaning }}.</div>
+                } @else { <div i18n>That doesn’t fit. Try again.</div> }
+              }
+              @if (word.hint && word.sentence) { <div>{{ word.meaning }}</div> }
+            </div>
+            <div class="actions">
+              <span i18n>Stuck?</span>
+              @if (word.meaning && word.sentence && !word.hint) { <button i18n (click)="hint(game, 1)">Meaning</button> }
+              @if (word.hint < 2 && !game.locked(word.cells[0])) { <button i18n (click)="hint(game, 2)">First letter</button> }
+              <button i18n (click)="hint(game, 3)">Reveal</button>
+            </div>
+          }
+        </article>
+        <div class="lists">
+          @for (group of game.groups; track group) {
+            <div>
+              <h2>{{ directions[$index] }}</h2>
+              @for (item of group; track item) {
+                <button [class.current]="word === item" [class.complete]="item.solved" (click)="select(game, item)">
+                  <b>{{ item.number }}</b><span>{{ item.solved ? item.entry : item.sentence || item.meaning }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+        @if (isSample) {
+          @if (failed) { <small i18n>Your deck couldn’t load. Try this sample.</small> }
+          @else { <small i18n>A personal grid needs six crossing words with clues. <a routerLink="/read">Find words while reading</a></small> }
+        }
+      } @else {
+        <article>
+          <h2 i18n>Grid done</h2>
+          <p i18n>{{ game.clean }} of {{ game.words.length }} solved without help</p>
+          @for (item of game.words; track item) {
+            <div class="result">
+              <strong>{{ item.entry }}</strong><span>{{ item.meaning }}</span>
+              @if (item.hint === 3) { <small i18n>Revealed</small> }
+              @else if (item.hint) { <small i18n>With a hint</small> }
+              @else if (item.missed) { <small i18n>Retried</small> }
+              @else { <small i18n>Clean</small> }
+            </div>
+          }
+          <div class="actions">
+            <button i18n (click)="restart(game)">Play again</button>
+            <a i18n routerLink="/play">Back to Play</a>
+          </div>
+        </article>
+      }
+    </section>
+  </main>
+} @else { <app-emblem [looped]="true" label="Loading your deck" i18n-label /> }

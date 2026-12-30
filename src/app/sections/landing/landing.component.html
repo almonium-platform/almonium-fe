@@ -166,7 +166,7 @@
             <span class="game-art"><span class="grid-art" aria-hidden="true">
               @for (cell of crosswordCells; track $index) { <i [style.grid-area]="cell.row + ' / ' + cell.column">{{ cell.letter }}</i> }
             </span></span>
-            <span class="game-text"><span class="game-name"><strong i18n>Crossword</strong><small i18n>Solo</small></span><span i18n>A grid built from the words due today.</span></span>
+            <span class="game-text"><span class="game-name"><strong i18n>Crossword</strong><small i18n>Solo</small></span><span i18n>A grid built from words you saved.</span></span>
           </a>
           <a class="game" routerLink="/play/ladder">
             <span class="game-art"><span class="rungs-art" aria-hidden="true">

@@ -88,7 +88,8 @@ describe('PlayComponent', () => {
 
     expect(cardService.getCardsInLanguage.calls.mostRecent().args[0]).toBe(LanguageCode.DE);
     expect(element.querySelector('h1')?.textContent).toContain('Another way through your words');
-    expect(element.querySelector('.primary-action')?.textContent).toContain('Start a 2-word grid');
+    expect(element.querySelector('.primary-action')?.textContent).toContain('Try a sample grid');
+    expect(element.querySelector('a[href="/play/passage"]')).toBeTruthy();
     expect(element.textContent).toContain('German vocabulary');
     expect(element.querySelector('.quiet-game small')?.textContent).toContain('Best run: 6');
   });

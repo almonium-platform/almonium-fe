@@ -1,0 +1,17 @@
+main { max-width: 39rem; }
+p { white-space: pre-wrap; font-size: 1.1875rem; line-height: 1.95; }
+.blank, strong {
+  display: inline-block;
+  min-width: 5em;
+  border-bottom: 2px solid var(--brand-primary);
+  color: var(--brand-primary);
+  font-weight: 500;
+  text-align: center;
+}
+.blank { height: 1.45em; vertical-align: text-bottom; }
+.blank:hover, .blank:focus-visible { background: var(--state-selected); }
+.bank { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 1rem; padding-top: 1.125rem; border-top: 1px solid var(--hairline-color); }
+.bank > * { font-family: var(--font-family-reading); padding: .5rem .9rem; border-radius: 999px; background: var(--page-ground); }
+.bank button:hover { background: var(--state-selected); }
+.bank button[aria-pressed=true] { background: var(--brand-primary); color: var(--on-brand-color); }
+s { color: var(--metadata-color); }

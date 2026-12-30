@@ -97,8 +97,8 @@ export class PlayComponent implements OnInit, OnDestroy {
   }
 
   protected get crosswordAction(): string {
-    return this.deckWordCount > 0
-      ? $localize`Start a ${this.deckWordCount}:count:-word grid`
-      : $localize`Start a grid`;
+    return this.signedIn && !this.loading && this.deckWordCount < 6
+      ? $localize`Try a sample grid`
+      : $localize`Open grid`;
   }
 }

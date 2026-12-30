@@ -1,0 +1,47 @@
+main { max-width: 70rem; display: grid; grid-template-columns: 46fr 54fr; gap: clamp(1.5rem, 5vw, 5rem); }
+section, .lists > div { min-width: 0; }
+section:first-child { width: 100%; max-width: min(31rem, calc(var(--cols) * 50px - 4px)); margin: 0 auto; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  max-width: calc(var(--cols) * 50px - 4px);
+  gap: clamp(2px, .4vw, 4px);
+  container-type: inline-size;
+  margin: auto;
+}
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--card-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: 7px;
+  font: 500 min(21px, calc(46cqw / var(--cols)))/1 var(--font-family-reading);
+  color: var(--brand-primary);
+}
+.cell small { position: absolute; top: 3%; left: 8%; font-size: min(10px, calc(23cqw / var(--cols))); line-height: 1; }
+.cell.active, .cell:hover { background: var(--state-selected); border-color: color-mix(in srgb, var(--brand-primary) 32%, transparent); }
+.cell.cursor { border: 2px solid var(--brand-primary); }
+.cell.solved { color: var(--text-color); }
+input { opacity: 0; width: 100%; height: 100%; min-width: 0; padding: 0; border: 0; pointer-events: none; font-size: 16px; }
+.grid:focus-within .cursor { box-shadow: 0 0 0 2px var(--state-selected); }
+.panel { padding-top: 2.35rem; }
+.label, .lists button.current { color: var(--brand-primary); font-weight: 600; }
+.blank { display: inline-block; max-width: 100%; border-bottom: 2px solid var(--brand-primary); }
+.lists { margin: 1.5rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.lists button { display: flex; gap: .55rem; width: 100%; padding: .4rem 0; font-size: .8125rem; }
+.lists b { min-width: 1rem; }
+.lists span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.lists button:hover { color: var(--action-color); }
+.complete { color: var(--metadata-color); }
+.result { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: .5rem; padding: .6rem 0; border-top: 1px solid var(--hairline-color); }
+
+@media (max-width: 800px) {
+  main { display: block; max-width: 36rem; }
+  .panel { padding-top: 1rem; }
+  section:first-child { max-width: min(100%, calc(var(--cols) * 42px)); }
+  .grid { max-width: min(100%, calc(46svh * var(--cols) / var(--rows))); }
+  p { font-size: 1.0625rem; margin: .5rem 0; }
+  header { margin-bottom: .75rem; }
+  footer { margin-top: .75rem; }
+  .actions { gap: .4rem; }
+}

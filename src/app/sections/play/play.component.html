@@ -19,7 +19,7 @@
     <div class="featured-copy">
       <div class="game-meta"><span i18n class="intent">Produce</span><span i18n>about 6 minutes · uses your deck</span></div>
       <h2 i18n id="crossword-title">Crossword</h2>
-      <p i18n>Read a definition and spell the word. The grid is built from vocabulary you chose to learn—the one thing a flashcard rarely asks you to do.</p>
+      <p i18n>Spell the missing word from a sentence you saved, or use its meaning as the clue. Try a French sample if your deck can’t make a grid yet.</p>
       <div class="featured-actions">
         <a class="primary-action" routerLink="/play/crossword">{{ crosswordAction }}</a>
         @if (loading) {
@@ -33,6 +33,12 @@
 
   <section class="game-group" aria-labelledby="deck-games-title">
     <h2 i18n class="section-label" id="deck-games-title">Also from your deck</h2>
+
+    <article class="game-row">
+      <div class="game-name"><h3 i18n>The passage</h3><p i18n>Recall · solo</p></div>
+      <p i18n class="game-description">Put missing words back into a passage from your reading, or try a French sample.</p>
+      <div class="game-action"><a i18n class="secondary-action" routerLink="/play/passage">Fill the gaps</a></div>
+    </article>
 
     @if (spellStatus?.supported !== false) {
       <article class="game-row">
