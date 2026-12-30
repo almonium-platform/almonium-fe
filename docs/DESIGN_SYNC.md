@@ -114,7 +114,11 @@ These were designed in code on 27 December 2026 and are the source for a drawing
   line in its last call, one on the empty Discover page and one on dictionary
   pages. The landing page links directly to the Chrome Web Store. Discover uses
   `showExtensionInDiscover` and dictionary pages use `app.chrome-store-url`
-  (backend). All are hidden on touch screens.
+  (backend). All are hidden on touch screens. When enabled, Discover checks
+  for the extension's public icon on entry and when the window regains focus.
+  It hides the offer for the Web Store build and, locally, the unpacked build
+  identified by `unpackedExtensionId`. Loading a different folder in Chrome
+  gives it a different ID.
 
 ## Library, wanted books, import: the drawing is behind
 

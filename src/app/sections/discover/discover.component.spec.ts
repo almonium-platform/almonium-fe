@@ -115,6 +115,28 @@ describe('DiscoverComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('hides the Chrome offer for the local unpacked extension', async () => {
+    const icon = spyOn(window, 'fetch').and.resolveTo(new Response());
+    const view = await render(lookupOf([]), null, {});
+    expect(icon).toHaveBeenCalledWith(`chrome-extension://${environment.unpackedExtensionId}/icons/icon48.png`, jasmine.anything());
+    expect(view.querySelector('.extension')).toBeNull();
+  });
+
+  it('shows the offer until the store extension is installed and the reader returns', async () => {
+    const icon = spyOn(window, 'fetch').and.rejectWith(new TypeError('Extension unavailable'));
+    const view = await render(lookupOf([]), null, {});
+    expect(view.querySelector('.extension a')?.getAttribute('href')).toBe('https://chromewebstore.google.com/detail/peapdeiljhemkeifmblpbnegnbfbhhgm');
+
+    icon.and.callFake(url => {
+      const storeIcon = 'chrome-extension://peapdeiljhemkeifmblpbnegnbfbhhgm/icons/icon48.png';
+      return Promise.resolve(new Response(null, {status: url === storeIcon ? 200 : 404}));
+    });
+    window.dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(view.querySelector('.extension')).toBeNull();
+  });
+
   it('records an intentional lookup once and leaves history closed', async () => {
     const view = await render(lookupOf([british]), 'en-GB', {text: 'colour'});
     expect(view.querySelector('.entry-jumps, .entry-grid')).toBeNull();

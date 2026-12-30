@@ -4,11 +4,11 @@ import {WordHistoryComponent} from '../../shared/word-history/word-history.compo
 import {NgTemplateOutlet} from '@angular/common';
 import {AffixGuideComponent} from './affix-guide.component';
 import {affixQuery} from './affixes';
-import {ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, HostListener, Input, LOCALE_ID, OnInit, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectorRef, Component, DestroyRef, ElementRef, Injector, HostListener, Input, LOCALE_ID, OnInit, signal, ViewChild, afterNextRender, inject, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
-  EMPTY, Observable, Subject, Subscription, catchError, combineLatest, timer, distinctUntilChanged, finalize, forkJoin, of,
+  EMPTY, Observable, Subject, Subscription, catchError, combineLatest, fromEvent, startWith, timer, distinctUntilChanged, finalize, forkJoin, of,
   switchMap,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -27,7 +27,7 @@ import {WordContextMenuComponent} from './word-context-menu.component';
 import {WordContextActionComponent} from './word-context-action.component';
 import {getErrorMessage, httpStatus} from '../../shared/http-error';
 import {environment} from '../../../environments/environment';
-import {CHROME_STORE_URL} from '../../shared/store-links';
+import {CHROME_STORE_URL, hasAlmoniumExtension} from '../../shared/store-links';
 import {varietyLabel} from '../../shared/language-varieties';
 import {
   DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
@@ -92,7 +92,7 @@ export class DiscoverComponent implements OnInit {
   @Input() titleId = 'entry-title';
 
   protected readonly readingLabel = readingLabel;
-  protected readonly chromeStoreUrl = environment.showExtensionInDiscover ? CHROME_STORE_URL : '';
+  protected readonly chromeStoreUrl = signal('');
   private readonly encounters = inject(EncountersService);
   private readonly discoverService = inject(DiscoverService);
   private readonly breakdownService = inject(DiscoverBreakdownService);
@@ -375,6 +375,14 @@ export class DiscoverComponent implements OnInit {
     if (this.additionalEntry) {
       this.showLookup(this.additionalEntry);
       return;
+    }
+    if (environment.showExtensionInDiscover) {
+      // Recheck when the reader comes back from the store.
+      fromEvent(window, 'focus').pipe(
+        startWith(null),
+        switchMap(() => hasAlmoniumExtension(environment.unpackedExtensionId)),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe(installed => this.chromeStoreUrl.set(installed ? '' : CHROME_STORE_URL));
     }
     this.suggestionQueries.pipe(
       distinctUntilChanged((a, b) => a?.prefix === b?.prefix && a?.language === b?.language && a?.glossLanguage === b?.glossLanguage),

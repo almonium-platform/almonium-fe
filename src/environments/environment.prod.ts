@@ -4,6 +4,7 @@ export const environment = {
   coverApiUrl: 'https://api.almonium.com',
   feUrl: 'https://almonium.com',
   showExtensionInDiscover: false,
+  unpackedExtensionId: '',
   googleClientId: '33380019461-l4hq3eto00vvvgprtadahm5o2tqj65ti.apps.googleusercontent.com',
   streamChatApiKey: "gu8cqhq9nfsf",
   googleAnalyticsId: 'G-726SZFQZWB',

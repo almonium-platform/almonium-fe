@@ -98,8 +98,8 @@
   @if (affix || (atRest && !queryText.trim())) {
     <app-affix-guide [class.resting]="!affix" [class.guest]="!signedIn" [language]="fieldLanguage" [form]="affix" />
   }
-  @if (chromeStoreUrl && atRest && !queryText.trim()) {
-    <p class="extension"><ng-container i18n>Look up words on any website:</ng-container>&ngsp;<a i18n [href]="chromeStoreUrl" target="_blank" rel="noopener">add Almonium to Chrome</a></p>
+  @if (chromeStoreUrl() && atRest && !queryText.trim()) {
+    <p class="extension"><ng-container i18n>Look up words on any website:</ng-container>&ngsp;<a i18n [href]="chromeStoreUrl()" target="_blank" rel="noopener">add Almonium to Chrome</a></p>
   }
 
   @if (correctedFrom && breakdown) {

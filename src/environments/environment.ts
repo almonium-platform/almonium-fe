@@ -4,6 +4,8 @@ export const environment = {
   coverApiUrl: 'https://api.almonium.com',
   feUrl: 'http://localhost:9999',
   showExtensionInDiscover: true,
+  // Chrome assigns this ID to the local dist/almonium-chrome folder by its absolute path.
+  unpackedExtensionId: 'hoanofjidbjejbbfgdhebgknklmddjod',
   googleClientId: '33380019461-l4hq3eto00vvvgprtadahm5o2tqj65ti.apps.googleusercontent.com',
   streamChatApiKey: "zjh3fpuaexy2",
   googleAnalyticsId: 'G-726SZFQZWB',
