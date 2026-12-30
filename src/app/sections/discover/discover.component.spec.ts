@@ -1507,6 +1507,45 @@ describe('DiscoverComponent', () => {
       expect(Array.from(element.querySelectorAll('.usage-match'), el => el.textContent)).toEqual([lookup.matchedText]);
     });
 
+    it('opens a saved sentence for a guest even if the expression check fails', async () => {
+      const text = 'She turned the job down';
+      const {element, detect} = await renderEmpty({language: 'en'});
+      recognizesSpy.and.returnValue(throwError(() => new Error('index offline')));
+      spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
+      type(element, text);
+      detect();
+      element.querySelector<HTMLButtonElement>('button.run')!.click();
+      const http = TestBed.inject(HttpTestingController);
+      const request = http.expectOne(AppConstants.PUBLIC_URL + '/discover/resolve/EN');
+      expect(request.request.body).toEqual({text});
+      request.flush({status: 'completed', sentences: [{text, units: []}]});
+      detect();
+      expect(element.querySelector('.breakdown-toggle')).not.toBeNull();
+      expect(element.querySelector('.error')).toBeNull();
+      expect(lookupSpy).not.toHaveBeenCalled();
+      http.verify();
+    });
+
+    it('keeps the words tappable and retries a failed public read without offering Premium', async () => {
+      const text = 'She turned the job down';
+      const {element, detect} = await renderEmpty({language: 'en'});
+      spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
+      const http = TestBed.inject(HttpTestingController);
+      const url = AppConstants.PUBLIC_URL + '/discover/resolve/EN';
+      type(element, text);
+      press(element, 'Enter');
+      http.expectOne(url).error(new ProgressEvent('error'));
+      detect();
+      expect(element.querySelectorAll('.sentence-copy button').length).toBe(5);
+      expect(element.querySelector('.breakdown-offer')).toBeNull();
+      element.querySelector<HTMLButtonElement>('.breakdown-retry button')!.click();
+      http.expectOne(url).flush({status: 'completed', sentences: [{text, units: []}]});
+      detect();
+      expect(element.querySelector('.breakdown-retry')).toBeNull();
+      expect(element.querySelector('.breakdown-toggle')).not.toBeNull();
+      http.verify();
+    });
+
     it('looks up a typed four-word indexed expression before trying passage resolution', async () => {
       const {element, detect} = await renderEmpty({language: 'de'});
       recognizesSpy.and.returnValue(of(true));

@@ -257,7 +257,12 @@
       }
       @if (!loading && !findingMeaning && !breakdown.sentences[0]?.parts) {
         @let passage = breakdown.unresolvedText || context;
-        @if (canResolvePassage && passage && passage.length <= 2000) {
+        @if (breakdown.cacheUnavailable && passage) {
+          <div class="breakdown-retry" role="status">
+            <small i18n>Couldn’t load the saved breakdown.</small>
+            <button type="button" class="correction-action" (click)="breakDown(passage)" i18n>Try again</button>
+          </div>
+        } @else if (canResolvePassage && passage && passage.length <= 2000) {
           <button type="button" class="resolve-context" i18n (click)="breakDown(passage, true)">Explain the grammar and vocabulary</button>
         } @else if (breakdown.unresolvedText && !canResolvePassage) {
           <a class="breakdown-offer" routerLink="/pricing" i18n>Explain the grammar and vocabulary with Premium</a>

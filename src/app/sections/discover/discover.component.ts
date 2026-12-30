@@ -12,7 +12,7 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {EmblemComponent} from '../../shared/emblem/emblem.component';
 import {
   EMPTY, Observable, Subject, Subscription, catchError, combineLatest, fromEvent, startWith, timer, distinctUntilChanged, finalize, forkJoin, of,
-  switchMap,
+  switchMap, throwError,
 } from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PronunciationPlayer} from './pronunciation-player';
@@ -654,7 +654,11 @@ export class DiscoverComponent implements OnInit {
     // A complete sentence may also match a dictionary usage. Keep its words tappable.
     const sentence = tier === 'sentence' && /\s/u.test(input) && /[.!?…。！？]$/u.test(input);
     if (!sentence && input.length <= 200 && (tier === 'sentence' || tier === 'compare' || alternativesOf(input))) {
-      this.resolving = this.discoverService.recognizes(input, language).pipe(takeUntilDestroyed(this.destroyRef))
+      this.resolving = this.discoverService.recognizes(input, language).pipe(
+        // An indexed expression takes precedence, but a sentence can still open without the index.
+        catchError((error: unknown) => tier === 'sentence' ? of(false) : throwError(() => error)),
+        takeUntilDestroyed(this.destroyRef),
+      )
         .subscribe({
           next: recognized => {
             if (this.queryText.trim() !== input || language !== this.fieldLanguage) return;

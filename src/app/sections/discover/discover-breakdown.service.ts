@@ -28,6 +28,7 @@ export interface BreakdownSentence {
 
 export interface DiscoverBreakdown {
   unresolvedText?: string;
+  cacheUnavailable?: boolean;
   translationTarget?: LanguageCode;
   translationState?: 'checking' | 'available' | 'missing' | 'translating' | 'limited' | 'failed';
   /** The language the text was read in; differs from the one asked for when the text was plainly another. */
@@ -149,13 +150,13 @@ export class DiscoverBreakdownService {
 
   breakdown(text: string, language: LanguageCode, generate = false): Observable<DiscoverBreakdown> {
     const read = detectLanguage(text) ?? language;
-    const request = generate ? resolveContext(this.http, read, text) :
+    const request: Observable<Resolution | null> = generate ? resolveContext(this.http, read, text) :
       this.http.post<Resolution>(`${AppConstants.PUBLIC_URL}/discover/resolve/${read}`, {text})
-        .pipe(catchError(() => of<Resolution>({status: 'unresolved'})));
+        .pipe(catchError(() => of(null)));
     return request.pipe(
       map(result => {
-        if (result.status === 'unresolved') {
-          return {language: read, unresolvedText: text, sentences: splitSentences(text).map(sentence => ({
+        if (!result || result.status === 'unresolved') {
+          return {language: read, unresolvedText: text, cacheUnavailable: !result, sentences: splitSentences(text).map(sentence => ({
             text: sentence, translation: null, notes: [],
           }))};
         }
