@@ -92,4 +92,12 @@ test('Almo can answer a delivered message without resending it', async ({page}) 
   await expect(page.getByText('I plan to travel.').last()).toBeVisible();
   await expect(page.locator('.almo-reply')).toBeHidden();
   expect(replies.slice(2)).toEqual(sends);
+
+  // A second tab receives the learner's own message too, without a local send.
+  emit!({
+    type: 'message.new', cid, user: me,
+    message: {...message, id: 'other-tab', text: 'Another question', created_at: new Date().toISOString()},
+  });
+  await expect(ask).toBeVisible();
+  expect(replies.slice(2)).toEqual(sends);
 });

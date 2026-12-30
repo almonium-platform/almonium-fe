@@ -177,7 +177,8 @@ export class AlmoChatCoordinator implements OnDestroy {
       const message = event.message;
       const cid = event.cid ?? message?.cid;
       if (!message?.text?.trim() || (message.user?.id ?? event.user?.id) !== userId || !cid || !isAlmoCid(cid)) return;
-      this.requestReply(cid, message.id);
+      // All tabs receive the same echo. Only the tab with a local send asks for a reply.
+      if (sending.delete(message.id)) this.requestReply(cid, message.id);
     };
     const listener = this.chatService.chatClient.on('message.new', handler);
     this.stopListening = () => {
