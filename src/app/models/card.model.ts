@@ -108,7 +108,7 @@ export function parseCards(value: unknown): CardDto[] {
         return {
           id: expectString(item['id'], `cards[${index}].examples[${exampleIndex}].id`),
           example: expectString(item['example'], `cards[${index}].examples[${exampleIndex}].example`),
-          translation: expectString(item['translation'], `cards[${index}].examples[${exampleIndex}].translation`),
+          translation: expectString(item['translation'] ?? '', `cards[${index}].examples[${exampleIndex}].translation`),
         };
       });
     }

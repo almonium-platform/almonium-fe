@@ -14,6 +14,12 @@ describe('card API validation', () => {
     }]);
   });
 
+  it('keeps words available to the reader when an example has no translation', () => {
+    const [word] = parseCards([{entry: 'orbit', language: 'EN', translations: [],
+      examples: [{id: 'example', example: 'A stable orbit.', translation: null}]}]);
+    expect(word.examples?.[0].translation).toBe('');
+  });
+
   it('rejects a malformed card response instead of rendering it as an empty review list', () => {
     expect(() => parseCards([{entry: 'bonjour', language: 'FR', translations: [{}]}]))
       .toThrowError(ApiContractError);
