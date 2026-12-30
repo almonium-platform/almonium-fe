@@ -1,3 +1,8 @@
+import {provideHttpClient} from '@angular/common/http';
+import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
+import {of} from 'rxjs';
+import {AppConstants} from '../../app.constants';
+import {ReadService} from '../../sections/read/read.service';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {LanguageCode} from '../../models/language.enum';
@@ -47,13 +52,22 @@ describe('LanguagesComponent', () => {
   let fixture: ComponentFixture<LanguagesComponent>;
   let page: HTMLElement;
 
+  let http: HttpTestingController;
+
   beforeEach(async () => {
-    await TestBed.configureTestingModule({imports: [LanguagesComponent], providers: [provideRouter([])]}).compileComponents();
+    await TestBed.configureTestingModule({imports: [LanguagesComponent], providers: [
+      provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+      {provide: ReadService, useValue: {getBooks: () => of([
+        {language: 'HU', workSlug: 'boys'}, {language: 'EN', workSlug: 'boys'}, {language: 'EN', workSlug: 'boys'},
+      ])}},
+    ]}).compileComponents();
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(LanguagesComponent);
     fixture.detectChanges();
     page = fixture.nativeElement as HTMLElement;
   });
 
+  const button = (label: string) => Array.from(page.querySelectorAll<HTMLButtonElement>('button')).find(item => item.textContent.trim().startsWith(label))!;
   const rowNames = () => Array.from(page.querySelectorAll('tbody th'), cell => cell.textContent?.trim() ?? '');
 
   it('lists every language, largest first', () => {
@@ -67,35 +81,63 @@ describe('LanguagesComponent', () => {
       search.value = query;
       search.dispatchEvent(new Event('input'));
       fixture.detectChanges();
-      if (query.trim() === 'PT') expect(rowNames().some(name => name.includes('Portuguese'))).toBeTrue();
+      if (query.trim() === 'PT') expect(rowNames()[0]).toContain('Portuguese');
       else expect(page.querySelector('tbody')?.textContent).toContain('No languages match');
     }
   });
 
   it('sorts by name when asked', () => {
-    const byName = Array.from(page.querySelectorAll<HTMLButtonElement>('.sort button')).find(button => button.textContent.trim() === 'Name')!;
-    byName.click();
+    const sort = page.querySelector<HTMLSelectElement>('select')!;
+    sort.value = 'name';
+    sort.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     const names = rowNames();
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
-    expect(names[0].startsWith('A')).toBeTrue();
-    expect(byName.getAttribute('aria-pressed')).toBe('true');
+    expect(names[0]).toContain('Achinese');
+  });
+
+  it('counts works once per language and combines live counts with writer filters', () => {
+    http.expectOne(`${AppConstants.PUBLIC_URL}/lexicon/coverage`).flush([{language: 'EN', entries: 641}]);
+    button('Books').click();
+    fixture.detectChanges();
+    expect(rowNames().length).toBe(2);
+    button('Live writer').click();
+    fixture.detectChanges();
+    expect(rowNames().length).toBe(1);
+    expect(page.querySelector('tbody a')?.textContent.trim()).toBe('1');
+    expect(page.querySelector('tbody')?.textContent).toContain('641');
+    button('Clear').click();
+    fixture.detectChanges();
+    expect(rowNames().length).toBe(Object.values(LanguageCode).length);
+  });
+
+  it('keeps model support visible when entry counts fail and distinguishes language resources', () => {
+    http.expectOne(`${AppConstants.PUBLIC_URL}/lexicon/coverage`).flush(null, {status: 503, statusText: 'Unavailable'});
+    button('Book analysis').click();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Dictionary counts unavailable');
+    const row = (name: string) => Array.from(page.querySelectorAll('tbody tr')).find(item => item.querySelector('th')?.textContent?.includes(name))!;
+    expect(row('Hungarian').textContent).toContain('hu_core_news_md');
+    expect(row('Croatian').textContent).toContain('hbs');
+    expect(row('Japanese').textContent).toContain('SudachiPy');
+    expect(row('Chinese').textContent).toContain('Surface form');
+    expect(row('Turkish').textContent).not.toContain('spaCy');
+    row('Hungarian').querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(page.querySelector('.details')?.textContent).toContain('No writer');
   });
 
   it('can show only the languages that have a voice', () => {
-    const filter = page.querySelector<HTMLInputElement>('.filter input')!;
-    filter.click();
+    button('Tested voice').click();
     fixture.detectChanges();
     const withVoice = LANGUAGE_CAPABILITIES.filter(row => row.voice.status !== 'none').length;
     expect(rowNames().length).toBe(withVoice);
-    expect(page.querySelectorAll('tbody .status.none').length).toBeLessThan(rowNames().length * 4);
   });
 
   it('names the engine and says what it was heard to do', () => {
-    const german = Array.from(page.querySelectorAll('tbody tr')).find(row => row.querySelector('th')?.textContent?.includes('German'))!;
-    expect(german.textContent).toContain('Live');
-    Array.from(page.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent.trim() === 'Speech and reading')!.click();
+    button('Speech').click();
     fixture.detectChanges();
+    const german = Array.from(page.querySelectorAll('tbody tr')).find(row => row.querySelector('th')?.textContent?.includes('German'))!;
     expect(german.textContent).toContain('Google Chirp 3 HD');
     expect(german.textContent).toContain('Sounds and stress');
   });

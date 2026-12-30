@@ -1,3 +1,11 @@
+import {LanguageCode} from '../../models/language.enum';
+import {HttpClient} from '@angular/common/http';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {RouterLink} from '@angular/router';
+import {map, catchError, of} from 'rxjs';
+import {AppConstants} from '../../app.constants';
+import {ReadService} from '../../sections/read/read.service';
+import {languageCounts} from '../../sections/read/shelf-filter';
 import {Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {DatePipe, DecimalPipe} from '@angular/common';
 import {PublicFooterComponent} from '../../shared/public-footer/public-footer.component';
@@ -11,7 +19,9 @@ import {
   LanguageCapability,
 } from './language-capabilities';
 
-type SortKey = 'speakers' | 'name';
+type SortKey = 'speakers' | 'name' | 'books' | 'entries';
+type View = 'overview' | 'dictionary' | 'analysis' | 'speech';
+type Filter = 'books' | 'writers' | 'model' | 'voice' | 'imports' | 'frequency' | 'simplemma' | 'trials';
 
 interface LanguageRow extends LanguageCapability {
   name: string;
@@ -26,7 +36,7 @@ interface LanguageRow extends LanguageCapability {
  */
 @Component({
   selector: 'app-languages',
-  imports: [DatePipe, DecimalPipe, PublicFooterComponent],
+  imports: [RouterLink, DatePipe, DecimalPipe, PublicFooterComponent],
   templateUrl: './languages.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './languages.component.less',
@@ -36,10 +46,29 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   private readonly languageNames = inject(LanguageNameService);
 
   protected readonly query = signal('');
-  protected readonly dictionaryView = signal(true);
+  protected readonly view = signal<View>('overview');
+  protected readonly views: {key: View; label: string}[] = [
+    {key: 'overview', label: $localize`Overview`},
+    {key: 'dictionary', label: $localize`Dictionary`},
+    {key: 'analysis', label: $localize`Book analysis`},
+    {key: 'speech', label: $localize`Speech`},
+  ];
+  protected readonly filters = signal<ReadonlySet<Filter>>(new Set());
+  protected readonly expanded = signal<string | null>(null);
+  // Keep absence (zero), loading (undefined) and a failed request (null) distinct.
+  protected readonly books = toSignal(inject(ReadService).getBooks().pipe(
+    map(books => new Map(languageCounts(books).map(item => [item.language, item.works]))),
+    catchError(() => of(null)),
+  ));
+  protected readonly entries = toSignal(inject(HttpClient).get<{language: string; entries: number}[]>(
+    `${AppConstants.PUBLIC_URL}/lexicon/coverage`,
+  ).pipe(
+    map(counts => new Map(counts.map(item => [item.language.toUpperCase(), item.entries]))),
+    catchError(() => of(null)),
+  ));
   protected readonly updated = LANGUAGE_CAPABILITIES_UPDATED;
   protected readonly sortKey = signal<SortKey>('speakers');
-  protected readonly withVoiceOnly = signal(false);
+
 
   private readonly all: LanguageRow[] = LANGUAGE_CAPABILITIES.map(row => ({
     ...row,
@@ -47,23 +76,59 @@ export class LanguagesComponent implements OnInit, OnDestroy {
     speakers: this.speakersLabel(row.nativeSpeakersMillions),
   }));
 
+  protected readonly total = this.all.length;
+  protected readonly options = [
+    {key: 'books', label: $localize`Books`, matches: (row: LanguageRow) => !!this.books()?.get(row.code)},
+    {key: 'writers', label: $localize`Live writer`, matches: (row: LanguageRow) => row.premiumRequests},
+    {key: 'trials', label: $localize`Trial writer`, matches: (row: LanguageRow) => row.trialWriter},
+    {key: 'imports', label: $localize`Book imports`, matches: (row: LanguageRow) => row.bookLanguage},
+    {key: 'model', label: 'spaCy', matches: (row: LanguageRow) => !!row.model},
+    {key: 'simplemma', label: 'simplemma', matches: (row: LanguageRow) => !!row.simplemmaCode},
+    {key: 'frequency', label: 'wordfreq', matches: (row: LanguageRow) => !!row.frequencyCode},
+    {key: 'voice', label: $localize`Tested voice`, matches: (row: LanguageRow) => !!row.voice.engine},
+  ] as const;
+  protected readonly facets = computed(() => this.options.map(option => ({
+    ...option, count: this.all.filter(option.matches).length,
+  })));
+
   protected readonly rows = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
-    const rows = this.all.filter(row => (!this.withVoiceOnly() || row.voice.status !== 'none') &&
-      (!query || row.name.toLocaleLowerCase().includes(query) || row.code.toLowerCase() === query));
-    return this.sortKey() === 'name'
-      ? rows.sort((a, b) => a.name.localeCompare(b.name))
-      : rows.sort((a, b) => b.nativeSpeakersMillions - a.nativeSpeakersMillions || a.name.localeCompare(b.name));
+    const selected = this.options.filter(option => this.filters().has(option.key));
+    const exact = (row: LanguageRow) => row.code.toLowerCase() === query;
+    const rows = this.all.filter(row => selected.every(option => option.matches(row)) &&
+      (!query || row.name.toLocaleLowerCase().includes(query) || exact(row) ||
+        (row.model ?? '').includes(query) || this.lemma(row).toLowerCase().includes(query)));
+    const key = this.sortKey();
+    const score = (row: LanguageRow) => {
+      switch (key) {
+        case 'books': return this.books()?.get(row.code) ?? 0;
+        case 'entries': return this.entries()?.get(row.code) ?? 0;
+        case 'speakers': return row.nativeSpeakersMillions;
+        case 'name': return 0;
+      }
+    };
+    return rows.sort((a, b) => Number(exact(b)) - Number(exact(a)) || score(b) - score(a) || a.name.localeCompare(b.name));
   });
 
-  protected readonly total = this.all.length;
-  protected readonly indexed = this.all.filter(row => row.suggestions > 0).length;
-  protected readonly written = this.all.filter(row => row.headwords > 0).length;
-  protected readonly writable = this.all.filter(row => row.premiumRequests).length;
-  protected readonly prepared = this.all.filter(row => row.trialWriter).length;
-  protected readonly bookLanguages = this.all.filter(row => row.bookLanguage).length;
-  protected readonly withVoice = this.all.filter(row => row.voice.status !== 'none').length;
-  protected readonly followingIpa = this.all.filter(row => ['stress', 'sounds', 'no-stress'].includes(row.ipaMatch)).length;
+  protected lemma(row: LanguageRow): string {
+    if (!row.model) return '—';
+    if (row.code === LanguageCode.ZH) return $localize`Surface form`;
+    if (row.code === LanguageCode.JA) return 'SudachiPy';
+    if (row.code === LanguageCode.KO) return $localize`spaCy + stem rules`;
+    return row.code === LanguageCode.HU ? 'HuSpaCy' : 'spaCy';
+  }
+
+  protected toggle(key: Filter): void {
+    const next = new Set(this.filters());
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.filters.set(next);
+  }
+
+  protected reset(): void {
+    this.filters.set(new Set());
+    this.query.set('');
+  }
 
   protected readonly statusLabels: Record<CapabilityStatus, string> = {
     live: $localize`Live`,
@@ -75,7 +140,7 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   protected readonly ipaLabels: Record<IpaMatch, string> = {
     stress: $localize`Sounds and stress`,
     sounds: $localize`Sounds`,
-    'no-stress': $localize`Sounds; the language has no word stress`,
+    'no-stress': $localize`Sounds (no word stress)`,
     'not-followed': $localize`Reads the spelling only`,
     untested: '—',
   };
@@ -83,21 +148,13 @@ export class LanguagesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.seo.describe({
       title: $localize`Languages · Almonium`,
-      description: $localize`What Almonium can do in each of its ${this.total}:count: languages: which voice speaks it, whether the audio follows the written pronunciation, and what the dictionary knows.`,
+      description: $localize`Compare books, dictionary entries, text analysis and speech across ${this.total}:count: languages.`,
       path: '/languages',
     });
   }
 
   ngOnDestroy(): void {
     this.seo.clear();
-  }
-
-  protected sortBy(key: SortKey): void {
-    this.sortKey.set(key);
-  }
-
-  protected toggleVoiceOnly(checked: boolean): void {
-    this.withVoiceOnly.set(checked);
   }
 
   /** Millions down to one decimal, thousands below a million, and a plain word where there are none. */

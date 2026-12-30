@@ -54,10 +54,10 @@ export interface LanguageCapability {
   /** The voice picked for word audio, where one exists. */
   voice: {status: CapabilityStatus; engine?: VoiceEngine};
   ipaMatch: IpaMatch;
-  /** Recognising an inflected form as its dictionary word, as the book analysis does. */
-  wordForms: CapabilityStatus;
-  /** How common a word is, with its source. */
-  frequency: CapabilityStatus;
+  /** Book analysis pipeline and language data available to Studio. */
+  model?: string;
+  frequencyCode?: string;
+  simplemmaCode?: string;
   /** A stored dictionary entry with senses and a level per sense. */
   headwords: number;
   suggestions: number;
@@ -164,23 +164,19 @@ const PRONUNCIATION: Partial<Record<LanguageCode, Pronunciation>> = {
   SW: ['Google Chirp 3 HD', 'not-followed'],
 };
 
-/** Languages the book analysis can reduce to dictionary words. English is live because English books are published. */
-const WORD_FORMS: readonly LanguageCode[] = [
-  LanguageCode.CA, LanguageCode.DA, LanguageCode.DE, LanguageCode.EL, LanguageCode.EN, LanguageCode.ES,
-  LanguageCode.FI, LanguageCode.FR, LanguageCode.HR, LanguageCode.IT, LanguageCode.JA, LanguageCode.KO,
-  LanguageCode.LT, LanguageCode.MK, LanguageCode.NL, LanguageCode.NO, LanguageCode.PL, LanguageCode.PT,
-  LanguageCode.RO, LanguageCode.RU, LanguageCode.SL, LanguageCode.SV, LanguageCode.UK, LanguageCode.ZH,
-];
+// Studio docs/LANGUAGES.md and the worker's pinned wheels. A blank sentencizer cannot analyse vocabulary.
+const MODELS: Partial<Record<LanguageCode, string>> = {
+  CA: 'ca_core_news_sm', DA: 'da_core_news_sm', DE: 'de_core_news_sm', EL: 'el_core_news_sm',
+  EN: 'en_core_web_sm', ES: 'es_core_news_sm', FI: 'fi_core_news_sm', FR: 'fr_core_news_sm',
+  HR: 'hr_core_news_sm', HU: 'hu_core_news_md', IT: 'it_core_news_sm', JA: 'ja_core_news_sm',
+  KO: 'ko_core_news_sm', LT: 'lt_core_news_sm', MK: 'mk_core_news_sm', NL: 'nl_core_news_sm',
+  NO: 'nb_core_news_sm', PL: 'pl_core_news_sm', PT: 'pt_core_news_sm', RO: 'ro_core_news_sm',
+  RU: 'ru_core_news_sm', SL: 'sl_core_news_sm', SV: 'sv_core_news_sm', UK: 'uk_core_news_sm', ZH: 'zh_core_web_sm',
+};
 
-/** Frequency is on the word sheet today for these three; the others have a corpus waiting. */
-const FREQUENCY_LIVE: readonly LanguageCode[] = [LanguageCode.EN, LanguageCode.DE, LanguageCode.RU];
-const FREQUENCY_PLANNED: readonly LanguageCode[] = [
-  LanguageCode.BG, LanguageCode.CA, LanguageCode.CS, LanguageCode.DA, LanguageCode.EL, LanguageCode.ES,
-  LanguageCode.FI, LanguageCode.FR, LanguageCode.HR, LanguageCode.HU, LanguageCode.IS, LanguageCode.IT,
-  LanguageCode.JA, LanguageCode.KO, LanguageCode.LT, LanguageCode.LV, LanguageCode.MK, LanguageCode.NL,
-  LanguageCode.NO, LanguageCode.PL, LanguageCode.PT, LanguageCode.RO, LanguageCode.SK, LanguageCode.SL,
-  LanguageCode.SV, LanguageCode.TR, LanguageCode.UK, LanguageCode.ZH,
-];
+// Installed data, including languages outside the book registry. Resolve the aliases Studio uses.
+const WORDFREQ = new Set('ar bg bn ca cs da de el en es fa fi fil fr he hi hu id is it ja ko lt lv mk ms nb nl pl pt ro ru sh sk sl sv ta tr uk ur vi zh'.split(' '));
+const SIMPLEMMA = new Set('ast bg ca cs cy da de el en enm eo es et fa fi fr ga gd gl gv hbs hi hu hy id is it ka la lb lt lv mk ms nb nl nn pl pt ro ru se sk sl sq sv sw tl tr uk'.split(' '));
 
 // Studio's book registry also defines the languages supported by passage resolution.
 const BOOK_LANGUAGES = new Set('BG CA CS DA DE EL EN ES ET FI FR GA HR HU IS IT JA KO LT LV MK MT NL NO PL PT RO RU SK SL SR SV TR UK ZH'.split(' '));
@@ -194,6 +190,9 @@ const RECORDED_AUDIO = new Set(['DE', 'EN', 'ES', 'FR']);
 
 function capabilityOf(code: LanguageCode): LanguageCapability {
   const [nativeSpeakersMillions, ethnologue] = SPEAKERS[code];
+  const language = code === LanguageCode.NO ? 'nb' : code.toLowerCase();
+  const frequency = code === LanguageCode.HR ? 'sh' : language;
+  const lemma = code === LanguageCode.HR ? 'hbs' : language;
   const pronunciation = PRONUNCIATION[code];
   const [suggestions, withOwnSense, headwords] = DISCOVER_INVENTORY[code] ?? [0, 0, 0];
   return {
@@ -202,8 +201,9 @@ function capabilityOf(code: LanguageCode): LanguageCapability {
     speakersFromEthnologue: ethnologue === true,
     voice: pronunciation ? {status: 'ready', engine: pronunciation[0]} : {status: 'none'},
     ipaMatch: pronunciation ? pronunciation[1] : 'untested',
-    wordForms: code === LanguageCode.EN ? 'live' : WORD_FORMS.includes(code) ? 'ready' : 'none',
-    frequency: FREQUENCY_LIVE.includes(code) ? 'live' : FREQUENCY_PLANNED.includes(code) ? 'planned' : 'none',
+    model: MODELS[code],
+    frequencyCode: WORDFREQ.has(frequency) ? frequency : undefined,
+    simplemmaCode: SIMPLEMMA.has(lemma) ? lemma : undefined,
     headwords, suggestions, withOwnSense,
     bookLanguage: BOOK_LANGUAGES.has(code),
     indexedFormLookup: SPELLING_LANGUAGES.has(code),
@@ -218,4 +218,4 @@ export const LANGUAGE_CAPABILITIES: readonly LanguageCapability[] =
   (Object.values(LanguageCode) as LanguageCode[]).map(capabilityOf);
 
 /** The date the table last changed, not the deploy date: bump it with the data. */
-export const LANGUAGE_CAPABILITIES_UPDATED = new Date(2026, 11, 6);
+export const LANGUAGE_CAPABILITIES_UPDATED = new Date(2026, 11, 30);

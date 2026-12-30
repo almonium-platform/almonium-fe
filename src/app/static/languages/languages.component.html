@@ -1,36 +1,44 @@
 <div class="languages-page">
   <div class="languages-layout">
     <header class="languages-head">
-      <h1 i18n>What Almonium can do, language by language</h1>
-      <p i18n class="lede">You can keep words and review them in any of {{ total }} languages. Use the table to check dictionary, reading and pronunciation coverage.</p>
-      <span i18n class="updated">Last updated {{ updated | date:'longDate' }}</span>
+      <h1 i18n>Language coverage</h1>
+      <p i18n class="lede">You can save and review words in all {{ total }} languages. Compare what’s available or select a language to see how it works.</p>
     </header>
 
-    <section class="summary" aria-label="Summary" i18n-aria-label>
-      <p i18n>Discover suggests spellings in <strong>{{ indexed }}</strong> languages. You can read dictionary entries in <strong>{{ written }}</strong> and request eligible missing entries with Premium in <strong>{{ writable }}</strong>. Writers are prepared for trials in <strong>{{ prepared }}</strong> more languages. Studio accepts books and supports passage lookup in <strong>{{ bookLanguages }}</strong>.</p>
-      @if (!dictionaryView()) {
-        <p i18n><strong>{{ withVoice }}</strong> of {{ total }} languages have a voice picked. In <strong>{{ followingIpa }}</strong> of them the voice was heard to say the pronunciation as written in IPA, instead of guessing from the spelling.</p>
-      }
-    </section>
-
     <div class="controls">
-      <label class="language-search">
-        <span i18n>Find a language</span>
-        <input type="search" [value]="query()" (input)="query.set($any($event.target).value)">
-      </label>
-      <div class="sort" role="group" aria-label="Capabilities" i18n-aria-label>
-        <button type="button" [class.current]="dictionaryView()" [attr.aria-pressed]="dictionaryView()" (click)="dictionaryView.set(true)" i18n>Discover</button>
-        <button type="button" [class.current]="!dictionaryView()" [attr.aria-pressed]="!dictionaryView()" (click)="dictionaryView.set(false)" i18n>Speech and reading</button>
+      <div class="views" role="group" aria-label="Capabilities" i18n-aria-label>
+        @for (item of views; track item.key) {
+          <button type="button" [attr.aria-pressed]="view() === item.key" (click)="view.set(item.key)">{{ item.label }}</button>
+        }
       </div>
-      <div class="sort" role="group" aria-label="Sort the table" i18n-aria-label>
-        <span i18n class="controls-label">Sort by</span>
-        <button type="button" i18n [class.current]="sortKey() === 'speakers'" [attr.aria-pressed]="sortKey() === 'speakers'" (click)="sortBy('speakers')">Native speakers</button>
-        <button type="button" i18n [class.current]="sortKey() === 'name'" [attr.aria-pressed]="sortKey() === 'name'" (click)="sortBy('name')">Name</button>
+      <div class="tools">
+        <input type="search" i18n-aria-label aria-label="Find a language" i18n-placeholder placeholder="Language, code or model" [value]="query()" (input)="query.set($any($event.target).value)">
+        <label class="sort">
+          <span i18n>Sort by</span>
+          <select [value]="sortKey()" (change)="sortKey.set($any($event.target).value)">
+            <option i18n value="speakers">Native speakers</option>
+            <option i18n value="name">Name</option>
+            <option i18n value="books" [disabled]="!books()">Books</option>
+            <option i18n value="entries" [disabled]="!entries()">Dictionary entries</option>
+          </select>
+        </label>
+        <span aria-live="polite" i18n>{{ rows().length }} of {{ total }} languages</span>
       </div>
-      <label class="filter">
-        <input type="checkbox" [checked]="withVoiceOnly()" (change)="toggleVoiceOnly($any($event.target).checked)">
-        <span i18n>Only languages with a voice</span>
-      </label>
+      <div class="filters" role="group" aria-label="Filter languages" i18n-aria-label>
+        @for (item of facets(); track item.key) {
+          <button type="button" [attr.aria-pressed]="filters().has(item.key)" [disabled]="item.key === 'books' && !books()" (click)="toggle(item.key)">
+            {{ item.label }} <span>{{ item.key === 'books' && !books() ? '…' : item.count }}</span>
+          </button>
+        }
+        @if (filters().size || query()) { <button type="button" i18n class="reset" (click)="reset()">Clear</button> }
+      </div>
+    </div>
+
+    <div class="info">
+      <span i18n>Book and entry counts come from the public catalogue and dictionary. Technical details updated {{ updated | date:'longDate' }}.</span>
+      <a href="/languages#columns" i18n>Column guide</a>
+      @if (books() === null) { <strong role="status" i18n>Book counts unavailable.</strong> }
+      @if (entries() === null) { <strong role="status" i18n>Dictionary counts unavailable.</strong> }
     </div>
 
     <div class="table-scroll" tabindex="0" role="region" aria-label="Language capabilities" i18n-aria-label>
@@ -38,72 +46,140 @@
         <thead>
           <tr>
             <th i18n scope="col">Language</th>
-            <th i18n scope="col" class="numeric">Native speakers</th>
-            @if (dictionaryView()) {
-              <th i18n scope="col" class="numeric">Suggestions</th>
-              <th i18n scope="col" class="numeric">Wiktionary headwords</th>
-              <th i18n scope="col" class="numeric">Almonium headwords</th>
-              <th i18n scope="col">Indexed form lookup</th>
-              <th i18n scope="col">Entry generation</th>
-              <th i18n scope="col">Passage lookup</th>
-            } @else {
-              <th i18n scope="col">Tested voice</th>
-              <th i18n scope="col">Recorded audio</th>
-              <th i18n scope="col">Audio follows the IPA</th>
-              <th i18n scope="col">Word forms</th>
-              <th i18n scope="col">Frequency</th>
+            @switch (view()) {
+              @case ('overview') {
+                <th i18n scope="col" class="numeric">Native speakers</th>
+                <th i18n scope="col" class="numeric">Books</th>
+                <th i18n scope="col" class="numeric">Entries</th>
+                <th i18n scope="col">Writer</th>
+                <th i18n scope="col">Word forms</th>
+                <th i18n scope="col">Frequency</th>
+                <th i18n scope="col">Voice</th>
+              }
+              @case ('dictionary') {
+                <th i18n scope="col" class="numeric">Suggestions</th>
+                <th i18n scope="col" class="numeric">Wiktionary headwords</th>
+                <th i18n scope="col" class="numeric">Entries</th>
+                <th i18n scope="col">Writer</th>
+                <th i18n scope="col">Indexed form lookup</th>
+                <th i18n scope="col">Passage lookup</th>
+              }
+              @case ('analysis') {
+                <th i18n scope="col" class="numeric">Books</th>
+                <th i18n scope="col">Imports</th>
+                <th i18n scope="col">spaCy model</th>
+                <th i18n scope="col">Lemmatization</th>
+                <th i18n scope="col">simplemma</th>
+                <th i18n scope="col">wordfreq</th>
+                <th i18n scope="col">Vocabulary analysis</th>
+              }
+              @case ('speech') {
+                <th i18n scope="col">Tested voice</th>
+                <th i18n scope="col">Recorded audio</th>
+                <th i18n scope="col">Audio follows the IPA</th>
+              }
             }
           </tr>
         </thead>
         <tbody>
           @for (row of rows(); track row.code) {
-            <tr>
-              <th scope="row">{{ row.name }} <span class="code">{{ row.code }}</span></th>
-              <td class="numeric">{{ row.speakers }}@if (!row.speakersFromEthnologue && row.nativeSpeakersMillions > 0) {<span class="approx" aria-hidden="true">*</span>}</td>
-              @if (dictionaryView()) {
+            @let open = expanded() === row.code;
+            @let works = books()?.get(row.code) ?? 0;
+            @let count = entries()?.get(row.code) ?? 0;
+            <tr [class.selected]="open">
+              <th scope="row">
+                <button type="button" [attr.aria-expanded]="open" (click)="expanded.set(open ? null : row.code)">
+                  <span class="arrow" aria-hidden="true">›</span>{{ row.name }} <span class="code">{{ row.code }}</span>
+                </button>
+              </th>
+              @if (view() === 'overview') {
+                <td class="numeric">{{ row.speakers }}@if (!row.speakersFromEthnologue && row.nativeSpeakersMillions > 0) {<span class="approx">*</span>}</td>
+              }
+              @if (view() === 'dictionary') {
                 <td class="numeric">{{ row.suggestions | number }}</td>
                 <td class="numeric">{{ row.withOwnSense | number }}</td>
-                <td class="numeric">{{ row.headwords | number }}</td>
-                <td>{{ row.indexedFormLookup ? statusLabels.live : '—' }}</td>
+              }
+              @if (view() === 'overview' || view() === 'analysis') {
+                <td class="numeric">
+                  @if (works) { <a routerLink="/read" [queryParams]="{language: row.code}">{{ works | number }}</a> }
+                  @else { {{ books() ? '0' : books() === null ? '—' : '…' }} }
+                </td>
+              }
+              @if (view() === 'overview' || view() === 'dictionary') {
+                <td class="numeric">{{ entries() ? (count | number) : entries() === null ? '—' : '…' }}</td>
                 <td>
-                  @if (row.premiumRequests) { <span class="status live" i18n>Premium</span> }
-                  @else if (row.trialWriter) { <span i18n>Trial prepared</span> }
+                  @if (row.premiumRequests) { <span class="status live" i18n>Live</span> }
+                  @else if (row.trialWriter) { <span class="status ready" i18n>Trial</span> }
                   @else { — }
                 </td>
-                <td>{{ row.bookLanguage ? statusLabels.live : '—' }}</td>
-              } @else {
-                <td>
-                  @if (row.voice.engine) {
-                    <span class="engine">{{ row.voice.engine }}</span>
-                    <span class="status" [class]="row.voice.status">{{ statusLabels[row.voice.status] }}</span>
-                  } @else {
-                    <span class="status none">—</span>
-                  }
-                </td>
-                <td>{{ row.recordedAudio ? statusLabels.live : '—' }}</td>
-                <td><span class="ipa" [class]="row.ipaMatch">{{ ipaLabels[row.ipaMatch] }}</span></td>
-                <td><span class="status" [class]="row.wordForms">{{ statusLabels[row.wordForms] }}</span></td>
-                <td><span class="status" [class]="row.frequency">{{ statusLabels[row.frequency] }}</span></td>
+              }
+              @switch (view()) {
+                @case ('overview') {
+                  <td>{{ lemma(row) }}</td>
+                  <td>{{ row.frequencyCode ? 'wordfreq' : '—' }}</td>
+                  <td>{{ row.voice.engine ?? '—' }}</td>
+                }
+                @case ('dictionary') {
+                  <td>{{ row.indexedFormLookup ? statusLabels.live : '—' }}</td>
+                  <td>{{ row.bookLanguage ? statusLabels.live : '—' }}</td>
+                }
+                @case ('analysis') {
+                  <td>{{ row.bookLanguage ? statusLabels.live : '—' }}</td>
+                  <td><code>{{ row.model ?? '—' }}</code></td>
+                  <td>{{ lemma(row) }}</td>
+                  <td>{{ row.simplemmaCode ?? '—' }}</td>
+                  <td>{{ row.frequencyCode ?? '—' }}</td>
+                  <td>{{ row.model && row.frequencyCode ? statusLabels.live : '—' }}</td>
+                }
+                @case ('speech') {
+                  <td>{{ row.voice.engine ?? '—' }}</td>
+                  <td>{{ row.recordedAudio ? statusLabels.live : '—' }}</td>
+                  <td><span class="ipa" [class]="row.ipaMatch">{{ ipaLabels[row.ipaMatch] }}</span></td>
+                }
               }
             </tr>
+            @if (open) {
+              <tr class="details"><td [attr.colspan]="view() === 'speech' ? 4 : view() === 'dictionary' ? 7 : 8">
+                <div class="detail-grid">
+                  <div>
+                    <strong i18n>Books</strong>
+                    @if (books()) { <span i18n>Distinct works · {{ works | number }}</span> }
+                    @if (row.bookLanguage) { <span i18n>Imports and passage lookup</span> }
+                    @else { <span i18n>No book imports</span> }
+                    @if (row.model) { <code>{{ row.model }}</code> }
+                    @else if (row.bookLanguage) { <span i18n>Rule-based sentence splitting</span> }
+                  </div>
+                  <div>
+                    <strong i18n>Word analysis</strong>
+                    <span i18n>Book headwords · {{ lemma(row) }}</span>
+                    <span i18n>simplemma · {{ row.simplemmaCode ?? '—' }}</span>
+                    <span i18n>wordfreq · {{ row.frequencyCode ?? '—' }}</span>
+                  </div>
+                  <div>
+                    <strong i18n>Dictionary</strong>
+                    @if (entries()) { <span i18n>Entries · {{ count | number }}</span> }
+                    @if (row.premiumRequests) { <span i18n>Live writer · Premium requests</span> }
+                    @else if (row.trialWriter) { <span i18n>Writer prepared for trials</span> }
+                    @else { <span i18n>No writer</span> }
+                    <span i18n>Indexed form lookup · {{ row.indexedFormLookup ? statusLabels.live : '—' }}</span>
+                  </div>
+                  <div>
+                    <strong i18n>Speech</strong>
+                    <span>{{ row.voice.engine ?? '—' }}</span>
+                    <span i18n>IPA · {{ ipaLabels[row.ipaMatch] }}</span>
+                    <span i18n>Recorded audio · {{ row.recordedAudio ? statusLabels.live : '—' }}</span>
+                  </div>
+                </div>
+              </td></tr>
+            }
           } @empty {
-            <tr><td [attr.colspan]="dictionaryView() ? 8 : 7" i18n>No languages match your search and filters.</td></tr>
+            <tr><td colspan="8" i18n>No languages match your search and filters.</td></tr>
           }
         </tbody>
       </table>
     </div>
 
-    <section class="legend" aria-labelledby="legend-title">
-      <h2 i18n id="legend-title">How to read it</h2>
-      <dl>
-        <div><dt class="status live" i18n>Live</dt><dd i18n>You can use it in the app today.</dd></div>
-        <div><dt class="status ready" i18n>Tested</dt><dd i18n>Built or verified by test, not switched on in the app yet.</dd></div>
-        <div><dt class="status planned" i18n>Planned</dt><dd i18n>Intended, not started.</dd></div>
-        <div><dt class="status none">—</dt><dd i18n>Not available, or nobody has tested it.</dd></div>
-      </dl>
-    </section>
-
-    <section class="notes">
+    <section id="columns" class="notes">
       <h2 i18n>What the columns mean</h2>
       <dl>
         <div>
@@ -112,19 +188,19 @@
         </div>
         <div>
           <dt i18n>Suggestions and headword evidence</dt>
-          <dd i18n>Suggestions count distinct spellings in Discover’s index. “Wiktionary headwords” counts suggestions with an independent meaning or contraction in the Wiktionary snapshot. It excludes spellings recorded only as forms, such as <em>went</em> under <em>go</em>. Spelling lists include work by <a href="https://en.wiktionary.org/wiki/Wiktionary:Copyrights">Wiktionary contributors</a>, extracted by <a href="https://kaikki.org/dictionary/rawdata.html">Kaikki</a> and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</dd>
+          <dd i18n>The 6 December 2026 snapshot counts distinct spellings in Discover’s index. “Wiktionary headwords” counts suggestions with an independent meaning or contraction in the Wiktionary snapshot. It excludes spellings recorded only as forms, such as <em>went</em> under <em>go</em>. Spelling lists include work by <a href="https://en.wiktionary.org/wiki/Wiktionary:Copyrights">Wiktionary contributors</a>, extracted by <a href="https://kaikki.org/dictionary/rawdata.html">Kaikki</a> and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</dd>
         </div>
         <div>
-          <dt i18n>Almonium headwords</dt>
-          <dd i18n>Distinct headwords with a written entry. One headword can have several meanings and parts of speech. Counts reflect the date above.</dd>
+          <dt i18n>Entries</dt>
+          <dd i18n>Published dictionary entries. A headword can have several entries. Counts can take an hour to refresh.</dd>
         </div>
         <div>
           <dt i18n>Indexed form lookup</dt>
           <dd i18n>When an entry is missing, Discover can use its published spelling index to point a known inflection to its headword. The evidence count also includes languages measured offline.</dd>
         </div>
         <div>
-          <dt i18n>Entry generation</dt>
-          <dd i18n>Approved headwords can enter the writing queue on first lookup. Premium members can also request an eligible missing headword recognized by the dictionary. “Trial prepared” means Studio has a writer configuration and example headwords for evaluation. Premium requests open only when the writer is live.</dd>
+          <dt i18n>Writer</dt>
+          <dd i18n>Approved headwords can enter the writing queue on first lookup. Premium members can also request an eligible missing headword recognized by the dictionary. “Trial” means Studio has a writer configuration and example headwords for evaluation. Premium requests open only when the writer is live.</dd>
         </div>
         <div>
           <dt i18n>Passage lookup</dt>
@@ -139,12 +215,16 @@
           <dd i18n>A voice normally guesses a pronunciation from the spelling, and for a word like <em>read</em> or <em>record</em> it can guess the wrong one. Here the voice is given the same IPA you see on the page. “Sounds and stress” means we heard it say those sounds with the stress where the IPA marks it. “Sounds” means the sounds follow and the stress was not obeyed or not judged. “Reads the spelling only” means no engine we tried follows IPA for that language, so the audio and the transcription can disagree.</dd>
         </div>
         <div>
-          <dt i18n>Word forms</dt>
-          <dd i18n>Recognising an inflected form as its dictionary word, so that <em>ging</em> leads to <em>gehen</em>. It runs today on the books we publish and is tested for the other languages listed.</dd>
+          <dt i18n>Books and imports</dt>
+          <dd i18n>The catalogue counts each work once per language, including translations. Select a count to browse those books. A language can accept imports even when the catalogue is empty. Filter counts show how many languages support each feature across the full list. Choose several filters to see their overlap.</dd>
         </div>
         <div>
-          <dt i18n>Frequency</dt>
-          <dd i18n>How common a word is, with the corpus it was counted in.</dd>
+          <dt i18n>Word forms</dt>
+          <dd i18n>Studio uses spaCy to split sentences and find dictionary forms in context, such as <em>ging</em> → <em>gehen</em>. Hungarian uses HuSpaCy. Japanese uses the SudachiPy tokenizer, Korean adds rules for stems and Chinese keeps the written form. Without a trained model, imported books get rule-based sentence splitting only.</dd>
+        </div>
+        <div>
+          <dt i18n>Frequency and vocabulary</dt>
+          <dd i18n>Language codes show the installed data. The simplemma dictionary helps resolve word forms. The wordfreq lists rank words by frequency. Studio combines those ranks with the book model to estimate how many common words cover 95% of a text, excluding names. Short lists make the estimate less reliable. A dash means we have no confirmed support.</dd>
         </div>
       </dl>
       <p i18n class="method">How the pronunciation column was tested: each voice was sent a made-up word whose IPA spelled a different word than its text. A voice that says the IPA’s word follows the IPA; a voice that says the text does not. The stress was then moved from syllable to syllable and listened to. An engine accepting the request counted for nothing; only what was heard did.</p>
