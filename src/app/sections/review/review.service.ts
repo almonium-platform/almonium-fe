@@ -1,3 +1,4 @@
+import {parseBookWords, parseReviewBooks} from './book-words';
 import {HttpClient} from '@angular/common/http';
 import {Injectable, inject} from '@angular/core';
 import {Observable, map} from 'rxjs';
@@ -23,8 +24,19 @@ export class ReviewService {
       .pipe(map(parseReviewSummary));
   }
 
-  startSession(language: LanguageCode): Observable<ReviewSession> {
-    return this.http.post<unknown>(`${AppConstants.REVIEW_URL}/sessions/${language}`, {}, {withCredentials: true})
+  books(language: string) {
+    return this.http.get<unknown>(`${AppConstants.REVIEW_URL}/books/${language}`, {withCredentials: true})
+      .pipe(map(parseReviewBooks));
+  }
+
+  bookWords(language: string, bookId: string) {
+    return this.http.get<unknown>(`${AppConstants.REVIEW_URL}/books/${language}/${bookId}`, {withCredentials: true})
+      .pipe(map(parseBookWords));
+  }
+
+  startSession(language: LanguageCode, bookId?: string): Observable<ReviewSession> {
+    const path = bookId ? `books/${language}/${bookId}/sessions` : `sessions/${language}`;
+    return this.http.post<unknown>(`${AppConstants.REVIEW_URL}/${path}`, {}, {withCredentials: true})
       .pipe(map(parseReviewSession));
   }
 

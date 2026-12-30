@@ -23,6 +23,7 @@
         <a i18n class="explore-decks" routerLink="/decks">Explore decks</a>
       </header>
 
+      <app-book-words [language]="selectedLanguage" (reviewDue)="startSession($event)" />
       <app-word-history [language]="selectedLanguage" />
 
       @if (summary.leechCount > 0) {

@@ -12,6 +12,7 @@ import {TargetLanguageDropdownService} from '../../services/target-language-drop
 import {getErrorMessage} from '../../shared/http-error';
 import {LearningIntent, ReviewAnswer, ReviewItem, ReviewSession, ReviewSessionResult, ReviewSummary} from './review.model';
 import {numberWord} from '../../shared/rhythm/rhythm.model';
+import {BookWordsComponent} from './book-words.component';
 import {ReviewService} from './review.service';
 import {AnalyticsService} from '../../services/analytics/analytics.service';
 
@@ -22,7 +23,7 @@ type ReviewStage = 'overview' | 'session' | 'complete';
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.less'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [EmblemComponent, LoadingIndicatorComponent, WordHistoryComponent, FormsModule, RouterLink],
+  imports: [BookWordsComponent, EmblemComponent, LoadingIndicatorComponent, WordHistoryComponent, FormsModule, RouterLink],
 })
 export class ReviewComponent implements OnInit, OnDestroy {
   private readonly reviewService = inject(ReviewService);
@@ -65,17 +66,18 @@ export class ReviewComponent implements OnInit, OnDestroy {
     return this.session?.items[this.currentIndex] ?? null;
   }
 
-  protected startSession(): void {
-    if (this.submitting || !this.summary?.sessionSize) return;
+  protected startSession(bookId?: string): void {
+    if (this.submitting || (!bookId && !this.summary?.sessionSize)) return;
     this.submitting = true;
     this.loadError = '';
-    this.reviewService.startSession(this.selectedLanguage).pipe(takeUntil(this.destroy$)).subscribe({
+    this.reviewService.startSession(this.selectedLanguage, bookId).pipe(takeUntil(this.destroy$)).subscribe({
       next: session => {
         this.session = session;
         this.currentIndex = 0;
         this.stage = session.items.length ? 'session' : 'overview';
         this.submitting = false;
         if (session.items.length) this.learningActivity.start('REVIEW', this.selectedLanguage);
+        else this.loadSummary();
       },
       error: error => {
         this.submitting = false;

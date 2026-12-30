@@ -250,6 +250,9 @@
               <app-certificate-moment [bookId]="bookId" [endLine]="endLine" />
             }
             @if (source && currentChapter) {
+              @if (signedIn && bookSlug && bookId && targetLangCode) {
+                <app-book-words [language]="targetLangCode" [bookId]="bookId" [sequence]="currentKey" [revision]="saveRevision" />
+              }
               <app-chapter-vocabulary variant="end" [source]="source" [sequence]="currentKey" [chapters]="chapterList" [savedEntries]="savedEntries" (wordPicked)="openWordFromList($event)" />
             }
             @if (previousChapter || nextChapter) {

@@ -1,0 +1,61 @@
+@if (!bookId && books.length) {
+  <h2 i18n>Words from your books</h2>
+  @for (book of books; track book.bookId) {
+    @if (!selected || selected === book) {
+      <button class="book" type="button" [attr.aria-expanded]="selected === book" (click)="load(selected ? undefined : book)">
+        <app-book-cover [workSlug]="book.workSlug ?? ''" [title]="book.title ?? ''" [author]="book.author ?? ''" />
+        <span><strong>{{ book.title || untitled }}</strong>
+          <small i18n>{{ book.saved }} saved · {{ book.due }} due</small>
+        </span>
+        <span aria-hidden="true">{{ selected ? '−' : '+' }}</span>
+      </button>
+    }
+  }
+  @if (selected?.due && !practice.length) {
+    <button type="button" (click)="reviewDue.emit(selected!.bookId)" i18n>Review due words</button>
+  }
+}
+@if (failed) {
+  <p role="alert" i18n>Could not load saved words.</p>
+  <button type="button" (click)="load(selected)" i18n>Try again</button>
+} @else if (loading && !bookId) {
+  <small role="status" i18n>Loading saved words…</small>
+} @else if (practice[index]; as word) {
+  <div aria-live="polite" class="practice">
+    <small i18n>Practice · {{ index + 1 }} of {{ practice.length }} · Your schedule stays the same</small>
+    <strong>{{ word.entry }}</strong>
+    @if (word.context) { <p>{{ word.context }}</p> }
+    @if (revealed) {
+      <p>{{ word.meaning }}</p>
+      @if (index + 1 < practice.length) {
+        <button type="button" (click)="index = index + 1; revealed = false" i18n>Next word</button>
+      }
+    } @else {
+      <button type="button" (click)="revealed = true" i18n>Show meaning</button>
+    }
+    <button type="button" (click)="practise([])" i18n>Done</button>
+  </div>
+} @else {
+  @for (group of chapters; track group.chapter) {
+    <details>
+      <summary>
+        @if (bookId) { <span i18n>Saved here</span> }
+        @else if (group.chapter !== null) { <span i18n>Chapter {{ group.chapter }}</span> }
+        @else { <span i18n>Other saves</span> }
+        · {{ group.items.length }}
+      </summary>
+      @if (!bookId) { <button type="button" (click)="practise(group.items)" i18n>Practise these words</button> }
+      @for (word of group.items; track word.itemId) {
+        <div class="word">
+          <strong>{{ word.entry }}</strong> {{ word.meaning }}
+          @if (word.context) { <p>{{ word.context }}</p> }
+          @if (selected?.editionSlug && word.sequence !== null) {
+            <a [routerLink]="['/books', selected!.editionSlug, word.sequence]"
+               [queryParams]="{passage: word.context ? passageOf(word.context) : null}" i18n>Open in book</a>
+          }
+        </div>
+      }
+    </details>
+    @if (bookId) { <button type="button" (click)="practise(group.items)" i18n>Practise these words</button> }
+  }
+}

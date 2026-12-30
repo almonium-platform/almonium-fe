@@ -57,6 +57,7 @@ import {BookChapter} from '../book-chapter.model';
 import {ChapterGroup, ChapterPlace, chapterPlace, groupChapters, groupTitle, partLabel, placeTitle} from '../chapter-outline';
 import {BookSource} from '../book-source';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
+import {BookWordsComponent} from '../../review/book-words.component';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
 import {CertificateMomentComponent} from '../certificate/certificate-moment.component';
 import {RestAskComponent} from '../rest-ask/rest-ask.component';
@@ -147,6 +148,7 @@ interface WordCardRequest {
     TuiDataList,
     BookHtmlPipe,
     WordCardComponent,
+    BookWordsComponent,
     ChapterVocabularyComponent,
     CertificateMomentComponent,
     RestAskComponent,
@@ -371,6 +373,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected wordCard: WordCardRequest | null = null;
   private exposures?: ReadingExposures;
   /** Entries this reader already keeps, lower-cased: the "Saved" marks in the word lists. */
+  protected saveRevision = 0;
   protected savedEntries = new Set<string>();
   /** The current chapter's vocabulary status; `unavailable` removes the Words toggle from the bar. */
   private vocabularyStatus: string | null = null;
@@ -972,6 +975,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
 
   protected onWordSaved(entry: string): void {
     if (this.wordCard?.language && this.wordCard.language !== this.cardLanguage) return;
+    this.saveRevision++;
     this.savedEntries = new Set([...this.savedEntries, entry.trim().toLowerCase()]);
     this.cdRef.markForCheck();
   }
