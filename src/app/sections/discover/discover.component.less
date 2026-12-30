@@ -159,7 +159,15 @@ button:disabled { cursor: not-allowed; }
 .sentence-copy button { min-height: 0; padding: 0; border: 0; border-bottom: 1.5px solid transparent; border-radius: 0; background: transparent; color: var(--text-color); cursor: pointer; font: inherit; }
 .sentence-copy button:hover, .sentence-copy button.active { border-bottom-color: var(--brand-primary); color: var(--brand-primary); }
 .sentence-copy button.active { background: var(--chat-selected-color); }
-app-word-context-action { margin: .65rem 0; }
+app-word-context-action { margin-top: .5rem; }
+.context-progress { display: flex; align-items: center; gap: .6rem; margin-top: .75rem; color: var(--subhead-color); }
+.context-answer {
+  display: grid; gap: .25rem; margin-top: .85rem; padding: .85rem 1rem;
+  background: var(--chat-selected-color); border-radius: var(--radius-block); overflow-wrap: anywhere;
+  .section-label { margin: 0; }
+  div { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; font: 18px/1.5 var(--font-family-reading); }
+  strong { color: var(--brand-primary); }
+}
 .sentence-card small { color: var(--metadata-color); }
 .loading-card, .message { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: var(--radius-block); background: var(--card-color); box-shadow: var(--box-shadow); }
 .unfold-mark { width: 1.2em; height: 1.2em; margin-right: .55rem; vertical-align: -.25em; }
@@ -371,12 +379,13 @@ blockquote { margin: 0 16px; padding: 1.1rem 1.25rem; border-radius: var(--radiu
 
 .resolve-context {
   display: block;
-  margin: .75rem 0;
+  margin-top: .6rem;
   padding: .65rem 1rem;
-  border: 0;
+  border: 1px solid var(--hairline-color);
   border-radius: 999px;
-  background: var(--action-color);
-  color: var(--on-brand-color);
+  background: transparent;
+  color: var(--brand-primary);
+  &:hover { background: var(--state-hover); }
   font: 600 14px var(--font-family-ui);
   cursor: pointer;
 }

@@ -107,7 +107,7 @@
   }
 
   @if (breakingDown && breakdown) {
-    <section i18n class="loading-card" aria-live="polite"><app-emblem class="unfold-mark" [looped]="true"></app-emblem> Finding meanings for the whole text…</section>
+    <section i18n class="loading-card" aria-live="polite"><app-emblem class="unfold-mark" [looped]="true"></app-emblem> Finding meanings for all words and phrases…</section>
   } @else if (breakingDown || savingText) {
     <section i18n class="loading-card" aria-live="polite"><app-emblem class="unfold-mark" [looped]="true"></app-emblem> Reading the text…</section>
   }
@@ -147,7 +147,7 @@
             } @else {
               @for (token of tokens(sentence.text); track $index) {
                 @if ($odd) {
-                  <button type="button" [class.active]="wordTarget?.wordStart === token.start && context === sentence.text"
+                  <button type="button" [class.active]="activeToken(sentence.text, token.start)"
                           (click)="openToken(token.text, sentence.text, token.start)">{{ token.text }}</button>
                 } @else {<span>{{ token.text }}</span>}
               }
@@ -211,30 +211,34 @@
       }
       @if (lookup && !loading && wordTarget && context) {
         @if (findingMeaning) {
-          <small role="status"><app-emblem size="1.25rem" [looped]="true" /> <ng-container i18n>Finding the meaning in this sentence…</ng-container></small>
-        } @else if (contextMatch) {
-          <small i18n>Contextual meaning shown first</small>
+          <div class="context-progress" role="status">
+            <app-emblem size="1.25rem" [looped]="true" />
+            <span i18n>Finding the meaning of “{{ wordTarget.entry }}”…</span>
+          </div>
+        } @else if (contextMatch; as match) {
+          <div class="context-answer" role="status">
+            <span class="section-label" i18n>In this sentence</span>
+            <div><strong dir="auto">{{ match.headword || lookup.entry }}</strong>
+              @if (match.translations.length) { <span dir="auto">{{ translationLine(match.translations) }}</span> }
+            </div>
+            @if (match.definition) { <span dir="auto">{{ match.definition }}</span> }
+          </div>
         } @else if (lookup.resolutionStatus === 'unmatched' || wordTarget.resolved) {
-          <small i18n>No exact meaning found in this context.</small>
+          <p role="status" i18n>No exact meaning found in this context.</p>
         } @else if (lookup.senses.length !== 1 || wordTarget.exhausted) {
           <app-word-context-action [senseCount]="lookup.senses.length" [target]="wordTarget" [exhausted]="!!wordTarget.exhausted"
                                    (signIn)="signInForWord(wordTarget)" (resolve)="resolveSelectedWord(wordTarget)" />
         }
+      } @else if (!loading && !showBreakdown) {
+        <small i18n>Tap a word to open its dictionary entry.</small>
       }
-      @if (canResolvePassage && !loading && !findingMeaning) {
-        @if (breakdown.unresolvedText; as text) {
-          <button type="button" class="resolve-context" i18n (click)="breakDown(text, true)">Find meanings for the whole text</button>
-        } @else if (context && !breakdown.sentences[0]?.parts && context.length <= 2000) {
-          <button type="button" class="resolve-context" i18n (click)="breakDown(context, true)">Find meanings for the whole text</button>
+      @if (!loading && !findingMeaning && !breakdown.sentences[0]?.parts) {
+        @let passage = breakdown.unresolvedText || context;
+        @if (canResolvePassage && passage && passage.length <= 2000) {
+          <button type="button" class="resolve-context" i18n (click)="breakDown(passage, true)">Explain all words and phrases</button>
+        } @else if (breakdown.unresolvedText && !canResolvePassage) {
+          <a class="breakdown-offer" routerLink="/pricing" i18n>Explain all words and phrases with Premium</a>
         }
-      }
-      @if (breakdown.sentences[0]?.rows) {
-        <small i18n>Tap a word or phrase to open its dictionary entry.</small>
-      } @else {
-        @if (breakdown.unresolvedText && !canResolvePassage) {
-          <a class="breakdown-offer" routerLink="/pricing" i18n>Find meanings for the whole text with Premium</a>
-        }
-        <small i18n>Tap a word to open its sheet. Its sentence is kept with it as context.</small>
       }
     </section>
   }
@@ -814,7 +818,7 @@
       @if (lookup.sourceContext) {
         <blockquote>
           <span i18n class="section-label">Where you met it</span>
-          <app-context-preview [text]="lookup.sourceContext" [entry]="wordTarget?.entry || lookup.entry" [wordStart]="wordTarget?.wordStart" />
+          <app-context-preview [text]="context || lookup.sourceContext" [marks]="contextMarks" [entry]="wordTarget?.entry || lookup.entry" [wordStart]="wordTarget?.wordStart" />
         </blockquote>
       }
       @if (canRequestEntry) {

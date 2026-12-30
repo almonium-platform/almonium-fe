@@ -47,8 +47,15 @@ describe('DiscoverService', () => {
     resolve.flush({status: 'completed'});
     const read = http.expectOne(req => req.url.endsWith('/discover/lookup/DE/EN'));
     expect(read.request.params.get('wordStart')).toBe('0');
-    read.flush({entry: 'Bank', language: 'DE', translationLanguage: 'EN', senses: []});
+    read.flush({entry: 'Bank', language: 'DE', translationLanguage: 'EN', senses: [], resolutionStatus: 'unmatched'});
     expect((await result).entry).toBe('Bank');
+  });
+
+  it('does not silently replace a completed analysis with an ordinary lookup', async () => {
+    const result = firstValueFrom(service.resolveWord('down', LanguageCode.EN, LanguageCode.UK, 'She turned the job down', 19));
+    http.expectOne(req => req.url.endsWith('/discover/resolve/EN')).flush({status: 'completed'});
+    http.expectOne(req => req.url.endsWith('/discover/lookup/EN/UK')).flush({entry: 'down', language: 'EN', translationLanguage: 'UK', senses: []});
+    await expectAsync(result).toBeRejectedWithError(/reload/);
   });
 
   it('waits for a contextual decision before parsing the sheet', async () => {

@@ -368,6 +368,19 @@ describe('DiscoverComponent', () => {
       expect(view.querySelector('.sense.selected')).not.toBeNull();
     });
 
+    it('shows the meaning and marks both parts of a separated verb in the sentence and quote', async () => {
+      const context = '🙂 She turned the job down';
+      const sheet = {...lookupOf([]), entry: 'turn down', sourceContext: context,
+        resolutionStatus: 'matched' as const, contextParts: [[6, 12], [21, 25]] as [number, number][]};
+      sheet.senses[0] = {...sheet.senses[0], headword: 'turn down', translations: ['відхилити'], definition: 'to refuse an offer'};
+      const view = await render(sheet, 'en-GB', {...word, text: 'down', context, wordStart: '21'}, sheet, true);
+      for (const selector of ['.sentence-copy .active', 'blockquote mark']) {
+        expect(Array.from(view.querySelectorAll(selector), el => el.textContent)).toEqual(['turned', 'down']);
+      }
+      expect(view.querySelector('.context-answer')?.textContent).toMatch(/turn down.*відхилити.*refuse an offer/);
+      expect(view.querySelector('.resolve-context')?.textContent).toContain('Explain all words and phrases');
+    });
+
     it('keeps unmatched results neutral', async () => {
       const view = await render({...lookupOf([]), resolutionStatus: 'unmatched'}, 'en-GB', word);
       expect(view.querySelector('.sense.selected')).toBeNull();
@@ -393,7 +406,7 @@ describe('DiscoverComponent', () => {
 
     it('offers the default context action for a miss', async () => {
       const view = await render({...lookupOf([]), senses: []}, 'en-GB', word);
-      expect(view.querySelector('.sentence-card app-word-context-action')?.textContent).toContain('Find meaning in context');
+      expect(view.querySelector('.sentence-card app-word-context-action')?.textContent).toContain('What does “colour” mean here?');
     });
 
     it('reopens a cached result without signing in or resolving again', async () => {
@@ -433,7 +446,7 @@ describe('DiscoverComponent', () => {
       expect(resolveWord).not.toHaveBeenCalled();
       request(view);
       expect(resolveWord).toHaveBeenCalledOnceWith('colour', LanguageCode.EN, LanguageCode.UK, word.context, undefined);
-      expect(view.textContent).toContain('Contextual meaning shown first');
+      expect(view.querySelector('.context-answer')?.textContent).toContain('property of an object');
       expect(view.querySelector('.sense.selected')).not.toBeNull();
       expect(view.querySelector('app-word-context-action')).toBeNull();
     });
@@ -476,7 +489,7 @@ describe('DiscoverComponent', () => {
       fixture.detectChanges();
       expect(resolveWord).not.toHaveBeenCalled();
       expect(view.querySelector('.sentence-copy .active')?.textContent).toBe('What');
-      expect(view.querySelector('app-word-context-action')?.textContent).toContain('Find the meaning in this sentence');
+      expect(view.querySelector('app-word-context-action')?.textContent).toContain('What does “What” mean here?');
     });
 
     it('handles the last attempt having been spent elsewhere without losing the sheet', async () => {

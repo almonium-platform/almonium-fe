@@ -23,6 +23,7 @@ import {DiscoverService} from './discover.service';
         @if (remaining()) { <span i18n>Use one free attempt ({{ remaining() }} left)</span> }
         @else if (secondary()) { <span i18n>Check meaning in context</span> }
         @else if (!user.currentUserInfo) { <span i18n>Sign in to find the meaning in context</span> }
+        @else if (!compact()) { <span i18n>What does “{{ target().entry }}” mean here?</span> }
         @else if (senseCount() > 1) { <span i18n>Find the meaning in this sentence</span> }
         @else { <span i18n>Find meaning in context</span> }
       </button>

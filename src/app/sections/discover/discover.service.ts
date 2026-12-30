@@ -185,6 +185,7 @@ export interface DiscoverHomophone {
 export interface DiscoverLookup {
   matchedText?: string | null;
   additionalEntries?: DiscoverLookup[];
+  contextParts?: [number, number][];
   resolutionStatus?: 'matched' | 'unmatched';
   entry: string;
   sourceContext: string | null;
@@ -341,6 +342,10 @@ export class DiscoverService {
   resolveWord(entry: string, language: LanguageCode, translation: LanguageCode, context: string, wordStart?: number): Observable<DiscoverLookup> {
     return resolveContext(this.http, language, context, entry, wordStart).pipe(
       switchMap(() => this.lookup(entry, language, translation, context, false, undefined, false, wordStart)),
+      map(sheet => {
+        if (!sheet.resolutionStatus) throw new Error($localize`Could not load the meaning. Tap the word again to reload it.`);
+        return sheet;
+      }),
     );
   }
 
@@ -416,6 +421,10 @@ export function parseDiscoverLookup(value: unknown): DiscoverLookup {
     ...(data['matchedText'] != null && {matchedText: expectString(data['matchedText'], 'discoverLookup.matchedText')}),
     ...(data['additionalEntries'] != null && {
       additionalEntries: expectArray(data['additionalEntries'], 'discoverLookup.additionalEntries').map(parseDiscoverLookup),
+    }),
+    contextParts: parseOptionalArray(data['contextParts'], 'discoverLookup.contextParts').map(part => {
+      const [start, end] = expectArray(part, 'context part');
+      return [expectNumber(start, 'start'), expectNumber(end, 'end')];
     }),
     ...(data['resolutionStatus'] === 'matched' || data['resolutionStatus'] === 'unmatched' ? {resolutionStatus: data['resolutionStatus']} : {}),
     sourceContext: data['sourceContext'] == null ? null : expectString(data['sourceContext'], 'discoverLookup.sourceContext'),

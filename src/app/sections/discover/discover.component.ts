@@ -17,6 +17,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PronunciationPlayer} from './pronunciation-player';
 import {PronunciationSpeakerComponent} from './pronunciation-speaker.component';
 import {LanguageCode} from '../../models/language.enum';
+import {translationLine} from './translation-line';
+import {ContextMark} from '../../shared/context-preview';
 import {MeaningModeComponent} from './meaning-mode.component';
 import {MeaningView} from './meaning-view';
 import {MeaningViewComponent} from './meaning-view.component';
@@ -227,6 +229,14 @@ export class DiscoverComponent implements OnInit {
   private wordLookup?: Subscription;
   protected breakingDown = false;
   protected findingMeaning = false;
+  protected readonly translationLine = translationLine;
+  protected contextMarks?: ContextMark[];
+
+  protected activeToken(sentence: string, start: number): boolean {
+    if (this.context !== sentence) return false;
+    const parts = !this.loading && this.lookup?.contextParts;
+    return parts && parts.length ? parts.some(([a, b]) => a <= start && start < b) : this.wordTarget?.wordStart === start;
+  }
   /** The language the field was set to before a breakdown found the text plainly in another. */
   protected correctedFrom: LanguageCode | null = null;
   protected privateText: PrivateText | null = null;
@@ -1152,6 +1162,11 @@ export class DiscoverComponent implements OnInit {
     this.player.stop();
     this.comparison = null;
     this.lookup = lookup;
+    const parts = this.wordTarget?.unit?.parts ?? lookup.contextParts;
+    const points = Array.from(this.context);
+    this.contextMarks = parts?.map(([a, b]) => ({
+      start: points.slice(0, a).join('').length, length: points.slice(a, b).join('').length,
+    }));
     this.senseRows = groupSenses(lookup.senses);
     this.sheetNumbers = new Map(this.senseRows.map(row => [row.sense.index, row.number]));
     this.meanings = new MeaningView(lookup, this.userInfoService.currentUserInfo, this.senseRows.map(row => row.sense));
