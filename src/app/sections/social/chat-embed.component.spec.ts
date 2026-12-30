@@ -13,7 +13,7 @@ describe('Stream message previews', () => {
 
   function bubble() {
     const shares = {
-      previewCard: jasmine.createSpy().and.returnValue(of({language: 'FR', word: {entry: 'mer', translations: ['sea']}})),
+      previewCard: jasmine.createSpy().and.returnValue(of({language: 'FR', word: {entry: 'mer', translations: ['sea'], examples: []}})),
       previewDeck: jasmine.createSpy().and.returnValue(of({status: 'REVOKED', title: 'Old title'})),
     };
     const books = {getPublicBook: jasmine.createSpy().and.returnValue(throwError(() => new Error('offline')))};
@@ -59,6 +59,42 @@ describe('Stream message previews', () => {
     expect(root.textContent?.trim()).toBe('Hi');
   });
 
+  it('sets the headword with its language, part of speech, meaning and first available sentence', async () => {
+    const {root, send, shares} = bubble();
+    const word = {
+      entry: 'mer', partOfSpeech: 'NOUN', selectedSense: '1: sea', translations: ['sea'],
+      examples: [{example: 'La mer est calme.'}], sourceContext: 'Une mer agitée.',
+    };
+    shares.previewCard.and.returnValue(of({language: 'FR', word}));
+    await send(environment.feUrl + '/c/' + id);
+    expect(root.querySelector('.label')?.textContent).toContain('French');
+    expect(root.querySelector('.level')?.textContent).toBe('noun');
+    expect(root.querySelector('.detail')?.textContent).toBe('sea');
+    expect(root.querySelector('.example')?.textContent).toBe('La mer est calme.');
+    shares.previewCard.and.returnValue(of({language: 'FR', word: {...word, examples: [], translations: []}}));
+    await send(environment.feUrl + '/c/' + id.replace('ab', 'ac'));
+    expect(root.querySelector('.detail')?.textContent).toBe('sea');
+    expect(root.querySelector('.example')?.textContent).toBe(word.sourceContext);
+  });
+
+  it('counts the full deck, samples three pairs and clears them on revocation', async () => {
+    const {root, send, shares} = bubble();
+    const deck = {
+      title: 'At sea', status: 'ACTIVE', language: 'FR',
+      words: ['mer', 'sable', 'voile', 'écume'].map(entry => ({entry, translations: ['sea']})),
+    };
+    shares.previewDeck.and.returnValue(of(deck));
+    await send(environment.feUrl + '/d/Abcd1234');
+    expect(root.querySelector('.level')?.textContent).toBe('4 words');
+    expect(root.querySelectorAll('.word-pair').length).toBe(3);
+    expect(root.querySelector('.word-pair')?.textContent).toContain('sea');
+    expect(root.textContent).not.toContain('écume');
+    shares.previewDeck.and.returnValue(of({...deck, status: 'REVOKED'}));
+    await send(environment.feUrl + '/d/Abcd1235');
+    expect(root.querySelector('.sample')).toBeNull();
+    expect(root.textContent).not.toContain('At sea');
+  });
+
   it('prints a library cover by work even when the edition has no cover URL', async () => {
     const {root, send, books, art} = bubble();
     const book = {
@@ -87,9 +123,15 @@ describe('Stream message previews', () => {
     await send(environment.feUrl + '/play/cardgame/' + id);
     expect(games.room).toHaveBeenCalledOnceWith(id);
     expect(root.textContent).toContain('1 of 4 seats taken');
+    expect(root.querySelectorAll('.seats span').length).toBe(4);
+    expect(root.querySelectorAll('.taken').length).toBe(1);
     games.room.and.returnValue(of({status: 'ACTIVE'}));
     await send(environment.feUrl + '/play/cardgame/' + id.replace('ab', 'ac'));
     expect(root.textContent).toContain('In progress');
+    expect(root.querySelector('.seats')).toBeNull();
+    games.room.and.returnValue(of({status: 'FINISHED'}));
+    await send(environment.feUrl + '/play/cardgame/' + id);
+    expect(root.textContent).toContain('Game over');
     const url = environment.feUrl + '/books/the-trial';
     await send(url);
     expect(root.textContent).toContain('Preview unavailable');
