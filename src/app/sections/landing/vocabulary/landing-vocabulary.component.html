@@ -1,17 +1,49 @@
-<figure>
+<figure (pointerenter)="hovered.set($event.pointerType === 'mouse')" (pointerleave)="hovered.set(false)">
   <figcaption>
-    <h3 i18n>Read <cite>Frankenstein</cite> at B1 with about a third of the vocabulary</h3>
-    <p i18n>How many common English words do you need to know to recognize {{ knownPercent }}% of the text, excluding names?</p>
+    <div class="cover" aria-hidden="true">
+      @defer (on viewport) {
+        <app-book-cover [title]="book().title" [author]="book().author" [workSlug]="book().work" />
+      } @placeholder {
+        <span class="placeholder"></span>
+      }
+    </div>
+    <div class="details">
+      <div [attr.aria-live]="paused() || reduced() ? 'polite' : 'off'" aria-atomic="true">
+        <h3 lang="en">{{ book().title }}</h3>
+        <p>{{ book().author }}</p>
+        <b i18n>{{ book().reduction }}% fewer words to know at B1</b>
+      </div>
+      <div class="controls">
+        <button type="button" (focus)="paused.set(true)" i18n-aria-label aria-label="Previous book" (click)="move(-1)">
+          <lucide-icon name="chevron-left" size="18" aria-hidden="true" />
+        </button>
+        <span i18n>{{ index() + 1 }} of {{ total }}</span>
+        <button type="button" (focus)="paused.set(true)" i18n-aria-label aria-label="Next book" (click)="move(1)">
+          <lucide-icon name="chevron-right" size="18" aria-hidden="true" />
+        </button>
+        @if (!reduced()) {
+          <button type="button" class="toggle" (click)="toggle()">
+            <lucide-icon [name]="paused() ? 'play' : 'pause'" size="15" aria-hidden="true" />
+            @if (paused()) { <span i18n>Play</span> }
+            @else { <span i18n>Pause</span> }
+          </button>
+        }
+      </div>
+    </div>
   </figcaption>
-  <ul [class.revealed]="revealed()">
-    @for (edition of editions; track edition.slug) {
-      <li>
-        <a [routerLink]="['/books', edition.slug]">
-          <span>{{ edition.level }} {{ edition.label }}</span>
-          <span class="track" aria-hidden="true"><span [style.width.%]="edition.width"></span></span>
-          <strong>{{ edition.count }}</strong>
-        </a>
-      </li>
-    }
-  </ul>
+  <div class="comparison">
+    <p i18n>How many common English words do you need to know to recognize {{ knownPercent }}% of the text, excluding names?</p>
+    <ul>
+      @for (edition of rows(); track edition.level) {
+        <li>
+          <a [routerLink]="['/books', edition.slug]" (focus)="paused.set(true)">
+            <span>{{ edition.level }} {{ edition.label }}</span>
+            <span class="track" aria-hidden="true"><span [style.width.%]="edition.width"></span></span>
+            <strong aria-hidden="true">{{ edition.count }}</strong>
+            <span class="sr-only">{{ edition.words.toLocaleString() }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
 </figure>
