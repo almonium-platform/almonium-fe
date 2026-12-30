@@ -7,7 +7,9 @@ export class Round {
   readonly rows: number;
   readonly groups: Word[][];
   active: Word;
-  cursor: Cell;
+  cursor!: Cell;
+  private blanks: Cell[] = [];
+  private typed = '';
   started = Date.now();
   elapsed = 0;
 
@@ -18,7 +20,7 @@ export class Round {
     this.columns = Math.max(...this.cells.map(cell => cell.col));
     this.groups = [false, true].map(down => this.words.filter(word => word.down === down));
     this.active = this.groups[0][0];
-    this.cursor = this.active?.cells[0];
+    if (this.active) this.select(this.active);
   }
 
   get solved() { return this.words.filter(word => word.solved).length; }
@@ -34,7 +36,11 @@ export class Round {
 
   select(word: Word, cell?: Cell) {
     this.active = word;
-    this.cursor = cell ?? word.cells.find(c => !c.value) ?? word.cells.find(c => !this.locked(c)) ?? word.cells[0];
+    this.blanks = word.cells.filter(c => !c.value);
+    this.typed = '';
+    const first = word.cells.find(c => !this.locked(c));
+    this.cursor = cell ?? (this.blanks[0] === first ? word.cells[0] : this.blanks[0]) ?? first ?? word.cells[0];
+    if (this.cursor !== word.cells[0] && this.cursor !== this.blanks[0]) this.blanks = [];
   }
 
   pick(cell: Cell) {
@@ -67,6 +73,7 @@ export class Round {
       if (previous) this.cursor = previous;
     }
     if (!this.locked(this.cursor)) this.cursor.value = '';
+    this.select(this.active, this.cursor);
   }
 
   type(text: string) {
@@ -80,6 +87,15 @@ export class Round {
     }
     for (const letter of letters(text, this.language)) {
       if (!/^\p{L}$/u.test(letter)) continue;
+      // A player may type the entire answer or only missing letters. In STREET
+      // with the first E already crossed, the next E could mean either one.
+      // Resolve that ambiguity only when the complete blanks-only answer fits.
+      this.typed += letter;
+      if (this.typed === this.blanks.map(c => c.answer).join('')) {
+        for (const cell of this.blanks) cell.value = cell.answer;
+        this.check();
+        break;
+      }
       const i = word.cells.indexOf(this.cursor);
       if (!this.locked(this.cursor)) this.cursor.value = letter;
       else if (letter !== this.cursor.answer) {

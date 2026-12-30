@@ -50,4 +50,17 @@ describe('Crossword', () => {
     expect(round.clean).toBe(1);
     expect(letters('Straße', 'DE').join('')).toBe('STRAẞE');
   });
+
+  it('accepts either the whole word or just the gaps beside a repeated crossing letter', () => {
+    for (const input of ['attendre', 'atendre']) {
+      const round = new Round(sample, 'FR', 0);
+      const across = round.active;
+      round.select(round.words.find(word => word.entry === 'tiède')!);
+      round.type('tiède');
+      expect(across.cells[1].value).toBe('T');
+      round.select(across);
+      for (const letter of input) round.type(letter);
+      expect(across.solved).toBeTrue();
+    }
+  });
 });
