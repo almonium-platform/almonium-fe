@@ -31,10 +31,23 @@ test('a guest goes from the summaries list to an exact chapter past the front ma
 
 test('the shelf of summaries is searched, narrowed to a language and kept on the way back', async ({page}) => {
   const other = {...book, workSlug: 'amok', editionSlug: 'amok-de-original', title: 'Amok', author: 'Stefan Zweig', year: 1922, language: 'de'};
-  await page.route('**/v1/**', route => new URL(route.request().url()).pathname.endsWith('/public/summaries')
-    ? route.fulfill({json: [{...book, language: 'en', translations: ['uk']}, other]}) : route.fulfill({status: 401, json: {}}));
+  let directoryRequests = 0;
+  await page.route('**/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/public/summaries')) return route.fulfill({json: [{...book, language: 'en', translations: ['de', 'uk']}, other]});
+    if (path.endsWith('/public/library')) {
+      directoryRequests++;
+      return route.fulfill({json: {authors: [{name: 'Charles Dickens', aliases: ['Boz'], works: ['a-carol']}], series: []}});
+    }
+    return route.fulfill({status: 401, json: {}});
+  });
   await page.goto('/summaries');
   await expect(page.getByRole('status')).toHaveText('2 summaries');
+  await expect(page.locator('.tile').first()).toContainText('also in German, Ukrainian');
+  await expect(page.locator('.tile').last()).not.toContainText('also in');
+  expect(directoryRequests).toBe(0);
+  await page.getByRole('searchbox').fill('Boz');
+  await expect(page.locator('.tile')).toContainText('A Christmas Carol');
   await page.getByRole('searchbox').fill('zweig');
   await expect(page.locator('.tile')).toHaveCount(1);
   await page.getByRole('searchbox').fill('nobody');
@@ -48,6 +61,19 @@ test('the shelf of summaries is searched, narrowed to a language and kept on the
   await expect(page).toHaveURL(/summaries\/a-carol\/uk/);
   await page.goBack();
   await expect(page.locator('.tile')).toHaveCount(1);
+});
+
+test('a long shelf renders covers near the viewport while keeping every title linked', async ({page}) => {
+  const books = Array.from({length: 80}, (_, i) => ({...book, workSlug: 'book-' + i, title: 'Book ' + i}));
+  await page.route('**/v1/**', route => new URL(route.request().url()).pathname.endsWith('/public/summaries')
+    ? route.fulfill({json: books}) : route.fulfill({status: 401, json: {}}));
+  await page.goto('/summaries');
+  const tiles = page.locator('a.tile');
+  await expect(tiles).toHaveCount(books.length);
+  await expect(tiles.first().locator('app-book-cover')).toBeVisible();
+  await expect(tiles.last().locator('app-book-cover')).toHaveCount(0);
+  await tiles.last().scrollIntoViewIfNeeded();
+  await expect(tiles.last().locator('app-book-cover')).toBeVisible();
 });
 
 test('a country block shows the same explanation as the book page', async ({page}) => {

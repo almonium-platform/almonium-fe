@@ -5,15 +5,17 @@ import {matchingWorks} from '../directory/directory';
 import {Location} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal} from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
+import {toObservable, toSignal} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {catchError, defer, map, of, startWith, switchMap, tap} from 'rxjs';
+import {catchError, defer, filter, map, of, startWith, switchMap, take, tap} from 'rxjs';
 import {AppConstants} from '../../../app.constants';
+import {LanguageNameService} from '../../../services/language-name.service';
 import {UserInfoService} from '../../../services/user-info.service';
 import {httpStatus, isUnavailableInCountry} from '../../../shared/http-error';
 import {expectArray} from '../../../shared/runtime-validation';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
+import {CoverArtService} from '../book-cover/cover-art.service';
 import {BookCoverComponent} from '../book-cover/book-cover.component';
 import {UnavailableInCountryComponent} from '../unavailable/unavailable-in-country.component';
 import {GuideEdition, SummaryFilter, SummaryTitle, filterSummaries, languageName, levelToMark, parseSummary, parseSummaryTitle, summaryLanguages, summaryPageTitle, summaryPath} from './summary.model';
@@ -32,6 +34,8 @@ export class SummariesComponent implements OnDestroy {
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly covers = inject(CoverArtService);
+  protected readonly languageNames = inject(LanguageNameService);
   protected readonly languageName = languageName;
 
   protected readonly page = toSignal(this.route.paramMap.pipe(
@@ -67,7 +71,14 @@ export class SummariesComponent implements OnDestroy {
     const edition = levelToMark(state.editions, state.cameFrom, ownLevel);
     return edition && {...edition, visited: edition.editionSlug === state.cameFrom};
   });
-  private readonly directory = toSignal(inject(DirectoryService).index.pipe(catchError(() => of(null))));
+  // Only a text search needs the directory to match aliases and series.
+  private readonly directoryService = inject(DirectoryService);
+  private readonly directory = toSignal(toObservable(this.filter).pipe(
+    filter(({term}) => !!term.trim()),
+    take(1),
+    switchMap(() => this.directoryService.index),
+    catchError(() => of(null)),
+  ));
   protected readonly shown = computed(() => {
     const index = this.directory();
     return filterSummaries(this.books(), this.filter(), index ? matchingWorks(index, this.filter().term) : undefined);
@@ -100,6 +111,7 @@ export class SummariesComponent implements OnDestroy {
   }
 
   private index() {
+    this.covers.warm();
     return this.http.get<unknown>(this.url).pipe(
       map(value => ({kind: 'index' as const, books: expectArray(value, 'summaries').map(parseSummaryTitle)})),
       tap(() => this.seo.describe({

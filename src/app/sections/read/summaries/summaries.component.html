@@ -44,10 +44,14 @@
           @for (book of shown(); track book.workSlug) {
             <li>
               <a class="tile" [routerLink]="guidePath(book)">
-                <span class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></span>
+                <span #cover class="cover">
+                  @defer (on viewport({trigger: cover, rootMargin: '600px'})) {
+                    <app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" />
+                  }
+                </span>
                 <strong>{{ book.title }}</strong>
                 <span class="tile__meta">{{ book.author }} · {{ book.year }}</span>
-                @if (book.translations.length) { <span class="tile__meta"><ng-container i18n>also in</ng-container> {{ book.translations.join(', ').toUpperCase() }}</span> }
+                @if (book.translations.length) { <span class="tile__meta"><ng-container i18n>also in</ng-container> {{ languageNames.getLanguageNames(book.translations).join(', ') }}</span> }
               </a>
             </li>
           } @empty {
