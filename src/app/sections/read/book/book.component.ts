@@ -175,6 +175,7 @@ export class BookComponent implements OnInit, OnDestroy {
   private readonly discoverySource = new Subject<Book>();
   protected links: Tag[] = [];
   protected similar: Match<Book>[] = [];
+  protected translations: Book[] = [];
 
   protected subjectParams(tag: Tag) {
     return {[tag.kind]: tag.key, language: this.book?.language};
@@ -190,12 +191,17 @@ export class BookComponent implements OnInit, OnDestroy {
       switchMap(book => {
         const level = user?.learners?.find(item => item.language === book.language)?.selfReportedLevel;
         return this.readService.getBooks().pipe(
-          map(shelf => discover(book, shelf, level)),
-          catchError(() => of({links: [], similar: []})),
+          map(shelf => ({
+            ...discover(book, shelf, level),
+            translations: shelf.filter(edition => edition.workSlug === book.workSlug
+              && edition.isTranslation && edition.language !== book.language),
+          })),
+          catchError(() => of({links: [], similar: [], translations: []})),
         );
       }),
       takeUntil(this.destroy$),
-    ).subscribe(({links, similar}) => {
+    ).subscribe(({links, similar, translations}) => {
+      this.translations = translations;
       this.links = links;
       this.similar = similar;
       this.cdr.markForCheck();
@@ -254,6 +260,7 @@ export class BookComponent implements OnInit, OnDestroy {
           }
           this.links = [];
           this.similar = [];
+          this.translations = [];
           this.discoverySource.next(book);
           this.describePage(book);
           this.loadEditionWants();

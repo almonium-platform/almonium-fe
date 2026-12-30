@@ -98,6 +98,23 @@ describe('BookComponent', () => {
     expect(host.querySelector('.book-original-title a')).toBeNull();
   });
 
+  it('lists translated titles as book links independently of parallel alignment', () => {
+    const german = {...translation, language: LanguageCode.DE, title: 'Drakula', editionSlug: 'dracula-de'};
+    const french = {...translation, language: LanguageCode.FR, title: 'Dracula', editionSlug: 'dracula-fr', editionType: 'human_translation'};
+    const {host} = setup(() => of(book), [], [
+      german, french, {...german, workSlug: 'other'}, {...german, isTranslation: false}, translation,
+    ]);
+    const links = Array.from(host.querySelectorAll('.translation'));
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['/books/dracula-de', '/books/dracula-fr']);
+    expect(links[0].textContent).toContain('Drakula');
+    expect(links[1].textContent).toContain('Dracula');
+    expect(host.querySelector('.lang-chip')).toBeNull();
+  });
+
+  it('omits the translations section without translations in other languages', () => {
+    expect(setup(() => of(book), [], [book]).host.querySelector('#translations-heading')).toBeNull();
+  });
+
   it('credits a human translator by name', () => {
     const {host} = setup(() => of({...book, isTranslation: true, editionType: 'human_translation', translator: 'Jane Doe'}));
     expect(host.querySelector('.book-pills')!.textContent).toContain('Translated by Jane Doe');
@@ -111,7 +128,7 @@ describe('BookComponent', () => {
     };
   }
 
-  function setup(getPublicBook: () => Observable<Book>, chapters: BookChapter[] = []) {
+  function setup(getPublicBook: () => Observable<Book>, chapters: BookChapter[] = [], shelf: Book[] = []) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
     const described = jasmine.createSpy<(page: {description: string}) => void>('describe');
@@ -121,7 +138,7 @@ describe('BookComponent', () => {
         provideRouter([]),
         {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
         {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug})), snapshot: {queryParamMap: convertToParamMap({})}}},
-        {provide: ReadService, useValue: {getBooks: () => of([]), getPublicBook, getChapters: () => of(chapters)}},
+        {provide: ReadService, useValue: {getBooks: () => of(shelf), getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
         {provide: PageSeoService, useValue: {describe: described, clear: () => undefined}},

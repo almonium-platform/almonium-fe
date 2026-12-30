@@ -153,6 +153,22 @@
         </section>
       }
 
+      @if (translations.length) {
+        <section class="block" aria-labelledby="translations-heading">
+          <h2 i18n id="translations-heading" class="section-label">Translations</h2>
+          <ul class="editions">
+            @for (translation of translations; track translation.editionSlug) {
+              <li>
+                <a class="edition translation" [routerLink]="['/books', translation.editionSlug]">
+                  <span>{{ languageName(translation.language) }}</span>
+                  <span class="translation__title" [attr.lang]="translation.language.toLowerCase()">{{ translation.title }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       <section class="block" aria-labelledby="parallel-heading">
         <h2 i18n id="parallel-heading" class="section-label">Parallel text</h2>
         <div class="chip-row">
