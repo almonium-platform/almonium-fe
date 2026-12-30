@@ -1,3 +1,5 @@
+import {readerStory, Story} from '../../../games/book-games/book-games';
+import {BookGamesComponent} from '../../../games/book-games/book-games.component';
 import {ReadingExposures} from './visible-words';
 import {EncountersService} from '../../../shared/word-history/encounters.service';
 import {readWordStart} from '../../discover/discover-breakdown.service';
@@ -122,6 +124,7 @@ interface WordCardRequest {
   selector: 'app-reader',
   standalone: true,
   imports: [
+    BookGamesComponent,
     ConnectionsComponent,
     RightsReportComponent,
     CommonModule,
@@ -228,6 +231,23 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   /** The chapter key from the route; resolved against the split once the text is known. */
   protected currentKey = 0;
   protected currentIndex = -1;
+  protected gameStory?: Story;
+
+  private includeCurrentScene = false;
+
+  protected openGames(dialog: HTMLDialogElement, includeCurrent = false): void {
+    this.includeCurrentScene = includeCurrent;
+    this.refreshGames();
+    dialog.showModal();
+  }
+
+  private refreshGames(): void {
+    const through = this.currentIndex + (this.includeCurrentScene ? 1 : 0);
+    const read = new Set(this.chapters.slice(0, through));
+    this.gameStory = readerStory(this.bookTitle, this.castGroups.flatMap(group => group.people),
+      this.chapterGroups.filter(group => !group.parts[0].front),
+      page => read.has(page), page => this.metadataFor(page.key)?.descriptions[0]);
+  }
   protected bookHtmlContent = '';
   protected activeGloss: GlossNote | null = null;
   /** The marked phrase whose note is open; the note is placed against it. */
@@ -569,6 +589,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
         if (this.source !== source) return;
         this.chapterMetadata = Object.fromEntries(chapters.map(chapter => [chapter.sequence, chapter]));
         this.groupPages();
+        if (this.gameStory) this.refreshGames();
         this.describePage();
         this.cdRef.markForCheck();
       },
@@ -752,6 +773,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   /** Shows the chapter named by the route once the split is known; a missing one is said, not guessed. */
   private applyChapter(): void {
     if (this.chapters.length === 0) return;
+    this.gameStory = undefined;
     this.currentIndex = this.chapters.findIndex(chapter => chapter.key === this.currentKey);
     if (this.resumeRequested) {
       // The front door cannot know how this book is numbered or whether prefaces open it.

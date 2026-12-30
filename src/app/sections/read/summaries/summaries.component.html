@@ -83,6 +83,10 @@
           </div>
           <p>{{ state.nutshell }}</p>
         </div>
+        <details>
+          <summary i18n>Book games · includes spoilers</summary>
+          <app-book-games [guide]="state" />
+        </details>
         @if (state.quick) {
           <details>
             <summary i18n>Quick plot summary</summary>

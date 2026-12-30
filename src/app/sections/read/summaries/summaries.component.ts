@@ -1,3 +1,4 @@
+import {BookGamesComponent} from '../../../games/book-games/book-games.component';
 import {LibraryLanguageService} from '../library-language.service';
 import {LibraryLanguagesComponent} from '../library-languages.component';
 import {LibraryNavComponent} from '../library-nav.component';
@@ -24,7 +25,7 @@ import {GuideEdition, SummaryFilter, SummaryTitle, filterSummaries, languageName
 
 @Component({
   selector: 'app-summaries',
-  imports: [LibraryLanguagesComponent, LibraryNavComponent, ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
+  imports: [BookGamesComponent, LibraryLanguagesComponent, LibraryNavComponent, ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
   templateUrl: './summaries.component.html',
   styleUrl: './summaries.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

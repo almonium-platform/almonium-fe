@@ -1,0 +1,73 @@
+<section [class.page]="!title" i18n-aria-label aria-label="Book games">
+  @if (!title) { <a routerLink="/play" i18n>← All games</a> }
+  @if (round; as r) {
+    <header>
+      <button class="back" (click)="round = undefined" i18n>← Book games</button>
+      <span i18n>{{ r.index + 1 }} / {{ r.game.cards.length }} · {{ r.score }} pts</span>
+    </header>
+    <h2>{{ r.game.name }}</h2>
+    <div class="paper" aria-live="polite">
+      @for (hint of r.hints; track $index) { <p dir="auto">{{ hint }}</p> }
+      @if (r.feedback) { <small>{{ r.feedback }}</small> }
+      @if (r.game.anchors) {
+        <div class="timeline">
+          @for (scene of r.timeline; track scene.number; let i = $index) {
+            @if (!r.result) { <button (click)="r.answer(i)">{{ i ? 'Between' : 'Before' }} ↓</button> }
+            <div [class.added]="scene === r.card.scene"><b>{{ scene.number }}</b> {{ scene.text }}</div>
+          }
+          @if (!r.result) { <button (click)="r.answer(r.timeline.length)" i18n>After ↓</button> }
+        </div>
+      }
+      @if (r.result) {
+        @if (r.game.total && r.card.scene; as scene) {
+          <div class="comparison" aria-hidden="true">
+            <i [style.left.%]="r.position(r.guess)"></i>
+            <b [style.left.%]="r.position(scene.number)"></b>
+          </div>
+        }
+        <strong>{{ r.result }}</strong>
+        <div dir="auto">{{ r.card.detail }}</div>
+        @if (r.card.source) { <a [href]="'https://www.gutenberg.org/ebooks/' + r.card.source" target="_blank" rel="noopener" i18n>Source text ↗</a> }
+        @if (r.last) {
+          <p i18n>Score · {{ r.score }} / {{ r.game.cards.length * 100 }}</p>
+          @if (r.game.date) {
+            <button (click)="share(r.share)" i18n>Copy result</button>
+            <small>{{ copied }}</small>
+          }
+          <button class="primary" (click)="round = undefined" i18n>Play another</button>
+        } @else { <button class="primary" (click)="r.next()" i18n>Next →</button> }
+      } @else if (r.game.total) {
+        <label i18n>Chapter {{ r.guess }} of {{ r.game.total }}
+          <input #range type="range" min="1" [max]="r.game.total" [value]="r.guess" (input)="r.guess = range.valueAsNumber">
+        </label>
+        <button class="primary" (click)="r.answer(r.guess)" i18n>Check my guess</button>
+      } @else if (!r.game.anchors) {
+        <div class="choices">
+          @for (choice of r.card.choices; track choice) {
+            @if (!r.missed.includes(choice)) { <button dir="auto" (click)="r.answer(choice)">{{ choice }}</button> }
+          }
+        </div>
+        @if (r.visible < r.card.clues.length) { <button class="back" (click)="r.visible = r.visible + 1" i18n>Another clue · −25</button> }
+      }
+    </div>
+  } @else {
+    <h2>{{ title || 'Book games' }}</h2>
+    @if (!title) { <p i18n>Recognise a classic from its opening scenes, its characters or a line of dialogue.</p> }
+    <div class="menu">
+      @for (game of games; track game.name) {
+        <button (click)="start(game)"><span>{{ game.name }}</span><small>{{ game.date || game.cards.length + (game.cards.length === 1 ? ' round' : ' rounds') }} →</small></button>
+      } @empty {
+        <p i18n>Play after meeting more characters or reading two chapters with descriptions.</p>
+      }
+    </div>
+    @if (!title) {
+      <h3 i18n>Pride and Prejudice · includes spoilers</h3>
+      <div class="menu">
+        @for (game of practice; track game.name) {
+          <button (click)="start(game)"><span>{{ game.name }}</span><small>{{ game.cards.length }} {{ game.cards.length === 1 ? 'round' : 'rounds' }} →</small></button>
+        }
+      </div>
+      <p i18n>Open Book games in the reader’s contents to play up to your place, or choose a <a routerLink="/summaries">book summary</a> for the full story.</p>
+    }
+  }
+</section>

@@ -1,3 +1,8 @@
+<dialog #games class="book-games" (close)="gameStory = undefined">
+  <button type="button" (click)="games.close()" i18n>Close</button>
+  @if (gameStory) { <app-book-games [story]="gameStory" /> }
+</dialog>
+
 <ng-template #rightsSheet>
   @if (bookSlug) { <app-rights-report [editionSlug]="bookSlug" [bookTitle]="bookTitle" [guest]="!signedIn" [hasCover]="false" (closed)="closeProblemReport()" /> }
 </ng-template>
@@ -37,6 +42,7 @@
     } @else {
       <span i18n class="content-map__heading">Contents</span>
     }
+    <button type="button" class="game-link" (click)="openGames(games)" i18n>Book games</button>
     <div class="contents-list" [class.contents-list--cast]="showingCast">
       @if (showingCast && castGroups.length) {
         @for (group of castGroups; track group.title) {
@@ -228,6 +234,9 @@
 
           <!-- The chapter end (J3): the words, then the next chapter, then the one ask a guest sees. -->
           <footer class="chapter-end">
+            @if (!nextChapter && !sample) {
+              <button type="button" class="game-link" (click)="openGames(games, true)" i18n>Play book games</button>
+            }
             <!-- The moment (K3): the last page, then the certificate, then the decision. -->
             @if (!nextChapter && bookSlug && !sample) { <app-connections mode="next" [edition]="bookSlug" /> }
             @if (bookFinished && bookId) {

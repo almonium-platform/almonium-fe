@@ -86,6 +86,7 @@ export const routes: Routes = [
   {path: 'about', loadComponent: () => import('./static/about/about.component').then(m => m.AboutComponent)},
 
   // sections of both auth and unauth
+  {path: 'play/books', loadComponent: () => import('./games/book-games/book-games.component').then(m => m.BookGamesComponent)},
   {path: 'play', loadComponent: () => import('./sections/play/play.component').then(m => m.PlayComponent)},
   {path: 'discover', loadComponent: () => import('./sections/discover/discover.component').then(m => m.DiscoverComponent)},
   // A shared or indexed link names the language the field listens in (/discover/de).
