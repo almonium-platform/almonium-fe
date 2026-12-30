@@ -18,7 +18,6 @@
 h1 { margin: 0; font: 600 clamp(34px, 5.2vw, 46px)/1.1 var(--font-family-reading); letter-spacing: -.3px; text-wrap: balance; }
 h2 { margin: 0 0 14px; font: 600 22px/1.25 var(--font-family-reading); }
 .lede { margin: 0; color: var(--copy); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
-.updated { color: var(--muted); font-size: 13.5px; }
 
 /* The legend and the column notes are the same shape: a term and what it means, one hairline per row. */
 dl { margin: 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.55; }
@@ -73,21 +72,13 @@ tbody tr:hover:not(.details) > * { background: #faf8fa; }
 tbody td.numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 thead .numeric { text-align: right; }
 .code { margin-left: 6px; color: var(--muted); font: 500 11px/1 var(--font-family-ui); letter-spacing: .5px; }
-.approx { color: var(--muted); }
 
 
 /* Status is carried by the word; colour and weight only reinforce it. */
 .status { font-size: 13px; }
 .status.live { color: var(--success-color); font-weight: 600; }
-.status.ready { color: var(--plum); font-weight: 600; }
 
-.ipa.stress { color: var(--success-color); font-weight: 600; }
-.ipa.sounds, .ipa.no-stress { color: var(--plum); }
-.ipa.not-followed { color: var(--berry); }
-.ipa.untested { color: var(--muted); }
 
-.notes em { font-style: italic; }
-.method { margin: 20px 0 0; color: var(--copy); font-size: 14.5px; line-height: 1.6; text-wrap: pretty; }
 
 @media (max-width: 900px) {
   .languages-layout { gap: 16px; width: min(calc(100% - 36px), 1056px); padding-block: 44px 72px; }
@@ -98,3 +89,19 @@ thead .numeric { text-align: right; }
   .tools input { width: 100%; }
   dl > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+.translation-tools { display: grid; gap: 10px; font-size: 14px; }
+.translation-tools strong { color: var(--plum); }
+.translation-tools p { color: var(--copy); margin: 0; }
+.sources { white-space: pre-wrap; max-width: 24ch; min-width: 17ch; font-variant-numeric: tabular-nums; }
+td.heat { padding: 2px; text-align: center; vertical-align: middle; }
+.heat button { display: block; width: 100%; padding: 10px 5px; border-radius: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.heat .dark { color: white; }
+.heat button[aria-pressed=true] { outline: 2px solid var(--plum); }
+.check { color: var(--plum); text-decoration: underline; }
+.sort { min-width: 0; }
+.sort select { max-width: 100%; }
+.detail-grid span { white-space: pre-wrap; }
+.matrix thead th:not(:first-child) { padding-inline: 4px; text-align: center; }
+.matrix td.heat { padding-inline: 3px; }
+.matrix .heat button { padding-inline: 2px; min-width: 54px; }
