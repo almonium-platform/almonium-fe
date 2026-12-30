@@ -35,6 +35,19 @@ import {AlmoSegment, segmentAlmoText} from './almo-text-segments';
     </ng-template>
 
     @if (coordinator.activeChat(); as chat) {
+      @let reply = coordinator.replyState();
+      @if (reply === 'waiting' || reply === 'failed' || reply === 'unanswered') {
+        <div class="almo-reply" role="status">
+          @if (reply === 'waiting') {
+            <span i18n>Almo is replying…</span>
+          } @else {
+            @if (reply === 'failed') {
+              <span i18n>Almo couldn’t reply.</span>
+            }
+            <button type="button" class="almo-opener" (click)="coordinator.retryReply()" i18n>Ask Almo to reply</button>
+          }
+        </div>
+      }
       <!-- Written in the target language at the learner's level, and sent as written. -->
       @if (coordinator.composerEmpty() && chat.openers.length) {
         <div class="almo-openers" role="group" aria-label="Ways to start" i18n-aria-label>

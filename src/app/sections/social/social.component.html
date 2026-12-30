@@ -592,10 +592,12 @@
           ></lucide-icon>
         </ng-template>
         <ng-template #emptyMessageListPlaceholder>
-          <div class="channel-empty-state">
-            <p class="channel-empty-title">{{ emptyChannelTitle }}</p>
-            <p class="channel-empty-body">{{ emptyChannelBody }}</p>
-          </div>
+          @if (activeChannel && !activeChannel.state.messages.length) {
+            <div class="channel-empty-state">
+              <p class="channel-empty-title">{{ emptyChannelTitle }}</p>
+              <p class="channel-empty-body">{{ emptyChannelBody }}</p>
+            </div>
+          }
         </ng-template>
 
         <stream-channel-header></stream-channel-header>

@@ -1,4 +1,4 @@
-import {Injectable, OnDestroy, inject, signal} from '@angular/core';
+import {Injectable, OnDestroy, computed, inject, signal} from '@angular/core';
 import {Subscription, firstValueFrom} from 'rxjs';
 import {filter} from 'rxjs/operators';
 import {Channel, Event as StreamEvent} from 'stream-chat';
@@ -7,6 +7,8 @@ import {logger} from '../../../shared/logger';
 import {AlmoChat} from './almo-chat.model';
 import {AlmoChatService} from './almo-chat.service';
 import {almoLanguageOf, isAlmoChannel, isAlmoCid} from './almo-channel';
+
+type ReplyState = 'waiting' | 'failed' | 'done';
 
 /**
  * 11: what the chat list and the thread need to know about Almo, in one place for the life of the
@@ -34,7 +36,19 @@ export class AlmoChatCoordinator implements OnDestroy {
   private userId: string | null = null;
   private activeSubscription?: Subscription;
   private stopListening?: () => void;
-  private readonly repliesRequested = new Set<string>();
+  private readonly replies = signal(new Map<string, ReplyState>());
+  private readonly latest = signal<{cid: string; id: string} | null>(null);
+  readonly replyState = computed(() => {
+    const latest = this.latest();
+    if (!latest || latest.cid !== this.activeChat()?.cid || !this.chats().has(latest.cid)) return null;
+    return this.replies().get(latest.id) ?? 'unanswered';
+  });
+
+  retryReply(): void {
+    const latest = this.latest();
+    const state = this.replyState();
+    if (latest && (state === 'failed' || state === 'unanswered')) this.requestReply(latest.cid, latest.id, true);
+  }
 
   /**
    * Called once the chat client is connected and the account is known. Listeners install once;
@@ -67,6 +81,9 @@ export class AlmoChatCoordinator implements OnDestroy {
     this.stopListening = undefined;
     this.channelService.customNewMessageHandler = undefined;
     this.userId = null;
+    this.replies.set(new Map());
+    this.chats.set(new Map());
+    this.latest.set(null);
   }
 
   /**
@@ -135,27 +152,56 @@ export class AlmoChatCoordinator implements OnDestroy {
     );
   }
 
-  /**
-   * A message of the learner's own in one of his channels is a question to the server. Stream
-   * echoes every send back as `message.new`, so the send path itself is left alone - and the same
-   * message id from two open tabs buys one reply, because the server keys on it.
-   */
+  /** A confirmed send and its socket echo can arrive in either order. History alone never buys a reply. */
   private answerOwnMessages(userId: string): void {
+    const sending = new Set<string>();
+    const messages = this.channelService.activeChannelMessages$.subscribe(list => {
+      const channel = this.channelService.activeChannel;
+      const last = list.at(-1);
+      if (!channel || !isAlmoChannel(channel) || !last || last.user?.id !== userId || !last.text?.trim()
+        || last.deleted_at || last.status === 'failed' || (last.cid && last.cid !== channel.cid)
+        || last.id !== channel.state.latestMessages.at(-1)?.id) {
+        this.latest.set(null);
+        return;
+      }
+      if (last.status === 'sending') {
+        sending.add(last.id);
+        this.latest.set(null);
+        return;
+      }
+      this.latest.set({cid: channel.cid, id: last.id});
+      if (sending.delete(last.id)) this.requestReply(channel.cid, last.id);
+    });
+
     const handler = (event: StreamEvent) => {
       const message = event.message;
-      if (!message || event.user?.id !== userId || !isAlmoCid(event.cid)) return;
-      if (this.repliesRequested.has(message.id)) return;
-      this.repliesRequested.add(message.id);
-
-      const language = this.chats().get(event.cid ?? '')?.language ?? almoLanguageOf(event.cid);
-      if (!language) return;
-
-      this.api.requestReply(language, message.id).subscribe({
-        // A reached ceiling is deliberately silent: it is a cost control, not a feature.
-        error: error => logger.error('Almo could not answer', error),
-      });
+      const cid = event.cid ?? message?.cid;
+      if (!message?.text?.trim() || (message.user?.id ?? event.user?.id) !== userId || !cid || !isAlmoCid(cid)) return;
+      this.requestReply(cid, message.id);
     };
-    const {unsubscribe} = this.chatService.chatClient.on('message.new', handler);
-    this.stopListening = unsubscribe;
+    const listener = this.chatService.chatClient.on('message.new', handler);
+    this.stopListening = () => {
+      listener.unsubscribe();
+      messages.unsubscribe();
+    };
+  }
+
+  private requestReply(cid: string, id: string, retry = false): void {
+    if (!retry && this.replies().has(id)) return;
+    const language = this.chats().get(cid)?.language ?? almoLanguageOf(cid);
+    if (!language) return;
+    const userId = this.userId;
+    const mark = (state: ReplyState) => {
+      if (this.userId === userId) this.replies.update(previous => new Map(previous).set(id, state));
+    };
+    mark('waiting');
+    this.api.requestReply(language, id).subscribe({
+      // The daily ceiling remains silent. A transport failure is recoverable with the same message ID.
+      next: () => mark('done'),
+      error: error => {
+        mark('failed');
+        logger.error('Almo could not answer', error);
+      },
+    });
   }
 }
