@@ -1,4 +1,5 @@
 import {Collection, collectionsOn} from './discovery';
+import {LibraryLanguageService} from './library-language.service';
 import {LibraryNavComponent} from './library-nav.component';
 import {DirectoryService} from './directory/directory.service';
 import {Directory, matchingWorks} from './directory/directory';
@@ -13,7 +14,7 @@ import {TargetLanguageDropdownService} from "../../services/target-language-drop
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {BehaviorSubject, debounceTime, forkJoin, of, Subject, Subscription, take} from "rxjs";
-import {catchError, distinctUntilChanged, filter, finalize, map, switchMap, takeUntil, tap} from "rxjs/operators";
+import {catchError, distinctUntilChanged, filter, finalize, switchMap, takeUntil} from "rxjs/operators";
 import {LENGTH_BANDS, LanguageCount, LengthBand, ShelfFilter, TextKind, kindsOn, languageCounts, matchesTerm, pagesOf, passes, spellingChoices} from './shelf-filter';
 import {GENRES, PERIODS, SubjectCount, THEMES, placeCounts, placeName, subjectCounts} from './shelf-subjects';
 import {CoverArtService} from './book-cover/cover-art.service';
@@ -47,7 +48,7 @@ type LibraryView = 'covers' | 'list';
 const LIBRARY_PAGE = 42;
 /** The sort the library opens on: by the reader's level when there is one, by title when there is not. */
 const DEFAULT_SORT = 'Recommended';
-/** How many languages a visitor is offered as buttons; the rest of the shelf's languages wait in a list beside them. */
+/** How many languages offered as buttons; the rest of the shelf's languages wait in a list beside them. */
 const LANGUAGE_CHIPS = 7;
 /** How many genres are buttons; the rest are in a list beside them, as the smaller languages are. */
 const GENRE_CHIPS = 6;
@@ -146,7 +147,8 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
   private readonly coverArt = inject(CoverArtService);
-  /** The shelf being listened to: a visitor's, or a member's in the language they learn. */
+  private readonly browsing = inject(LibraryLanguageService);
+  private catalogue: Book[] = [];
   private shelfSubscription: Subscription | null = null;
   filteredBooks: Book[] = [];
   protected allBooks: Book[] = [];
@@ -236,9 +238,9 @@ export class ReadComponent implements OnInit, OnDestroy {
   protected themeChoices: SubjectCount[] = [];
   protected placeChoices: SubjectCount[] = [];
   protected periodChoices: SubjectCount[] = [];
-  /** The language a visitor reads in; empty for every language. Remembered on this device. */
+  /** The library filter is independent of the active learner. */
   protected language: LanguageCode | '' = '';
-  /** The shelf's languages for a visitor: the fullest as buttons, the rest in a list beside them. */
+  /** The shelf's languages: the fullest as buttons, the rest in a list beside them. */
   protected languageChips: LanguageCount[] = [];
   protected moreLanguages: LanguageCount[] = [];
   protected libraryView: LibraryView = this.localStorageService.getItem<string>('read_library_view') === 'list' ? 'list' : 'covers';
@@ -267,19 +269,20 @@ export class ReadComponent implements OnInit, OnDestroy {
     // the covers are asked for beside the shelf, not after it
     this.coverArt.warm();
     this.searchFromLink();
+    this.browsing.language$.pipe(takeUntil(this.destroy$)).subscribe(language => {
+      this.language = language;
+      if (!this.allBooks.length) return;
+      this.readShelfChoices();
+      this.applyFiltersAndSort();
+    });
+    this.fetchPublicBooks();
     const known = this.userInfoService.currentUserInfo;
     if (known) {
       this.enterAs(known.premium);
-    } else {
-      // Nobody is known to be signed in, so the public shelf is asked for at once and not after the answer to
-      // "who is this". When the server has already said nobody, that question is not asked a second time.
-      this.language = this.language || this.rememberedLanguage();
-      this.fetchPublicBooks();
-      if (!this.userInfoService.knownVisitor) {
-        this.userInfoService.loadUserInfo().pipe(take(1), takeUntil(this.destroy$)).subscribe(user => {
-          if (user) this.enterAs(user.premium);
-        });
-      }
+    } else if (!this.userInfoService.knownVisitor) {
+      this.userInfoService.loadUserInfo().pipe(take(1), takeUntil(this.destroy$)).subscribe(user => {
+        if (user) this.enterAs(user.premium);
+      });
     }
     this.targetLanguageDropdownService.currentLanguage$.pipe(takeUntil(this.destroy$)).subscribe(language => {
       this.currentLanguage = language;
@@ -293,7 +296,6 @@ export class ReadComponent implements OnInit, OnDestroy {
   private enterAs(premium: boolean): void {
     this.isAuthenticated = true;
     this.isPremium = premium;
-    this.language = '';
     this.fetchBooksOnLanguageChange();
     this.loadPrivateLibrary();
     this.loadRequests();
@@ -310,7 +312,7 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** What narrows the shelf, as the filter module reads it. */
   private get shelfFilter(): ShelfFilter {
     return {
-      language: this.isAuthenticated ? '' : this.language,
+      language: this.language,
       kinds: this.kinds,
       spelling: this.spelling,
       length: this.length,
@@ -332,8 +334,6 @@ export class ReadComponent implements OnInit, OnDestroy {
     const withoutTerm = {...shelfFilter, term: ''};
     let books = this.allBooks.filter(book => (!author || author.works.includes(book.workSlug))
       && passes(book, aliases.has(book.workSlug) ? withoutTerm : shelfFilter));
-    // a visitor who has asked for nothing is not shown a quiet language; a signed-in reader's shelf is
-    // already the language they learn
     if (!this.isAuthenticated) books = putForward(books, Boolean(!!author || shelfFilter.language || shelfFilter.term));
 
     const collection = this.collection;
@@ -349,22 +349,23 @@ export class ReadComponent implements OnInit, OnDestroy {
   /** What the shelf offers to choose from, read off the books on it; a choice the shelf lost is let go. */
   private readShelfChoices(): void {
     const counts = languageCounts(this.allBooks);
+    if (this.language && !counts.some(choice => choice.language === this.language)) {
+      counts.unshift({language: this.language, works: 0});
+    }
     this.languageChips = counts.slice(0, LANGUAGE_CHIPS);
     this.moreLanguages = counts.slice(LANGUAGE_CHIPS)
       .sort((a, b) => this.languageName(a.language).localeCompare(this.languageName(b.language)));
-    if (this.language && !counts.some(count => count.language === this.language)) this.language = '';
 
-    const shelfLanguage = this.isAuthenticated ? this.currentLanguage : this.language;
-    const inLanguage = shelfLanguage ? this.allBooks.filter(book => book.language === shelfLanguage) : this.allBooks;
+    const inLanguage = this.language ? this.allBooks.filter(book => book.language === this.language) : this.allBooks;
     this.kindChoices = kindsOn(inLanguage);
     this.humanTranslations = inLanguage.some(book => book.editionType === 'human_translation');
     for (const kind of [...this.kinds]) if (!this.kindChoices.includes(kind)) this.kinds.delete(kind);
-    this.spellingOptions = spellingChoices(this.allBooks, shelfLanguage);
+    this.spellingOptions = spellingChoices(this.allBooks, this.language);
     if (this.spelling && !this.spellingOptions.includes(this.spelling)) this.spelling = null;
 
     // A name is counted over the books it would show: a visitor who has chosen no language is not shown a quiet
     // one, so its books are not counted under a genre or a country until they are.
-    const told = this.isAuthenticated ? inLanguage : putForward(inLanguage, Boolean(shelfLanguage));
+    const told = this.isAuthenticated ? inLanguage : putForward(inLanguage, Boolean(this.language));
     this.collections = collectionsOn(told);
     this.collection = this.collections.find(row => row.label === this.collection?.label) ?? null;
     const genres = subjectCounts(told, GENRES);
@@ -418,8 +419,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     const pages = this.pagesLabel(book.wordCount);
     const kind = editionKindWord(book.editionType);
     const others = tile.alsoIn.map(code => this.languageName(code)).join(', ');
-    // a shelf in one language, the one a member learns or a visitor picked, need not say so on every tile
-    const saysLanguage = this.isAuthenticated ? !!this.currentLanguage && book.language !== this.currentLanguage : book.language !== this.language;
+    const saysLanguage = !this.language;
     return {
       ...tile,
       level: tileLevelRange(tile.editions),
@@ -436,16 +436,8 @@ export class ReadComponent implements OnInit, OnDestroy {
     return $localize`Also in ${languages.map(code => this.languageName(code)).join(', ')}:languages:`;
   }
 
-  private rememberedLanguage(): LanguageCode | '' {
-    const kept = this.localStorageService.getItem<string>('read_visitor_language');
-    return Object.values(LanguageCode).find(code => code === kept) ?? '';
-  }
-
   protected chooseLanguage(language: LanguageCode | ''): void {
-    this.language = language;
-    this.localStorageService.saveItem('read_visitor_language', language);
-    this.readShelfChoices();
-    this.applyFiltersAndSort();
+    this.browsing.choose(language);
   }
 
   /** The list of smaller languages shows the chosen one, or its own name when the choice is a button or nothing. */
@@ -503,7 +495,8 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.theme = params.get('theme');
     this.place = params.get('place');
     this.period = params.get('period');
-    this.language = Object.values(LanguageCode).find(code => code === params.get('language')) ?? '';
+    const language = params.get('language') ?? params.get('lang');
+    if (language !== null) this.browsing.choose(language);
     if (this.genre || this.theme || this.place || this.period) window.scrollTo(0, 0);
     const query = params.get('q')?.trim();
     if (query) this.titleFormControl.setValue(query);
@@ -539,9 +532,13 @@ export class ReadComponent implements OnInit, OnDestroy {
     this.shelfSubscription?.unsubscribe();
     this.shelfSubscription = this.targetLanguageDropdownService.currentLanguage$
       .pipe(
-        // The loading row is for a shelf that has to be waited for: one kept from the visit before arrives at once.
-        tap(() => this.loadingSubject$.next(true)),
-        switchMap(language => {
+        distinctUntilChanged(),
+        switchMap((language, index) => {
+          if (index > 0) {
+            this.personalShelf = null;
+            this.continueReading = [];
+            this.refreshLibrary();
+          }
           return this.readService.getBooksForLang(language, true)
             .pipe(
               catchError(error => {
@@ -552,43 +549,45 @@ export class ReadComponent implements OnInit, OnDestroy {
                   continueReading: [],
                 });
               }),
-              map((view, index) => ({view, arrivedAgain: index > 0})),
-              finalize(() => this.loadingSubject$.next(false))
             );
         }),
         takeUntil(this.destroy$)
       )
-      .subscribe(({view, arrivedAgain}) => {
-        this.loadingSubject$.next(false);
+      .subscribe(view => {
         this.personalShelf = view;
-        this.allBooks = [...new Map([...view.favorites, ...view.available, ...view.continueReading].map(book => [book.id, book])).values()];
         this.continueReading = view.continueReading;
-        this.readShelfChoices();
-        this.applyFiltersAndSort(arrivedAgain);
-        this.sampleCoverHues(this.allBooks);
+        this.refreshLibrary();
       });
   }
 
   private fetchPublicBooks() {
     this.loadingSubject$.next(true);
-    this.shelfSubscription?.unsubscribe();
-    this.shelfSubscription = this.readService.getBooks().pipe(
+    this.readService.getBooks().pipe(
       catchError(error => {
         logger.error('Error fetching public books:', error);
         return of([] as Book[]);
       }),
-      map((books, index) => ({books, arrivedAgain: index > 0})),
-      finalize(() => this.loadingSubject$.next(false)),
       takeUntil(this.destroy$),
-    ).subscribe(({books, arrivedAgain}) => {
-      this.loadingSubject$.next(false);
-      this.allBooks = books;
-      this.personalShelf = null;
-      this.continueReading = [];
-      this.readShelfChoices();
-      this.applyFiltersAndSort(arrivedAgain);
-      this.sampleCoverHues(books);
+    ).subscribe(books => {
+      this.catalogue = books;
+      this.refreshLibrary();
     });
+  }
+
+  /** Personal copies carry progress and favourites. Keep the other languages available for discovery. */
+  private refreshLibrary(): void {
+    this.loadingSubject$.next(false);
+    const view = this.personalShelf;
+    if (view) {
+      const editions = new Map(this.catalogue.map(book => [book.id, book]));
+      for (const book of [...view.favorites, ...view.available, ...view.continueReading]) editions.set(book.id, book);
+      this.allBooks = [...editions.values()];
+    } else {
+      this.allBooks = this.catalogue;
+    }
+    this.readShelfChoices();
+    this.applyFiltersAndSort(true);
+    this.sampleCoverHues(this.allBooks);
   }
 
   /**
@@ -655,18 +654,14 @@ export class ReadComponent implements OnInit, OnDestroy {
     return book.author ? $localize`${book.title}:title: by ${book.author}:author:` : book.title;
   }
 
-  /**
-   * Whether anything besides the search narrows the shelf: only then is there something to clear. A visitor's
-   * language is not one of them: it is the shelf they chose to stand at, and clearing the filters leaves them there.
-   */
   protected get filtersSet(): boolean {
-    return this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle
+    return !!this.authorSlug || this.kinds.size > 0 || this.spelling !== null || this.length !== null || this.parallelTranslationToggle
       || !!this.collection || this.genre !== null || this.theme !== null || this.place !== null || this.period !== null;
   }
 
   /** How many choices are lit, for the phone's one button: there the lit chips themselves are out of sight. */
   protected get filterCount(): number {
-    const single = [this.collection, this.authorSlug, this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle, !this.isAuthenticated && this.language];
+    const single = [this.collection, this.authorSlug, this.spelling, this.length, this.genre, this.theme, this.place, this.period, this.parallelTranslationToggle];
     return this.kinds.size + single.filter(Boolean).length;
   }
 
@@ -716,7 +711,7 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   private get filterParts(): string[] {
     const parts: string[] = [];
-    if (!this.isAuthenticated && this.language) parts.push($localize`in ${this.languageName(this.language)}:language:`);
+    if (this.language && this.languageChips.length > 1) parts.push($localize`in ${this.languageName(this.language)}:language:`);
     const about = [
       this.collection?.label ?? null,
       this.chosen([...this.genreChips, ...this.moreGenres], this.genre),
@@ -811,7 +806,7 @@ export class ReadComponent implements OnInit, OnDestroy {
 
   /** The reader's self-reported level in the shelf's language; null for a guest. */
   private get selfLevel(): CEFRLevel | null {
-    const learner = this.userInfoService.currentUserInfo?.learners.find(item => item.language === this.currentLanguage);
+    const learner = this.userInfoService.currentUserInfo?.learners.find(item => item.language === this.language);
     return learner?.selfReportedLevel ?? null;
   }
 
@@ -820,7 +815,7 @@ export class ReadComponent implements OnInit, OnDestroy {
     const sortBy = this.sortControl.value;
     if (sortBy === DEFAULT_SORT) {
       const level = this.selfLevel;
-      return level ? recommendedOrder(level, this.currentLanguage)(a, b) : byTitle(a, b) || originalsFirst(a, b);
+      return level ? recommendedOrder(level, this.language || null)(a, b) : byTitle(a, b) || originalsFirst(a, b);
     }
     let order = 0;
     if (sortBy === 'Newest first') order = b.publicationYear - a.publicationYear;

@@ -30,6 +30,24 @@
     </div>
 
     <app-library-nav />
+    @if (languageChips.length > 1 || (language && languageChips.length)) {
+      <div class="filter-group filter-group--languages" role="group" aria-label="Reading language" i18n-aria-label>
+        <span i18n class="filter-row__label">Read in</span>
+        <button i18n type="button" class="filter-chip" [class.active]="!language" [attr.aria-pressed]="!language" (click)="chooseLanguage('')">Any language</button>
+        @for (choice of languageChips; track choice.language) {
+          <button type="button" class="filter-chip" [class.active]="language === choice.language" [attr.aria-pressed]="language === choice.language" (click)="chooseLanguage(language === choice.language ? '' : choice.language)">{{ languageName(choice.language) }}<span class="filter-chip__count">{{ choice.works }}</span></button>
+        }
+        @if (moreLanguages.length > 0) {
+          <label class="native-select" [class.active]="listedLanguage">
+            <span i18n class="sr-only">More languages</span>
+            <select #more [value]="listedLanguage" (change)="chooseLanguage($any(more.value))">
+              <option value="" i18n>More languages</option>
+              @for (choice of moreLanguages; track choice.language) { <option [value]="choice.language" [selected]="language === choice.language">{{ languageName(choice.language) }} · {{ choice.works }}</option> }
+            </select>
+          </label>
+        }
+      </div>
+    }
     <div class="filters" role="search" aria-label="Book filters" i18n-aria-label>
       <label class="search-field"><lucide-icon name="search" size="16" aria-hidden="true"></lucide-icon><input [formControl]="titleFormControl" type="search" placeholder="Title, author, or a word about the book" i18n-placeholder aria-label="Title, author, or a word about the book" i18n-aria-label /></label>
 
@@ -49,26 +67,6 @@
           @if (authorSlug) { <a class="filter-chip" [routerLink]="['/works/authors', authorSlug]" i18n>About the author →</a> }
         </div>
       }
-      <!-- A visitor chooses the language to read in; a member's shelf is already the language they learn. -->
-      @if (!isAuthenticated && languageChips.length > 1) {
-        <div class="filter-group filter-group--languages" role="group" aria-label="Reading language" i18n-aria-label>
-          <span i18n class="filter-row__label">Read in</span>
-          <button i18n type="button" class="filter-chip" [class.active]="!language" [attr.aria-pressed]="!language" (click)="chooseLanguage('')">Any language</button>
-          @for (choice of languageChips; track choice.language) {
-            <button type="button" class="filter-chip" [class.active]="language === choice.language" [attr.aria-pressed]="language === choice.language" (click)="chooseLanguage(choice.language)">{{ languageName(choice.language) }}<span class="filter-chip__count">{{ choice.works }}</span></button>
-          }
-          @if (moreLanguages.length > 0) {
-            <label class="native-select" [class.active]="listedLanguage">
-              <span i18n class="sr-only">More languages</span>
-              <select #more [value]="listedLanguage" (change)="chooseLanguage($any(more.value))">
-                <option value="" i18n>More languages</option>
-                @for (choice of moreLanguages; track choice.language) { <option [value]="choice.language" [selected]="language === choice.language">{{ languageName(choice.language) }} · {{ choice.works }}</option> }
-              </select>
-            </label>
-          }
-        </div>
-      }
-
       <!-- What the book is about. Nothing is offered until works have been described, and only names with a book under them. -->
       @if (genreChips.length > 0) {
         <div class="filter-group filter-group--genres" role="group" aria-label="Genre" i18n-aria-label>
@@ -269,7 +267,9 @@
       }
     } @else if (emptySearchTerm; as term) {
       <!-- The empty search is the same quiet line with the term in it (G18); the catalogue rows below say what to do. -->
-      <p class="ask-line ask-line--empty"><ng-container i18n>Nothing on the shelf for ‘{{ term }}’.</ng-container>@if (filtersSet) {&ngsp;<button i18n type="button" class="ask-line__verb" (click)="clearFilters()">Clear filters</button>}</p>
+      <p class="ask-line ask-line--empty"><ng-container i18n>Nothing on the shelf for ‘{{ term }}’.</ng-container>@if (language) {&ngsp;<button i18n type="button" class="ask-line__verb" (click)="chooseLanguage('')">Search all languages</button>} @else if (filtersSet) {&ngsp;<button i18n type="button" class="ask-line__verb" (click)="clearFilters()">Clear filters</button>}</p>
+    } @else if (language && !filtersSet && allBooks.length) {
+      <p class="ask-line ask-line--empty">{{ emptyFilterMessage }}&ngsp;<button i18n type="button" class="ask-line__verb" (click)="chooseLanguage('')">Any language</button></p>
     } @else if (filtersSet) {
       <!-- Filters but no term: the line says which filters emptied the shelf, and the verb undoes them. -->
       <p class="ask-line ask-line--empty">{{ emptyFilterMessage }}&ngsp;<button i18n type="button" class="ask-line__verb" (click)="clearFilters()">Clear filters</button></p>

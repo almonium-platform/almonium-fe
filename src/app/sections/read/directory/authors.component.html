@@ -29,14 +29,7 @@
     <div class="filters" role="search" i18n-aria-label aria-label="Find an author">
       <label class="search-field"><lucide-icon name="search" size="16" aria-hidden="true" /><input #term type="search" [value]="filter().term" (input)="narrow({term: term.value})" i18n-placeholder placeholder="Author or book" i18n-aria-label aria-label="Author or book"></label>
       <div class="filter-row">
-        @if (s.languages.length > 1) {
-          <div class="filter-group" role="group" i18n-aria-label aria-label="Language to read in">
-            <button type="button" class="filter-chip" [class.active]="!filter().language" [attr.aria-pressed]="!filter().language" (click)="narrow({language: ''})" i18n>Any language</button>
-            @for (choice of s.languages; track choice.language) {
-              <button type="button" class="filter-chip" [class.active]="filter().language === choice.language" [attr.aria-pressed]="filter().language === choice.language" (click)="narrow({language: choice.language})"><span [attr.lang]="choice.language">{{ languageName(choice.language) }}</span><span class="filter-chip__count">{{ choice.count }}</span></button>
-            }
-          </div>
-        }
+        <app-library-languages [choices]="s.languages" [selected]="filter().language" (choose)="narrow({language: $event})" />
         <select #order class="sort" [value]="filter().order" (change)="narrow({order: $any(order.value)})" i18n-aria-label aria-label="Sort authors">
           <option value="name" [selected]="filter().order === 'name'" i18n>By name</option>
           <option value="books" [selected]="filter().order === 'books'" i18n>Most books</option>

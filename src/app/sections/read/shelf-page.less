@@ -25,11 +25,6 @@ select { flex: 0 0 auto; width: 12rem; min-height: 2.5rem; padding: 0 .85rem; bo
 .search-field input { width: 100%; min-height: 2.4rem; border: 0; background: transparent; color: var(--text-color); font: .9375rem var(--font-family-ui); outline: none; }
 .search-field input::placeholder { color: var(--subhead-color); opacity: 1; }
 .filter-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem 1.5rem; }
-.filter-group { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
-.filter-chip { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 2rem; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: .8125rem var(--font-family-ui); white-space: nowrap; }
-.filter-chip:hover { color: var(--text-color); }
-.filter-chip.active { border-color: color-mix(in srgb, var(--brand-margin) 55%, var(--card-color)); background: var(--state-selected); color: var(--brand-margin); font-weight: 600; }
-.filter-chip__count { margin-left: .4rem; color: var(--subhead-color); font-size: .6875rem; font-weight: 400; }
 .count { margin: 1.5rem 0 1rem; color: var(--subhead-color); font-size: .8125rem; }
 .none { grid-column: 1 / -1; color: var(--subhead-color); font-size: .9375rem; }
 .none button { padding: 0; border: 0; background: transparent; color: var(--link-color); cursor: pointer; font: 600 .9375rem var(--font-family-ui); }
@@ -45,6 +40,5 @@ select { flex: 0 0 auto; width: 12rem; min-height: 2.5rem; padding: 0 .85rem; bo
   h1 { font-size: 1.625rem; }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
   .filter-row { flex-direction: column; }
-  .filter-group { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   select { width: 100%; font-size: 1rem; }
 }

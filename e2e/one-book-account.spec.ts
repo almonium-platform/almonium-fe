@@ -171,3 +171,34 @@ test('the bookmark stays beside the reading button when other book actions wrap'
     if (width === 1125) expect((await shelf.boundingBox())!.y).toBeCloseTo(read!.y, 0);
   }
 });
+
+test('a member can find Os Maias without switching learner and keep the choice across library tabs', async ({page}) => {
+  await routeSignedIn(page, {continueReading: [book], available: []});
+  const maias = {...book, id: user.id, editionSlug: 'os-maias-pt-original', workSlug: 'os-maias', title: 'Os Maias', language: 'PT', author: 'Eça de Queirós'};
+  const titles = [book, maias];
+  const authors = titles.map(b => ({name: b.author, works: [b.workSlug], slug: b.workSlug, aliases: [], description: ''}));
+  await page.route('**/public/books', route => route.fulfill({json: titles}));
+  await page.route('**/public/library', route => route.fulfill({json: {authors, series: authors.map(a => ({...a, order: 'ordered'}))}}));
+  await page.route('**/public/library/authors', route => route.fulfill({json: {authors, titles}}));
+  await page.route('**/public/summaries', route => route.fulfill({json: titles.map(b => ({...b, year: b.publicationYear}))}));
+  await page.goto('/read');
+  const tab = (name: string) => page.getByRole('navigation', {name: 'Library'}).getByText(name, {exact: true}).click();
+  const any = page.getByRole('button', {name: 'Any language', exact: true});
+  await expect(page.locator('.filter-group--languages').getByRole('button', {name: /^English/})).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.search-field input').fill('Os Maias');
+  await page.getByRole('button', {name: 'Search all languages'}).click();
+  await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/os-maias-pt-original');
+  await tab('Summaries');
+  await expect(any).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', {name: /^Português/}).click();
+  for (const name of ['Authors', 'Series']) {
+    await tab(name);
+    await expect(page.locator('.tile')).toHaveCount(1);
+    await expect(page.locator('.tile')).toContainText(maias.author);
+  }
+  await tab('Books');
+  await expect(page.locator('.cover-book')).toHaveAttribute('href', '/books/os-maias-pt-original');
+  await any.click();
+  await expect(page.locator('.continue-card')).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem('current_language'))).toBe('"EN"');
+});

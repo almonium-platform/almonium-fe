@@ -4,11 +4,12 @@
     <h1 i18n>Series</h1>
     <p class="lead" i18n>Books that belong together, and which of them are here.</p>
   </header>
-  @if (shelf(); as tiles) {
+  @if (shelf(); as data) {
+    <app-library-languages [choices]="data.languages" [selected]="browsing.tag()" (choose)="browsing.choose($event)" />
     <ul class="shelf">
-      @for (tile of tiles; track tile.series.slug) {
+      @for (tile of tiles(); track tile.series.slug) {
         <li>
-          <a class="tile" [routerLink]="['/works/series', tile.series.slug]">
+          <a class="tile" [routerLink]="['/works/series', tile.series.slug]" [queryParams]="browsing.tag() ? {lang: browsing.tag()} : {}">
             <span class="covers" aria-hidden="true">
               @for (book of tile.covers; track book.workSlug) {
                 <span class="cover"><app-book-cover [title]="book.title" [author]="book.author" [workSlug]="book.workSlug" [coverUrl]="book.coverUrl" /></span>

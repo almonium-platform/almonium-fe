@@ -1,3 +1,5 @@
+import {LibraryLanguageService} from '../library-language.service';
+import {LibraryLanguagesComponent} from '../library-languages.component';
 import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
@@ -7,14 +9,13 @@ import {LanguageNameService} from '../../../services/language-name.service';
 import {PageSeoService} from '../../../shared/seo/page-seo.service';
 import {SharedLucideIconsModule} from '../../../shared/shared-lucide-icons.module';
 import {LibraryNavComponent} from '../library-nav.component';
-import {languageName} from '../summaries/summary.model';
 import {AuthorFilter, authorLanguages, authorShelf} from './directory';
 import {DirectoryService} from './directory.service';
 
 /** Everyone on the shelf by face and name: the way into the library for a reader who knows whom, not what, to read. */
 @Component({
   selector: 'app-authors',
-  imports: [LibraryNavComponent, NgTemplateOutlet, RouterLink, SharedLucideIconsModule],
+  imports: [LibraryLanguagesComponent, LibraryNavComponent, NgTemplateOutlet, RouterLink, SharedLucideIconsModule],
   templateUrl: './authors.component.html',
   styleUrl: './authors.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,7 +26,6 @@ export class AuthorsComponent implements OnDestroy {
   private readonly router = inject(Router);
   protected readonly directory = inject(DirectoryService);
   protected readonly names = inject(LanguageNameService);
-  protected readonly languageName = languageName;
 
   protected readonly retry = new Subject<void>();
 
@@ -39,7 +39,9 @@ export class AuthorsComponent implements OnDestroy {
   ));
 
   /** Kept in the address, so an author opened from a narrowed shelf comes back to it. */
-  protected readonly filter = signal(this.filterInAddress());
+  private readonly browsing = inject(LibraryLanguageService);
+  private readonly search = signal(this.filterInAddress());
+  protected readonly filter = computed(() => ({...this.search(), language: this.browsing.tag()}));
   protected readonly shown = computed(() => {
     const shelf = this.shelf();
     return shelf ? authorShelf(shelf, this.filter()) : [];
@@ -65,7 +67,9 @@ export class AuthorsComponent implements OnDestroy {
   }
 
   protected narrow(change: Partial<AuthorFilter>): void {
-    this.filter.update(filter => ({...filter, ...change}));
+    const {language: selection, ...search} = change;
+    if (selection !== undefined) this.browsing.choose(selection);
+    this.search.update(filter => ({...filter, ...search}));
     const {term, language, order} = this.filter();
     void this.router.navigate([], {
       relativeTo: this.route, replaceUrl: true,
@@ -73,12 +77,13 @@ export class AuthorsComponent implements OnDestroy {
     });
   }
 
-  private filterInAddress(): AuthorFilter {
+  private filterInAddress(): Omit<AuthorFilter, 'language'> {
     const params = this.route.snapshot.queryParamMap;
     const order = params.get('sort');
+    const language = params.get('lang');
+    if (language !== null) this.browsing.choose(language);
     return {
       term: params.get('q') ?? '',
-      language: (params.get('lang') ?? '').toLowerCase(),
       order: order === 'books' || order === 'year' ? order : 'name',
     };
   }

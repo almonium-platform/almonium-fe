@@ -7,7 +7,7 @@ import {SubjectChoice, about, subjectWords} from './shelf-subjects';
  * stays on the shelf as long as one of its editions passes and its tile opens an edition that did.
  */
 export interface ShelfFilter {
-  /** The language to read in; empty for every language. Only a visitor chooses: a member's shelf is one language. */
+  /** The language to read in; empty for every language. */
   language: LanguageCode | '';
   /** The kinds of text wanted; none chosen is every kind, and "originals only" is the first alone. */
   kinds: ReadonlySet<TextKind>;

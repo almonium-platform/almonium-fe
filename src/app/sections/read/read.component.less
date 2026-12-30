@@ -200,6 +200,10 @@
   .filter-choices--open { position: fixed; right: 0; bottom: -1px; left: 0; z-index: 61; display: flex; max-height: 85dvh; flex-direction: column; gap: 1.25rem; padding: 1.25rem 1rem 0; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--overlay-color); box-shadow: var(--overlay-shadow); outline: none; }
   .filter-row { flex-flow: column nowrap; align-items: stretch; gap: 1.25rem; }
   .filter-group { gap: .5rem; }
+  .filter-group--languages { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .filter-group--languages .filter-row__label { display: none; }
+  .filter-group--languages > * { flex-shrink: 0; }
+  .filter-group--languages .active { order: -1; }
   .filter-row__label { flex: 0 0 100%; margin: 0; color: var(--subhead-color); font-size: .8125rem; }
   .filter-chip { min-height: 2.75rem; padding-inline: 1rem; font-size: .875rem; }
   .native-select { max-width: 100%; }

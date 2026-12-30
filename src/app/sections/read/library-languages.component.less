@@ -1,0 +1,12 @@
+:host { display: block; min-width: 0; }
+.filter-group { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
+.filter-chip { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 2rem; padding: 0 .8rem; border: 1px solid var(--control-border-color); border-radius: 999px; background: transparent; color: var(--subhead-color); cursor: pointer; font: .8125rem var(--font-family-ui); white-space: nowrap; }
+.filter-chip:hover { color: var(--text-color); }
+.filter-chip.active { border-color: color-mix(in srgb, var(--brand-margin) 55%, var(--card-color)); background: var(--state-selected); color: var(--brand-margin); font-weight: 600; }
+.filter-chip__count { margin-left: .4rem; color: var(--subhead-color); font-size: .6875rem; font-weight: 400; }
+
+@media (max-width: 640px) {
+  :host { width: 100%; }
+  .filter-chip.active { order: -1; }
+  .filter-group { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+}

@@ -1,3 +1,5 @@
+import {LibraryLanguageService} from '../library-language.service';
+import {LibraryLanguagesComponent} from '../library-languages.component';
 import {LibraryNavComponent} from '../library-nav.component';
 import {ConnectionsComponent} from '../directory/connections.component';
 import {DirectoryService} from '../directory/directory.service';
@@ -22,7 +24,7 @@ import {GuideEdition, SummaryFilter, SummaryTitle, filterSummaries, languageName
 
 @Component({
   selector: 'app-summaries',
-  imports: [LibraryNavComponent, ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
+  imports: [LibraryLanguagesComponent, LibraryNavComponent, ConnectionsComponent, RouterLink, SharedLucideIconsModule, BookCoverComponent, UnavailableInCountryComponent],
   templateUrl: './summaries.component.html',
   styleUrl: './summaries.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,7 +38,6 @@ export class SummariesComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly covers = inject(CoverArtService);
   protected readonly languageNames = inject(LanguageNameService);
-  protected readonly languageName = languageName;
 
   protected readonly page = toSignal(this.route.paramMap.pipe(
     switchMap(params => {
@@ -54,7 +55,9 @@ export class SummariesComponent implements OnDestroy {
   ));
 
   /** The search, language and order are kept in the address, so a guide opened from a narrowed shelf comes back to it. */
-  protected readonly filter = signal(this.filterInAddress());
+  private readonly browsing = inject(LibraryLanguageService);
+  private readonly search = signal(this.filterInAddress());
+  protected readonly filter = computed(() => ({...this.search(), language: this.browsing.tag()}));
   private readonly books = computed<SummaryTitle[]>(() => {
     const state = this.page();
     return state?.kind === 'index' ? state.books : [];
@@ -85,7 +88,9 @@ export class SummariesComponent implements OnDestroy {
   });
 
   protected narrow(change: Partial<SummaryFilter>): void {
-    this.filter.update(filter => ({...filter, ...change}));
+    const {language: selection, ...search} = change;
+    if (selection !== undefined) this.browsing.choose(selection);
+    this.search.update(filter => ({...filter, ...search}));
     const {term, language, order} = this.filter();
     void this.router.navigate([], {
       relativeTo: this.route, replaceUrl: true,
@@ -93,12 +98,13 @@ export class SummariesComponent implements OnDestroy {
     });
   }
 
-  private filterInAddress(): SummaryFilter {
+  private filterInAddress(): Omit<SummaryFilter, 'language'> {
     const params = this.route.snapshot.queryParamMap;
     const order = params.get('sort');
+    const language = params.get('lang');
+    if (language !== null) this.browsing.choose(language);
     return {
       term: params.get('q') ?? '',
-      language: params.get('lang') ?? '',
       order: order === 'author' || order === 'year' ? order : 'title',
     };
   }

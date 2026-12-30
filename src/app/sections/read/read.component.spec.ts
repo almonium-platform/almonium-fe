@@ -100,7 +100,7 @@ describe('ReadComponent', () => {
           getBookImports: () => of([]), getBookImportQuota: () => of(null),
           getTranslationOrders: () => of([]), getTranslationRequestQuota: () => of(null),
         }},
-        {provide: UserInfoService, useValue: {currentUserInfo: options.user ?? null, knownVisitor: options.knownVisitor ?? false, loadUserInfo}},
+        {provide: UserInfoService, useValue: {userInfo$: of(options.user ? {id: 'member'} : null), currentUserInfo: options.user ?? null, knownVisitor: options.knownVisitor ?? false, loadUserInfo}},
         {provide: TargetLanguageDropdownService, useValue: {currentLanguage$: of(LanguageCode.EN)}},
         {provide: CoverArtService, useValue: {warm: jasmine.createSpy('warm'), for: () => null, imageUrl: () => ''}},
         {provide: LanguageNameService, useValue: {getLanguageName: (code: LanguageCode) => ({DE: 'German', EN: 'English', FR: 'French'} as Record<string, string>)[code] ?? code}},
@@ -268,13 +268,19 @@ describe('ReadComponent', () => {
     expect(chip('Literary fiction').getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('gives a member the shelf of the language they learn, with no language to choose', () => {
-    setup({user: {premium: false, learners: []}});
-    expect(getBooks).not.toHaveBeenCalled();
-    expect(getBooksForLang).toHaveBeenCalledOnceWith(LanguageCode.EN, true);
-    expect(host.querySelector('h1')?.textContent).toContain('Your books');
+  it('defaults to the active learner and lets a member search the whole library without changing learner', () => {
+    const maias = edition({id: 'pt', language: LanguageCode.PT, workSlug: 'os-maias', title: 'Os Maias'});
+    setup({user: {premium: false, learners: []}, books: of([walden, maias])});
+    expect(getBooks).toHaveBeenCalledTimes(1);
+    expect(chip('English').getAttribute('aria-pressed')).toBe('true');
     expect(titles()).toEqual(['Amok and Other Stories', 'Walden']);
-    expect(chip('Any language')).toBeUndefined();
-    expect([...host.querySelectorAll('.cover-book__fact')].map(fact => fact.textContent)).not.toContain('English');
+    page.titleFormControl.setValue('maias', {emitEvent: false});
+    tap('English');
+    expect(titles()).toEqual(['Os Maias']);
+    expect(chip('Any language').getAttribute('aria-pressed')).toBe('true');
+    expect(stored['read_visitor_language']).toBeUndefined();
+    tap('PT');
+    expect(titles()).toEqual(['Os Maias']);
+    expect(getBooksForLang).toHaveBeenCalledOnceWith(LanguageCode.EN, true);
   });
 });
