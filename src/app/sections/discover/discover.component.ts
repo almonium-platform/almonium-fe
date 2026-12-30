@@ -25,6 +25,7 @@ import {ReturnPathService} from '../../services/return-path.service';
 import {WordContextMenuComponent} from './word-context-menu.component';
 import {WordContextActionComponent} from './word-context-action.component';
 import {getErrorMessage, httpStatus} from '../../shared/http-error';
+import {environment} from '../../../environments/environment';
 import {CHROME_STORE_URL} from '../../shared/store-links';
 import {varietyLabel} from '../../shared/language-varieties';
 import {
@@ -90,7 +91,7 @@ export class DiscoverComponent implements OnInit {
   @Input() titleId = 'entry-title';
 
   protected readonly readingLabel = readingLabel;
-  protected readonly chromeStoreUrl = CHROME_STORE_URL;
+  protected readonly chromeStoreUrl = environment.showExtensionInDiscover ? CHROME_STORE_URL : '';
   private readonly encounters = inject(EncountersService);
   private readonly discoverService = inject(DiscoverService);
   private readonly breakdownService = inject(DiscoverBreakdownService);

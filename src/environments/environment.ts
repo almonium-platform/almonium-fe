@@ -3,8 +3,7 @@ export const environment = {
   apiUrl: 'http://localhost:9998',
   coverApiUrl: 'https://api.almonium.com',
   feUrl: 'http://localhost:9999',
-  // Not published yet: a stand-in, so the parts of the site about the extension can be seen here.
-  chromeStoreUrl: 'https://chromewebstore.google.com/search/Almonium',
+  showExtensionInDiscover: true,
   googleClientId: '33380019461-l4hq3eto00vvvgprtadahm5o2tqj65ti.apps.googleusercontent.com',
   streamChatApiKey: "zjh3fpuaexy2",
   googleAnalyticsId: 'G-726SZFQZWB',

@@ -3,9 +3,7 @@ export const environment = {
   apiUrl: 'https://api.almonium.com',
   coverApiUrl: 'https://api.almonium.com',
   feUrl: 'https://almonium.com',
-  // The extension's page in the Chrome Web Store. While it is empty the site does not mention the extension.
-  // The backend's dictionary pages take the same address from app.chrome-store-url.
-  chromeStoreUrl: '',
+  showExtensionInDiscover: false,
   googleClientId: '33380019461-l4hq3eto00vvvgprtadahm5o2tqj65ti.apps.googleusercontent.com',
   streamChatApiKey: "gu8cqhq9nfsf",
   googleAnalyticsId: 'G-726SZFQZWB',

@@ -3,7 +3,7 @@ export const environment = {
   apiUrl: 'https://staging.api.almonium.com',
   coverApiUrl: 'https://api.almonium.com',
   feUrl: 'https://staging.almonium.com',
-  chromeStoreUrl: '',
+  showExtensionInDiscover: false,
   googleClientId: '33380019461-l4hq3eto00vvvgprtadahm5o2tqj65ti.apps.googleusercontent.com',
   streamChatApiKey: "zjh3fpuaexy2",
   googleAnalyticsId: 'G-726SZFQZWB',

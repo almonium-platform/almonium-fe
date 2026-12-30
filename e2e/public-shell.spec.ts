@@ -81,3 +81,12 @@ test('shows six dictionary example languages on the landing page', async ({page}
   await expect(bookLanguages).toContainText('Ukrainian');
   await expect(bookLanguages).not.toContainText('Russian');
 });
+
+test('both landing page links point to the Almonium Chrome Web Store listing', async ({page}) => {
+  await page.goto('/');
+  const links = page.locator('app-root app-landing').getByRole('link', {name: 'Add to Chrome'});
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('href', 'https://chromewebstore.google.com/detail/peapdeiljhemkeifmblpbnegnbfbhhgm');
+  }
+});
