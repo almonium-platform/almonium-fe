@@ -18,6 +18,7 @@ export interface BreakdownNote {
 }
 
 export interface BreakdownSentence {
+  analysis?: ContextGrammar;
   text: string;
   parts?: SentencePart[];
   rows?: {text: string; unit: ResolvedUnit}[];
@@ -40,6 +41,8 @@ export interface PrivateText {
 }
 
 export interface ContextGrammar {
+  groups?: {label: string; text: string}[];
+  roles?: string[];
   topics?: {id: string; title: string}[];
   ref?: string;
   index?: number;
@@ -72,7 +75,7 @@ export interface SentencePart {
 
 interface Resolution {
   status: 'pending' | 'completed' | 'failed' | 'unresolved';
-  sentences?: {text: string; units: ResolvedUnit[]}[];
+  sentences?: {text: string; analysis?: ContextGrammar; units: ResolvedUnit[]}[];
 }
 
 /** Studio offsets count Unicode code points; JS substring offsets count UTF-16 units. */
@@ -157,8 +160,9 @@ export class DiscoverBreakdownService {
           }))};
         }
         if (result.status !== 'completed' || !result.sentences) throw new Error($localize`This text could not be broken down. Please try again.`);
-        return {language: read, sentences: result.sentences.map(({text, units}) => ({
-          notes: units.some(unit => unit.grammar) ? [] : FIXTURES[normalise(text)]?.notes ?? [], translation: null,
+        return {language: read, sentences: result.sentences.map(({text, units, analysis}) => ({
+          analysis,
+          notes: analysis || units.some(unit => unit.grammar) ? [] : FIXTURES[normalise(text)]?.notes ?? [], translation: null,
           text, parts: sentenceParts(text, units), rows: breakdownRows(text, units),
         }))};
       }),

@@ -57,6 +57,16 @@ class GrammarTranslations {
       <span [attr.lang]="target().toLowerCase()" dir="auto"><strong>{{ local.label }}</strong> {{ local.explanation }}</span>
     }
     <span lang="en" dir="ltr" [class.secondary]="!!local"><strong>{{ note().label }}</strong> {{ note().explanation }}</span>
+    @if (note().groups; as groups) {
+      <span class="groups">
+        @for (group of groups; track $index) {
+          <span class="group">
+            <span class="role" [attr.lang]="local?.roles?.length ? target().toLowerCase() : 'en'" dir="auto">{{ local?.roles?.[$index] ?? group.label }}</span>
+            <bdi [attr.lang]="language().toLowerCase()">{{ group.text }}</bdi>
+          </span>
+        }
+      </span>
+    }
     @if (note().topics?.length) {
       <span class="lessons" lang="en" dir="ltr">
         @for (topic of note().topics; track topic.id) {
@@ -71,6 +81,11 @@ class GrammarTranslations {
     :host { display: block; overflow-wrap: anywhere; }
     span { display: block; text-align: start; }
     strong { display: block; color: var(--brand-primary); font-weight: 600; }
+    .groups { display: grid; gap: .45rem; margin-top: .85rem; border-top: 1px solid var(--hairline-color); padding-top: .65rem; }
+    .group { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 2fr); gap: 1rem; align-items: baseline; }
+    .role { font-size: .92em; color: var(--brand-primary); font-weight: 600; }
+    bdi { font: 17px/1.45 var(--font-family-reading); }
+    @media (max-width: 560px) { .group { grid-template-columns: 2fr 3fr; gap: .65rem; } }
     .lessons { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .35rem; }
     .lessons a { padding-block: .2rem; color: var(--brand-primary); font-weight: 600; text-underline-offset: .2em; }
     .lessons span { display: inline; }

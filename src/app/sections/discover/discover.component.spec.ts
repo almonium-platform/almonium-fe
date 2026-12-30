@@ -320,12 +320,17 @@ describe('DiscoverComponent', () => {
             topics: [{id: 'past-simple', title: 'Past simple'}]}},
     }));
     spyOn(DiscoverBreakdownService.prototype, 'breakdown').and.returnValue(of({
-      language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null}],
+      language: LanguageCode.EN, sentences: [{text, rows, parts: rows, notes: [], translation: null, analysis: {
+        label: 'A habit and a past event', explanation: 'One reading is complete and one is habitual.',
+        groups: [{label: 'Main clause', text: 'I read yesterday'}, {label: 'Object clause', text: 'what I usually read on Sundays'}],
+      }}],
     }));
     spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
     const view = await render(lookupOf([]), null, {text});
     view.querySelector<HTMLButtonElement>('.breakdown-toggle')!.click();
     fixture.detectChanges();
+    expect(view.querySelector('.sentence-analysis')?.textContent).toContain('A habit and a past event');
+    expect(view.querySelector('.sentence-analysis .group')?.textContent).toContain('I read yesterday');
     expect(view.querySelector('.breakdown-rows .grammar-note a')?.getAttribute('href')).toBe('/languages/en/grammar/past-simple');
     expect(view.querySelector('.breakdown-rows button a')).toBeNull();
     view.querySelector<HTMLButtonElement>('.breakdown-toggle')!.click();
@@ -409,7 +414,7 @@ describe('DiscoverComponent', () => {
       }
       expect(view.querySelector('.grammar-note')?.textContent).toContain('Past simple');
       expect(view.querySelector('.context-answer')?.textContent).toMatch(/turn down.*відхилити.*refuse an offer/);
-      expect(view.querySelector('.resolve-context')?.textContent).toContain('Explain all words and phrases');
+      expect(view.querySelector('.resolve-context')?.textContent).toContain('Explain the grammar and vocabulary');
     });
 
     it('opens one piece without context or a new analysis and restores the phrase from memory', async () => {

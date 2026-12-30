@@ -21,17 +21,17 @@ describe('GrammarNoteComponent', () => {
 
   afterEach(() => http.verify());
 
-  function render(index: number) {
+  function render(index: number, groups?: {label: string; text: string}[]) {
     const fixture = TestBed.createComponent(GrammarNoteComponent);
     fixture.componentRef.setInput('language', LanguageCode.EN);
-    fixture.componentRef.setInput('note', {index, ref: 'saved', label: index ? 'Present' : 'Past', explanation: 'Read'});
+    fixture.componentRef.setInput('note', {index, groups, ref: 'saved', label: index ? 'Present' : 'Past', explanation: 'Read'});
     fixture.detectChanges();
     return fixture;
   }
 
   it('shares polls across occurrences and preserves the original English', fakeAsync(() => {
     userInfo$.next({fluentLangs: [LanguageCode.EN, LanguageCode.ES]});
-    const past = render(0);
+    const past = render(0, [{label: 'Subject', text: 'I'}, {label: 'Verb', text: 'read'}]);
     const present = render(1);
     const url = `${AppConstants.API_URL}/discover/grammar/ES`;
     const first = http.expectOne(url);
@@ -41,11 +41,13 @@ describe('GrammarNoteComponent', () => {
     expect((past.nativeElement as HTMLElement).textContent).toContain('Past');
     tick(2000);
     http.expectOne(url).flush({status: 'completed', notes: [
-      {label: 'Pasado', explanation: 'Ayer'}, {label: 'Presente', explanation: 'Cada domingo'},
+      {label: 'Pasado', explanation: 'Ayer', roles: ['Sujeto', 'Verbo']}, {label: 'Presente', explanation: 'Cada domingo'},
     ]});
     past.detectChanges();
     present.detectChanges();
     expect((past.nativeElement as HTMLElement).querySelector('[lang="es"]')?.textContent).toContain('Ayer');
+    expect((past.nativeElement as HTMLElement).querySelector('.role')?.textContent).toBe('Sujeto');
+    expect((past.nativeElement as HTMLElement).querySelector('bdi')?.textContent).toBe('I');
     expect((present.nativeElement as HTMLElement).textContent).toContain('Cada domingo');
     expect((present.nativeElement as HTMLElement).textContent).toContain('Present');
     expect((present.nativeElement as HTMLElement).textContent).not.toContain('Ayer');

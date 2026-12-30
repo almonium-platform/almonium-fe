@@ -177,6 +177,13 @@
             </div>
           }
           @if (showBreakdown && sentence.rows) {
+            @if (sentence.analysis; as analysis) {
+              <section class="sentence-analysis">
+                <h3 class="section-label" i18n>How the sentence works</h3>
+                <app-grammar-note [note]="analysis" [language]="breakdown.language" />
+              </section>
+              <h3 class="section-label vocabulary-title" i18n>Words and phrases</h3>
+            }
             <ul class="breakdown-rows">
               @for (row of sentence.rows; track $index) {
                 <li>
@@ -251,9 +258,9 @@
       @if (!loading && !findingMeaning && !breakdown.sentences[0]?.parts) {
         @let passage = breakdown.unresolvedText || context;
         @if (canResolvePassage && passage && passage.length <= 2000) {
-          <button type="button" class="resolve-context" i18n (click)="breakDown(passage, true)">Explain all words and phrases</button>
+          <button type="button" class="resolve-context" i18n (click)="breakDown(passage, true)">Explain the grammar and vocabulary</button>
         } @else if (breakdown.unresolvedText && !canResolvePassage) {
-          <a class="breakdown-offer" routerLink="/pricing" i18n>Explain all words and phrases with Premium</a>
+          <a class="breakdown-offer" routerLink="/pricing" i18n>Explain the grammar and vocabulary with Premium</a>
         }
       }
     </section>
