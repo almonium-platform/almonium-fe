@@ -222,13 +222,8 @@ export class BookComponent implements OnInit, OnDestroy {
         distinctUntilChanged(),
         switchMap(slug => {
           logger.debug(`Route changed or initial load. Fetching book slug: ${slug}`);
-          // A recommendation reuses this component while the reader is at the foot of the previous book.
-          if (this.bookSlug) {
-            this.book = null;
-            this.bookLoading = true;
-            window.scrollTo(0, 0);
-          }
-          this.bookSlug = slug;
+          // Keep the displayed book and its links together until the next edition arrives.
+          this.bookLoading = true;
           this.unavailable = false;
           return this.readService.getPublicBook(slug).pipe(
             catchError(error => {
@@ -251,6 +246,9 @@ export class BookComponent implements OnInit, OnDestroy {
       .subscribe(book => {
         this.bookLoading = false;
         if (book) {
+          // Recommendations open a different work from the foot of the page.
+          if (this.book && this.book.workSlug !== book.workSlug) window.scrollTo(0, 0);
+          this.bookSlug = book.editionSlug;
           this.book = book;
           this.bookId = book.id;
           this.justRemoved = false;

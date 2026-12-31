@@ -3,7 +3,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute, convertToParamMap, provideRouter} from '@angular/router';
 import {TuiNotificationService} from '@taiga-ui/core/components';
-import {BehaviorSubject, Observable, of, throwError} from 'rxjs';
+import {BehaviorSubject, Observable, of, Subject, throwError} from 'rxjs';
 import {CEFRLevel} from '../../../models/userinfo.model';
 import {LanguageCode} from '../../../models/language.enum';
 import {SupportedLanguagesService} from '../../../services/supported-langs.service';
@@ -138,16 +138,17 @@ describe('BookComponent', () => {
     };
   }
 
-  function setup(getPublicBook: () => Observable<Book>, chapters: BookChapter[] = [], shelf: Book[] = []) {
+  function setup(getPublicBook: (slug: string) => Observable<Book>, chapters: BookChapter[] = [], shelf: Book[] = []) {
     const open = jasmine.createSpy('open').and.returnValue(of(undefined));
     const popupOpen = jasmine.createSpy('popupOpen');
+    const paramMap = new BehaviorSubject(convertToParamMap({slug: book.editionSlug}));
     const described = jasmine.createSpy<(page: {description: string}) => void>('describe');
     TestBed.configureTestingModule({
       imports: [BookComponent],
       providers: [
         provideRouter([]),
         {provide: DirectoryService, useValue: {index: of({authors: [], series: []})}},
-        {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({slug: book.editionSlug})), snapshot: {queryParamMap: convertToParamMap({})}}},
+        {provide: ActivatedRoute, useValue: {paramMap, snapshot: {queryParamMap: convertToParamMap({})}}},
         {provide: ReadService, useValue: {getBooks: () => of(shelf), getPublicBook, getChapters: () => of(chapters)}},
         {provide: UserInfoService, useValue: {currentUserInfo: null}},
         {provide: SupportedLanguagesService, useValue: {supportedLanguages$: new BehaviorSubject(null)}},
@@ -158,8 +159,27 @@ describe('BookComponent', () => {
     });
     const fixture = TestBed.createComponent(BookComponent);
     fixture.detectChanges();
-    return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen, described};
+    return {fixture, host: fixture.nativeElement as HTMLElement, open, popupOpen, described, paramMap};
   }
+
+  it('keeps the page in place between editions and scrolls up for another work', () => {
+    const scroll = spyOn(window, 'scrollTo');
+    const pending = new Subject<Book>();
+    const adapted = {...book, id: 'adapted', editionSlug: 'dracula-en-b1'};
+    const other = {...book, workSlug: 'other', editionSlug: 'other-en'};
+    const {fixture, host, paramMap} = setup(slug => slug === adapted.editionSlug ? pending : of(slug === other.editionSlug ? other : book));
+    const header = host.querySelector('.book-head')!;
+    paramMap.next(convertToParamMap({slug: adapted.editionSlug}));
+    fixture.detectChanges();
+    expect(host.querySelector('.book-head')).toBe(header);
+    expect(header.querySelector('.book-thumb')?.getAttribute('href')).toBe('/reader/' + book.editionSlug);
+    pending.next(adapted);
+    expect(host.querySelector('.book-head')).toBe(header);
+    expect(header.querySelector('.book-thumb')?.getAttribute('href')).toBe('/reader/' + adapted.editionSlug);
+    expect(scroll).not.toHaveBeenCalled();
+    paramMap.next(convertToParamMap({slug: other.editionSlug}));
+    expect(scroll).toHaveBeenCalledOnceWith(0, 0);
+  });
 
   it('offers a reader the edition the book lacks for the price Paddle states, and asks before taking them to pay', () => {
     const {host, popupOpen} = setupReader();
