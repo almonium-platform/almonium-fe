@@ -244,7 +244,7 @@
             </div>
             @if (match.definition) { <span dir="auto">{{ match.definition }}</span> }
             @if (meanings?.canTranslateDefinition(match)) {
-              <app-definition-translation [lookup]="lookup" [definition]="match.definition!" (signIn)="signInForWord(wordTarget)" />
+              <app-inline-translation [lookup]="lookup" [text]="match.definition!" (signIn)="signInForWord(wordTarget)" />
             }
             @if (phraseWords.length) {
               <div class="phrase-words">
@@ -628,7 +628,7 @@
                     </div>
                     @if (meanings?.sub(row.sense); as sub) { <span class="sub" dir="auto">{{ sub }}</span> }
                     @if (meanings?.canTranslateDefinition(row.sense)) {
-                      <app-definition-translation [lookup]="lookup" [definition]="row.sense.definition!" (signIn)="signInForWord(wordTarget ?? lookup)" />
+                      <app-inline-translation class="definition-translation" [lookup]="lookup" [text]="row.sense.definition!" (signIn)="signInForWord(wordTarget ?? lookup)" />
                     }
                     @if (row.sense.senseSpellings?.length) {
                       <p class="said-with"><span i18n class="label">Spelled</span><span class="values">{{ row.sense.senseSpellings?.join(' · ') }}</span></p>
@@ -648,11 +648,13 @@
                         <span class="example-text">{{ example.before }}<span class="word">{{ example.word }}</span>{{ example.after }}</span>
                         @if (player.playing() === key && player.slow()) { <span i18n class="slow">slow</span> }
                       </div>
+                      <app-inline-translation class="example-translation" [lookup]="lookup" [text]="example.text"
+                                              [supplied]="row.sense.examples[0].translation" (signIn)="signInForWord(wordTarget ?? lookup)" />
                     }
-                    @if (row.sense.examples[0]?.translation; as translated) { <span class="sub">{{ translated }}</span> }
                     @for (extra of row.sense.examples.slice(1); track $index) {
                       <p class="example-text">{{ extra.text }}</p>
-                      @if (extra.translation) { <span class="sub">{{ extra.translation }}</span> }
+                      <app-inline-translation class="example-translation" [lookup]="lookup" [text]="extra.text"
+                                              [supplied]="extra.translation" (signIn)="signInForWord(wordTarget ?? lookup)" />
                     }
                     @if (row.sense.key; as senseKey) {
                       @if (bookExamples.get(senseKey); as fromBooks) {
@@ -662,10 +664,11 @@
                         <div class="from-books">
                           <span i18n class="label">From books</span>
                           @for (example of open ? fromBooks : fromBooks.slice(0, 1); track $index) {
-                            <p class="book-example">
+                            <div class="book-example">
                               <span class="example-text">{{ example.parts.before }}<span class="word">{{ example.parts.word }}</span>{{ example.parts.after }}</span>
                               <a class="source" [routerLink]="example.link" [queryParams]="example.query" (click)="$event.stopPropagation()">{{ example.source }}</a>
-                            </p>
+                              <app-inline-translation [lookup]="lookup" [text]="example.parts.text" (signIn)="signInForWord(wordTarget ?? lookup)" />
+                            </div>
                           }
                           @if (!open && fromBooks.length > 1) {
                             <button i18n type="button" class="more-books" (click)="showMoreFromBooks(senseKey, $event)">More from books</button>
@@ -862,6 +865,8 @@
         <blockquote>
           <span i18n class="section-label">Where you met it</span>
           <app-context-preview [text]="context || lookup.sourceContext" [marks]="contextMarks" [entry]="wordTarget?.entry || lookup.entry" [wordStart]="wordTarget?.wordStart" />
+          <app-inline-translation [lookup]="lookup" [text]="context || lookup.sourceContext" [privateContext]="true"
+                                  (signIn)="signInForWord(wordTarget ?? lookup)" />
         </blockquote>
       }
       @if (canRequestEntry) {

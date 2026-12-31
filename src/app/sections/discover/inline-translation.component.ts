@@ -8,36 +8,41 @@ import {httpStatus} from '../../shared/http-error';
 import {DiscoverLookup} from './discover.service';
 
 @Component({
-  selector: 'app-definition-translation',
+  selector: 'app-inline-translation',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" [attr.aria-expanded]="open()" (click)="$event.stopPropagation(); toggle()"
-            [attr.title]="description()" [attr.aria-label]="ukrainian() ? ukrainianLabel + ' · ' + description() : description()">
-      @if (ukrainian()) { <span lang="uk">{{ ukrainianLabel }}</span> }
-      @else { <span i18n>Translate into {{ language() }}</span> }
-    </button>
-    @if (open()) {
-      <div aria-live="polite">
-        @switch (state()) {
-          @case ('loading') { <small i18n>Translating…</small> }
-          @case ('guest') {
-            <button type="button" (click)="$event.stopPropagation(); signIn.emit()" i18n>Sign in to translate with Google</button>
+    @if (available()) {
+      <button type="button" [attr.aria-expanded]="open()" (click)="$event.stopPropagation(); toggle()"
+              [attr.title]="description()" [attr.aria-label]="ukrainian() ? ukrainianLabel + ' · ' + description() : description()">
+        @if (ukrainian()) { <span lang="uk">{{ ukrainianLabel }}</span> }
+        @else { <span i18n>Translate into {{ language() }}</span> }
+      </button>
+      @if (open()) {
+        <div aria-live="polite">
+          @switch (state()) {
+            @case ('loading') { <small i18n>Translating…</small> }
+            @case ('guest') {
+              <button type="button" (click)="$event.stopPropagation(); signIn.emit()" i18n>Sign in to translate with Google</button>
+            }
+            @case ('limited') { <small i18n>Translation limit reached. Try again later.</small> }
+            @case ('failed') { <small i18n>Translation unavailable. Try again.</small> }
+            @case ('ready') {
+              <p dir="auto" [attr.lang]="lookup().translationLanguage.toLowerCase()">{{ translation() }}</p>
+              @if (!supplied()?.trim()) {
+                <a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer"
+                   (click)="$event.stopPropagation()" aria-label="Google Translate" i18n-aria-label>
+                  <img class="wordmark-light" src="assets/google-translate/color.png" alt="" width="176" height="16">
+                  <img class="wordmark-dark" src="assets/google-translate/white.png" alt="" width="176" height="16">
+                </a>
+              }
+            }
           }
-          @case ('limited') { <small i18n>Translation limit reached. Try again later.</small> }
-          @case ('failed') { <small i18n>Translation unavailable. Try again.</small> }
-          @case ('ready') {
-            <p dir="auto" [attr.lang]="lookup().translationLanguage.toLowerCase()">{{ translation() }}</p>
-            <a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer"
-               (click)="$event.stopPropagation()" aria-label="Google Translate" i18n-aria-label>
-              <img class="wordmark-light" src="assets/google-translate/color.png" alt="" width="176" height="16">
-              <img class="wordmark-dark" src="assets/google-translate/white.png" alt="" width="176" height="16">
-            </a>
-          }
-        }
-      </div>
+        </div>
+      }
     }
   `,
   styles: `
+    :host:empty { display: none; }
     :host { display: block; color: var(--subhead-color); font: .9rem/1.45 var(--font-family-reading); overflow-wrap: anywhere; }
     button { display: inline-flex; align-items: center; gap: .5rem; padding: .3rem 0; border: 0; background: transparent;
       color: var(--link-color); font: 500 .8rem var(--font-family-ui); cursor: pointer; }
@@ -53,18 +58,27 @@ import {DiscoverLookup} from './discover.service';
     .wordmark-dark { display: none; }
   `,
 })
-export class DefinitionTranslationComponent implements OnChanges, OnDestroy {
+export class InlineTranslationComponent implements OnChanges, OnDestroy {
   readonly lookup = input.required<DiscoverLookup>();
-  readonly definition = input.required<string>();
+  readonly text = input.required<string>();
+  readonly supplied = input<string | null>();
+  readonly privateContext = input(false);
   readonly signIn = output<void>();
   private readonly names = inject(LanguageNameService);
   private readonly translations = inject(PassageTranslationService);
   private readonly user = inject(UserInfoService);
   private request?: Subscription;
+  protected readonly available = computed(() => {
+    const {language, translationLanguage} = this.lookup();
+    return !!this.text().trim() && !!translationLanguage && language !== translationLanguage
+      && (!!this.supplied()?.trim() || Array.from(this.text()).length <= 2000);
+  });
   protected readonly language = computed(() => this.names.getLanguageName(this.lookup().translationLanguage));
   protected readonly ukrainianLabel = 'Українською';
   protected readonly ukrainian = computed(() => this.lookup().translationLanguage === LanguageCode.UK);
-  protected readonly description = computed(() => $localize`Translate into ${this.language()}:INTERPOLATION: with Google`);
+  protected readonly description = computed(() => this.supplied()?.trim()
+    ? $localize`Translate into ${this.language()}:INTERPOLATION:`
+    : $localize`Translate into ${this.language()}:INTERPOLATION: with Google`);
   protected readonly open = signal(false);
   protected readonly state = signal<'idle' | 'loading' | 'ready' | 'guest' | 'limited' | 'failed'>('idle');
   protected readonly translation = signal('');
@@ -83,11 +97,17 @@ export class DefinitionTranslationComponent implements OnChanges, OnDestroy {
   protected toggle(): void {
     this.open.update(value => !value);
     if (!this.open() || this.state() === 'ready' || this.state() === 'loading') return;
+    const supplied = this.supplied()?.trim();
+    if (supplied) {
+      this.translation.set(supplied);
+      this.state.set('ready');
+      return;
+    }
     this.state.set('loading');
     const {language, translationLanguage} = this.lookup();
-    // Only the published definition belongs in the shared Discover cache, never the reader's passage.
-    const mode = this.user.currentUserInfo ? 'discover' : 'cache';
-    this.request = this.translations.translate(language, translationLanguage, [this.definition()], mode).subscribe({
+    // The reader’s own sentence may come from a private import or a conversation.
+    const mode = !this.user.currentUserInfo ? 'cache' : this.privateContext() ? 'reader' : 'discover';
+    this.request = this.translations.translate(language, translationLanguage, [this.text()], mode).subscribe({
       next: ([line]) => {
         this.translation.set(line);
         this.state.set(line ? 'ready' : 'guest');

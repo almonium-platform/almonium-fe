@@ -674,6 +674,35 @@ describe('DiscoverComponent', () => {
       expect(noun.querySelector('.more-books')).toBeNull();
     });
 
+    it('reveals supplied examples locally and translates each additional sentence independently', async () => {
+      const lookup = keyed();
+      lookup.senses[0].examples.push({text: 'We chose a colour.', translation: null});
+      const excerpt = 'The colour had gone from her face.';
+      bookExamplesAnswer = () => of(new Map([['key-1', [sentence(excerpt, 'colour')]]]));
+      const view = await render(lookup, 'en-GB');
+      const http = TestBed.inject(HttpTestingController);
+      const url = AppConstants.API_URL + '/discover/translate/EN/UK';
+      const [first, extra] = Array.from(view.querySelectorAll<HTMLButtonElement>('.example-translation button'));
+      expect(view.textContent).not.toContain('Якого воно кольору?');
+      first.click();
+      fixture.detectChanges();
+      expect(view.textContent).toContain('Якого воно кольору?');
+      expect(view.querySelector('.example-translation a')).toBeNull();
+      http.expectNone(url);
+      extra.click();
+      const request = http.expectOne(url);
+      expect(request.request.body).toEqual(['We chose a colour.']);
+      request.flush({lines: ['Ми вибрали колір.']});
+      view.querySelector<HTMLButtonElement>('.book-example button')!.click();
+      const bookRequest = http.expectOne(url);
+      expect(bookRequest.request.body).toEqual([excerpt]);
+      bookRequest.flush({lines: ['Вона зблідла.']});
+      fixture.detectChanges();
+      expect(view.textContent).toContain('Ми вибрали колір.');
+      expect(view.querySelector('.book-example')?.textContent).toContain('Вона зблідла.');
+      expect(view.querySelector('.book-example .source')?.textContent).toContain('Dubliners');
+    });
+
     it('offers no more when a sense has one sentence, and asks for none when no sense has a key', async () => {
       bookExamplesAnswer = () => of(new Map([['key-1', [sentence('What colour was the door?', 'colour')]]]));
       const element = await render(keyed(), null);
@@ -1269,7 +1298,7 @@ describe('DiscoverComponent', () => {
     expect(element.querySelector('.more')).toBeNull();
     expect(element.querySelector('.dictionary-credit')).not.toBeNull();
     element.querySelector('summary')!.click();
-    const translate = element.querySelectorAll<HTMLButtonElement>('details app-definition-translation button')[3];
+    const translate = element.querySelectorAll<HTMLButtonElement>('details app-inline-translation button')[3];
     translate.click();
     const request = TestBed.inject(HttpTestingController).expectOne(AppConstants.API_URL + '/discover/translate/EN/UK');
     expect(request.request.body).toEqual(['meaning 4']);
@@ -2203,7 +2232,7 @@ describe('DiscoverComponent', () => {
     const view = await render(lookup, null);
     const http = TestBed.inject(HttpTestingController);
     const url = AppConstants.PUBLIC_URL + '/discover/translate/EN/UK';
-    const buttons = view.querySelectorAll<HTMLButtonElement>('app-definition-translation button');
+    const buttons = view.querySelectorAll<HTMLButtonElement>('.definition-translation button');
     expect(buttons[0].textContent).toContain('Українською');
     buttons[0].click();
     http.expectOne(url).flush({lines: ['Властивість предмета']});
@@ -2218,7 +2247,7 @@ describe('DiscoverComponent', () => {
     const translate = spyOn(PassageTranslationService.prototype, 'translate').and.returnValues(
       throwError(() => new AppHttpError(new HttpErrorResponse({status: 429}))), of(['Властивість предмета']));
     const view = await render(lookupOf([]), 'en-GB');
-    const button = view.querySelector<HTMLButtonElement>('app-definition-translation button')!;
+    const button = view.querySelector<HTMLButtonElement>('app-inline-translation button')!;
     button.click();
     fixture.detectChanges();
     expect(view.textContent).toContain('Translation limit reached');

@@ -25,7 +25,9 @@
           </button>
         }
         @if (view().canTranslateDefinition(sense)) {
-          <app-definition-translation [lookup]="view().lookup" [definition]="sense.definition!" (signIn)="signIn.emit()" />
+          <app-inline-translation [lookup]="view().lookup" [text]="sense.definition!" (signIn)="signIn.emit()" />
+        } @else if (!sense.definition && sense.examples[0]; as example) {
+          <app-inline-translation [lookup]="view().lookup" [text]="example.text" [supplied]="example.translation" (signIn)="signIn.emit()" />
         }
       }
     </ng-template>

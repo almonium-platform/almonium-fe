@@ -77,7 +77,7 @@
         }
         @if (meanings; as view) {
           @if (view.canTranslateDefinition(sense) && (view.definitions || !sense.translations.length || sense === contextual)) {
-            <app-definition-translation [lookup]="view.lookup" [definition]="sense.definition" (signIn)="askForAccount('sign-in', false)" />
+            <app-inline-translation [lookup]="view.lookup" [text]="sense.definition" (signIn)="askForAccount('sign-in', false)" />
           }
         }
         @if (reporting === sense.index && reportTarget) {
@@ -138,6 +138,9 @@
       <blockquote [attr.lang]="language.toLowerCase()">
         <app-context-preview [text]="quote" [entry]="highlight || entry" [wordStart]="wordStart" [marks]="quote === context ? resolvedMarks ?? marks : undefined" />
       </blockquote>
+      @if (lookup && lookup.language === language && lookup.translationLanguage !== language) {
+        <app-inline-translation [lookup]="lookup" [text]="quote" [privateContext]="true" (signIn)="askForAccount('sign-in', false)" />
+      }
       @if (encounterSource === 'ALMO') {
         <a class="plate__link plate__sentence" [routerLink]="['/discover', language.toLowerCase()]"
            [queryParams]="{text: quote}" target="_blank" rel="noopener noreferrer" i18n>Break down in Discover</a>

@@ -497,7 +497,7 @@ describe('WordCardComponent', () => {
     ]});
     const http = TestBed.inject(HttpTestingController);
     const url = AppConstants.API_URL + '/discover/translate/DE/EN';
-    const buttons = () => view.querySelectorAll<HTMLButtonElement>('app-definition-translation button');
+    const buttons = () => view.querySelectorAll<HTMLButtonElement>('.plate__senses app-inline-translation button');
     expect(buttons().length).toBe(1);
     http.expectNone(url);
     buttons()[0].click();
@@ -523,6 +523,19 @@ describe('WordCardComponent', () => {
   it('skips translation into the definition language', () => {
     const view = render(false, {...lookup, translationLanguage: LanguageCode.DE,
       senses: [{...lookup.senses[0], definition: 'eine lange Sitzgelegenheit', translations: []}]});
-    expect(view.querySelector('app-definition-translation')).toBeNull();
+    expect(view.querySelector('app-inline-translation')).toBeNull();
   });
+  it('keeps the encountered sentence out of the shared dictionary cache', () => {
+    const view = render(true);
+    const http = TestBed.inject(HttpTestingController);
+    view.querySelector<HTMLButtonElement>('.plate__context app-inline-translation button')!.click();
+    const request = http.expectOne(AppConstants.API_URL + '/reader/translate/DE/EN');
+    expect(request.request.body).toEqual(['Er sitzt auf der Bank.']);
+    request.flush({lines: ['He is sitting on the bench.']});
+    fixture.detectChanges();
+    expect(view.querySelector('.plate__context')?.textContent).toContain('He is sitting on the bench.');
+    expect(view.querySelector('.plate__tick')).toBeNull();
+    http.expectNone(AppConstants.API_URL + '/discover/translate/DE/EN');
+  });
+
 });

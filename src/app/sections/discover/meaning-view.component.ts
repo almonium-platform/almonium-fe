@@ -1,4 +1,4 @@
-import {DefinitionTranslationComponent} from './definition-translation.component';
+import {InlineTranslationComponent} from './inline-translation.component';
 import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
 import {DiscoverSense} from './discover.service';
@@ -9,7 +9,7 @@ import {translationLine} from './translation-line';
 
 @Component({
   selector: 'app-meaning-view',
-  imports: [DefinitionTranslationComponent, MeaningModeComponent, NgTemplateOutlet],
+  imports: [InlineTranslationComponent, MeaningModeComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meaning-view.component.html',
   styleUrl: './meaning-view.component.less',
