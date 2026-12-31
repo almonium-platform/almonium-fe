@@ -1,7 +1,7 @@
 import {parseAffixes, parseFormations} from './affixes';
 import {senseDetails, soundDetails, wordStructure, writtenSyllables, type SoundDetails, type SenseDetails} from './entry-details';
 import {Injectable, inject} from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
+import {HttpClient, HttpParams, type HttpParameterCodec} from '@angular/common/http';
 import {EMPTY, Observable, expand, filter, switchMap, take, timer} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 import {AppConstants} from '../../app.constants';
@@ -301,6 +301,14 @@ export interface SenseComparison {
 
 const CLIP_STATUSES: readonly DiscoverClipStatus[] = ['verified', 'unverified'];
 
+// Angular leaves semicolons literal, so the proxy can split a passage before the tapped word.
+const lookupEncoder: HttpParameterCodec = {
+  encodeKey: encodeURIComponent,
+  encodeValue: encodeURIComponent,
+  decodeKey: decodeURIComponent,
+  decodeValue: decodeURIComponent,
+};
+
 @Injectable({providedIn: 'root'})
 export class DiscoverService {
   private readonly http = inject(HttpClient);
@@ -317,7 +325,7 @@ export class DiscoverService {
   }
 
   lookup(entry: string, language: LanguageCode, translationLanguage: LanguageCode, context?: string, requestEntry = true, senseId?: string, contextResolved = false, wordStart?: number, verbForm?: string): Observable<DiscoverLookup> {
-    let params = new HttpParams().set('entry', entry);
+    let params = new HttpParams({encoder: lookupEncoder}).set('entry', entry);
     if (context) params = params.set('context', context);
     if (wordStart !== undefined) params = params.set('wordStart', wordStart);
     if (verbForm && contextResolved && senseId) params = params.set('verbForm', verbForm);

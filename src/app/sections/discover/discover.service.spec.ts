@@ -40,6 +40,19 @@ describe('DiscoverService', () => {
     expect((await result).senses[0].translations).toEqual(['edition']);
   });
 
+  it('encodes semicolons so the passage reaches the API with the tapped word at its original position', async () => {
+    const context = 'Heaven; for nothing contributes so much to calming the mind as a steady purpose,—a point on which the soul may fix its intellectual eye.';
+    const start = context.indexOf('purpose');
+    const result = firstValueFrom(service.lookup('purpose', LanguageCode.EN, LanguageCode.UK, context, true, undefined, false, start));
+    const request = http.expectOne(req => req.url.endsWith('/discover/lookup/EN/UK'));
+    const url = new URL(request.request.urlWithParams);
+    expect(url.search).toContain('Heaven%3B');
+    expect(url.searchParams.get('context')).toBe(context);
+    expect(url.searchParams.get('wordStart')).toBe(String(start));
+    request.flush({entry: 'purpose', language: 'EN', translationLanguage: 'UK', senses: []});
+    expect((await result).entry).toBe('purpose');
+  });
+
   it('keeps offset zero when reading back a targeted answer', async () => {
     const result = firstValueFrom(service.resolveWord('Bank', LanguageCode.DE, LanguageCode.EN, 'Bank und Bank.', 0));
     const resolve = http.expectOne(req => req.url.endsWith('/discover/resolve/DE'));
