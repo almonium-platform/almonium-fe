@@ -36,6 +36,7 @@ export class FluencyComponent {
   private readonly user = inject(UserInfoService);
   private readonly injector = inject(Injector);
   private readonly comparison = viewChild<ElementRef<HTMLElement>>('comparison');
+  private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
   private request?: Subscription;
   private lastCheck?: {key: string; result: Feedback};
 
@@ -46,6 +47,46 @@ export class FluencyComponent {
   protected index = 0;
   protected drafts = {write: '', translate: '', imitate: ''};
   protected feedback?: Preview;
+  private targets: Partial<Record<Mode, string>> = {};
+  protected revealing = false;
+
+  protected get target() {
+    return this.targets[this.mode];
+  }
+
+  protected get showSource() {
+    const task = this.exercise;
+    if (!task) return false;
+    const source = task.source.trim();
+    if (this.target) return source !== this.target && source !== task.example.trim();
+    return this.mode === 'translate' || source !== task.example.trim();
+  }
+
+  protected get matched() {
+    return !!this.feedback && this.target === this.drafts[this.mode].trim();
+  }
+
+  protected retry(fromMemory: boolean) {
+    if (this.busy || !this.feedback) return;
+    if (fromMemory) {
+      this.targets[this.mode] = this.feedback.natural.trim();
+      this.drafts[this.mode] = '';
+      this.hidden = true;
+    } else {
+      delete this.targets[this.mode];
+    }
+    this.feedback = undefined;
+    this.revealing = false;
+    this.error = '';
+    afterNextRender(() => this.field()?.nativeElement.focus(), {injector: this.injector});
+  }
+
+  protected newSentence() {
+    this.cancel();
+    delete this.targets.write;
+    this.drafts.write = '';
+  }
+
   protected original: {text: string; marked: boolean}[] = [];
   protected hidden = false;
   protected busy: 'check' | 'prepare' | '' = '';
@@ -60,6 +101,7 @@ export class FluencyComponent {
       .subscribe(language => {
         this.cancel();
         this.lastCheck = undefined;
+        this.targets = {};
         this.language = language;
         this.mode = 'write';
         this.drafts = {write: '', translate: '', imitate: ''};
@@ -82,6 +124,7 @@ export class FluencyComponent {
 
   private cancel() {
     this.request?.unsubscribe();
+    this.revealing = false;
     this.feedback = undefined;
     this.error = this.busy = '';
     this.hidden = false;
@@ -113,6 +156,9 @@ export class FluencyComponent {
 
   private advance(index: number) {
     this.index = index;
+    delete this.targets.translate;
+    delete this.targets.imitate;
+    this.revealing = false;
     this.feedback = undefined;
     this.error = '';
     this.hidden = false;
@@ -124,6 +170,12 @@ export class FluencyComponent {
     const text = this.drafts[this.mode].trim();
     if (!text) {
       this.error = $localize`Write a phrase first.`;
+      return;
+    }
+    this.revealing = false;
+    if (this.target === text) {
+      this.error = '';
+      this.feedback = {natural: text, fixes: []};
       return;
     }
     const body = {text, bridge: this.bridge, source: this.exercise?.source,
