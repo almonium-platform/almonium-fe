@@ -273,10 +273,8 @@ describe('DiscoverComponent', () => {
     const view = await render(lookupOf([]), null, {text});
     expect(recognizesSpy).not.toHaveBeenCalled();
     const toggle = view.querySelector<HTMLButtonElement>('.breakdown-toggle')!;
-    expect(toggle.textContent).toContain('Show full breakdown');
+    expect(toggle.textContent).toContain('Hide breakdown');
     expect(view.querySelector('.resolve-context')).toBeNull();
-    toggle.click();
-    fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     const buttons = view.querySelectorAll<HTMLButtonElement>('.breakdown-rows button');
     expect(buttons.length).toBe(2);
@@ -327,14 +325,18 @@ describe('DiscoverComponent', () => {
     }));
     spyOn(DiscoverBreakdownService.prototype, 'translatePassage').and.returnValue(of([]));
     const view = await render(lookupOf([]), null, {text});
-    view.querySelector<HTMLButtonElement>('.breakdown-toggle')!.click();
-    fixture.detectChanges();
     expect(view.querySelector('.sentence-analysis')?.textContent).toContain('A habit and a past event');
     expect(view.querySelector('.sentence-analysis .group')?.textContent).toContain('I read yesterday');
     expect(view.querySelector('.breakdown-rows .grammar-note a')?.getAttribute('href')).toBe('/languages/en/grammar/past-simple');
     expect(view.querySelector('.breakdown-rows button a')).toBeNull();
-    view.querySelector<HTMLButtonElement>('.breakdown-toggle')!.click();
+    const toggle = view.querySelector<HTMLButtonElement>('.breakdown-toggle')!;
+    toggle.click();
     fixture.detectChanges();
+    expect(toggle.textContent).toContain('Show full breakdown');
+    expect(view.querySelector('.sentence-analysis')).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(view.querySelector('.sentence-analysis')).not.toBeNull();
     const words = view.querySelectorAll<HTMLButtonElement>('.sentence-copy button');
     for (const [i, form] of ['past', 'present'].entries()) {
       words[i].click();
@@ -1520,7 +1522,7 @@ describe('DiscoverComponent', () => {
       expect(request.request.body).toEqual({text});
       request.flush({status: 'completed', sentences: [{text, units: []}]});
       detect();
-      expect(element.querySelector('.breakdown-toggle')).not.toBeNull();
+      expect(element.querySelector('.breakdown-toggle')?.getAttribute('aria-expanded')).toBe('true');
       expect(element.querySelector('.error')).toBeNull();
       expect(lookupSpy).not.toHaveBeenCalled();
       http.verify();
@@ -1542,7 +1544,7 @@ describe('DiscoverComponent', () => {
       http.expectOne(url).flush({status: 'completed', sentences: [{text, units: []}]});
       detect();
       expect(element.querySelector('.breakdown-retry')).toBeNull();
-      expect(element.querySelector('.breakdown-toggle')).not.toBeNull();
+      expect(element.querySelector('.breakdown-toggle')?.getAttribute('aria-expanded')).toBe('true');
       http.verify();
     });
 

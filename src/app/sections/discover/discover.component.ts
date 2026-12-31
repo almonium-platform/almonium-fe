@@ -449,6 +449,7 @@ export class DiscoverComponent implements OnInit {
       this.sourceChapterTitle = (params.get('chapterTitle') ?? params.get('chapter') ?? '').slice(0, 200);
       this.sourceChapter = /^\d{1,4}$/.test(params.get('chapter') ?? '') ? params.get('chapter')! : '';
       if (this.context) {
+        this.showBreakdown = false;
         const passage = params.get('passage') ?? '';
         const sentences = passage && passage.length <= MEMBER_CAP ? splitSentences(passage) : [];
         this.breakdown = sentences.includes(this.context)
@@ -1406,7 +1407,7 @@ export class DiscoverComponent implements OnInit {
       .subscribe({
         next: breakdown => {
           this.breakdown = breakdown;
-          this.showBreakdown = generate;
+          this.showBreakdown = !!breakdown.sentences[0]?.rows;
           this.translatePassage(breakdown, false);
           if (breakdown.language !== asked) {
             this.correctedFrom = asked;
