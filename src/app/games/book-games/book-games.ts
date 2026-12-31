@@ -2,7 +2,7 @@ import {classics, sampleBook} from './classics';
 
 interface Person { name: string; reminder: string; aliases?: string[] }
 interface Scene { number: number; text: string }
-export interface Story { title: string; people: Person[]; scenes: Scene[]; total: number }
+export interface Story { title: string; people: Person[]; scenes: Scene[]; total: number; passages?: Scene[] }
 interface Card {
   clues: string[];
   answer: string;
@@ -15,11 +15,30 @@ interface Card {
 export function readerStory<T>(
   title: string, people: Person[], groups: {parts: T[]}[],
   completed: (page: T) => boolean, describe: (page: T) => string | undefined,
+  pageHtml?: (page: T) => string,
 ): Story {
   const read = groups.filter(group => group.parts.every(completed));
-  return {title, people, total: read.length, scenes: read.map(({parts}, index) => ({
+  const story: Story = {title, people, total: read.length, scenes: read.map(({parts}, index) => ({
     number: index + 1, text: parts.map(describe).find(text => text?.trim()) ?? '',
   }))};
+  // Parts are useful for ordering excerpts, but must never count as separate chapters.
+  if (pageHtml && story.scenes.filter(scene => scene.text.trim()).length < 3) {
+    const pages = groups.flatMap(group => group.parts).filter(completed);
+    if (pages.length >= 3) {
+      const template = document.createElement('template');
+      // Sample across the story without parsing a whole novel for a five-card game.
+      const count = Math.min(9, pages.length);
+      story.passages = Array.from({length: count}, (_, i) => {
+        const index = Math.round(i * (pages.length - 1) / (count - 1));
+        template.innerHTML = pageHtml(pages[index]);
+        const paragraphs = Array.from(template.content.querySelectorAll('p'));
+        const text = paragraphs.map(p => p.textContent.trim().replace(/\s+/g, ' '))
+          .flatMap(sentences).find(line => line.length >= 35 && line.length <= 220 && /\p{L}/u.test(line));
+        return {number: index + 1, text: text ?? ''};
+      });
+    }
+  }
+  return story;
 }
 
 function shuffle<T>(values: T[]): T[] {
@@ -108,7 +127,14 @@ export function storyGames(story: Story): Game[] {
   const scenes = shuffle(unique(story.scenes.map(scene => ({...scene, text: sentences(scene.text)[0] ?? ''}))
     .filter(scene => scene.text.length > 8), scene => scene.text));
   const cards = scenes.map(scene => ({scene, clues: [scene.text], answer: 'Chapter ' + scene.number, choices: [], detail: story.title}));
-  if (cards.length >= 3) games.push({name: 'Where does it fit?', anchors: scenes.slice(0, 2).sort((a,b) => a.number - b.number), cards: cards.slice(2, 7)});
+  const timeline = scenes.length >= 3 ? cards : shuffle(unique(
+    (story.passages ?? []).filter(scene => scene.text), scene => scene.text,
+  )).map(scene => ({scene, clues: [scene.text], answer: 'Passage ' + scene.number, choices: [], detail: story.title}));
+  if (timeline.length >= 3) games.push({
+    name: 'Where does it fit?',
+    anchors: timeline.slice(0, 2).map(card => card.scene).sort((a, b) => a.number - b.number),
+    cards: timeline.slice(2, 7),
+  });
   if (cards.length >= 2) games.push({name: 'Which chapter?', total: story.total, cards: cards.slice(0, 5)});
   return games.filter(game => game.cards.length);
 }

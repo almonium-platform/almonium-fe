@@ -11,6 +11,21 @@ describe('Book games', () => {
     expect(storyGames(story)).toEqual([]);
   });
 
+  it('orders passages from read parts without inventing chapters or revealing unread text', () => {
+    const story = readerStory('Маруся', [], [{parts: [1, 2, 3, 4, 5]}], part => part < 5, () => undefined,
+      part => {
+        expect(part).toBeLessThan(5);
+        return `<p>У частині <em>${part}</em> розповідається про подорож до міста.</p>`;
+      });
+    expect(story.total).toBe(0);
+    const games = storyGames(story);
+    expect(games.map(game => game.name)).toEqual(['Where does it fit?']);
+    const round = new Round(games[0]);
+    expect(round.card.clues[0]).not.toContain('<em>');
+    round.answer(round.timeline.filter(scene => scene.number < round.card.scene!.number).length);
+    expect(round.score).toBe(100);
+  });
+
   it('masks aliases and names, and leaves a shared surname out of connections', () => {
     const games = storyGames({...sampleBook, people: [
       {name: 'Jane Bennet', aliases: ['Jenny'], reminder: 'Jenny is the eldest. Jane likes Mr. Bingley.'},

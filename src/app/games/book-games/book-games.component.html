@@ -10,6 +10,7 @@
       @for (hint of r.hints; track $index) { <p dir="auto">{{ hint }}</p> }
       @if (r.feedback) { <small>{{ r.feedback }}</small> }
       @if (r.game.anchors) {
+        @if (!r.result) { <small i18n>Choose where the passage goes in the story.</small> }
         <div class="timeline">
           @for (scene of r.timeline; track scene.number; let i = $index) {
             @if (!r.result) { <button (click)="r.answer(i)">{{ i ? 'Between' : 'Before' }} ↓</button> }
@@ -57,7 +58,7 @@
       @for (game of games; track game.name) {
         <button (click)="start(game)"><span>{{ game.name }}</span><small>{{ game.date || game.cards.length + (game.cards.length === 1 ? ' round' : ' rounds') }} →</small></button>
       } @empty {
-        <p i18n>Play after meeting more characters or reading two chapters with descriptions.</p>
+        <p i18n>There aren’t enough clues for a game here. <a routerLink="/play/books" target="_blank" rel="noopener">Play games about other books ↗</a></p>
       }
     </div>
     @if (!title) {

@@ -250,11 +250,13 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   private refreshGames(): void {
-    const through = this.currentIndex + (this.includeCurrentScene ? 1 : 0);
+    const through = this.bookFinished || this.serverPercentage === 100
+      ? this.chapters.length
+      : this.currentIndex + (this.includeCurrentScene ? 1 : 0);
     const read = new Set(this.chapters.slice(0, through));
     this.gameStory = readerStory(this.bookTitle, this.castGroups.flatMap(group => group.people),
       this.chapterGroups.filter(group => !group.parts[0].front),
-      page => read.has(page), page => this.metadataFor(page.key)?.descriptions[0]);
+      page => read.has(page), page => this.metadataFor(page.key)?.descriptions[0], page => page.html);
   }
   protected bookHtmlContent = '';
   protected activeGloss: GlossNote | null = null;
