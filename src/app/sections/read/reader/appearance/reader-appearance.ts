@@ -13,7 +13,7 @@ export interface ReaderAppearance {
   size: number;
   /** Index into READER_LINE_SPACINGS. */
   lineSpacing: number;
-  /** Index into READER_WIDTHS. Kept on the account but only applied where there is room for a choice. */
+  /** Index into READER_WIDTHS_EM. Kept on the account but only applied where there is room for a choice. */
   width: number;
 }
 
@@ -22,8 +22,8 @@ export const READER_FONTS: readonly ReaderFont[] = ['serif', 'sans', 'atkinson']
 /** The text size in px on a desktop; a phone runs 2px under the same step. */
 export const READER_SIZES: readonly number[] = [15, 17, 19, 21, 23, 26, 29];
 export const READER_LINE_SPACINGS: readonly number[] = [1.45, 1.65, 1.9];
-/** The text column's max-width in px. */
-export const READER_WIDTHS: readonly number[] = [560, 680, 800];
+/** The text column's max-width in multiples of the reading font size. */
+export const READER_WIDTHS_EM: readonly number[] = [34, 40, 46];
 
 export const DEFAULT_READER_APPEARANCE: ReaderAppearance = {
   theme: 'auto',
@@ -55,6 +55,6 @@ export function parseReaderAppearance(value: unknown): ReaderAppearance {
     font: READER_FONTS.includes(raw['font'] as ReaderFont) ? raw['font'] as ReaderFont : DEFAULT_READER_APPEARANCE.font,
     size: step(raw['size'], READER_SIZES, DEFAULT_READER_APPEARANCE.size),
     lineSpacing: step(raw['lineSpacing'], READER_LINE_SPACINGS, DEFAULT_READER_APPEARANCE.lineSpacing),
-    width: step(raw['width'], READER_WIDTHS, DEFAULT_READER_APPEARANCE.width),
+    width: step(raw['width'], READER_WIDTHS_EM, DEFAULT_READER_APPEARANCE.width),
   };
 }

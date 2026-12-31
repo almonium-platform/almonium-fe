@@ -17,7 +17,7 @@
   // before it has, and what the defaults are.
   --reader-size: 19px;
   --reader-leading: 1.65;
-  --reader-measure: 680px;
+  --reader-measure: 760px;
   --reader-face: var(--font-family-reading);
   // The text column is the measure plus its own side padding.
   --reader-column: calc(var(--reader-measure) + 3rem);
@@ -232,7 +232,8 @@
   flex-grow: 1;
   overflow-y: auto;
   position: relative;
-  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
   padding: 1rem 0;
   -webkit-overflow-scrolling: touch;
   -ms-overflow-style: none;
@@ -241,7 +242,7 @@
   &::-webkit-scrollbar { display: none; }
 }
 
-// The text column (J2): 568px of Literata, the header above it, the chapter end below.
+// The text column (J2): the header above it, the chapter end below.
 .reader-column {
   position: relative;
   width: min(100%, var(--reader-column));
@@ -254,16 +255,16 @@
   width: 100%;
   margin: 0 auto;
 
-  &.has-cast.has-contents {
-    grid-template-columns: 20rem minmax(0, var(--reader-column));
-    width: min(calc(100% - 2rem), calc(var(--reader-column) + 22.5rem));
-  }
+  &.has-cast { --contents-width: 20rem; }
 
   &.has-contents {
     display: grid;
-    grid-template-columns: 13rem minmax(0, var(--reader-column));
-    width: min(calc(100% - 2rem), calc(var(--reader-column) + 15.5rem));
-    gap: 2.5rem;
+    // Leave matching space on the right when possible so Contents doesn't shift the text.
+    --sidebar: var(--contents-width, 13rem);
+    --gutter: 2.5rem;
+    grid-template-columns: var(--sidebar) minmax(0, var(--reader-column));
+    width: min(calc(100% - 2rem), calc(var(--reader-column) + 2 * (var(--sidebar) + var(--gutter))));
+    gap: var(--gutter);
   }
 }
 

@@ -9,7 +9,7 @@ import {
   READER_FONT_FAMILIES,
   READER_LINE_SPACINGS,
   READER_SIZES,
-  READER_WIDTHS,
+  READER_WIDTHS_EM,
   ReaderAppearance,
   parseReaderAppearance,
 } from './reader-appearance';
@@ -35,7 +35,7 @@ export class ReaderAppearanceService {
   readonly appearance = this.state.asReadonly();
   readonly sizePx = computed(() => READER_SIZES[this.state().size]);
   readonly lineHeight = computed(() => READER_LINE_SPACINGS[this.state().lineSpacing]);
-  readonly widthPx = computed(() => READER_WIDTHS[this.state().width]);
+  readonly widthPx = computed(() => this.sizePx() * READER_WIDTHS_EM[this.state().width]);
   readonly fontFamily = computed(() => READER_FONT_FAMILIES[this.state().font]);
   readonly isDefault = computed(() => {
     const current = this.state();

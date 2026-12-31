@@ -46,6 +46,18 @@ describe('ReaderAppearanceService', () => {
     user = {currentUserInfo: null, updateUserInfo: jasmine.createSpy('updateUserInfo')};
   });
 
+  it('scales the reading column with the type while respecting the width choice', () => {
+    const service = create();
+    const medium = service.widthPx();
+    service.change({width: 0});
+    expect(service.widthPx()).toBeLessThan(medium);
+    const measure = service.widthPx() / service.sizePx();
+    service.stepSize(1);
+    expect(service.widthPx() / service.sizePx()).toBe(measure);
+    service.change({width: 2});
+    expect(service.widthPx()).toBeGreaterThan(medium);
+  });
+
   it('opens with what this device kept, and a guest\'s change stays on the device', fakeAsync(() => {
     stored = {theme: 'night', size: 4};
     const service = create();

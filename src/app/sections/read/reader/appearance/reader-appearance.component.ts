@@ -3,7 +3,7 @@ import {
   READER_FONT_FAMILIES,
   READER_LINE_SPACINGS,
   READER_SIZES,
-  READER_WIDTHS,
+  READER_WIDTHS_EM,
   ReaderFont,
   ReaderTheme,
 } from './reader-appearance';
@@ -63,7 +63,7 @@ export class ReaderAppearanceComponent {
     {index: 0, bar: 8, label: $localize`Narrow column`},
     {index: 1, bar: 13, label: $localize`Medium column`},
     {index: 2, bar: 18, label: $localize`Wide column`},
-  ].slice(0, READER_WIDTHS.length);
+  ].slice(0, READER_WIDTHS_EM.length);
 
   protected startDrag(event: PointerEvent): void {
     this.dragStart = event.clientY;
