@@ -302,6 +302,10 @@ describe('DiscoverComponent', () => {
     buttons[1].click();
     fixture.detectChanges();
     expect(lookupSpy.calls.mostRecent().args.slice(4)).toEqual([false, 'finance', true, 26, undefined]);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(buttons[1].classList).toContain('active');
+    expect(modes[0].getAttribute('aria-pressed')).toBe('true');
+    expect(view.querySelector('.breakdown-rows .entry-jump')).not.toBeNull();
     expect(breakdown).toHaveBeenCalledTimes(1);
     expect(sentenceTranslation).toHaveBeenCalledTimes(1);
     expect(sentenceTranslation.calls.first().args[2]).toBeFalse();
@@ -342,8 +346,17 @@ describe('DiscoverComponent', () => {
       words[i].click();
       fixture.detectChanges();
       expect(lookupSpy.calls.mostRecent().args.at(-1)).toBe(form);
-      expect(view.querySelector('.grammar-note')?.textContent).toContain(rows[i].unit.grammar.label);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(view.querySelector('.sentence-analysis')).not.toBeNull();
+      expect(view.querySelector('.breakdown-rows .active + .grammar-note')?.textContent).toContain(rows[i].unit.grammar.label);
+      expect(view.querySelectorAll('.grammar-note').length).toBe(2);
     }
+    toggle.click();
+    fixture.detectChanges();
+    words[0].click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(view.querySelector('.grammar-note')?.textContent).toContain('Past simple');
   });
 
   it('opens an affix without asking the word writer and links its examples', async () => {

@@ -7,7 +7,7 @@
   > :not(.entry-grid) { max-width: 800px; margin-inline: auto; }
 }
 .entry-grid { display: grid; grid-template-columns: minmax(0, 800px); justify-content: center; align-items: start; gap: 24px; }
-.entry-grid > .word-sheet, :host(.additional-entry) .word-sheet { margin-top: 0; scroll-margin-top: calc(var(--header-height) + 16px); }
+.entry-grid > .word-sheet, :host(.additional-entry) .word-sheet { margin-top: 0; }
 .entry-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-block: -12px 20px; }
 .entry-jumps button {
   min-height: 44px; max-width: 100%; padding: 6px 16px; border: 1px solid var(--hairline-color); border-radius: 24px;
@@ -142,10 +142,11 @@ button:disabled { cursor: not-allowed; }
   .section-label { margin: 0 0 .5rem; }
 }
 .vocabulary-title { margin: 1.2rem 0 0; }
+.entry-jump { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem; min-height: 40px; padding-block: .5rem; }
 .breakdown-rows {
   list-style: none; margin: .8rem 0; padding: 0;
   li { border-top: 1px solid var(--hairline-color); }
-  button {
+  button:not(.entry-jump) {
     display: grid; width: 100%; grid-template-columns: minmax(0, 24%) 1fr auto; align-items: center;
     gap: 1rem; padding: .75rem .25rem; border: 0; background: none; cursor: pointer;
     color: var(--metadata-color); text-align: start; overflow-wrap: anywhere;
@@ -195,7 +196,7 @@ app-word-context-action { margin-top: .5rem; }
 .error { background: var(--danger-bg-color); color: var(--danger-text-color); }
 // The word sheet (design 5a): a headline with its frequency mark, a speaker per pronunciation, then plain rows
 // grouped by part of speech, three at first; Keep sits on the selected row.
-.word-sheet { display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: var(--radius-sheet); }
+.word-sheet { scroll-margin-top: calc(var(--header-height) + 16px); display: flex; flex-direction: column; gap: 22px; margin-top: 34px; padding: 34px 22px 22px; border-radius: var(--radius-sheet); }
 .entry-header { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
 .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .headline h2 { margin: 0; font: 600 56px/1 var(--font-family-reading); overflow-wrap: anywhere; }

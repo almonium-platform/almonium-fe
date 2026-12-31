@@ -134,6 +134,13 @@
           <button type="button" class="correction-action" (click)="setBreakdownMode(false)" i18n>Try again</button>
         }
       }
+      <ng-template #entryJump>
+        @if (showBreakdown && lookup && !loading && wordTarget?.unit) {
+          <button type="button" class="correction-action entry-jump" [attr.aria-controls]="titleId" (click)="jumpToEntry(0)">
+            <span i18n>Open dictionary entry</span> · <bdi>{{ lookup.entry }}</bdi> <span aria-hidden="true">↓</span>
+          </button>
+        }
+      </ng-template>
       @for (sentence of breakdown.sentences; track $index) {
         <div class="sentence">
           <p class="sentence-copy">
@@ -141,7 +148,7 @@
               @for (part of parts; track $index) {
                 @if (part.unit) {
                   <button type="button" [title]="part.unit.headword" [class.active]="wordTarget?.unit === part.unit"
-                          (click)="openPart(part, sentence.text)">{{ part.text }}</button>
+                          (click)="openPart(part, sentence)">{{ part.text }}</button>
                 } @else {<span>{{ part.text }}</span>}
               }
             } @else {
@@ -176,6 +183,7 @@
               }
             </div>
           }
+          @if (entryJumpAt === sentence) { <ng-container [ngTemplateOutlet]="entryJump" /> }
           @if (showBreakdown && sentence.rows) {
             @if (sentence.analysis; as analysis) {
               <section class="sentence-analysis">
@@ -187,7 +195,7 @@
             <ul class="breakdown-rows">
               @for (row of sentence.rows; track $index) {
                 <li>
-                  <button type="button" [class.active]="wordTarget?.unit === row.unit" (click)="openPart(row, sentence.text)">
+                  <button type="button" [class.active]="wordTarget?.unit === row.unit" (click)="openPart(row, sentence, true)">
                     <span class="surface" dir="auto">{{ row.text }}</span>
                     <span class="meaning" dir="auto">
                       @let translation = !breakdownDefinitions && row.unit.senseId && breakdownLines?.get(row.unit.senseId);
@@ -203,6 +211,7 @@
                     </span>
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
                   </button>
+                  @if (entryJumpAt === row) { <ng-container [ngTemplateOutlet]="entryJump" /> }
                   @if (row.unit.grammar; as grammar) {
                     <app-grammar-note class="grammar-note" [note]="grammar" [language]="breakdown.language" />
                   }
@@ -249,7 +258,7 @@
           <app-word-context-action [senseCount]="lookup.senses.length" [target]="wordTarget" [exhausted]="!!wordTarget.exhausted"
                                    (signIn)="signInForWord(wordTarget)" (resolve)="resolveSelectedWord(wordTarget)" />
         }
-        @if (!wordTarget.phrase && !findingMeaning && (wordTarget.unit?.grammar ?? lookup.contextGrammar); as grammar) {
+        @if (!wordTarget.phrase && !findingMeaning && (!showBreakdown || !wordTarget.unit?.grammar) && (wordTarget.unit?.grammar ?? lookup.contextGrammar); as grammar) {
           <app-grammar-note class="grammar-note" [note]="grammar" [language]="lookup.language" />
         }
       } @else if (!loading && !showBreakdown) {

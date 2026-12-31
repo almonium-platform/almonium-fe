@@ -37,7 +37,7 @@ import {varietyLabel} from '../../shared/language-varieties';
 import {
   DiscoverHomophone, DiscoverLookup, DiscoverPronunciation, DiscoverSense, DiscoverService, DiscoverSuggestion, entryBeingWritten,
 } from './discover.service';
-import {BreakdownNoteKind, DiscoverBreakdown, DiscoverBreakdownService, PrivateText, readWordStart, SentencePart, splitSentences} from './discover-breakdown.service';
+import {BreakdownNoteKind, BreakdownSentence, DiscoverBreakdown, DiscoverBreakdownService, PrivateText, readWordStart, SentencePart, splitSentences} from './discover-breakdown.service';
 import {ComparedSound, WordComparisonComponent} from './comparison/word-comparison.component';
 import {
   DiscoverTier, GUEST_CAP, GUEST_LANGUAGES, MEMBER_CAP, addRecent, alternativesOf, comparisonOf, forgetRecents, guessGuestLanguage, readRecents,
@@ -222,6 +222,7 @@ export class DiscoverComponent implements OnInit {
   protected recents: string[] = [];
   protected breakdown: DiscoverBreakdown | null = null;
   protected showBreakdown = false;
+  protected entryJumpAt?: BreakdownSentence | SentencePart;
   protected breakdownDefinitions = true;
   protected breakdownLines: Map<string, string> | null = null;
   protected translationsPending = false;
@@ -717,9 +718,9 @@ export class DiscoverComponent implements OnInit {
       });
   }
 
-  protected openPart(part: SentencePart, sentence: string): void {
-    this.showBreakdown = false;
-    if (part.unit) this.lookupWord(part.unit.parts.length === 1 ? part.text : part.unit.headword || part.text, sentence, this.breakdown?.language ?? this.fieldLanguage,
+  protected openPart(part: SentencePart, sentence: BreakdownSentence, fromRow = false): void {
+    this.entryJumpAt = fromRow ? part : sentence;
+    if (part.unit) this.lookupWord(part.unit.parts.length === 1 ? part.text : part.unit.headword || part.text, sentence.text, this.breakdown?.language ?? this.fieldLanguage,
       {senseId: part.unit.senseId, resolved: true, unit: part.unit,
         wordStart: part.unit.parts.length === 1 ? part.unit.parts[0][0] : undefined});
   }
@@ -1388,6 +1389,7 @@ export class DiscoverComponent implements OnInit {
 
   protected breakDown(text: string, generate = false): void {
     this.translationRequest?.unsubscribe();
+    this.entryJumpAt = undefined;
     this.breakdownDefinitions = true;
     this.breakdownLines = null;
     this.translationsFailed = false;
