@@ -1747,6 +1747,8 @@
     "7262537251589404114": "These came up in more than one sentence.",
     "7599895328867821107": "Forget pattern",
     "7274242865613540216": "Couldn’t forget this pattern. Try again.",
+    "6640058461223051101": "The Fluency trainer can suggest exercises for repeated mistakes in this chat. You can forget a pattern there.",
+    "8378029677504900050": "Almo won’t use or suggest notes in this chat. Mistakes here won’t go to the Fluency trainer. Other languages can still use shared notes.",
     "596764255527734158": "Your sentence in {$INTERPOLATION}",
     "3642611466802808558": "Type a phrase or a sentence…",
     "4563965495368336177": "Skip",

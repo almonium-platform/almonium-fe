@@ -3,6 +3,7 @@ import {Injectable, inject} from '@angular/core';
 import {Observable} from 'rxjs';
 import {filter, map} from 'rxjs/operators';
 import {expectRecord} from '../../../shared/runtime-validation';
+import {UserInfoService} from '../../../services/user-info.service';
 import {AppConstants} from '../../../app.constants';
 import {AlmoAllowance, AlmoChat, AlmoMemory, AlmoPreferences, AlmoReply, parseAllowance, parseAlmoMemory, parseAlmoPreferences, parseAlmoChats, parseAlmoReply} from './almo-chat.model';
 
@@ -13,6 +14,7 @@ import {AlmoAllowance, AlmoChat, AlmoMemory, AlmoPreferences, AlmoReply, parseAl
 @Injectable({providedIn: 'root'})
 export class AlmoChatService {
   private readonly http = inject(HttpClient);
+  private readonly user = inject(UserInfoService);
 
   /** One channel per active target language for every signed-in learner. Idempotent. */
   ensureChats(): Observable<AlmoChat[]> {
@@ -54,7 +56,8 @@ export class AlmoChatService {
   requestReply(language: string, userMessageId: string, preview: (text: string) => void): Observable<AlmoReply> {
     const url = `${AppConstants.ALMO_CHATS_URL}/${encodeURIComponent(language)}/replies`;
     let offset = 0;
-    return this.http.post(url, {userMessageId}, {
+    const bridge = this.user.currentUserInfo?.fluentLangs.find((code: string) => code !== language) ?? language;
+    return this.http.post(url, {userMessageId, bridge}, {
       params: {stream: 'true'}, withCredentials: true, observe: 'events', reportDownloadProgress: true, responseType: 'text',
     }).pipe(
       map(event => {

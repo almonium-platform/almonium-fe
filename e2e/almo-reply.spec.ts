@@ -62,6 +62,7 @@ async function openChat(page: Page, history: 'empty' | 'unanswered' | number = '
       {cid, allowance, language: 'EN', name: channel.name, placeholder: 'Write in English', openers: [{text: 'Tell me about your day'}]},
     ]});
     if (path.endsWith('/almo/chats/EN/replies')) {
+      expect(request.postDataJSON().bridge).toBe('UK');
       replies.push(request.postDataJSON().userMessageId);
       if (history === 'unanswered' && replies.length === 1) return route.fulfill({status: 503, json: {}});
       return route.fulfill({json: {
@@ -421,6 +422,7 @@ test('memory suggestions require confirmation, stay editable and can be paused o
   await expect(offer).toContainText(hobby);
   await offer.getByRole('button', {name: 'Review'}).click();
   await expect(first).toHaveValue(hobby);
+  await expect(editor).toContainText('repeated mistakes in this chat');
   const scope = (n: number) => editor.getByRole('combobox', {name: 'Use note ' + n + ' in'});
   await expect(scope(1)).toHaveValue('personal');
   expect(memory.personalNotes).toEqual([]);
@@ -436,6 +438,7 @@ test('memory suggestions require confirmation, stay editable and can be paused o
   await editor.getByRole('textbox', {name: 'Note 2'}).fill('I have an English exam.');
   await scope(2).selectOption('language');
   await editor.getByRole('switch').click();
+  await expect(editor).toContainText('Mistakes here won’t go to the Fluency trainer');
   await save.click();
   await expect(editor).toBeHidden();
   expect(memory.enabled).toBe(false);
