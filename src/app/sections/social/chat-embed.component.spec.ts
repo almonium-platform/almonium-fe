@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {of, throwError} from 'rxjs';
-import {MessageService} from 'stream-chat-angular';
+import {ChatClientService, MessageService} from 'stream-chat-angular';
 import {environment} from '../../../environments/environment';
 import {CardgameApiService} from '../../games/cardgame/cardgame-api.service';
 import {CoverArtService} from '../read/book-cover/cover-art.service';
@@ -12,6 +12,8 @@ describe('Stream message previews', () => {
   const id = '0198f1c2-8590-4000-8000-0123456789ab';
 
   function bubble() {
+    const sendReaction = jasmine.createSpy().and.resolveTo({});
+    const client = {userID: 'me', channel: jasmine.createSpy().and.returnValue({sendReaction})};
     const shares = {
       quiz: jasmine.createSpy().and.returnValue(of({language: 'FR', prompt: 'mer', reverse: false, choices: ['sea', 'tide', 'sand', 'bay']})),
       addCard: jasmine.createSpy().and.returnValue(of({added: 1})),
@@ -28,25 +30,26 @@ describe('Stream message previews', () => {
         {provide: ReadService, useValue: books},
         {provide: CoverArtService, useValue: art},
         {provide: CardgameApiService, useValue: games},
+        {provide: ChatClientService, useValue: {chatClient: client}},
         {provide: MessageService, useValue: {displayAs: 'text'}},
       ],
     });
     const fixture = TestBed.createComponent(AlmoMessageTextComponent);
     const root = fixture.nativeElement as HTMLElement;
-    async function send(text: string, cid = 'private:friends', quote = false) {
-      fixture.componentRef.setInput('message', {text, cid});
+    async function send(text: string, cid = 'private:friends', quote = false, extra = {}) {
+      fixture.componentRef.setInput('message', {text, cid, ...extra});
       fixture.componentRef.setInput('isQuoted', quote);
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
     }
-    return {root, fixture, send, shares, games, books, art};
+    return {root, fixture, send, client, sendReaction, shares, games, books, art};
   }
 
   it('checks a quiz only on tap, saves the card and starts over on a new round', async () => {
-    const {root, fixture, send, shares} = bubble();
+    const {root, fixture, send, shares, sendReaction} = bubble();
     const url = environment.feUrl + '/c/' + id + '?quiz=';
-    await send('Guess!\n' + url + 1);
+    await send('Guess!\n' + url + 1, 'self:me', false, {id: 'solo', user: {id: 'me'}});
     expect(root.textContent).toContain('Guess!');
     expect(root.querySelectorAll('.choice').length).toBe(4);
     expect(shares.previewCard).not.toHaveBeenCalled();
@@ -58,12 +61,60 @@ describe('Stream message previews', () => {
     root.querySelector<HTMLButtonElement>('.keep')!.click();
     fixture.detectChanges();
     expect(shares.addCard).toHaveBeenCalledOnceWith(id);
+    expect(sendReaction).not.toHaveBeenCalled();
     expect(root.textContent).toContain('Added to my words');
     await send(url + 2);
     expect(root.querySelector('.correct')).toBeNull();
     root.querySelector<HTMLButtonElement>('.choice')!.click();
     fixture.detectChanges();
     expect(root.textContent).toContain('Correct!');
+  });
+
+  it('receives the friend’s answer on the original quiz and ignores other reactions and edited rounds', async () => {
+    const {root, send, shares, sendReaction} = bubble();
+    const url = environment.feUrl + '/c/' + id + '?quiz=16';
+    const quiz = {id: 'm', user: {id: 'me'}};
+    const reply = {type: 'quiz_answer', message_id: 'm', user: {id: 'pat', name: 'Pat'}, quiz_url: url, quiz_choice: 'bay'};
+    const render = (latest_reactions: unknown[]) => send(url, 'private:private_123', false, {...quiz, latest_reactions});
+    await render([{...reply, type: 'love'}, {...reply, user_id: 'me'}, {...reply, message_id: 'old'}, {...reply, quiz_url: url + '1'}]);
+    expect(root.textContent).toContain('Waiting for an answer');
+    expect(root.querySelector<HTMLButtonElement>('.choice')?.disabled).toBeTrue();
+    expect(shares.previewCard).not.toHaveBeenCalled();
+    await render([reply]);
+    expect(root.textContent).toContain('Pat chose bay');
+    expect(root.querySelector('.wrong')?.textContent).toContain('bay');
+    expect(root.querySelector('.correct')?.textContent).toContain('sea');
+    expect(root.querySelector('.keep')).toBeNull();
+    expect(sendReaction).not.toHaveBeenCalled();
+    await send(url + '1', 'private:private_123', false, {...quiz, latest_reactions: [reply]});
+    expect(root.textContent).toContain('Waiting for an answer');
+  });
+
+  it('warns before sharing, retries network failure and restores the answer without resending', async () => {
+    const {root, fixture, client, sendReaction, send} = bubble();
+    const url = environment.feUrl + '/c/' + id + '?quiz=16';
+    const quiz = {id: 'm', user: {id: 'pat'}};
+    await send(url, 'private:private_123', false, quiz);
+    expect(root.textContent).toContain('share your answer');
+    sendReaction.and.rejectWith(new Error('offline'));
+    const pick = async () => {
+      root.querySelector<HTMLButtonElement>('.choice')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await pick();
+    expect(root.textContent).toContain('Could not send');
+    sendReaction.and.resolveTo({});
+    await pick();
+    expect(client.channel).toHaveBeenCalledWith('private', 'private_123');
+    const reaction = {type: 'quiz_answer', quiz_url: url, quiz_choice: 'sea'};
+    expect(sendReaction).toHaveBeenCalledWith('m', reaction);
+    expect(root.textContent).toContain('Correct!');
+    await send('hello');
+    await send(url, 'private:private_123', false, {...quiz, own_reactions: [{...reaction, message_id: 'm', user_id: 'me'}]});
+    expect(root.textContent).toContain('You chose sea');
+    expect(root.textContent).toContain('Correct!');
+    expect(sendReaction).toHaveBeenCalledTimes(2);
   });
 
   it('falls back to a card link when the round is no longer available', async () => {

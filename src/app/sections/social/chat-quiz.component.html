@@ -6,9 +6,13 @@
       @if (quiz.reverse) { <span i18n>Which word fits?</span> }
       @else { <span i18n>What does this mean?</span> }
     </header>
+    @if (play(); as game) {
+      @if (game.sent && !game.reply) { <p class="notice" i18n>Waiting for an answer</p> }
+      @else if (!game.sent && !game.reply && !picked()) { <p class="notice" i18n>Tap a choice to share your answer in this chat.</p> }
+    }
     <div class="choices" [class.preview]="preview()">
       @for (choice of quiz.choices; track choice; let i = $index) {
-        <button type="button" class="choice" [disabled]="!!picked() || !!preview()"
+        <button type="button" class="choice" [disabled]="!!picked() || !!preview() || !!play()?.sent || !!play()?.reply"
                 [class.picked]="picked() === choice" [class.correct]="answer() === choice"
                 [class.wrong]="answer() && picked() === choice && answer() !== choice" (click)="choose(choice)">
           <span aria-hidden="true">{{ answer() === choice ? '✓' : answer() && picked() === choice ? '×' : 'ABCD'[i] }}</span>
@@ -17,15 +21,22 @@
       }
     </div>
     <div aria-live="polite">
+      @if (play()?.reply; as reply) {
+        @if (play()?.sent) {
+          <p class="reply" i18n><bdi>{{ reply.name || friend }}</bdi> chose <bdi>{{ reply.choice }}</bdi></p>
+        } @else { <p class="notice" i18n>You chose <bdi>{{ reply.choice }}</bdi></p> }
+      } @else if (answer() && play()) { <p class="notice" i18n>Answer shared</p> }
       @if (answer()) {
         <div class="feedback">
           @if (picked() === answer()) { <b i18n>Correct!</b> }
           @else { <span i18n>The answer is <bdi>{{ answer() }}</bdi>.</span> }
-          @switch (saveState()) {
-            @case ('added') { <span i18n>Added to my words</span> }
-            @case ('held') { <span i18n>Already in my words</span> }
-            @case ('saving') { <span i18n>Saving…</span> }
-            @default { <button type="button" class="keep" (click)="keep()" i18n>Add to my words</button> }
+          @if (!play()?.sent) {
+            @switch (saveState()) {
+              @case ('added') { <span i18n>Added to my words</span> }
+              @case ('held') { <span i18n>Already in my words</span> }
+              @case ('saving') { <span i18n>Saving…</span> }
+              @default { <button type="button" class="keep" (click)="keep()" i18n>Add to my words</button> }
+            }
           }
           <a [href]="link().url" target="_blank" rel="noopener noreferrer" i18n>Open card ↗</a>
         </div>

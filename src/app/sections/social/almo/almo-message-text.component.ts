@@ -1,5 +1,6 @@
-import {ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, output, signal} from '@angular/core';
-import {StreamChatModule, StreamMessage} from 'stream-chat-angular';
+import {ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, inject, output, signal} from '@angular/core';
+import {QuizPlay, quizPlay} from '../quiz-play';
+import {ChatClientService, StreamChatModule, StreamMessage} from 'stream-chat-angular';
 import {environment} from '../../../../environments/environment';
 import {ChatEmbed, chatEmbed} from '../chat-embed';
 import {ChatQuizComponent} from '../chat-quiz.component';
@@ -50,7 +51,7 @@ import {ReplyPart, replyParts, segmentAlmoText} from './almo-text-segments';
     } @else if (embed; as link) {
       @if (caption) { <stream-message-text [message]="caption" /> }
       @if (link.kind === 'quiz') {
-        <app-chat-quiz [link]="link" />
+        <app-chat-quiz [link]="link" [play]="play" />
       } @else {
         <app-chat-embed [embed]="link" [allowRematch]="true" />
       }
@@ -93,6 +94,8 @@ export class AlmoMessageTextComponent implements OnChanges, OnDestroy {
   @Input() isQuoted = false;
   @Input() shouldTranslate = false;
 
+  private readonly chat = inject(ChatClientService);
+  protected play?: QuizPlay;
   protected embed: ChatEmbed | null = null;
   protected caption: typeof this.message;
   protected marks: AlmoMessageMarks | null = null;
@@ -110,6 +113,7 @@ export class AlmoMessageTextComponent implements OnChanges, OnDestroy {
     const almo = isAlmoCid(message?.cid);
     this.embed = !failed && !this.isQuoted && !this.shouldTranslate && !almo
       ? chatEmbed(text, environment.feUrl) : null;
+    this.play = this.embed?.kind === 'quiz' ? quizPlay(this.embed, message, this.chat.chatClient) : undefined;
     this.caption = this.embed?.caption && message ? {...message, text: this.embed.caption} : undefined;
     // A quote is somebody else's rendering of the line; the marks belong to the bubble itself.
     if (!message || this.isQuoted || !text || !almo) {
