@@ -10,7 +10,17 @@
     <button [attr.aria-pressed]="mode === 'translate'" (click)="choose('translate')" i18n>Translate</button>
     <button [attr.aria-pressed]="mode === 'imitate'" (click)="choose('imitate')" i18n>Imitate</button>
   </nav>
-  @if (exercise; as task) {
+  @if (practice; as drill) {
+    <aside>
+      <div class="row">
+        <strong dir="auto">{{ drill.kind }}</strong>
+        @if (!busy) { <button (click)="backToFeedback()" i18n>← Back to feedback</button> }
+      </div>
+      @if (drill.source !== target) {
+        <p class="phrase" dir="auto" [attr.lang]="bridge">{{ drill.source }}</p>
+      }
+    </aside>
+  } @else if (exercise; as task) {
     <aside>
       <div class="row">
         @if (target) {
@@ -60,12 +70,15 @@
         @if (result.note) { <p dir="auto">{{ result.note }}</p> }
         @for (fix of result.fixes; track $index) {
           <article [style.animation-delay.ms]="$index * 95">
-            <strong dir="auto">{{ fix.kind }}</strong>
+            <div class="row">
+              <strong dir="auto">{{ fix.kind }}</strong>
+              @if (!busy && fix.practice) { <button (click)="practise(fix)" i18n>Practise this</button> }
+            </div>
             <p class="edit" dir="auto"><s>{{ fix.before }}</s> @if (fix.after) { → <b>{{ fix.after }}</b> }</p>
             <p dir="auto">{{ fix.why }}</p>
           </article>
         }
-        @if (mode === 'translate') {
+        @if (mode === 'translate' && !practice) {
           <article><strong i18n>Model translation</strong><p class="edit" dir="auto">{{ exercise?.example }}</p></article>
         }
         @if (result.variety; as variety) {
@@ -93,7 +106,7 @@
     <section>
       @if (target) {
         <div class="row">
-          @if (exercise) {
+          @if (exercise && !practice) {
             <label for="phrase" i18n>Your sentence in {{ names.getLanguageName(language) }}</label>
           } @else {
             <label for="phrase" i18n>Say it again from memory</label>
@@ -108,13 +121,13 @@
       } @else {
         <label for="phrase" i18n>Your sentence in {{ names.getLanguageName(language) }}</label>
       }
-      <textarea #field id="phrase" [attr.lang]="language" dir="auto" [(ngModel)]="drafts[mode]" maxlength="400" rows="3"
+      <textarea #field id="phrase" [attr.lang]="language" dir="auto" [(ngModel)]="drafts[slot]" maxlength="400" rows="3"
         [readOnly]="!!busy" (input)="error = ''" (keydown.control.enter)="check()" placeholder="Type a phrase or a sentence…" i18n-placeholder></textarea>
       <div class="row">
-        <small>{{ drafts[mode].length }} / 400</small>
+        <small>{{ drafts[slot].length }} / 400</small>
         @if (!busy) {
-          @if (exercise) { <button (click)="more()" i18n>Skip</button> }
-          @else if (target) { <button (click)="newSentence()" i18n>New sentence</button> }
+          @if (!practice && exercise) { <button (click)="more()" i18n>Skip</button> }
+          @else if (!practice && target) { <button (click)="newSentence()" i18n>New sentence</button> }
           <button class="primary" (click)="check()" i18n>Check phrasing</button>
         }
       </div>

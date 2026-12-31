@@ -189,3 +189,63 @@ test('a guest can start from the trainer section on a phone', async ({page}) => 
   await section.getByRole('link', {name: 'Try the fluency trainer'}).click();
   await expect(page).toHaveURL(/\/auth$/);
 });
+
+test('a chosen correction opens a separate sentence and remembers the original exercise', async ({page}, info) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const source = 'Зроби фото в музеї.';
+  const answer = 'Take a photo in the museum.';
+  const checks: unknown[] = [];
+  await page.route('**/v1/**', route => {
+    const {pathname} = new URL(route.request().url());
+    if (pathname.endsWith('/users/me')) return route.fulfill({json: user});
+    if (pathname.endsWith('/public/csrf/token')) return route.fulfill({body: 'token'});
+    if (pathname.endsWith('/fluency/EN/prompts')) return route.fulfill({json: {exercises: [exercise, {...exercise, source: 'Ще одне.'}]}});
+    if (pathname.endsWith('/fluency/EN/feedback/stream')) {
+      const body = route.request().postDataJSON();
+      checks.push(body);
+      if (checks.length === 2) return route.fulfill({status: 502, json: {}});
+      const result = body.focus ? {...feedback, natural: answer, fixes: [], note: 'Good use of take.'}
+        : {...feedback, fixes: [{...feedback.fixes[0], practice: source}]};
+      return route.fulfill({contentType: 'application/x-ndjson', body: JSON.stringify({feedback: result}) + '\n'});
+    }
+    return route.fulfill({json: {}});
+  });
+  await page.goto('/fluency');
+  const click = (name: string) => page.getByRole('button', {name, exact: true}).click();
+  const field = page.locator('#phrase');
+  await click('Imitate');
+  await expect(page.getByText(exercise.source)).toBeVisible();
+  const original = 'At the weekend I made a photo.';
+  await field.fill(original);
+  await click('Check phrasing');
+  await click('Practise this');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('');
+  await expect(page.getByText(source)).toBeVisible();
+  await expect(page.getByText(exercise.example, {exact: true})).toHaveCount(0);
+  await expect(page.getByText(answer)).toHaveCount(0);
+  await expect(page.getByText(exercise.source)).toHaveCount(0);
+  expect(checks).toHaveLength(1);
+  await page.screenshot({path: info.outputPath('followup.png'), fullPage: true});
+  await field.fill(answer);
+  await click('Check phrasing');
+  await expect(page.locator('main [role=alert]')).toBeVisible();
+  await expect(field).toHaveValue(answer);
+  await click('Check phrasing');
+  await expect(page.getByText('Good use of take.')).toBeVisible();
+  expect(checks[2]).toEqual({bridge: 'UK', text: answer, source, focus: 'Collocation: made → took. Take a photo.'});
+  await expect(page.getByText('Practise this')).toHaveCount(0);
+  await click('Try from memory');
+  await expect(page.getByText(source)).toBeVisible();
+  await click('← Back to feedback');
+  await expect(page.locator('.original')).toHaveText(original);
+  await expect(page.getByText(exercise.source)).toBeVisible();
+  expect(checks).toHaveLength(3);
+  await click('Practise this');
+  await expect(page.getByText('Show phrasing')).toHaveCount(0);
+  await field.fill(answer);
+  await click('Check phrasing');
+  await click('Next sentence');
+  await expect(page.getByText('Ще одне.')).toBeVisible();
+  await expect(page.getByText(source)).toHaveCount(0);
+});
