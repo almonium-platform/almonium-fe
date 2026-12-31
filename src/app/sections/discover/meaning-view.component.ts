@@ -1,3 +1,4 @@
+import {DefinitionTranslationComponent} from './definition-translation.component';
 import {NgTemplateOutlet} from '@angular/common';
 import {ChangeDetectionStrategy, Component, input, output} from '@angular/core';
 import {DiscoverSense} from './discover.service';
@@ -8,7 +9,7 @@ import {translationLine} from './translation-line';
 
 @Component({
   selector: 'app-meaning-view',
-  imports: [MeaningModeComponent, NgTemplateOutlet],
+  imports: [DefinitionTranslationComponent, MeaningModeComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meaning-view.component.html',
   styleUrl: './meaning-view.component.less',
@@ -19,6 +20,7 @@ export class MeaningViewComponent {
   readonly selection = input<DiscoverSense>();
   readonly numbers = input<Map<number, number>>();
   readonly changeMode = output<boolean>();
+  readonly signIn = output<void>();
   readonly openSense = output<DiscoverSense>();
   protected readonly missingDefinition = $localize`No definition available`;
   protected readonly partOfSpeechLabel = partOfSpeechLabel;

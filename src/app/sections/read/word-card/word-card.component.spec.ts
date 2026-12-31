@@ -490,4 +490,39 @@ describe('WordCardComponent', () => {
     const element = render(false);
     expect(element.querySelector('.plate__flag')).toBeNull();
   });
+  it('translates only the visible definition on demand without choosing a sense or sending the passage', () => {
+    const view = render(true, {...lookup, senses: [
+      {...lookup.senses[0], definition: 'eine lange Sitzgelegenheit'},
+      {...lookup.senses[1], definition: 'ein Geldinstitut', translations: []},
+    ]});
+    const http = TestBed.inject(HttpTestingController);
+    const url = AppConstants.API_URL + '/discover/translate/DE/EN';
+    const buttons = () => view.querySelectorAll<HTMLButtonElement>('app-definition-translation button');
+    expect(buttons().length).toBe(1);
+    http.expectNone(url);
+    buttons()[0].click();
+    const request = http.expectOne(url);
+    expect(request.request.body).toEqual(['ein Geldinstitut']);
+    request.flush({lines: ['a financial institution']});
+    fixture.detectChanges();
+    expect(view.textContent).toContain('a financial institution');
+    expect(view.textContent).toContain('ein Geldinstitut');
+    expect(view.querySelector('.plate__tick')).toBeNull();
+    buttons()[0].click();
+    fixture.detectChanges();
+    expect(view.textContent).not.toContain('a financial institution');
+    buttons()[0].click();
+    fixture.detectChanges();
+    expect(view.textContent).toContain('a financial institution');
+    http.expectNone(url);
+    view.querySelectorAll<HTMLButtonElement>('app-meaning-mode button')[1].click();
+    fixture.detectChanges();
+    expect(buttons().length).toBe(2);
+  });
+
+  it('skips translation into the definition language', () => {
+    const view = render(false, {...lookup, translationLanguage: LanguageCode.DE,
+      senses: [{...lookup.senses[0], definition: 'eine lange Sitzgelegenheit', translations: []}]});
+    expect(view.querySelector('app-definition-translation')).toBeNull();
+  });
 });

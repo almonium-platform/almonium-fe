@@ -1,3 +1,4 @@
+import {DefinitionTranslationComponent} from '../../discover/definition-translation.component';
 import {GrammarNoteComponent} from '../../discover/grammar-note.component';
 import {ContextMark, contextMarks} from '../../../shared/context-preview';
 import {ContextPreviewComponent} from '../../../shared/context-preview.component';
@@ -76,7 +77,7 @@ const ARTICLE_GENDERS: Record<string, string> = {
 @Component({
   selector: 'app-word-card',
   providers: [PronunciationPlayer],
-  imports: [RouterLink, GrammarNoteComponent, ContextPreviewComponent, WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
+  imports: [DefinitionTranslationComponent, RouterLink, GrammarNoteComponent, ContextPreviewComponent, WordHistoryComponent, NgTemplateOutlet, WordContextActionComponent, WordContextMenuComponent, PronunciationSpeakerComponent, MeaningViewComponent, EmblemComponent, EntryReportComponent, EntryDraftComponent, SyllablesComponent],
   templateUrl: './word-card.component.html',
   styleUrl: './word-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

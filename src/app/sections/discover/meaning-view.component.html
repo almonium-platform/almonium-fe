@@ -24,6 +24,9 @@
             @if (selection() === sense) { <span class="arrow" aria-hidden="true">✓</span> }
           </button>
         }
+        @if (view().canTranslateDefinition(sense)) {
+          <app-definition-translation [lookup]="view().lookup" [definition]="sense.definition!" (signIn)="signIn.emit()" />
+        }
       }
     </ng-template>
     @if (group.glosses.length) {

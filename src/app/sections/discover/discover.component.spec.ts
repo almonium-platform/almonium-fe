@@ -1,3 +1,4 @@
+import {PassageTranslationService} from '../../services/passage-translation.service';
 import {ChatShareService} from '../social/share/chat-share.service';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
@@ -1268,7 +1269,14 @@ describe('DiscoverComponent', () => {
     expect(element.querySelector('.more')).toBeNull();
     expect(element.querySelector('.dictionary-credit')).not.toBeNull();
     element.querySelector('summary')!.click();
-    element.querySelectorAll<HTMLButtonElement>('details button')[3].click();
+    const translate = element.querySelectorAll<HTMLButtonElement>('details app-definition-translation button')[3];
+    translate.click();
+    const request = TestBed.inject(HttpTestingController).expectOne(AppConstants.API_URL + '/discover/translate/EN/UK');
+    expect(request.request.body).toEqual(['meaning 4']);
+    request.flush({lines: ['значення 4']});
+    fixture.detectChanges();
+    expect(element.querySelector('details')?.textContent).toContain('значення 4');
+    element.querySelectorAll<HTMLButtonElement>('details button.detail')[3].click();
     fixture.detectChanges();
     expect(element.querySelector('.sense.selected .lead')?.textContent).toBe('meaning 4');
     element.querySelector<HTMLButtonElement>('.sense.selected .keep')!.click();
@@ -2189,4 +2197,37 @@ describe('DiscoverComponent', () => {
       });
     });
   });
+  it('lets guests reveal a saved definition and offers sign-in on a cache miss', async () => {
+    const lookup = lookupOf([]);
+    lookup.senses[1].definition = 'to add colour';
+    const view = await render(lookup, null);
+    const http = TestBed.inject(HttpTestingController);
+    const url = AppConstants.PUBLIC_URL + '/discover/translate/EN/UK';
+    const buttons = view.querySelectorAll<HTMLButtonElement>('app-definition-translation button');
+    expect(buttons[0].textContent).toContain('Українською');
+    buttons[0].click();
+    http.expectOne(url).flush({lines: ['Властивість предмета']});
+    buttons[1].click();
+    http.expectOne(url).flush({lines: []});
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Властивість предмета');
+    expect(view.textContent).toContain('Sign in to translate with Google');
+    http.expectNone(AppConstants.API_URL + '/discover/translate/EN/UK');
+  });
+  it('keeps the definition readable at the translation limit and retries only on demand', async () => {
+    const translate = spyOn(PassageTranslationService.prototype, 'translate').and.returnValues(
+      throwError(() => new AppHttpError(new HttpErrorResponse({status: 429}))), of(['Властивість предмета']));
+    const view = await render(lookupOf([]), 'en-GB');
+    const button = view.querySelector<HTMLButtonElement>('app-definition-translation button')!;
+    button.click();
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Translation limit reached');
+    expect(view.textContent).toContain('The property of an object');
+    button.click();
+    expect(translate).toHaveBeenCalledTimes(1);
+    button.click();
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Властивість предмета');
+  });
+
 });

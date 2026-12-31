@@ -243,6 +243,9 @@
               @if (match.translations.length) { <span dir="auto">{{ translationLine(match.translations) }}</span> }
             </div>
             @if (match.definition) { <span dir="auto">{{ match.definition }}</span> }
+            @if (meanings?.canTranslateDefinition(match)) {
+              <app-definition-translation [lookup]="lookup" [definition]="match.definition!" (signIn)="signInForWord(wordTarget)" />
+            }
             @if (phraseWords.length) {
               <div class="phrase-words">
                 <small i18n>Look up separately</small>
@@ -551,7 +554,7 @@
 
       @if (senseRows.length) {
         @if (meanings; as view) {
-          <app-meaning-view [view]="view" [interactive]="true" [numbers]="sheetNumbers"
+          <app-meaning-view [view]="view" (signIn)="signInForWord(wordTarget ?? view.lookup)" [interactive]="true" [numbers]="sheetNumbers"
                             (changeMode)="showDefinitions($event)" (openSense)="openSense($event)" />
         }
         <div class="senses" aria-label="Senses" i18n-aria-label>
@@ -624,6 +627,9 @@
                       @for (tag of facts?.tags ?? []; track $index) { <span class="mark" [class.hazard]="tag.hazard">{{ tag.text }}</span> }
                     </div>
                     @if (meanings?.sub(row.sense); as sub) { <span class="sub" dir="auto">{{ sub }}</span> }
+                    @if (meanings?.canTranslateDefinition(row.sense)) {
+                      <app-definition-translation [lookup]="lookup" [definition]="row.sense.definition!" (signIn)="signInForWord(wordTarget ?? lookup)" />
+                    }
                     @if (row.sense.senseSpellings?.length) {
                       <p class="said-with"><span i18n class="label">Spelled</span><span class="values">{{ row.sense.senseSpellings?.join(' · ') }}</span></p>
                     }

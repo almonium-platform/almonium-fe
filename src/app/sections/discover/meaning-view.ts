@@ -39,7 +39,7 @@ export class MeaningView {
   readonly hasOverlap: boolean;
   definitions: boolean;
 
-  constructor(lookup: DiscoverLookup, user: UserInfo | null, senses: DiscoverSense[]) {
+  constructor(readonly lookup: DiscoverLookup, user: UserInfo | null, senses: DiscoverSense[]) {
     this.groups = translationGroups(senses);
     this.hasOverlap = this.groups.some(group => group.senses.length > 1);
     this.canSwitch = this.hasOverlap || senses.some(sense => sense.definition && sense.translations.length);
@@ -56,6 +56,11 @@ export class MeaningView {
   sub(sense: DiscoverSense): string {
     if (!sense.definition || !sense.translations.length) return '';
     return this.definitions ? translationLine(sense.translations) : sense.definition;
+  }
+
+  canTranslateDefinition(sense: DiscoverSense): boolean {
+    const {language, translationLanguage, provider} = this.lookup;
+    return provider === 'lexicon' && !!translationLanguage && language !== translationLanguage && !!sense.definition?.trim();
   }
 
   get grouped(): boolean {
