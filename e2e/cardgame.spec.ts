@@ -460,7 +460,7 @@ test('invite friends sends separate captioned Stream messages without leaving th
   await expect(sheet.locator('.names')).toHaveText('marta, ivan');
   if (SHOTS) await page.screenshot({path: join(SHOTS, 'invite.png')});
   await sheet.getByRole('button', {name: 'Send to 2'}).click();
-  await expect(page.getByRole('button', {name: /Open chat/})).toHaveCount(2);
+  await expect(page.getByRole('link', {name: /Open chat/})).toHaveCount(2);
   expect(messages.map(m => m.path).sort()).toEqual(friends.map(f => '/channels/private/private_' + f.relationshipId + '/message').sort());
   for (const m of messages) expect(m.text).toContain('Join me\n');
   for (const m of messages) expect(m.text).toContain('/play/cardgame/' + GAME);

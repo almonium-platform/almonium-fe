@@ -21,6 +21,7 @@ describe('ChatShareComponent', () => {
     const fixture = TestBed.createComponent(ChatShareComponent);
     const component = fixture.componentInstance;
     const friend = {username: 'Anna', id: 'anna', relationshipId: 'link-anna', avatarUrl: null, relationshipStatus: 'FRIENDS'};
+    // eslint-disable-next-line @typescript-eslint/dot-notation -- Seed the protected signal without sending chat messages.
     component['sent'].set(recipients('me', 'Saved', [friend], [], key => 'private_' + key));
     const dismissed = jasmine.createSpy('dismiss');
     component.dismiss.subscribe(dismissed);

@@ -50,10 +50,10 @@ test('the panel opens above Aa and every control repaints the page', async ({pag
   expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(aaBox.y);
   await page.screenshot({path: testInfo.outputPath('appearance-auto.png'), animations: 'disabled'});
 
-  // The defaults: Literata at 19px, 1.65, a 680px column.
+  // The defaults: Literata at 19px, 1.65, a 40em column.
   await expect.poll(() => style(page, 'font-size')).toBe('19px');
   await expect.poll(() => style(page, 'font-family')).toContain('Literata');
-  await expect.poll(() => columnWidth(page)).toBe(680);
+  await expect.poll(() => columnWidth(page)).toBe(19 * 40);
 
   await panel.getByRole('radio', {name: 'Sepia'}).click();
   await expect(page.locator('app-reader')).toHaveAttribute('data-reader-theme', 'sepia');
@@ -69,10 +69,11 @@ test('the panel opens above Aa and every control repaints the page', async ({pag
   await panel.getByRole('button', {name: 'Larger text'}).click();
   await panel.getByRole('button', {name: 'Larger text'}).click();
   await expect.poll(() => style(page, 'font-size')).toBe('23px');
+  await expect.poll(() => columnWidth(page)).toBe(23 * 40);
   await panel.getByRole('radio', {name: 'Loose line spacing'}).click();
   await expect.poll(async () => parseFloat(await style(page, 'line-height'))).toBeCloseTo(23 * 1.9, 0);
   await panel.getByRole('radio', {name: 'Wide column'}).click();
-  await expect.poll(() => columnWidth(page)).toBe(800);
+  await expect.poll(() => columnWidth(page)).toBe(23 * 46);
   await page.screenshot({path: testInfo.outputPath('appearance-night-large.png'), animations: 'disabled'});
 
   // Escape closes it; the choice survives a reload on this device.
