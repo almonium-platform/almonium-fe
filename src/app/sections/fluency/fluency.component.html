@@ -14,7 +14,10 @@
     <aside>
       <div class="row">
         <strong dir="auto">{{ drill.kind }}</strong>
-        @if (!busy) { <button (click)="backToFeedback()" i18n>← Back to feedback</button> }
+        @if (!busy) {
+          @if (drill.previous) { <button (click)="backToFeedback()" i18n>← Back to feedback</button> }
+          @else { <button (click)="backToFeedback()" i18n>← Back to trainer</button> }
+        }
       </div>
       @if (drill.source !== target) {
         <p class="phrase" dir="auto" [attr.lang]="bridge">{{ drill.source }}</p>
@@ -95,7 +98,9 @@
     @if (!busy) {
       <div class="row actions">
         @if (matched) { <button (click)="retry(true)" i18n>Try from memory</button> }
-        @if (exercise) {
+        @if (practice && !practice.previous) {
+          <button class="primary" (click)="backToFeedback()" i18n>Done</button>
+        } @else if (exercise) {
           <button class="primary" (click)="more()" i18n>Next sentence</button>
         } @else {
           <button class="primary" (click)="newSentence()" i18n>New sentence</button>
@@ -137,5 +142,21 @@
   }
   @if (busy) { <p role="status">{{ status }}</p> }
   @if (error) { <p role="alert">{{ error }}</p> }
+  @if (reviews.length && mode === 'write' && !busy && !feedback && !practice && !target) {
+    <section class="reviews">
+      <h2 i18n>Patterns to revisit</h2>
+      <p i18n>These came up in more than one sentence.</p>
+      @for (review of reviews; track review.id) {
+        <article>
+          <strong dir="auto">{{ review.kind }}</strong>
+          <p class="phrase" dir="auto" [attr.lang]="bridge">{{ review.source }}</p>
+          <div class="row">
+            <button (click)="revisit(review)" [disabled]="!!forgetting" i18n>Practise this</button>
+            <button class="forget" (click)="forget(review)" [disabled]="!!forgetting" i18n>Forget pattern</button>
+          </div>
+        </article>
+      }
+    </section>
+  }
   <footer i18n>AI feedback in {{ names.getLanguageName(bridge) }} can contain mistakes. Leave out private details.</footer>
 </main>

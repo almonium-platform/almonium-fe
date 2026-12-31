@@ -39,3 +39,10 @@ article { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--gro
 }
 @keyframes appear { from { opacity: 0; transform: translateY(.55rem); } }
 @keyframes breathe { to { opacity: .55; } }
+
+.reviews {
+  h2 { font: 600 1.4rem/1.3 var(--font-family-reading); margin: 0; }
+  > p, .forget { color: var(--subhead-color); }
+  .phrase { font-size: 1.12rem; margin-bottom: 0; }
+  button:disabled { opacity: .55; cursor: wait; }
+}

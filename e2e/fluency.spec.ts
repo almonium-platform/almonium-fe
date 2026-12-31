@@ -249,3 +249,57 @@ test('a chosen correction opens a separate sentence and remembers the original e
   await expect(page.getByText('Ще одне.')).toBeVisible();
   await expect(page.getByText(source)).toHaveCount(0);
 });
+
+test('a returning learner can review, keep a draft and forget a different pattern', async ({page}, info) => {
+  await page.setViewportSize({width: 390, height: 844});
+  const items = [
+    {id: 'one', kind: 'Collocation', pattern: 'take-a-photo', source: 'Зроби фото в музеї.'},
+    {id: 'two', kind: 'Past tense', pattern: 'past-simple-go', source: 'Вона пішла додому.'},
+  ];
+  const checks: unknown[] = [];
+  const forgotten: string[] = [];
+  await page.route('**/v1/**', route => {
+    const request = route.request();
+    const {pathname, searchParams} = new URL(request.url());
+    if (pathname.endsWith('/users/me')) return route.fulfill({json: user});
+    if (pathname.endsWith('/public/csrf/token')) return route.fulfill({body: 'token'});
+    if (pathname.endsWith('/fluency/EN/reviews') && searchParams.get('bridge') === 'UK') return route.fulfill({json: items});
+    if (request.method() === 'DELETE') {
+      forgotten.push(pathname);
+      return route.fulfill({status: 204});
+    }
+    if (pathname.endsWith('/fluency/EN/feedback/stream')) {
+      const body = request.postDataJSON();
+      checks.push(body);
+      const result = {...feedback, natural: body.text, fixes: [], note: 'Good use of take.', applied: true};
+      return route.fulfill({contentType: 'application/x-ndjson', body: JSON.stringify({feedback: result}) + '\n'});
+    }
+    return route.fulfill({json: {}});
+  });
+  await page.goto('/fluency');
+  const field = page.locator('#phrase');
+  const click = (name: string) => page.getByRole('button', {name, exact: true}).first().click();
+  await expect(page.getByText('Patterns to revisit')).toBeVisible();
+  await page.screenshot({path: info.outputPath('reviews.png'), fullPage: true});
+  await field.fill('Keep this draft.');
+  await click('Practise this');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('');
+  await expect(page.getByText(items[0].source)).toBeVisible();
+  await click('← Back to trainer');
+  await expect(field).toHaveValue('Keep this draft.');
+  expect(checks).toHaveLength(0);
+  await click('Practise this');
+  const text = 'Take a photo in the museum.';
+  await field.fill(text);
+  await click('Check phrasing');
+  await expect(page.getByText('Good use of take.')).toBeVisible();
+  expect(checks).toEqual([{text, bridge: 'UK', source: items[0].source, focus: 'take a photo', pattern: 'take-a-photo'}]);
+  await click('Done');
+  await expect(field).toHaveValue('Keep this draft.');
+  await expect(page.getByText(items[0].source)).toHaveCount(0);
+  await expect(page.getByText(items[1].source)).toBeVisible();
+  await click('Forget pattern');
+  await expect(page.getByText('Patterns to revisit')).toHaveCount(0);
+  expect(forgotten).toEqual(['/v1/fluency/EN/reviews/two']);
+});

@@ -3,7 +3,7 @@ import {afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, Element
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
-import {distinctUntilChanged, filter, map, Observable, of, Subscription} from 'rxjs';
+import {catchError, combineLatest, distinctUntilChanged, filter, map, Observable, of, Subscription, switchMap} from 'rxjs';
 import {AppConstants} from '../../app.constants';
 import {LanguageCode} from '../../models/language.enum';
 import {LanguageNameService} from '../../services/language-name.service';
@@ -12,7 +12,8 @@ import {UserInfoService} from '../../services/user-info.service';
 
 type Mode = 'write' | 'translate' | 'imitate';
 type Slot = Mode | 'practice';
-interface Fix { before: string; after: string; kind: string; why: string; practice?: string | null }
+interface Fix { before: string; after: string; kind: string; why: string; practice?: string | null; pattern?: string | null }
+interface Review { id: string; kind: string; source: string; pattern: string }
 interface Exercise { source: string; example: string }
 interface Tone { text: string; why: string }
 interface Feedback {
@@ -48,7 +49,9 @@ export class FluencyComponent {
   protected exercises: Exercise[] = [];
   protected index = 0;
   protected drafts = {write: '', translate: '', imitate: '', practice: ''};
-  protected practice?: {source: string; focus: string; kind: string; previous: Preview};
+  protected practice?: {source: string; focus: string; kind: string; pattern?: string | null; previous?: Preview};
+  protected reviews: Review[] = [];
+  protected forgetting?: string;
   protected feedback?: Preview;
   private targets: Partial<Record<Slot, string>> = {};
   protected revealing = false;
@@ -62,7 +65,8 @@ export class FluencyComponent {
     this.practice = {
       source: fix.practice, kind: fix.kind,
       focus: `${fix.kind}: ${fix.before} → ${fix.after}. ${fix.why}`.slice(0, 800),
-      previous: this.practice?.previous ?? this.feedback,
+      pattern: fix.pattern,
+      previous: this.practice ? this.practice.previous : this.feedback,
     };
     this.drafts.practice = '';
     delete this.targets.practice;
@@ -72,12 +76,39 @@ export class FluencyComponent {
     this.focusField();
   }
 
+  protected revisit(review: Review) {
+    this.practice = {...review, focus: review.pattern.replaceAll('-', ' ')};
+    this.error = '';
+    this.focusField();
+  }
+
+  protected forget(review: Review) {
+    if (this.forgetting) return;
+    this.forgetting = review.id;
+    this.http.delete(this.reviewUrl + '/' + review.id, {withCredentials: true}).subscribe({
+      next: () => {
+        this.reviews = this.reviews.filter(item => item.id !== review.id);
+        if (this.forgetting === review.id) this.forgetting = undefined;
+      },
+      error: () => {
+        if (this.forgetting !== review.id) return;
+        this.forgetting = undefined;
+        this.error = $localize`Couldn’t forget this pattern. Try again.`;
+      },
+    });
+  }
+
+  private get reviewUrl() {
+    return AppConstants.API_URL + '/fluency/' + this.language + '/reviews';
+  }
+
   protected backToFeedback() {
     if (!this.practice || this.busy) return;
     const {previous} = this.practice;
     this.clearPractice();
     this.error = '';
-    this.show(previous);
+    if (previous) this.show(previous);
+    else this.feedback = undefined;
   }
 
   private clearPractice() {
@@ -138,8 +169,12 @@ export class FluencyComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.request?.unsubscribe());
-    inject(TargetLanguageDropdownService).currentLanguage$.pipe(distinctUntilChanged(), takeUntilDestroyed())
-      .subscribe(language => {
+    combineLatest([inject(TargetLanguageDropdownService).currentLanguage$, this.user.userInfo$]).pipe(
+      map(([language, user]) => ({language, userId: user?.id,
+        bridge: user?.fluentLangs.find(l => l !== language) ?? language,
+        level: user?.learners.find(l => l.language === language)?.selfReportedLevel})),
+      distinctUntilChanged((a, b) => a.language === b.language && a.userId === b.userId && a.bridge === b.bridge && a.level === b.level),
+      switchMap(({language, userId, bridge}) => {
         this.cancel();
         this.lastCheck = undefined;
         this.targets = {};
@@ -148,7 +183,14 @@ export class FluencyComponent {
         this.drafts = {write: '', translate: '', imitate: '', practice: ''};
         this.exercises = [];
         this.index = 0;
-      });
+        this.reviews = [];
+        this.forgetting = undefined;
+        if (!userId) return of([]);
+        return this.http.get<Review[]>(this.reviewUrl, {withCredentials: true, params: {bridge}})
+          .pipe(catchError(() => of([])));
+      }),
+      takeUntilDestroyed(),
+    ).subscribe(reviews => this.reviews = Array.isArray(reviews) ? reviews : []);
   }
 
   protected get level() {
@@ -220,13 +262,14 @@ export class FluencyComponent {
       return;
     }
     const body = this.practice
-      ? {text, bridge: this.bridge, source: this.practice.source, focus: this.practice.focus}
+      ? {text, bridge: this.bridge, source: this.practice.source, focus: this.practice.focus, pattern: this.practice.pattern ?? undefined}
       : {text, bridge: this.bridge, source: this.exercise?.source, example: this.mode === 'imitate' ? this.exercise?.example : undefined};
     const key = JSON.stringify([this.level, body]);
     const response = this.lastCheck?.key === key ? of(this.lastCheck.result) :
       this.stream(body);
     this.send(response, 'check', result => {
       this.lastCheck = {key, result};
+      if (this.practice) this.reviews = this.reviews.filter(review => review.pattern !== this.practice?.pattern);
       this.show(result);
     });
   }
