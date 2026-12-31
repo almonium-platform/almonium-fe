@@ -50,7 +50,9 @@ describe('CatalogResultsComponent', () => {
   }
 
   it('counts down on the copyright card when the day is in sight, and “Tell me on the day” is a want (W6)', fakeAsync(() => {
-    const pooh = hit('Winnie-the-Pooh', 'UNDER_COPYRIGHT', {author: 'A. A. Milne', year: 1926, freeFrom: 2027, readerCountry: 'DE', readerFreeFrom: new Date().getFullYear() + 1, freeIn: ['US', 'CA']});
+    // The final 24 hours have only three tiles. Keep this scenario in the four-tile window.
+    jasmine.clock().mockDate(new Date(2026, 9, 9, 12));
+    const pooh = hit('Winnie-the-Pooh', 'UNDER_COPYRIGHT', {author: 'A. A. Milne', year: 1926, freeFrom: 2027, readerCountry: 'DE', readerFreeFrom: 2027, freeIn: ['US', 'CA']});
     const {fixture, host, want, type} = setup({pooh: of([pooh])});
     type('pooh');
     const card = host.querySelector('.copyright-card')!;
