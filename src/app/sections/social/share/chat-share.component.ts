@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, ElementRef, computed, inject, input, output, signal, viewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {Router} from '@angular/router';
+import {RouterLink} from '@angular/router';
 import {firstValueFrom} from 'rxjs';
 import {StreamChat} from 'stream-chat';
 import {environment} from '../../../../environments/environment';
@@ -17,7 +17,7 @@ import {Recipient, recipients, recentChats, sendShare, shareText} from './chat-s
 
 @Component({
   selector: 'app-chat-share',
-  imports: [FormsModule, AvatarComponent, ChatEmbedComponent, ChatQuizComponent],
+  imports: [FormsModule, RouterLink, AvatarComponent, ChatEmbedComponent, ChatQuizComponent],
   templateUrl: './chat-share.component.html',
   styleUrl: './chat-share.component.less',
 })
@@ -32,7 +32,6 @@ export class ChatShareComponent implements AfterViewInit {
   private readonly social = inject(SocialService);
   private readonly analytics = inject(AnalyticsService);
   private readonly chats = inject(PrivateChatService);
-  private readonly router = inject(Router);
   private readonly client = StreamChat.getInstance(environment.streamChatApiKey);
   private readonly userId = this.user.currentUserInfo?.id;
   protected readonly loading = signal(true);
@@ -125,11 +124,6 @@ export class ChatShareComponent implements AfterViewInit {
       return;
     }
     this.sent.set(selected);
-  }
-
-  protected openChat(row: Recipient): void {
-    this.close();
-    void this.router.navigate(['/social'], {queryParams: {chat: row.friend?.relationshipId ?? 'saved'}});
   }
 
   protected async shareOutside(copy: boolean): Promise<void> {

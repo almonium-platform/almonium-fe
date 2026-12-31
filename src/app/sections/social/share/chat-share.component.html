@@ -7,7 +7,10 @@
   </header>
   @if (sent().length) {
     @for (row of sent(); track row.id) {
-      <button type="button" class="row" (click)="openChat(row)"><span>{{ row.name }}</span><b i18n>Open chat</b></button>
+      <a class="row" routerLink="/social" [queryParams]="{chat: row.friend?.relationshipId ?? 'saved'}"
+         target="_blank" rel="noopener" (click)="close()">
+        <span>{{ row.name }}</span><b i18n>Open chat</b>
+      </a>
     }
   } @else {
     @if (quiz(); as round) {
