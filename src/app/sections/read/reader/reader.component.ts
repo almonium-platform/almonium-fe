@@ -16,14 +16,14 @@ import {AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, ChangeDetector
 import {ReadService} from '../read.service';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {EMPTY, finalize, Subject, Subscription} from 'rxjs';
+import {EMPTY, finalize, forkJoin, map, Observable, of, shareReplay, Subject, Subscription} from 'rxjs';
 import {getErrorMessage, httpStatus, isUnavailableInCountry} from '../../../shared/http-error';
 import {catchError, debounceTime, distinctUntilChanged, takeUntil, throttleTime} from 'rxjs/operators';
 import {SharedLucideIconsModule} from "../../../shared/shared-lucide-icons.module";
 import {ButtonComponent} from "../../../shared/button/button.component";
 import {TuiDataListDropdownManager} from "@taiga-ui/kit/directives";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {BookLanguageVariant, BookSample} from "../book.model";
+import {Book, BookLanguageVariant, BookSample} from "../book.model";
 import {TuiActiveZone} from "@taiga-ui/cdk/directives";
 import {ParallelFormatPipe, primaryColumnShare} from "./parallel-format.pipe";
 import {LoadingIndicatorComponent} from "../../../shared/loading-indicator/loading-indicator.component";
@@ -57,6 +57,7 @@ import {BookChapter} from '../book-chapter.model';
 import {ChapterGroup, ChapterPlace, chapterPlace, groupChapters, groupTitle, partLabel, placeTitle} from '../chapter-outline';
 import {BookSource} from '../book-source';
 import {ChapterWord, wordExcerpt} from '../chapter-vocabulary.model';
+import {ParagraphOriginal} from './paragraph-original';
 import {LevelPlace, levelPlace, levelScrollTop, readingLevels} from './reading-level';
 import {BookWordsComponent} from '../../review/book-words.component';
 import {ChapterVocabularyComponent} from './chapter-vocabulary.component';
@@ -347,7 +348,11 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   protected levels: BookLanguageVariant[] = [];
   protected levelMessage = '';
   private levelRequest?: Subscription;
-  private levelTarget?: {slug: string; key: number; place: LevelPlace};
+  protected levelBusy = false;
+  private levelTarget?: {slug: string; key: number; place: LevelPlace; book: Book; pages: ChapterPage[];
+    chapters: BookChapter[]; parallel: string | null};
+  private readonly levelPages = new Map<string, Observable<ChapterPage[]>>();
+  private readonly paragraphOriginal = new ParagraphOriginal();
   protected parallelVersions: BookLanguageVariant[] = [];
   /** The reader's own language, when this book has no edition in it: the bar then leads to where one is made. */
   protected missingOwnLanguage: LanguageCode | null = null;
@@ -456,6 +461,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
       const sameBook = privateId ? this.privateBookId === privateId : this.bookSlug === slug && this.bookSlug !== null;
       if (sameBook) {
         this.levelRequest?.unsubscribe();
+        this.levelBusy = false;
         this.levelMessage = '';
         // Only the chapter changed: the book stays loaded and the page turns.
         this.endPassageLook();
@@ -531,6 +537,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.parallelError = null;
     this.levelRequest?.unsubscribe();
     this.levelMessage = '';
+    this.levelBusy = false;
     this.levels = [];
     this.parallelVersions = [];
     this.missingOwnLanguage = null;
@@ -565,8 +572,12 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     this.privateBookId = null;
     this.bookKey = `public:${slug}`;
     this.source = {slug};
-    this.loadChapters(this.source);
-    this.readService.getPublicBook(slug).pipe(takeUntil(this.destroy$)).subscribe({
+    const ready = this.levelTarget?.slug === slug && this.levelTarget.key === this.currentKey ? this.levelTarget : undefined;
+    if (!ready) {
+      this.levelPages.clear();
+      this.loadChapters(this.source);
+    }
+    (ready ? of(ready.book) : this.readService.getPublicBook(slug)).pipe(takeUntil(this.destroy$)).subscribe({
       next: book => {
         if (this.bookSlug !== slug) return;
         this.bookId = book.id;
@@ -588,10 +599,23 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
           this.fetchBookData(book.id);
           this.loadSavedEntries(book.language);
         }
-        this.loadBookHtml(slug, true);
         const requested = this.route.snapshot.queryParamMap.get('parallel');
-        if (requested && this.parallelVersions.some(variant => variant.editionSlug === requested)) {
-          this.selectOption(requested);
+        const companion = this.parallelVersions.find(variant => variant.editionSlug === requested);
+        if (ready) {
+          this.chapters = ready.pages;
+          this.chapterMetadata = Object.fromEntries(ready.chapters.map(chapter => [chapter.sequence, chapter]));
+          this.groupPages();
+          if (companion && ready.parallel) {
+            this.fluentLangCode = companion.language;
+            this.companionSlug = companion.editionSlug;
+            this.setCompanionChapters(ready.parallel);
+            this.isParallelViewActive = true;
+          }
+          this.isLoading = false;
+          this.applyChapter();
+        } else {
+          this.loadBookHtml(slug, true);
+          if (companion) this.selectOption(companion.editionSlug);
         }
         this.openPendingWord();
       },
@@ -1025,6 +1049,12 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
    */
   protected onContentClick(event: Event): void {
     const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('.paragraph-level')) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.toggleParagraph(target);
+      return;
+    }
     const character = target?.closest<HTMLElement>('.almonium-character');
     if (character && !window.getSelection()?.toString().trim()) {
       const name = character.dataset['characterName'];
@@ -1048,12 +1078,13 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     }
     const content = this.readerContentRef?.nativeElement;
     const marked = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sense-id]') : null;
-    if (!this.isParallelViewActive && !window.getSelection()?.toString().trim()) {
+    if ((!this.isParallelViewActive || target?.closest('.showing-original')) && !window.getSelection()?.toString().trim()) {
       if (marked) this.openMarkedWord(marked);
       else if (event instanceof MouseEvent && event.target instanceof HTMLElement &&
         event.target.closest('p, h2, h3, li, blockquote') && !event.target.closest('a, button') && Intl.Segmenter) {
         const tapped = wordAtPoint(event.clientX, event.clientY, event.target, this.cardLanguage);
         if (tapped) this.openTappedWord(event.target, tapped.word, tapped.range, tapped.wider);
+        else this.toggleParagraph(event.target);
       }
       return;
     }
@@ -1410,6 +1441,9 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
   }
 
   ngAfterViewChecked(): void {
+    const content = this.readerContentRef?.nativeElement;
+    const source = this.paragraphSource;
+    if (content && source) this.paragraphOriginal.decorate(content, source.cefrLevel ?? '↔');
     this.attemptInitialScroll();
   }
 
@@ -1461,6 +1495,7 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
             if (isBase) {
               this.baseBookHtmlContent = fetchedHtml;
               this.chapters = splitBookChapters(fetchedHtml, this.targetLangCode);
+              if (this.bookSlug && this.levels.length > 1) this.levelPages.set(this.bookSlug, of(this.chapters));
               this.groupPages();
             } else {
               this.setCompanionChapters(fetchedHtml);
@@ -1999,34 +2034,88 @@ export class ReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterV
     return this.languageNames.getLanguageName(companion.language);
   }
 
+  private get paragraphSource(): BookLanguageVariant | undefined {
+    const primary = this.primaryEdition;
+    return primary?.editionType === 'adaptation'
+      ? this.levels.find(item => item.editionSlug === primary.sourceEditionSlug) : undefined;
+  }
+
+  private pagesFor(edition: BookLanguageVariant): Observable<ChapterPage[]> {
+    const slug = edition.editionSlug;
+    const cached = this.levelPages.get(slug);
+    if (cached) return cached;
+    const pages = this.readService.loadText({slug}).pipe(
+      map(response => {
+        if (!response.body) throw new Error('Missing text');
+        return splitBookChapters(this.readerDom.decode(response.body), edition.language);
+      }),
+      shareReplay({bufferSize: 1, refCount: true}),
+    );
+    this.levelPages.set(slug, pages);
+    return pages;
+  }
+
+  private toggleParagraph(target: Element): void {
+    const block = target.closest<HTMLElement>('[data-group]');
+    const button = block?.querySelector<HTMLButtonElement>('.paragraph-level');
+    const source = this.paragraphSource;
+    if (!block || !button || button.disabled || !source) return;
+    this.levelMessage = '';
+    this.closeGloss(false);
+    this.clearSelection();
+    if (this.paragraphOriginal.restore(block, source.cefrLevel ?? '↔')) return;
+    const key = this.currentKey;
+    button.disabled = true;
+    const unavailable = () => {
+      if (!block.isConnected) return;
+      this.levelMessage = $localize`The original paragraph isn’t available.`;
+      this.cdRef.markForCheck();
+    };
+    this.pagesFor(source).pipe(takeUntil(this.destroy$), finalize(() => button.disabled = false)).subscribe({
+      next: pages => {
+        const page = pages.find(item => item.key === key);
+        if (!page || !this.paragraphOriginal.show(block, page.html, this.bookLevel ?? '↔')) unavailable();
+      },
+      error: unavailable,
+    });
+  }
+
   protected changeLevel(select: HTMLSelectElement): void {
     const next = this.levels.find(item => item.editionSlug === select.value);
     select.value = this.bookSlug ?? '';
     if (!next || next.id === this.bookId) return;
     const key = this.currentKey;
-    const wrapper = this.readerContentWrapperRef?.nativeElement;
-    const content = this.readerContentRef?.nativeElement;
-    if (!wrapper || !content) return;
-    const place = levelPlace(wrapper, content);
     const slug = next.editionSlug;
+    const companion = this.companionSlug;
     this.levelRequest?.unsubscribe();
-    this.levelMessage = $localize`Checking this chapter…`;
-    this.levelRequest = this.readService.getChapters({slug}).pipe(takeUntil(this.destroy$)).subscribe({
-      next: chapters => {
-        this.levelMessage = '';
-        if (this.currentKey !== key) return;
-        if (!chapters.some(chapter => chapter.sequence === key)) {
+    this.levelMessage = '';
+    this.levelBusy = true;
+    // Prepare the next edition while the current chapter stays readable. Only a ready
+    // chapter changes the address, so the route can render synchronously in the same view.
+    this.levelRequest = forkJoin({
+      book: this.readService.getPublicBook(slug),
+      chapters: this.readService.getChapters({slug}),
+      pages: this.pagesFor(next),
+      parallel: companion ? this.readService.getPublicParallelText(slug, companion).pipe(
+        map(response => response.body ? this.readerDom.decode(response.body) : null),
+      ) : of(null),
+    }).pipe(takeUntil(this.destroy$), finalize(() => {
+      this.levelBusy = false;
+      this.cdRef.markForCheck();
+    })).subscribe({
+      next: ready => {
+        if (this.currentKey !== key || companion !== this.companionSlug) return;
+        if (!ready.chapters.some(chapter => chapter.sequence === key) || !ready.pages.some(page => page.key === key)) {
           this.levelMessage = $localize`This chapter isn’t available at that level yet.`;
-          this.cdRef.markForCheck();
           return;
         }
-        this.levelTarget = {slug, key, place};
-        void this.router.navigate(['/books', slug, String(key)], {queryParams: this.chapterQuery});
+        const wrapper = this.readerContentWrapperRef?.nativeElement;
+        const content = this.readerContentRef?.nativeElement;
+        if (!wrapper || !content) return;
+        this.levelTarget = {...ready, slug, key, place: levelPlace(wrapper, content)};
+        void this.router.navigate(['/books', slug, String(key)], {queryParams: this.chapterQuery, replaceUrl: true});
       },
-      error: () => {
-        this.levelMessage = $localize`Could not open this level. Try again.`;
-        this.cdRef.markForCheck();
-      },
+      error: () => this.levelMessage = $localize`Could not open this level. Try again.`,
     });
   }
 
